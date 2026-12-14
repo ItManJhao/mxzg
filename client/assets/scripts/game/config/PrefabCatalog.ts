@@ -127,6 +127,8 @@ export const PREFAB_UUID: Readonly<Record<string, string>> = {
   "bundles/module/guild/prefabs/GuildDungeonRankingCell": "d398a83c-4cfb-519b-901d-a0add9d32ef3",
   "bundles/module/guild/prefabs/GuildDungeonRankingView": "4dbcd5fe-2107-5c1a-bb92-37155bcefc71",
   "bundles/module/guild/prefabs/GuildDungeonView": "87c94306-9b43-494f-a85a-5fdea2d8dfc3",
+  "bundles/module/guild/prefabs/GuildHistoryCell": "02731c0b-b2c4-4687-9bce-d01fc1f03755",
+  "bundles/module/guild/prefabs/GuildHistoryView": "ec7bbb4b-2b67-4d35-9c7d-28a866ef939c",
   "bundles/module/guild/prefabs/GuildListCell": "005ff993-2759-4983-9b90-9d8729074499",
   "bundles/module/guild/prefabs/GuildMemberCell": "1ce241ec-ebca-42a3-9b15-f9835aec24b6",
   "bundles/module/guild/prefabs/GuildMemberView": "159aa838-6287-463f-adb4-4a61c3316869",

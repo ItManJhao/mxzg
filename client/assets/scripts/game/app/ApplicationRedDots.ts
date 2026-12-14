@@ -284,8 +284,7 @@ export class ApplicationRedDots {
     /** 本服或已开放的跨服榜有可点赞榜首时点亮主城按钮。 */
     private refreshRanking(): void {
         if (this.ready) {
-            const boards = RankingModel.instance.state?.boards ?? [];
-            GlobalRedDot.instance.set(GameRedDotKey.RANKING, boards.some(board => !!board.leader && !board.liked));
+            GlobalRedDot.instance.set(GameRedDotKey.RANKING, RankingModel.instance.hasPendingLike);
         }
     }
 

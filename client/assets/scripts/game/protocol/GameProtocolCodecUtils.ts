@@ -80,6 +80,7 @@ const exchanges = new Map<string, readonly [request: string, response: string]>(
     [Protocol.SMITH_GOD_EQUIPMENT_UPGRADE, ["smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt"]],
     [Protocol.GUILD_LIST, ["guildListRequest", "guildState"]],
     [Protocol.GUILD_CHANGE, ["guildChangeRequest", "guildState"]],
+    [Protocol.GUILD_HISTORY, ["empty", "guildHistoryState"]],
     [Protocol.GUILD_SHOP_LIST, ["empty", "guildShopState"]],
     [Protocol.GUILD_SHOP_BUY, ["guildShopBuyRequest", "guildShopState"]],
     [Protocol.GUILD_DONATION_INFO, ["empty", "guildDonationState"]],

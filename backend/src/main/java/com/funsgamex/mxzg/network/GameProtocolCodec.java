@@ -65,6 +65,7 @@ public final class GameProtocolCodec {
         "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt",
         "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt",
         "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState",
+        "guildHistoryState",
         "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt",
         "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast",
         "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt",
@@ -368,6 +369,7 @@ public final class GameProtocolCodec {
             case "smith.spirit.combine" -> "smithSpiritCombineReceipt";
             case "smith.god-equipment.upgrade" -> "smithGodEquipmentUpgradeReceipt";
             case "guild.list", "guild.change" -> "guildState";
+            case "guild.history" -> "guildHistoryState";
             case "guild.shop.list", "guild.shop.buy" -> "guildShopState";
             case "guild.donation.info", "guild.donation.donate", "guild.donation.claim" -> "guildDonationState";
             case "quest.list" -> "questSnapshot";

@@ -1,7 +1,7 @@
 /** 公会协议入口，提交玩家操作、接收公会状态，并通知当前页面。 */
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { GuildChange } from "./data/GuildControllerData";
-import type { GuildDonationState, GuildShopState, GuildState } from "./data/GuildModelData";
+import type { GuildDonationState, GuildHistoryState, GuildShopState, GuildState } from "./data/GuildModelData";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
 import { GlobalRedDot } from "../../kernel/framework/ui/GlobalRedDot";
@@ -16,15 +16,15 @@ import { GuildModel } from "./GuildModel";
 import type { GuildRankingState } from "./data/GuildRankingData";
 import { GuildEvent } from "./utils/GuildEvent";
 
-/** 入会大厅打开的三个独立窗口。 */
-type GuildFeature = "shop" | "donation" | "ranking";
-
 /** 只读协议与界面通知按公会功能对应，服务端推送仍使用 guild.updated。 */
 const FEATURE = {
     shop: { read: Protocol.GUILD_SHOP_LIST, event: GuildEvent.ShopUpdated },
     donation: { read: Protocol.GUILD_DONATION_INFO, event: GuildEvent.DonationUpdated },
     ranking: { read: Protocol.GUILD_RANKING, event: GuildEvent.RankingUpdated },
+    history: { read: Protocol.GUILD_HISTORY, event: GuildEvent.HistoryUpdated },
 } as const;
+
+type GuildFeature = keyof typeof FEATURE;
 
 export class GuildController extends BaseController {
     /** 由应用装配的公会模块入口。 */
@@ -81,6 +81,11 @@ export class GuildController extends BaseController {
         return this.featureRequests.has("ranking");
     }
 
+    /** 历史窗口等待本次公会查询期间显示加载状态。 */
+    public get historyBusy(): boolean {
+        return this.featureRequests.has("history");
+    }
+
     /** 底栏就绪后首次校准审批提醒，重复通知主城就绪时复用当前结果。 */
     public setHomeReady(ready: boolean): void {
         if (this.homeReady === ready) {
@@ -97,8 +102,13 @@ export class GuildController extends BaseController {
         if (membershipChanged) {
             this.updateApplicationDot(null);
             this.setMembership(undefined);
+            // 不等下一份名单，先让已打开的历史窗失去旧会籍。
+            if (GuildModel.instance.snapshot?.guild) {
+                GuildModel.instance.replace(null);
+                this.emit(GuildEvent.Updated, undefined);
+            }
         }
-        if (authenticated || (membershipChanged && !this.visible)) {
+        if (authenticated || membershipChanged) {
             this.refreshGuild();
         }
         if (authenticated) {
@@ -223,7 +233,8 @@ export class GuildController extends BaseController {
             if (this.featureRequests.get(feature) !== pending) {
                 return;
             }
-            if (feature !== "ranking" && (frame.body as { guildId: string }).guildId !== guildId) {
+            // 排行和历史不回显公会 ID，退会或换号会撤销上面的请求槽位。
+            if ((feature === "shop" || feature === "donation") && (frame.body as { guildId: string }).guildId !== guildId) {
                 throw new Error("公会查询回包与当前公会不符");
             }
             ProtocolRouter.instance.dispatch(this, frame);
@@ -293,6 +304,7 @@ export class GuildController extends BaseController {
         GuildModel.instance.replaceShop(null);
         GuildModel.instance.replaceDonation(null);
         GuildModel.instance.replaceRanking(null);
+        GuildModel.instance.replaceHistory(null);
         GlobalRedDot.instance.set(GameRedDotKey.GUILD_DONATION, false);
     }
 
@@ -383,6 +395,10 @@ export class GuildController extends BaseController {
                 GuildModel.instance.replaceRanking(data as GuildRankingState);
                 this.finishFeature("ranking");
                 return;
+            case Protocol.GUILD_HISTORY:
+                GuildModel.instance.replaceHistory(data as GuildHistoryState);
+                this.finishFeature("history");
+                return;
         }
     }
 
@@ -399,7 +415,7 @@ export class GuildController extends BaseController {
         this.ownListener(ProtocolRouter.instance.register(this,
             [Protocol.GUILD_LIST, Protocol.GUILD_CHANGE, Protocol.GUILD_UPDATED,
                 Protocol.GUILD_SHOP_LIST, Protocol.GUILD_SHOP_BUY, Protocol.GUILD_DONATION_INFO,
-                Protocol.GUILD_DONATION_DONATE, Protocol.GUILD_DONATION_CLAIM, Protocol.GUILD_RANKING]));
+                Protocol.GUILD_DONATION_DONATE, Protocol.GUILD_DONATION_CLAIM, Protocol.GUILD_RANKING, Protocol.GUILD_HISTORY]));
     }
 
     /** 换号后清除审批提醒、目录和在途界面进度，旧回包由连接层隔离。 */

@@ -22,6 +22,8 @@ import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
+import com.funsgamex.mxzg.guild.GuildDonationService;
+import com.funsgamex.mxzg.guild.GuildHistoryService;
 import com.funsgamex.mxzg.guild.GuildService;
 import com.funsgamex.mxzg.hero.HeroQueries;
 import com.funsgamex.mxzg.hero.GodEquipmentRepository;
@@ -34,6 +36,7 @@ import com.funsgamex.mxzg.network.SocketRejectedException;
 import com.funsgamex.mxzg.lineup.Lineup;
 import com.funsgamex.mxzg.lineup.LineupService;
 import com.funsgamex.mxzg.lineup.MainFormationCommandService;
+import com.funsgamex.mxzg.rank.RankService;
 import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.role.RoleService;
 import com.funsgamex.mxzg.role.RoleRepository;
@@ -49,6 +52,7 @@ import java.sql.*;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.stream.LongStream;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
@@ -381,7 +385,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V109，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V111，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -393,8 +397,8 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("110", appliedMigrations().getLast());
-        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V110; stage=0, evolution=0/0");
+        assertEquals("111", appliedMigrations().getLast());
+        System.out.println("[MYSQL-IT] V3 synthetic role/hero/inventory retained after V111; stage=0, evolution=0/0");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -1878,6 +1882,194 @@ class MySqlIT {
             clock.reset();
             jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", previous, server);
         }
+    }
+
+    /** V111 保留真实 V56 缺失时刻，MySQL 按层数、达层时刻和稳定键排序并尊重 50/100 上限。 */
+    @Test @Order(41)
+    void towerRankingMigratesAndOrdersLegacyRowsOnMysql() {
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM game_tower
+                WHERE role_id=? AND highest_cleared=10 AND highest_cleared_at_seconds IS NULL
+                """, LEGACY_TOWER_ROLE));
+        assertMysqlCheck("ck_tower_highest_cleared_at", () -> jdbc.update(
+                "UPDATE game_tower SET highest_cleared_at_seconds=-1 WHERE role_id=?", LEGACY_TOWER_ROLE));
+
+        var rankings = app.getBean(RankService.class);
+        var transactions = new TransactionTemplate(app.getBean(PlatformTransactionManager.class));
+        transactions.executeWithoutResult(status -> {
+            String higherFloor = seedTowerRankRole(1, 11, 400, 50);
+            String sooner = seedTowerRankRole(2, 10, 200, 150);
+            String laterCreated = seedTowerRankRole(3, 10, 300, 101);
+            String secondTie = seedTowerRankRole(5, 10, 300, 100);
+            String firstTie = seedTowerRankRole(4, 10, 300, 100);
+            var expectedOrder = new ArrayList<>(List.of(higherFloor, LEGACY_TOWER_ROLE, sooner, firstTie,
+                    secondTie, laterCreated));
+            for (int index = 6; index <= 100; index++) {
+                expectedOrder.add(seedTowerRankRole(index, 10, 400 + index, 0));
+            }
+            String unranked = seedTowerRankRole(101, 0, 0, 0);
+
+            var top100 = rankings.list(expectedOrder.get(99), RankService.BoardKind.TOWER);
+            assertEquals(expectedOrder.subList(0, 50), top100.entries().stream().map(RankService.Entry::id).toList());
+            assertEquals(List.of(11L, 10L), top100.entries().subList(0, 2).stream().map(RankService.Entry::score).toList());
+            assertEquals(100, top100.own().rank());
+            assertEquals(10, top100.own().score());
+            var outside = rankings.list(expectedOrder.get(100), RankService.BoardKind.TOWER);
+            assertEquals(0, outside.own().rank());
+            assertEquals(10, outside.own().score());
+            var zero = rankings.list(unranked, RankService.BoardKind.TOWER);
+            assertEquals(0, zero.own().rank());
+            assertEquals(top100.entries(), zero.entries());
+            status.setRollbackOnly();
+        });
+    }
+
+    /** 仅为隔离库排行提供合成分值和时刻，接入真实排行榜服务读取。 */
+    private String seedTowerRankRole(int index, int floor, long clearedAt, long createdAt) {
+        String roleId = new UUID(0, 1000L + index).toString();
+        String account = "it_tower_rank_" + index;
+        jdbc.update("""
+                INSERT INTO game_role(id,account_key,nickname,role_level,gold,diamonds,login_account,server_id,
+                    created_at_seconds,last_login_at_seconds)
+                VALUES (?,?,?,16,0,0,?,'local-1',?,?)
+                """, roleId, account, account, account, createdAt, createdAt);
+        jdbc.update("""
+                INSERT INTO game_tower(role_id,highest_cleared,energy,energy_time_seconds,sweep_times,
+                    sweep_reset_at_seconds,highest_cleared_at_seconds)
+                VALUES (?,?,20,0,0,1,?)
+                """, roleId, floor, clearedAt);
+        return roleId;
+    }
+
+    /** 在独占 MySQL 验证同会真实捐献竞争、裁剪、新旧历史回滚和解散外键级联。 */
+    @Test @Order(42)
+    void guildHistorySerializesAndRollsBackOnMysql() throws Exception {
+        var leader = player();
+        var first = player();
+        var second = player();
+        jdbc.update("UPDATE game_role SET role_level=18,gold=2000000,diamonds=100 WHERE id IN (?,?,?)",
+                leader.id(), first.id(), second.id());
+        jdbc.update("UPDATE game_role SET nickname=CASE id WHEN ? THEN '历史成员甲' ELSE '历史成员乙' END WHERE id IN (?,?)",
+                first.id(), first.id(), second.id());
+        var guilds = app.getBean(GuildService.class);
+        var history = app.getBean(GuildHistoryService.class);
+        var donations = app.getBean(GuildDonationService.class);
+        String guildId = guilds.change(leader.id(), new GuildService.Command(UUID.randomUUID().toString(),
+                GuildService.Action.CREATE, null, null, "历史公会", "", 0)).guild().id();
+        for (var member : List.of(first, second)) {
+            guilds.change(member.id(), new GuildService.Command(UUID.randomUUID().toString(),
+                    GuildService.Action.APPLY, guildId, null, null, null));
+            guilds.change(leader.id(), new GuildService.Command(UUID.randomUUID().toString(),
+                    GuildService.Action.APPROVE, guildId, member.id(), null, null));
+        }
+
+        long resetAt = donations.info(first.id()).resetAt();
+        var firstDonation = new GuildDonationService.Command(UUID.randomUUID().toString(), guildId, resetAt, 1);
+        var secondDonation = new GuildDonationService.Command(UUID.randomUUID().toString(), guildId, resetAt, 1);
+        overlapGuildDonations(guildId, List.of(
+                () -> donations.donate(first.id(), firstDonation),
+                () -> donations.donate(second.id(), secondDonation)));
+        var concurrent = history.list(leader.id()).entries();
+        assertEquals(List.of(4L, 3L, 2L, 1L), concurrent.stream().map(GuildHistoryService.Entry::seq).toList());
+        assertEquals(List.of("DONATE", "DONATE", "APPROVE_JOIN", "APPROVE_JOIN"),
+                concurrent.stream().map(GuildHistoryService.Entry::eventKind).toList());
+        var donationEntries = concurrent.subList(0, 2);
+        assertEquals(Set.of("历史成员甲", "历史成员乙"),
+                Set.copyOf(donationEntries.stream().map(GuildHistoryService.Entry::actorName).toList()));
+        assertEquals(List.of(1, 1), donationEntries.stream().map(GuildHistoryService.Entry::referenceId).toList());
+        assertEquals(List.of(0, 0), donationEntries.stream().map(GuildHistoryService.Entry::actorPosition).toList());
+        donations.donate(first.id(), firstDonation);
+        assertEquals(concurrent, history.list(first.id()).entries());
+
+        for (int index = 0; index < 31; index++) {
+            var action = index % 2 == 0 ? GuildService.Action.SET_DEPUTY : GuildService.Action.REMOVE_DEPUTY;
+            guilds.change(leader.id(), new GuildService.Command(UUID.randomUUID().toString(),
+                    action, guildId, null, null, null, null, first.id()));
+        }
+        var retained = history.list(leader.id()).entries();
+        assertEquals(LongStream.iterate(35, seq -> seq - 1).limit(30).boxed().toList(),
+                retained.stream().map(GuildHistoryService.Entry::seq).toList());
+        assertEquals(30, number("SELECT COUNT(*) FROM game_guild_history WHERE guild_id=?", guildId));
+
+        var demote = new GuildService.Command(UUID.randomUUID().toString(), GuildService.Action.REMOVE_DEPUTY,
+                guildId, null, null, null, null, first.id());
+        var transactions = new TransactionTemplate(app.getBean(PlatformTransactionManager.class));
+        var afterHistoryFailure = new IllegalStateException("模拟历史写入与裁剪后的事务失败");
+        var failure = assertThrows(IllegalStateException.class,
+                () -> transactions.executeWithoutResult(status -> {
+                    guilds.change(leader.id(), demote);
+                    assertEquals(36, number("SELECT MAX(seq) FROM game_guild_history WHERE guild_id=?", guildId));
+                    assertEquals(7, number("SELECT MIN(seq) FROM game_guild_history WHERE guild_id=?", guildId));
+                    throw afterHistoryFailure;
+                }));
+        assertSame(afterHistoryFailure, failure);
+        assertEquals(retained, history.list(leader.id()).entries());
+        guilds.change(leader.id(), demote);
+        assertEquals(36, history.list(leader.id()).entries().getFirst().seq());
+        assertEquals(7, number("SELECT MIN(seq) FROM game_guild_history WHERE guild_id=?", guildId));
+        assertGuildHistoryChecks(guildId);
+
+        for (var member : List.of(first, second, leader)) {
+            guilds.change(member.id(), new GuildService.Command(UUID.randomUUID().toString(),
+                    GuildService.Action.LEAVE, guildId, null, null, null));
+        }
+        assertEquals(0, number("SELECT COUNT(*) FROM game_guild WHERE id=?", guildId));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_guild_history WHERE guild_id=?", guildId));
+        assertEquals("GUILD_NOT_MEMBER", assertThrows(ResponseStatusException.class,
+                () -> history.list(first.id())).getReason());
+    }
+
+    /** 先锁同一公会行，在放行前观察不同成员的两个真实 FOR UPDATE 已到达数据库。 */
+    private void overlapGuildDonations(String guildId, List<Callable<GuildDonationService.State>> tasks) throws Exception {
+        try (var blocker = mysql.connect(); var lock = blocker.prepareStatement("SELECT id FROM game_guild WHERE id=? FOR UPDATE");
+             var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            blocker.setAutoCommit(false);
+            lock.setString(1, guildId);
+            try (var guild = lock.executeQuery()) {
+                assertTrue(guild.next());
+            }
+            var jobs = tasks.stream().map(pool::submit).toList();
+            try {
+                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
+                long waiting = 0;
+                while (System.nanoTime() < deadline) {
+                    waiting = number("""
+                            SELECT COUNT(*) FROM information_schema.PROCESSLIST
+                            WHERE USER=? AND DB=DATABASE() AND ID<>CONNECTION_ID()
+                            AND LOWER(INFO) LIKE '%from game_guild where%' AND LOWER(INFO) LIKE '%for update%'
+                            AND INFO LIKE ?
+                            """, mysql.user, "%" + guildId + "%");
+                    if (waiting >= tasks.size()) {
+                        break;
+                    }
+                    Thread.sleep(20);
+                }
+                assertEquals(tasks.size(), waiting, "两个捐献请求未同时等待同一公会行锁");
+                assertTrue(jobs.stream().noneMatch(Future::isDone));
+                System.out.println("[MYSQL-IT] overlap guild history row waiting=" + waiting);
+            } finally {
+                blocker.rollback();
+            }
+            for (var job : jobs) {
+                job.get(20, TimeUnit.SECONDS);
+            }
+        }
+    }
+
+    /** 用 MySQL 真实写入检查 V111 的数值约束及逐字事件码约束。 */
+    private void assertGuildHistoryChecks(String guildId) {
+        assertMysqlCheck("ck_guild_history_seq", () -> jdbc.update(
+                "UPDATE game_guild_history SET seq=0 WHERE guild_id=? AND seq=36", guildId));
+        for (var invalidKind : List.of("UNKNOWN", "donate", "DONATE ", "DONATE\n")) {
+            assertMysqlCheck("ck_guild_history_kind", () -> jdbc.update(
+                    "UPDATE game_guild_history SET event_kind=? WHERE guild_id=? AND seq=36", invalidKind, guildId));
+        }
+        assertMysqlCheck("ck_guild_history_time", () -> jdbc.update(
+                "UPDATE game_guild_history SET occurred_at_seconds=-1 WHERE guild_id=? AND seq=36", guildId));
+        assertMysqlCheck("ck_guild_history_actor_position", () -> jdbc.update(
+                "UPDATE game_guild_history SET actor_position=3 WHERE guild_id=? AND seq=36", guildId));
+        assertMysqlCheck("ck_guild_history_reference", () -> jdbc.update(
+                "UPDATE game_guild_history SET reference_id=0 WHERE guild_id=? AND seq=36", guildId));
     }
 
     private static CommerceOrders.OrderData provePackPayment(CommerceOrders service, String server, String role,

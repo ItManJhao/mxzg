@@ -4,6 +4,7 @@ export const GuildEvent = {
     ShopUpdated: "guild.shop.updated",
     DonationUpdated: "guild.donation.updated",
     RankingUpdated: "guild.ranking.updated",
+    HistoryUpdated: "guild.history.updated",
     DungeonUpdated: "guild.dungeon.updated",
     TechnologyUpdated: "guild.technology.updated",
     WarUpdated: "guild.war.updated",
@@ -17,6 +18,7 @@ declare module "../../../kernel/framework/GlobalEvent" {
         [GuildEvent.ShopUpdated]: undefined;
         [GuildEvent.DonationUpdated]: undefined;
         [GuildEvent.RankingUpdated]: undefined;
+        [GuildEvent.HistoryUpdated]: undefined;
         [GuildEvent.DungeonUpdated]: void;
         [GuildEvent.TechnologyUpdated]: undefined;
         /** 公会战地图、战况或宝箱的权威数据与加载状态已变化。 */

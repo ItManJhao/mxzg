@@ -1,5 +1,5 @@
 /**
- * 接收公会大厅、商店、捐献、排行和科技请求，由各事务服务核验会籍并处理操作。
+ * 接收公会大厅、历史、商店、捐献、排行和科技请求，由各事务服务核验会籍并处理操作。
  */
 package com.funsgamex.mxzg.guild;
 
@@ -26,20 +26,22 @@ public class GuildSocketHandler implements GameMessageHandler {
     private final GuildDonationService guildDonations;
     private final GuildRankingService guildRanking;
     private final GuildTechnologyService guildTechnology;
+    private final GuildHistoryService guildHistory;
 
     public GuildSocketHandler(GuildService guilds, GuildShopService guildShop,
             GuildDonationService guildDonations, GuildRankingService guildRanking,
-            GuildTechnologyService guildTechnology) {
+            GuildTechnologyService guildTechnology, GuildHistoryService guildHistory) {
         this.guilds = guilds;
         this.guildShop = guildShop;
         this.guildDonations = guildDonations;
         this.guildRanking = guildRanking;
         this.guildTechnology = guildTechnology;
+        this.guildHistory = guildHistory;
     }
 
     @Override
     public Set<String> protocols() {
-        return Set.of("guild.list", "guild.change",
+        return Set.of("guild.list", "guild.change", "guild.history",
                 "guild.shop.list", "guild.shop.buy",
                 "guild.donation.info", "guild.donation.donate",
                 "guild.donation.claim", "guild.ranking",
@@ -93,6 +95,10 @@ public class GuildSocketHandler implements GameMessageHandler {
     private Object guildFeature(GameSocketContext context, String protocol, JsonNode body) {
         try {
             return switch (protocol) {
+                case "guild.history" -> {
+                    fields(body, Set.of());
+                    yield guildHistory.list(context.roleId());
+                }
                 case "guild.shop.list" -> {
                     fields(body, Set.of());
                     yield guildShop.list(context.roleId());

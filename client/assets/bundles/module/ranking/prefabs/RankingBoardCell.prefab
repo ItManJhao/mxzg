@@ -1749,7 +1749,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 165,
-      "y": -51,
+      "y": -53,
       "z": 0
     },
     "_objFlags": 0,
@@ -1844,7 +1844,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "16851ac7-8ed6-5e68-b45a-c04a9fccda0e@f9941",
+      "__uuid__": "9dcfb063-03dc-488f-ad05-62295623f0db@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -1943,7 +1943,7 @@
     "_name": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 174,
+      "width": 156,
       "height": 30
     },
     "_objFlags": 0,

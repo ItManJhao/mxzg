@@ -20,6 +20,7 @@ import com.funsgamex.mxzg.protocol.GameProtocol.GuildDungeonChallenge;
 import com.funsgamex.mxzg.protocol.GameProtocol.GuildDungeonPurchase;
 import com.funsgamex.mxzg.protocol.GameProtocol.GuildDungeonReceipt;
 import com.funsgamex.mxzg.protocol.GameProtocol.GuildDungeonState;
+import com.funsgamex.mxzg.protocol.GameProtocol.GuildHistoryState;
 import com.funsgamex.mxzg.protocol.GameProtocol.QuestTask;
 import com.funsgamex.mxzg.protocol.GameProtocol.Snapshot;
 import com.funsgamex.mxzg.time.GameClock;
@@ -80,6 +81,8 @@ class GuildDungeonSocketTest {
     private static final String RANKING = "guild.dungeon.ranking";
     /** 确认当前上海自然日和购买价后增加一次挑战。 */
     private static final String BUY = "guild.dungeon.buy";
+    /** 查询大厅历史，区分击杀和普通挑战。 */
+    private static final String HISTORY = "guild.history";
 
     /** 测试应用的随机握手端口。 */
     @LocalServerPort private int port;
@@ -109,7 +112,12 @@ class GuildDungeonSocketTest {
             var initialLeader = leaderPeer.authenticate(leader);
             memberPeer.authenticate(member);
             memberPeer.rejects("GUILD_NOT_MEMBER", INFO, GuildDungeonSocketTest::empty);
+            memberPeer.rejects("GUILD_NOT_MEMBER", HISTORY, GuildDungeonSocketTest::empty);
             String guild = join(leaderPeer, memberPeer, member);
+            var joined = history(memberPeer);
+            assertEquals(1, joined.getEntriesCount());
+            assertEquals("APPROVE_JOIN", joined.getEntries(0).getEventKind());
+            assertEquals(2, joined.getEntries(0).getActorPosition());
             claimJoin(leaderPeer);
             claimJoin(memberPeer);
             var start = info(leaderPeer);
@@ -149,6 +157,7 @@ class GuildDungeonSocketTest {
             assertPartial(second, afterFirst.getBoss().getHp(), start.getBoss().getMaxHp());
             assertEquals(second.getState().getBoss(), info(leaderPeer).getBoss());
             assertEquals(1, daily(memberPeer));
+            assertEquals(joined, history(leaderPeer));
 
             // 前两战由引擎打出真实残血。为稳定复现竞争，只把隔离库的当前首领设到最后一击。
             assertEquals(1, jdbc.update("UPDATE game_guild_dungeon_state SET hp=1 WHERE guild_id=? AND boss_id=1", guild));
@@ -159,6 +168,7 @@ class GuildDungeonSocketTest {
             int memberMails = mails(memberPeer);
             var leaderCommand = challenge(critical, leaderLineup);
             var memberCommand = challenge(critical, memberLineup);
+            long started = clock.epochSeconds();
             var leaderPending = leaderPeer.send(CHALLENGE, frame -> frame.setGuildDungeonChallenge(leaderCommand));
             var memberPending = memberPeer.send(CHALLENGE, frame -> frame.setGuildDungeonChallenge(memberCommand));
             CompletableFuture.allOf(leaderPending.sent(), memberPending.sent()).get(5, TimeUnit.SECONDS);
@@ -185,6 +195,18 @@ class GuildDungeonSocketTest {
 
             var winner = leaderWon ? leaderPeer : memberPeer;
             var loser = leaderWon ? memberPeer : leaderPeer;
+            var killedHistory = history(loser);
+            assertEquals(2, killedHistory.getEntriesCount());
+            var kill = killedHistory.getEntries(0);
+            assertEquals(2, kill.getSeq());
+            assertEquals("DUNGEON_KILL", kill.getEventKind());
+            assertEquals(won.getReplay().getAttackerName(), kill.getActorName());
+            assertEquals(leaderWon ? 2 : 0, kill.getActorPosition());
+            assertTrue(kill.hasReferenceId());
+            assertEquals(start.getBoss().getTemplateId(), kill.getReferenceId());
+            assertFalse(kill.hasTargetName());
+            assertTrue(kill.getOccurredAtSeconds() >= started && kill.getOccurredAtSeconds() <= clock.epochSeconds());
+            assertEquals(joined.getEntries(0), killedHistory.getEntries(1));
             var winnerWallet = leaderWon ? leaderWallet : memberWallet;
             var loserWallet = leaderWon ? memberWallet : leaderWallet;
             var repeated = leaderWon ? leaderCommand : memberCommand;
@@ -213,6 +235,7 @@ class GuildDungeonSocketTest {
                 var lastReply = restored.success(LAST, GuildDungeonSocketTest::empty);
                 assertEquals(won, lastReply.getGuildDungeonLast().getReceipt());
                 assertEquals(won, hit(restored, repeated));
+                assertEquals(killedHistory, history(restored));
                 var changed = repeated.toBuilder().setFormationVersion(repeated.getFormationVersion() + 1);
                 restored.rejects("GUILD_DUNGEON_REQUEST_CONFLICT", CHALLENGE,
                         frame -> frame.setGuildDungeonChallenge(changed));
@@ -445,6 +468,11 @@ class GuildDungeonSocketTest {
                 .setKind("ACHIEVEMENT").setId(ACHIEVEMENT_JOIN).setResetAt(0);
         var result = peer.success("quest.claim", frame -> frame.setQuestClaimRequest(claim));
         assertEquals(0, progress(result.getQuestClaimReceipt().getSnapshot().getAchievementsList(), ACHIEVEMENT_KILL));
+    }
+
+    /** 通过正式大厅协议读取当前登录公会的事件序列。 */
+    private static GuildHistoryState history(Peer peer) throws Exception {
+        return peer.success(HISTORY, GuildDungeonSocketTest::empty).getGuildHistoryState();
     }
 
     /** 从真实角色资料构造一个有效的阵容格位。 */

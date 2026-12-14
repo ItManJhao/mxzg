@@ -309,6 +309,7 @@ message Frame {
     SmithSpiritCombineReceipt smith_spirit_combine_receipt = 299;
     SmithGodEquipmentUpgradeRequest smith_god_equipment_upgrade_request = 300;
     SmithGodEquipmentUpgradeReceipt smith_god_equipment_upgrade_receipt = 301;
+    GuildHistoryState guild_history_state = 302;
   }
 }
 
@@ -1133,6 +1134,21 @@ message GuildDonationState {
   required uint32 donated_tier = 9;
   repeated GuildDonationTier tiers = 10;
   repeated GuildDonationChest chests = 11;
+}
+
+// 大厅历史按公会内部序号倒序。客户端按事件码和语义参数渲染当前语种。
+message GuildHistoryState {
+  repeated GuildHistoryEntry entries = 1;
+}
+
+message GuildHistoryEntry {
+  required int64 seq = 1;
+  required string event_kind = 2;
+  required int64 occurred_at_seconds = 3;
+  required string actor_name = 4;
+  required uint32 actor_position = 5;
+  optional string target_name = 6;
+  optional uint32 reference_id = 7;
 }
 
 // 榜单只包含当前区服，own 缺失代表未入会，rank 为零代表本公会未上榜。

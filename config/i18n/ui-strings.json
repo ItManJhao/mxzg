@@ -6219,6 +6219,10 @@
     "en": "Back",
     "ja": "戻る"
   },
+  "tower.ranking": {
+    "zh-Hans": "排行",
+    "ja": "ランキング"
+  },
   "tower.title": {
     "zh-Hans": "幻境之塔",
     "zh-Hant": "幻境之塔",
@@ -14186,5 +14190,57 @@
   "smith.serviceBusy": {
     "zh-Hans": "正在处理其他操作，请稍后重试。",
     "ja": "別の操作を処理中です。しばらくお待ちください。"
+  },
+  "ranking.boardArena": {
+    "zh-Hans": "竞技场",
+    "ja": "アリーナ"
+  },
+  "ranking.towerTitle": {
+    "zh-Hans": "幻境之塔排名",
+    "ja": "幻境の塔ランキング"
+  },
+  "ranking.arenaTitle": {
+    "zh-Hans": "竞技场排名",
+    "ja": "アリーナランキング"
+  },
+  "ranking.floors": {
+    "zh-Hans": "层数",
+    "ja": "階層"
+  },
+  "ranking.points": {
+    "zh-Hans": "积分",
+    "ja": "ポイント"
+  },
+  "guild.history.approveJoin": {
+    "zh-Hans": "%s「%s」批准了「%s」的入会申请",
+    "ja": "%sの「%s」が「%s」の加入申請を承認しました"
+  },
+  "guild.history.leave": {
+    "zh-Hans": "%s「%s」退出了公会",
+    "ja": "%sの「%s」がギルドを脱退しました"
+  },
+  "guild.history.promoteDeputy": {
+    "zh-Hans": "%s「%s」任命「%s」为副会长",
+    "ja": "%sの「%s」が「%s」を副ギルド長に任命しました"
+  },
+  "guild.history.demoteDeputy": {
+    "zh-Hans": "%s「%s」解除了「%s」的副会长职务",
+    "ja": "%sの「%s」が「%s」を副ギルド長から解任しました"
+  },
+  "guild.history.dungeonKill": {
+    "zh-Hans": "%s「%s」击败了副本首领「%s」",
+    "ja": "%sの「%s」がダンジョンボス「%s」を倒しました"
+  },
+  "guild.history.donate": {
+    "zh-Hans": "%s「%s」进行了一次%s",
+    "ja": "%sの「%s」が%sをしました"
+  },
+  "guild.historyEmpty": {
+    "zh-Hans": "暂无公会历史记录",
+    "ja": "ギルドの履歴はまだありません"
+  },
+  "guild.historyUnavailable": {
+    "zh-Hans": "暂时无法读取公会历史",
+    "ja": "ギルド履歴を取得できませんでした"
   }
 }

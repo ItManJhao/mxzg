@@ -77,6 +77,7 @@ export class RankingView extends BaseView {
         });
         this.bindPanelScale(this.panel!, 1, 0.9);
         this.onEvent(RankingEvent.Updated, this.render);
+        this.ownListener(GlobalI18n.instance.subscribe(() => this.render()));
         this.cross = false;
         this.open = true;
         RankingController.instance.setVisible(true);
@@ -132,7 +133,7 @@ export class RankingView extends BaseView {
         for (const [index, dot] of this.scopeDots.entries()) {
             const cross = index === 1;
             dot.setVisible(allBoards.some(board => RankingDisplayUtils.isCross(board.kind) === cross
-                && !!board.leader && !board.liked));
+                && RankingModel.canLike(board)));
         }
     }
 

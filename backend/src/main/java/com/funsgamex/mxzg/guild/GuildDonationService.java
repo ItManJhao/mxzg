@@ -61,11 +61,14 @@ public class GuildDonationService {
     private final RewardFeedbackService feedback;
     /** 捐献成功时刷新个人任务进度，并通知同会成员重读公开捐献状态。 */
     private final ApplicationEventPublisher events;
+    /** 在捐献结算事务内记录真实捐献。 */
+    private final GuildHistoryService history;
 
     /** 装配捐献事务依赖，不建立额外钱包或成员模型。 */
     GuildDonationService(GuildService guildAccess, GuildRepository guilds, RoleRepository roles,
             GuildDonationRepository donations, GuildDonationRules rules, GuildRules guildRules, GameClock clock,
-            RewardGrantService grants, RewardFeedbackService feedback, ApplicationEventPublisher events) {
+            RewardGrantService grants, RewardFeedbackService feedback, ApplicationEventPublisher events,
+            GuildHistoryService history) {
         this.guildAccess = guildAccess;
         this.guilds = guilds;
         this.roles = roles;
@@ -76,6 +79,7 @@ public class GuildDonationService {
         this.grants = grants;
         this.feedback = feedback;
         this.events = events;
+        this.history = history;
     }
 
     /** 鉴权后在同一只读事务内投影公会资料和当前日进度。 */
@@ -156,6 +160,7 @@ public class GuildDonationService {
                 slot, input.optionId(), points), receiptId);
         feedback.publish(receiptId, roleId, roles.revision(roleId), RewardFeedbackService.Mode.POPUP, actual, input.requestId());
         if (!chest) {
+            history.append(guild, GuildHistoryService.Kind.DONATE, now, actor, null, input.optionId());
             events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.CLAN_DONATE));
             events.publishEvent(new HeroPassFact(roleId, Kind.CLAN_DONATE, 1));
             events.publishEvent(new GuildChanged(Set.copyOf(guilds.memberIds(guild.id()))));

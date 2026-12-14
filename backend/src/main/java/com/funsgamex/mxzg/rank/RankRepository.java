@@ -25,27 +25,35 @@ class RankRepository {
         this.jdbc = new NamedParameterJdbcTemplate(jdbc);
     }
 
-    /** 按持久已胜关卡或当前战力读榜。同分暂按持久创角时间、角色 ID 排序。 */
+    /** 读取个人榜。塔榜同层按已达层时间排序，缺失历史时间的记录优先。 */
     List<Entry> players(BoardKind kind, List<String> serverIds, String roleId, int limit) {
         if (serverIds.isEmpty()) {
             return List.of();
         }
-        String score = switch (kind) {
-            case CHAPTER -> "COALESCE(chapter.max_cleared, 0)";
-            case POWER, CROSS_POWER -> "COALESCE(r.current_main_power, 0)";
+        String projection = switch (kind) {
+            case CHAPTER -> "COALESCE(chapter.max_cleared, 0) AS rank_score";
+            case TOWER -> "COALESCE(tower.highest_cleared, 0) AS rank_score, tower.highest_cleared_at_seconds";
+            case POWER, CROSS_POWER -> "COALESCE(r.current_main_power, 0) AS rank_score";
             default -> throw new IllegalArgumentException("该排行榜不是个人榜");
         };
-        String chapterJoin = kind == BoardKind.CHAPTER ? "LEFT JOIN game_main_chapter chapter ON chapter.role_id=r.id" : "";
+        String join = switch (kind) {
+            case CHAPTER -> "LEFT JOIN game_main_chapter chapter ON chapter.role_id=r.id";
+            case TOWER -> "LEFT JOIN game_tower tower ON tower.role_id=r.id";
+            default -> "";
+        };
+        String order = kind == BoardKind.TOWER
+                ? "CASE WHEN highest_cleared_at_seconds IS NULL THEN 0 ELSE 1 END, highest_cleared_at_seconds, created_at_seconds, id"
+                : "created_at_seconds, id";
         var parameters = new MapSqlParameterSource().addValue("serverIds", serverIds)
                 .addValue("limit", limit).addValue("roleId", roleId);
         return jdbc.query("""
             WITH scores AS (
                 SELECT r.id, r.server_id, r.nickname, r.role_level, r.head_id, r.border_id, r.created_at_seconds,
-                    %s AS rank_score
+                    %s
                 FROM game_role r %s
                 WHERE r.server_id IN (:serverIds)
             ), ranked AS (
-                SELECT scores.*, ROW_NUMBER() OVER (ORDER BY rank_score DESC, created_at_seconds, id) AS place_number
+                SELECT scores.*, ROW_NUMBER() OVER (ORDER BY rank_score DESC, %s) AS place_number
                 FROM scores
             )
             SELECT id, server_id, nickname, role_level, head_id, border_id, rank_score,
@@ -53,7 +61,7 @@ class RankRepository {
             FROM ranked
             WHERE (rank_score>0 AND place_number<=:limit) OR id=:roleId
             ORDER BY place_number, id
-            """.formatted(score, chapterJoin), parameters, (row, index) -> new Entry(row.getInt("rank_number"),
+            """.formatted(projection, join, order), parameters, (row, index) -> new Entry(row.getInt("rank_number"),
                 row.getString("id"), row.getString("server_id"), row.getString("nickname"),
                 row.getLong("rank_score"), row.getInt("role_level"), row.getInt("head_id"),
                 row.getInt("border_id"), 0, ""));

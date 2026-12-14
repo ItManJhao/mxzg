@@ -1,7 +1,7 @@
-/** 公会客户端回归，覆盖大厅入口、搜索保留、独立布阵恢复、区服赛程与页面销毁。 */
+/** 公会客户端回归，覆盖大厅入口、历史双语、搜索保留、独立布阵恢复、区服赛程与页面销毁。 */
 import type { TextInputOpenArgs } from "../assets/scripts/features/common/data/CommonViewData";
 import type { GuildChange } from "../assets/scripts/features/guild/data/GuildControllerData";
-import type { GuildState } from "../assets/scripts/features/guild/data/GuildModelData";
+import type { GuildHistoryEntry, GuildHistoryState, GuildState } from "../assets/scripts/features/guild/data/GuildModelData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Button, Label, Node, ScrollView } from "cc";
@@ -9,6 +9,9 @@ import { GuildController } from "../assets/scripts/features/guild/GuildControlle
 import { GuildDungeonController } from "../assets/scripts/features/guild/GuildDungeonController";
 import { GuildDungeonModel } from "../assets/scripts/features/guild/GuildDungeonModel";
 import { GuildModel } from "../assets/scripts/features/guild/GuildModel";
+import { GuildHistoryUtils } from "../assets/scripts/features/guild/utils/GuildHistoryUtils";
+import { GuildEvent } from "../assets/scripts/features/guild/utils/GuildEvent";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { GuildWorldBossController } from "../assets/scripts/features/guild/GuildWorldBossController";
 import { GuildWorldBossModel } from "../assets/scripts/features/guild/GuildWorldBossModel";
 import { GuildApprovalCell } from "../assets/scripts/features/guild/ui/GuildApprovalCell";
@@ -32,6 +35,7 @@ import {
 } from "../assets/scripts/game/protocol/Protocol";
 import { ProtocolRouter, type IProtocolReceiver } from "../assets/scripts/game/protocol/ProtocolRouter";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
+import { installUiLocale } from "./LocalizedUiFixture";
 
 interface Request {
     readonly name: AuthenticatedGameProtocol;
@@ -66,13 +70,94 @@ const state: GuildState = {
 
 /** 核对请求名称和入参后交付本次业务返回。 */
 function accept(
-    index: number, name: AuthenticatedGameProtocol, body: unknown, snapshot: GuildState | GuildWorldBossSchedule,
+    index: number, name: AuthenticatedGameProtocol, body: unknown, snapshot: GuildState | GuildHistoryState | GuildWorldBossSchedule,
 ): void {
     const request = requests[index];
     assert.ok(request);
     assert.equal(request.name, name);
     assert.deepEqual(request.body, body);
     request.receive({ version: 1, kind: "response", name, ok: true, body: snapshot });
+}
+
+/** 真实认证路由上验证重复打开、关窗重连、退会和换号后的迟到回包。 */
+function checkHistoryRequests(): void {
+    const controller = new GuildController();
+    const model = GuildModel.instance;
+    const member = { ...state, guild: state.guilds[0] };
+    const start = requests.length;
+    const history = { entries: [] };
+    controller.configure(fixture as unknown as AccountOperations, new AccountModel());
+    controller.initialize();
+    try {
+        controller.onNotify(Protocol.GUILD_LIST, member);
+        controller.setFeatureVisible("history", true);
+        controller.setFeatureVisible("history", true);
+        assert.equal(requests.length, start + 1);
+        assert.equal(controller.historyBusy, true);
+        accept(start, Protocol.GUILD_HISTORY, {}, history);
+        assert.equal(controller.historyBusy, false);
+        assert.deepEqual(model.history, history);
+        controller.setFeatureVisible("history", false);
+        controller.refreshRoleState(true, false);
+        assert.equal(requests.length, start + 1, "已关闭的窗口不参与重连补查");
+        controller.setFeatureVisible("history", true);
+        let invalidated = false;
+        const stop = GlobalEvent.instance.on(GuildEvent.Updated, controller, () => {
+            invalidated = !model.snapshot?.guild && model.history === null;
+        });
+        controller.refreshRoleState(false, true);
+        stop();
+        assert(invalidated, "会籍失效时立即通知已打开的窗口，不等待公会名单回包");
+        assert.equal(model.history, null, "退会时清除旧公会历史");
+        controller.onNotify(Protocol.GUILD_LIST, { ...member, guild: { ...member.guild, id: "another" } });
+        controller.setFeatureVisible("history", true);
+        accept(start + 1, Protocol.GUILD_HISTORY, {}, history);
+        assert.equal(model.history, null, "旧公会回包不能覆盖当前公会");
+        assert.equal(controller.historyBusy, true, "旧公会回包不能释放新请求");
+        controller.resetSession();
+        accept(start + 2, Protocol.GUILD_HISTORY, {}, history);
+        assert.equal(model.history, null, "换号后忽略旧角色回包");
+        assert.equal(controller.historyBusy, false);
+    } finally {
+        controller.dispose();
+    }
+}
+
+/** 真实双语包切换后重绘同一份历史，跨年午夜按上海日期分组，同日以序号为准。 */
+async function checkHistoryRows(): Promise<void> {
+    const midnight = Date.parse("2026-01-01T00:00:00+08:00") / 1000;
+    const actor = { actorName: "Kai", actorPosition: 2, occurredAtSeconds: midnight } as const;
+    const entries: GuildHistoryEntry[] = [
+        { ...actor, seq: 6, eventKind: "LEAVE", actorPosition: 1, occurredAtSeconds: midnight - 1 },
+        { ...actor, seq: 1, eventKind: "DONATE", actorPosition: 0, referenceId: 1, occurredAtSeconds: midnight + 1 },
+        { ...actor, seq: 2, eventKind: "DUNGEON_KILL", referenceId: 10204004 },
+        { ...actor, seq: 3, eventKind: "DEMOTE_DEPUTY", targetName: "Aoi" },
+        { ...actor, seq: 4, eventKind: "PROMOTE_DEPUTY", targetName: "Aoi" },
+        { ...actor, seq: 5, eventKind: "APPROVE_JOIN", targetName: "Aoi" },
+    ];
+    const lines = () => GuildHistoryUtils.rows(entries).map(row => row.date || row.text);
+    const donations = () => GuildHistoryUtils.rows([2, 3].map(referenceId => ({
+        ...actor, eventKind: "DONATE" as const, seq: referenceId, referenceId,
+    }))).slice(1).map(row => row.text);
+    assert.deepEqual(donations(), ["会长「Kai」进行了一次豪迈捐献", "会长「Kai」进行了一次无私捐献"]);
+    assert.deepEqual(GuildHistoryUtils.rows([]), []);
+    assert.deepEqual(lines(), [
+        "1-1", "会长「Kai」批准了「Aoi」的入会申请", "会长「Kai」任命「Aoi」为副会长",
+        "会长「Kai」解除了「Aoi」的副会长职务", "会长「Kai」击败了副本首领「缇芮」",
+        "成员「Kai」进行了一次日常捐献", "12-31", "副会长「Kai」退出了公会",
+    ]);
+    assert.equal(entries[0].seq, 6, "展示层不重排模型");
+    const named = GuildHistoryUtils.rows([{ ...actor, seq: 1, eventKind: "APPROVE_JOIN",
+        actorName: "<b>%s&\n", targetName: "[1]\u202e" }]);
+    assert.equal(named[1].text, "会长「<b>%s&\\u000a」批准了「[1]\\u202e」的入会申请");
+    await installUiLocale("ja");
+    assert.deepEqual(donations(), ["ギルド長の「Kai」が豪華寄付をしました", "ギルド長の「Kai」が特別寄付をしました"]);
+    assert.deepEqual(lines(), [
+        "1-1", "ギルド長の「Kai」が「Aoi」の加入申請を承認しました", "ギルド長の「Kai」が「Aoi」を副ギルド長に任命しました",
+        "ギルド長の「Kai」が「Aoi」を副ギルド長から解任しました", "ギルド長の「Kai」がダンジョンボス「ゼーレ」を倒しました",
+        "メンバーの「Kai」が通常寄付をしました", "12-31", "副ギルド長の「Kai」がギルドを脱退しました",
+    ]);
+    await installUiLocale();
 }
 
 /** 用未入会角色验证阶段边界、未开服等待及恢复鉴权后的区服赛程隔离。 */
@@ -590,8 +675,9 @@ try {
 }
 
 checkWorldBossCitySchedule();
-void checkTextDrafts().then(() => {
-    console.log("公会客户端输入草稿、搜索、申请互斥、区服赛程及生命周期回归通过");
+checkHistoryRequests();
+void checkHistoryRows().then(checkTextDrafts).then(() => {
+    console.log("公会客户端历史双语、输入草稿、搜索、申请互斥、区服赛程及生命周期回归通过");
 }).catch(error => {
     console.error(error);
     process.exitCode = 1;

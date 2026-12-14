@@ -27,6 +27,7 @@ import com.funsgamex.mxzg.quest.QuestProgressEvent;
 import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.reward.RewardGrantService.Reward;
 import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
+import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import com.google.protobuf.InvalidProtocolBufferException;
@@ -127,13 +128,15 @@ public class GuildDungeonService {
     private final GameClock clock;
     /** 与同次挑战同步提交任务进度，并在完成后通知当前公会成员。 */
     private final ApplicationEventPublisher events;
+    /** 在真正击杀的结算事务内记录历史。 */
+    private final GuildHistoryService history;
 
     /** 装配已有成员、布阵、战斗、发奖和任务能力，持久状态由仓储管理。 */
     GuildDungeonService(GuildService guildAccess, GuildRepository guilds, GuildDungeonRepository repository,
                         GuildDungeonRules rules, RoleRepository roles, MainFormationStateService formationUnlocks,
                         MainFormationRules formations, HeroRepository heroes, HeroBattleInputService inputs,
                         HeroLineupBattleService battles, RewardGrantService grants, MailService mail, GameClock clock,
-                        ApplicationEventPublisher events) {
+                        ApplicationEventPublisher events, GuildHistoryService history) {
         this.guildAccess = guildAccess;
         this.guilds = guilds;
         this.repository = repository;
@@ -148,6 +151,7 @@ public class GuildDungeonService {
         this.mail = mail;
         this.clock = clock;
         this.events = events;
+        this.history = history;
     }
 
     /** 当前公会成员读取同一数据库快照中的共享首领、今日次数和本人阵容。 */
@@ -306,7 +310,7 @@ public class GuildDungeonService {
         }
         var boss = rules.boss(current.bossId());
         var report = battle(roleId, current, formation, boss);
-        return settle(roleId, role.nickname(), command, guild, current, boss, report, now, resetAt);
+        return settle(role, command, guild, current, boss, report, now, resetAt);
     }
 
     /** 断线重登后恢复本人在现公会最近一场的回执，尚未参与时返回 null。 */
@@ -356,9 +360,10 @@ public class GuildDungeonService {
         }
     }
 
-    /** 同一事务提交血量、参与奖励、等级、任务和击杀邮件，回执冻结真实战报。 */
-    private Receipt settle(String roleId, String roleName, Challenge command, GuildRepository.Guild guild,
+    /** 同一事务提交血量、参与奖励、等级、任务、击杀历史和邮件，回执冻结真实战报。 */
+    private Receipt settle(RoleProfile role, Challenge command, GuildRepository.Guild guild,
                            Progress current, GuildDungeonRules.Boss boss, Result report, long now, long resetAt) {
+        String roleId = role.id();
         var defender = report.initial().stream().filter(unit -> unit.faction() == 2).findFirst().orElseThrow();
         long remainingHp = report.finalHp().get(defender.id());
         boolean killed = report.outcome() == HeroBattleRoundUtils.Outcome.ATTACKER_WIN;
@@ -372,7 +377,7 @@ public class GuildDungeonService {
                 ? new Progress(nextBoss, rules.maximumHealth(nextBoss), nextVersion, nextVersion)
                 : new Progress(boss.id(), remainingHp, nextVersion, current.rankingResetVersion());
         var replay = HeroBattleReplayProtocolUtils.encode(report).toBuilder()
-                .setAttackerName(roleName).setDefenderName("公会副本首领").build();
+                .setAttackerName(role.nickname()).setDefenderName("公会副本首领").build();
         long damage = replay.getUnitsList().stream().filter(unit -> unit.getFaction() == 1)
                 .mapToLong(unit -> unit.getTotalDamage()).reduce(0, Math::addExact);
         var actual = grants.grant(roleId, boss.participation(), new RewardGrantService.Context(now, 0),
@@ -389,6 +394,7 @@ public class GuildDungeonService {
         repository.saveProgress(guild.id(), current.version(), next);
         repository.insertAttempt(roleId, resetAt, now, nextVersion, result, replay.toByteArray());
         if (killed) {
+            history.append(guild, GuildHistoryService.Kind.DUNGEON_KILL, now, role, null, boss.templateId());
             enqueuePrizes(roleId, command, boss, current.rankingResetVersion());
         }
         events.publishEvent(new GuildChanged(Set.copyOf(guilds.memberIds(guild.id()))));

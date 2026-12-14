@@ -127,6 +127,8 @@ export class Protocol {
     public static readonly GUILD_LIST = "guild.list";
     /** 创建、申请、审批或退出公会，按同一业务编号去重。 */
     public static readonly GUILD_CHANGE = "guild.change";
+
+    public static readonly GUILD_HISTORY = "guild.history";
     /** 已提交的公会状态发生变化，通知打开的公会页更新。 */
     public static readonly GUILD_UPDATED = "guild.updated";
     /** 读取当前周可兑换物品和个人限购。 */
@@ -483,7 +485,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.RAINBOW_STATE | typeof Protocol.RAINBOW_HISTORY | typeof Protocol.RAINBOW_REPLAY
     | typeof Protocol.ARENA_RANKING | typeof Protocol.ARENA_SEASON | typeof Protocol.ARENA_DEFENSE
     | typeof Protocol.ARENA_SHOP
-    | typeof Protocol.GUILD_LIST | typeof Protocol.GUILD_SHOP_LIST | typeof Protocol.GUILD_DONATION_INFO
+    | typeof Protocol.GUILD_LIST | typeof Protocol.GUILD_HISTORY | typeof Protocol.GUILD_SHOP_LIST | typeof Protocol.GUILD_DONATION_INFO
     | typeof Protocol.GUILD_TECHNOLOGY_INFO | typeof Protocol.GUILD_DUNGEON_INFO | typeof Protocol.GUILD_DUNGEON_LAST
     | typeof Protocol.GUILD_DUNGEON_RANKING | typeof Protocol.GUILD_WAR_INFO
     | typeof Protocol.GUILD_WAR_HISTORY | typeof Protocol.GUILD_WAR_REPLAY | typeof Protocol.GUILD_WAR_REWARDS
@@ -1655,6 +1657,7 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.SMITH_SPIRIT_COMBINE, module: "铁匠铺", description: "按精灵实例和素材点数提交升阶" },
     { name: Protocol.SMITH_GOD_EQUIPMENT_UPGRADE, module: "铁匠铺", description: "提交同模板神装与选定的继承词条" },
     { name: Protocol.GUILD_LIST, module: "公会", description: "查询本区公会和成员状态" },
+    { name: Protocol.GUILD_HISTORY, module: "公会", description: "读取当前公会的大厅历史" },
     { name: Protocol.GUILD_CHANGE, module: "公会", description: "创建、申请、审批或退出公会" },
     { name: Protocol.GUILD_UPDATED, module: "公会", description: "公会状态已提交更新" },
     { name: Protocol.GUILD_SHOP_LIST, module: "公会", description: "读取公会商店周报价" },

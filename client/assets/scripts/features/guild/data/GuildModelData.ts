@@ -62,6 +62,23 @@ export interface GuildState {
     readonly rejoinAtSeconds: number;
 }
 
+/** 公会历史使用事件发生时的昵称与职位，引用编号分别指向首领模板或捐献档位。 */
+export type GuildHistoryEntry = {
+    readonly seq: number;
+    readonly occurredAtSeconds: number;
+    readonly actorName: string;
+    readonly actorPosition: 0 | 1 | 2;
+} & (
+    | { readonly eventKind: "APPROVE_JOIN" | "PROMOTE_DEPUTY" | "DEMOTE_DEPUTY"; readonly targetName: string }
+    | { readonly eventKind: "LEAVE" }
+    | { readonly eventKind: "DUNGEON_KILL" | "DONATE"; readonly referenceId: number }
+);
+
+/** 服务端按公会内部序号倒序返回的最近 30 条事件。 */
+export interface GuildHistoryState {
+    readonly entries: readonly GuildHistoryEntry[];
+}
+
 /** 周货架中的单个报价，cost 为一次兑换所需的公会勋章。 */
 export interface GuildShopProduct {
     readonly productId: number;

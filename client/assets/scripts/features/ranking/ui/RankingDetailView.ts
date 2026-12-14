@@ -35,7 +35,7 @@ export class RankingDetailView extends BaseView<RankingDetailOpenArgs> {
     @property(Label) private titleLabel: Label | null = null;
     /** 区分角色名和公会名。 */
     @property(Label) private nameHeading: Label | null = null;
-    /** 区分主线关卡、个人战力及公会战力。 */
+    /** 当前榜单对应的计分单位。 */
     @property(Label) private scoreHeading: Label | null = null;
     /** 榜单内容，由虚拟列表复用行。 */
     @property(SuperScroll) private entries: SuperScroll | null = null;
@@ -71,13 +71,11 @@ export class RankingDetailView extends BaseView<RankingDetailOpenArgs> {
             this.onClick(closeNode, this.close);
             this.bindPanelScale(this.panel!, 1, 0.9);
             this.onEvent(RankingEvent.Updated, this.render);
+            this.ownListener(GlobalI18n.instance.subscribe(() => this.render()));
         } else if (this.kind !== args.kind) {
             RankingController.instance.closeDetail(this.kind);
         }
         this.kind = args.kind;
-        this.titleLabel.string = RankingDisplayUtils.title(this.kind);
-        this.nameHeading.string = RankingDisplayUtils.isGuild(this.kind) ? GlobalI18n.instance.t("ranking.guildName") : GlobalI18n.instance.t("ranking.playerName");
-        this.scoreHeading.string = this.kind === "CHAPTER" ? GlobalI18n.instance.t("ranking.cleared") : RankingDisplayUtils.isGuild(this.kind) ? GlobalI18n.instance.t("ranking.guildPower") : GlobalI18n.instance.t("ranking.power");
         RankingController.instance.loadDetail(this.kind);
         this.render();
         this.entries.toStart();
@@ -102,6 +100,9 @@ export class RankingDetailView extends BaseView<RankingDetailOpenArgs> {
         }
         const state = RankingModel.instance.detailFor(kind);
         const entries = state?.entries ?? [];
+        this.titleLabel!.string = RankingDisplayUtils.title(kind);
+        this.nameHeading!.string = GlobalI18n.instance.t(RankingDisplayUtils.isGuild(kind) ? "ranking.guildName" : "ranking.playerName");
+        this.scoreHeading!.string = RankingDisplayUtils.scoreHeading(kind);
         this.states.setState(entries.length ? "content" : state ? "empty" : "loading");
         this.entries!.list.setData(entries, (node, row) => {
             node.getComponent(RankingEntryCell)!.paint(row, kind, row.id === state?.own?.id);

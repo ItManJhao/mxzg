@@ -1,6 +1,5 @@
 /** 共用榜单行，绘制服务端返回的名单和独立的本人排名。 */
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
-import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import type { RankingBoardKind, RankingEntry } from "../data/RankingData";
 import { RankingDisplayUtils } from "./RankingDisplayUtils";
@@ -45,7 +44,7 @@ export class RankingEntryCell extends Component {
         this.serverTag!.node.active = RankingDisplayUtils.isCross(kind);
         this.serverTag!.string = RankingDisplayUtils.serverTag(entry.serverId);
         this.subtitle!.string = RankingDisplayUtils.isGuild(kind) ? GlobalI18n.instance.t("ranking.leader", entry.leaderName) : GlobalI18n.instance.t("ranking.level", entry.level);
-        this.score!.string = kind === "CHAPTER" ? String(entry.score) : LocalizedNumberUtils.formatCompact(entry.score);
+        this.score!.string = RankingDisplayUtils.formatScore(kind, entry.score);
         RankingDisplayUtils.paintPortrait(this.face!, this.border!, kind, entry);
     }
 

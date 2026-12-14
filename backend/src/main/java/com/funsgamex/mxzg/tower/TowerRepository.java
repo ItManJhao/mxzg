@@ -20,8 +20,8 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class TowerRepository {
-    /** 精力锚点及扫荡重置时间均为 Unix 秒，阵容版本 0 表示仍未保存幻境阵容。 */
-    record Progress(int highestCleared, int energy, long energyTimeSeconds, int sweepTimes,
+    /** 时间均为 Unix 秒。首通时间为空表示尚无记录，阵容版本 0 表示尚未保存阵容。 */
+    record Progress(int highestCleared, Long highestClearedAtSeconds, int energy, long energyTimeSeconds, int sweepTimes,
                     long sweepResetAtSeconds, long formationVersion, int formationId) {}
 
     /** 记住本次目标是楼层或里程碑 ID，重发时核对原目标及确认报价。 */
@@ -52,28 +52,28 @@ public class TowerRepository {
     /** 查询当前幻境进度，尚未写入时返回 null。 */
     Progress progress(String role) {
         return jdbc.query("""
-                SELECT highest_cleared,energy,energy_time_seconds,sweep_times,sweep_reset_at_seconds,
+                SELECT highest_cleared,highest_cleared_at_seconds,energy,energy_time_seconds,sweep_times,sweep_reset_at_seconds,
                        formation_version,formation_id
                   FROM game_tower WHERE role_id=?
-                """, row -> row.next() ? new Progress(row.getInt(1), row.getInt(2), row.getLong(3), row.getInt(4),
-                    row.getLong(5), row.getLong(6), row.getInt(7)) : null, role);
+                """, row -> row.next() ? new Progress(row.getInt(1), row.getObject(2, Long.class),
+                    row.getInt(3), row.getLong(4), row.getInt(5), row.getLong(6), row.getLong(7), row.getInt(8)) : null, role);
     }
 
     /** 仅在角色锁内初始化或写入进度，轮转日期和恢复精力也沿用本入口。 */
     void saveProgress(String role, Progress previous, Progress next) {
         if (previous == null) {
             jdbc.update("""
-                    INSERT INTO game_tower(role_id,highest_cleared,energy,energy_time_seconds,sweep_times,
+                    INSERT INTO game_tower(role_id,highest_cleared,highest_cleared_at_seconds,energy,energy_time_seconds,sweep_times,
                         sweep_reset_at_seconds,formation_version,formation_id)
-                    VALUES (?,?,?,?,?,?,?,?)
-                    """, role, next.highestCleared(), next.energy(), next.energyTimeSeconds(), next.sweepTimes(),
-                    next.sweepResetAtSeconds(), next.formationVersion(), next.formationId());
+                    VALUES (?,?,?,?,?,?,?,?,?)
+                    """, role, next.highestCleared(), next.highestClearedAtSeconds(), next.energy(), next.energyTimeSeconds(),
+                    next.sweepTimes(), next.sweepResetAtSeconds(), next.formationVersion(), next.formationId());
         } else if (!previous.equals(next)) {
             jdbc.update("""
-                    UPDATE game_tower SET highest_cleared=?,energy=?,energy_time_seconds=?,sweep_times=?,
-                        sweep_reset_at_seconds=?,formation_version=?,formation_id=? WHERE role_id=?
-                    """, next.highestCleared(), next.energy(), next.energyTimeSeconds(), next.sweepTimes(),
-                    next.sweepResetAtSeconds(), next.formationVersion(), next.formationId(), role);
+                    UPDATE game_tower SET highest_cleared=?,highest_cleared_at_seconds=?,energy=?,energy_time_seconds=?,
+                        sweep_times=?,sweep_reset_at_seconds=?,formation_version=?,formation_id=? WHERE role_id=?
+                    """, next.highestCleared(), next.highestClearedAtSeconds(), next.energy(), next.energyTimeSeconds(),
+                    next.sweepTimes(), next.sweepResetAtSeconds(), next.formationVersion(), next.formationId(), role);
         }
     }
 

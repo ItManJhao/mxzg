@@ -93,4 +93,9 @@ public class TowerRules {
     Config config() {
         return config;
     }
+
+    /** 塔内排行榜与幻境之塔入口共用同一开放等级。 */
+    public int minimumLevel() {
+        return config.minimumLevel();
+    }
 }

@@ -18,6 +18,21 @@ export interface GuildDonationArgs {
     readonly guildId: string;
 }
 
+/** 历史窗口只展示打开时所属的公会。 */
+export interface GuildHistoryArgs {
+    readonly guildId: string;
+}
+
+/** 同一列表格复用为日期标题或一条纯文本历史。 */
+export interface GuildHistoryRow {
+    readonly date: string;
+    readonly text: string;
+}
+
+/** 历史中的职位按 0 起算，捐献档位沿用 GuildDonationView 从 1 起算的标题顺序。 */
+export const GUILD_POSITION_KEYS = ["guild.member", "guild.deputy", "guild.leader"] as const;
+export const GUILD_DONATION_KEYS = ["guild.donateDaily", "guild.donateGenerous", "guild.donateHeroic"] as const;
+
 /** 决定展示权威伤害资料或当前首领奖励，而不是切换公会。 */
 export type GuildDungeonRankingMode = "damage" | "rewards";
 

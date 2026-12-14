@@ -1,7 +1,7 @@
 /** 排行榜的展示数据，由真实榜单和点赞回执更新。 */
 
-/** 当前大厅展示的五个榜单标识。 */
-export type RankingBoardKind = "CHAPTER" | "GUILD" | "POWER" | "CROSS_GUILD" | "CROSS_POWER";
+/** 本服五榜和跨服两榜，卡片沿用服务端返回顺序。 */
+export type RankingBoardKind = "CHAPTER" | "TOWER" | "GUILD" | "ARENA" | "POWER" | "CROSS_GUILD" | "CROSS_POWER";
 
 /** 角色或公会的公开展示资料。自己的名次为零时表示未上榜。 */
 export interface RankingEntry {

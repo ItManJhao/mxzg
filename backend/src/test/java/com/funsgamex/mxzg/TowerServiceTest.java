@@ -228,6 +228,50 @@ class TowerServiceTest {
         assertFalse(task.claimed());
     }
 
+    /** 只有新的最高层首通写入达层时间，扫荡、失败和旧结算重放均保留原时刻。 */
+    @Test
+    void recordsTheMomentOfEachNewHighestClearOnly() {
+        var player = player(16);
+        var strong = strongTeam(player);
+        String weak = hero(player, 10101001, 1, 1, 0);
+        var saved = tower.saveFormation(player.token(), 0, 1, strong);
+        assertNull(highestClearedAt(player.role()));
+        long firstStart = clock.epochSeconds();
+        String firstRequest = id();
+        try {
+            clock.setEpochSeconds(firstStart);
+            var first = tower.challenge(player.token(), firstRequest, 1);
+            assertTrue(first.won());
+            Long firstAt = highestClearedAt(player.role());
+            assertNotNull(firstAt);
+            assertTrue(firstAt >= firstStart && firstAt <= clock.epochSeconds());
+
+            clock.setEpochSeconds(clock.epochSeconds() + 10);
+            tower.sweep(player.token(), id(), 1, 0);
+            assertEquals(firstAt, highestClearedAt(player.role()));
+            var weaker = tower.saveFormation(player.token(), saved.formationVersion(), 1,
+                    List.of(new Lineup.Slot(2, weak)));
+            assertFalse(tower.challenge(player.token(), id(), 2).won());
+            assertEquals(firstAt, highestClearedAt(player.role()));
+
+            long secondStart = clock.epochSeconds() + 10;
+            clock.setEpochSeconds(secondStart);
+            tower.saveFormation(player.token(), weaker.formationVersion(), 1, strong);
+            var second = tower.challenge(player.token(), id(), 2);
+            assertTrue(second.won());
+            Long secondAt = highestClearedAt(player.role());
+            assertNotNull(secondAt);
+            assertTrue(secondAt >= secondStart && secondAt <= clock.epochSeconds());
+
+            clock.setEpochSeconds(clock.epochSeconds() + 10);
+            assertEquals(first, tower.challenge(player.token(), firstRequest, 1));
+            assertEquals(2, progress.highestCleared(player.role()));
+            assertEquals(secondAt, highestClearedAt(player.role()));
+        } finally {
+            clock.reset();
+        }
+    }
+
     /** 同一失败并发重试只扣一次，保留原战报并按原精力间隔恢复。 */
     @Test
     void defeatConsumesOneEnergyAndRecoversOnOriginalSecond() throws Exception {
@@ -262,7 +306,7 @@ class TowerServiceTest {
         }
     }
 
-    /** 升级 V56 角色时仅保留既有第 10 层领取，冻结回执的内容与摘要保持原样。 */
+    /** 升级 V56 角色时保留旧领取与冻结回执，历史达层时刻仍为空。 */
     @Test
     void migrateTenthFloorClaimAndReadLegacyState() {
         String database = "jdbc:h2:mem:tower_migration_" + id()
@@ -285,7 +329,11 @@ class TowerServiceTest {
                         report_bytes,receipt_json,receipt_hash) VALUES (?,?,?,?,?,?,?,?)
                     """, claimedRole, request, "MILESTONE", 1, 0L, null, frozen.json(), frozen.hash());
 
-            Flyway.configure().dataSource(source).target("60").load().migrate();
+            Flyway.configure().dataSource(source).target("111").load().migrate();
+            for (String role : List.of(claimedRole, otherRole)) {
+                assertNull(historical.queryForObject("SELECT highest_cleared_at_seconds FROM game_tower WHERE role_id=?",
+                        Long.class, role));
+            }
             assertEquals(List.of(1), historical.queryForList(
                     "SELECT milestone_id FROM game_tower_milestone_claim WHERE role_id=?", Integer.class, claimedRole));
             assertTrue(historical.queryForList(
@@ -314,6 +362,11 @@ class TowerServiceTest {
                 VALUES (?,10,20,0,0,1,?)
                 """, role, claimed);
         return role;
+    }
+
+    /** 直接读取实际持久化的排行榜达层时刻。 */
+    private Long highestClearedAt(String role) {
+        return jdbc.queryForObject("SELECT highest_cleared_at_seconds FROM game_tower WHERE role_id=?", Long.class, role);
     }
 
     /** 建立独立角色，不从开发工具注入已有幻境或 VIP 进度。 */

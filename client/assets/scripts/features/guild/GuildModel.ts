@@ -1,5 +1,5 @@
 /** 公会目录、成员和审批列表的唯一客户端状态，由查询与变更回包整份替换。 */
-import type { GuildDonationState, GuildShopState, GuildState } from "./data/GuildModelData";
+import type { GuildDonationState, GuildHistoryState, GuildShopState, GuildState } from "./data/GuildModelData";
 import type { GuildRankingState } from "./data/GuildRankingData";
 
 export class GuildModel {
@@ -17,6 +17,8 @@ export class GuildModel {
     private donationState: GuildDonationState | null = null;
     /** 当前区服排行与本人公会名次；公会身份变化时使本人行失效。 */
     private rankingState: GuildRankingState | null = null;
+    /** 只保留当前公会的原始事件，切换语言时重新生成文本。 */
+    private historyState: GuildHistoryState | null = null;
 
     /** 返回一次服务端读写产生的完整公会状态。 */
     public get snapshot(): GuildState | null {
@@ -38,6 +40,10 @@ export class GuildModel {
         return this.rankingState;
     }
 
+    public get history(): GuildHistoryState | null {
+        return this.historyState;
+    }
+
     /** 用查询或兑换回包替换当前周货架，清理时传 null。 */
     public replaceShop(state: GuildShopState | null): void {
         this.shopState = state;
@@ -51,6 +57,11 @@ export class GuildModel {
     /** 提交本服排行榜与当前角色公会的名次，清理时传 null。 */
     public replaceRanking(state: GuildRankingState | null): void {
         this.rankingState = state;
+    }
+
+    /** 替换最近一次历史查询结果，退出公会或换号时清空。 */
+    public replaceHistory(state: GuildHistoryState | null): void {
+        this.historyState = state;
     }
 
     /** 按服务端名单判断当前角色是否是现任会长。 */

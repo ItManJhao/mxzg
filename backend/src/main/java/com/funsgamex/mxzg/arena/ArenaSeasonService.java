@@ -77,6 +77,9 @@ public class ArenaSeasonService {
     /** 原榜前五十、独立本人行及当日点赞剩余次数。 */
     public record Ranking(List<RankEntry> entries, RankEntry own, int likesRemaining, long dailyEndsAt) {}
 
+    /** 只读本服排名和当前角色行，供主城排行榜复用。 */
+    public record RankSnapshot(List<RankEntry> entries, RankEntry own) {}
+
     /** 原宝箱请求冻结通用发奖，状态根据当前真实赛季返回。 */
     public record Claim(String requestId, State state, Notice notice) {}
 
@@ -182,6 +185,11 @@ public class ArenaSeasonService {
     public Ranking ranking(String token) {
         var role = authenticated(token);
         return ranking(role, likeEnd(prepare(role.serverId())));
+    }
+
+    /** 沿用普通竞技场权威排序，从调用方的读事务读取当前积分及本人名次。 */
+    public RankSnapshot rankSnapshot(RoleProfile role, int limit) {
+        return rankSnapshot(role, limit, limit, Set.of());
     }
 
     /** 在调用方已准备好的区服事务内读取实时竞技场名次，0 表示不在前五十名。 */
@@ -391,7 +399,13 @@ public class ArenaSeasonService {
     /** 排名前两百决定本人位置，前五十用于展示；点赞金额不由查询计算。 */
     private Ranking ranking(RoleProfile role, long end) {
         var liked = arena.used(role.id(), LIKE, end);
-        var ranks = arena.ranks(role.serverId(), minimumLevel, ArenaSeasonRules.RANK_LIMIT);
+        var snapshot = rankSnapshot(role, ArenaSeasonRules.RANK_LIMIT, ArenaSeasonRules.VISIBLE_RANKS, liked);
+        return new Ranking(snapshot.entries(), snapshot.own(), Math.max(0, rules.likeLimit() - liked.size()), end);
+    }
+
+    /** 按榜内和展示上限组装排行，为榜外的本人行读取当前角色积分。 */
+    private RankSnapshot rankSnapshot(RoleProfile role, int limit, int visibleLimit, Set<String> liked) {
+        var ranks = arena.ranks(role.serverId(), minimumLevel, limit);
         var visible = new ArrayList<RankEntry>();
         RankEntry own = null;
         for (int index = 0; index < ranks.size(); index++) {
@@ -400,14 +414,14 @@ public class ArenaSeasonService {
             if (row.roleId().equals(role.id())) {
                 own = result;
             }
-            if (index < ArenaSeasonRules.VISIBLE_RANKS) {
+            if (index < visibleLimit) {
                 visible.add(result);
             }
         }
         if (own == null) {
             own = rank(0, arena.own(role.id()), liked);
         }
-        return new Ranking(List.copyOf(visible), own, Math.max(0, rules.likeLimit() - liked.size()), end);
+        return new RankSnapshot(List.copyOf(visible), own);
     }
 
     /** 将数据库原排行行和当前请求人的点赞状态组合成协议展示数据。 */

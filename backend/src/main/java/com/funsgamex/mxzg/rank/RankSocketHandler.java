@@ -40,7 +40,8 @@ public class RankSocketHandler implements GameMessageHandler {
                 fields(body, Set.of());
                 return rankings.overview(context.roleId());
             }
-            var kind = RankService.BoardKind.valueOf(text(body, "kind", "CHAPTER|GUILD|POWER|CROSS_GUILD|CROSS_POWER"));
+            var kind = RankService.BoardKind.valueOf(text(body, "kind",
+                    "CHAPTER|TOWER|GUILD|ARENA|POWER|CROSS_GUILD|CROSS_POWER"));
             if (protocol.equals("ranking.list")) {
                 fields(body, Set.of("kind"));
                 return rankings.list(context.roleId(), kind);

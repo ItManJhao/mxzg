@@ -30,7 +30,7 @@ export class RankingController extends BaseController {
     private restoreReward: ((notice: RewardNotice) => void) | null = null;
     /** 主城显示后才能读取榜单入口和刷新红点。 */
     private ready = false;
-    /** 根据角色等级和入口配置判断当前是否开放排行榜。 */
+    /** 大厅准入控制总览与点赞，塔内直达详情有独立的服务端等级门槛。 */
     private unlocked = false;
     /** 总览打开时弹出读取错误，未打开时只记录日志。 */
     private visible = false;
@@ -98,7 +98,7 @@ export class RankingController extends BaseController {
     /** 首次或重新打开详情时读取指定榜单，原列表不会被异榜回包覆盖。 */
     public loadDetail(kind: RankingBoardKind): void {
         this.visibleDetail = kind;
-        if (!this.operations || !this.ready || !this.unlocked || this.detailRequests.has(kind)) {
+        if (!this.operations || !this.ready || (!this.unlocked && kind !== "TOWER") || this.detailRequests.has(kind)) {
             return;
         }
         const operation = {};
@@ -133,9 +133,12 @@ export class RankingController extends BaseController {
     public like(kind: RankingBoardKind): void {
         const snapshot = RankingModel.instance.state;
         const board = snapshot?.boards.find(entry => entry.kind === kind);
-        if (!this.operations || !this.ready || !this.unlocked || this.likeRequest.busy || !snapshot || !board?.leader || board.liked) {
+        if (!this.operations || !this.ready || !this.unlocked || this.likeRequest.busy
+            || !snapshot || !board || !RankingModel.canLike(board)) {
             return;
         }
+        // 点赞回执包含更新后的总览，丢弃可能迟到的点赞前快照。
+        this.overviewRequest.reset();
         const requestId = RequestIdUtils.create();
         this.likeRequest.begin(requestId);
         this.emit(RankingEvent.Updated, undefined);

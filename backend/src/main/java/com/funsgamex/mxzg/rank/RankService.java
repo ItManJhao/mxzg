@@ -1,9 +1,10 @@
 /**
- * 主城排行榜的五张权威榜、详情与每榜每日点赞。依登录身份读取本服或实际已启用的同区服组，
+ * 主城排行榜的本服五榜与跨服双榜。依登录身份读取本服或实际已启用的同区服组，
  * 点赞资格、原系统金币奖励与持久回执在同一角色锁下提交。
  */
 package com.funsgamex.mxzg.rank;
 
+import com.funsgamex.mxzg.arena.ArenaSeasonService;
 import com.funsgamex.mxzg.guild.GuildRankingService;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
 import com.funsgamex.mxzg.reward.RewardGrantService;
@@ -13,6 +14,7 @@ import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.server.ServerCatalog;
 import com.funsgamex.mxzg.time.GameClock;
+import com.funsgamex.mxzg.tower.TowerRules;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +37,7 @@ public class RankService {
 
     /** 大厅中的固定显示顺序，和旧服本服、跨服页一致。 */
     public enum BoardKind {
-        CHAPTER, GUILD, POWER, CROSS_GUILD, CROSS_POWER;
+        CHAPTER, TOWER, GUILD, ARENA, POWER, CROSS_GUILD, CROSS_POWER;
 
         /** 是否读取已配置的跨服范围。 */
         private boolean isCross() {
@@ -45,6 +47,11 @@ public class RankService {
         /** 是否使用公会成员历史战力的聚合读模型。 */
         private boolean isGuild() {
             return this == GUILD || this == CROSS_GUILD;
+        }
+
+        /** 普通竞技场的点赞资格与奖励由竞技场入口管理。 */
+        private boolean supportsLike() {
+            return this != ARENA;
         }
     }
 
@@ -85,6 +92,10 @@ public class RankService {
     private final RankRepository ranking;
     /** 公会模块与主城共用同一真实战力聚合查询。 */
     private final GuildRankingService guilds;
+    /** 竞技场榜直接读取普通竞技场的权威排序。 */
+    private final ArenaSeasonService arena;
+    /** 塔内入口使用玩法自身的开放等级。 */
+    private final TowerRules tower;
     /** 原表开放条件和金币配置。 */
     private final RankRules rules;
     /** 统一游戏时钟用于自然日与统一发奖。 */
@@ -98,12 +109,14 @@ public class RankService {
 
     /** 注入排行读取、服务器分组及统一发奖路径，启动时校验金币可发。 */
     RankService(RoleRepository roles, ServerCatalog servers, RankRepository ranking, GuildRankingService guilds,
-                RankRules rules, GameClock clock, RewardGrantService grants, RewardFeedbackService feedback,
-                RewardReceiptPayloads receipts) {
+                ArenaSeasonService arena, TowerRules tower, RankRules rules, GameClock clock, RewardGrantService grants,
+                RewardFeedbackService feedback, RewardReceiptPayloads receipts) {
         this.roles = roles;
         this.servers = servers;
         this.ranking = ranking;
         this.guilds = guilds;
+        this.arena = arena;
+        this.tower = tower;
         this.rules = rules;
         this.clock = clock;
         this.grants = grants;
@@ -115,15 +128,15 @@ public class RankService {
     /** 按登录角色读取大厅，所有可见榜与点赞状态来自同一个快照。 */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Overview overview(String roleId) {
-        return overview(requireLocalAccess(roleId), resetAt(clock.epochSeconds()));
+        return overview(requireLevel(roleId, rules.localLevel), resetAt(clock.epochSeconds()));
     }
 
     /** 按原列表长度读取当前已开放的单榜及真实本人名次。 */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public State list(String roleId, BoardKind kind) {
-        var role = requireLocalAccess(roleId);
+        var role = requireLevel(roleId, kind == BoardKind.TOWER ? tower.minimumLevel() : rules.localLevel);
         requireBoardAccess(role, kind);
-        var full = state(role.id(), kind, scope(role, kind), RANK_SIZE);
+        var full = state(role, kind, scope(role, kind), RANK_SIZE);
         return new State(kind, full.entries().stream().limit(SHOWN_SIZE).toList(), full.own());
     }
 
@@ -134,8 +147,11 @@ public class RankService {
                 || !RewardReceiptPayloads.validId(command.targetId()) || command.kind() == null || command.resetAt() <= 0) {
             throw failure(HttpStatus.BAD_REQUEST, "RANK_INVALID");
         }
+        if (!command.kind().supportsLike()) {
+            throw failure(HttpStatus.CONFLICT, "RANK_LIKE_UNSUPPORTED");
+        }
         roles.lock(roleId);
-        var role = requireLocalAccess(roleId);
+        var role = requireLevel(roleId, rules.localLevel);
         long now = clock.epochSeconds();
         long resetAt = resetAt(now);
         var saved = ranking.receipt(roleId, command.requestId());
@@ -149,7 +165,7 @@ public class RankService {
         if (ranking.liked(roleId, resetAt).contains(command.kind())) {
             throw failure(HttpStatus.CONFLICT, "RANK_ALREADY_LIKED");
         }
-        var leaders = state(roleId, command.kind(), scope(role, command.kind()), 1).entries();
+        var leaders = state(role, command.kind(), scope(role, command.kind()), 1).entries();
         if (leaders.isEmpty() || !leaders.getFirst().id().equals(command.targetId())) {
             throw failure(HttpStatus.CONFLICT, "RANK_LEADER_CHANGED");
         }
@@ -182,23 +198,28 @@ public class RankService {
         var liked = ranking.liked(role.id(), resetAt);
         var boards = new ArrayList<Board>();
         for (var kind : BoardKind.values()) {
-            var entries = state(role.id(), kind, kind.isCross() ? cross : local, 1).entries();
+            var entries = state(role, kind, kind.isCross() ? cross : local, 1).entries();
             if (!entries.isEmpty()) {
-                boards.add(new Board(kind, entries.getFirst(), liked.contains(kind)));
+                boards.add(new Board(kind, entries.getFirst(), kind.supportsLike() && liked.contains(kind)));
             }
         }
         return new Overview(rules.crossLevel, resetAt, crossUnlocked, boards);
     }
 
     /** 把共用的个人、公会查询行映射为单榜快照。 */
-    private State state(String roleId, BoardKind kind, List<String> servers, int limit) {
+    private State state(RoleProfile role, BoardKind kind, List<String> servers, int limit) {
         if (kind.isGuild()) {
-            var guildState = guilds.listWithinServers(roleId, servers, limit);
+            var guildState = guilds.listWithinServers(role.id(), servers, limit);
             var own = guildState.own() == null ? null : guildEntry(guildState.own());
             return new State(kind, guildState.entries().stream().map(RankService::guildEntry).toList(), own);
         }
-        var rows = ranking.players(kind, servers, roleId, limit);
-        var own = rows.stream().filter(row -> roleId.equals(row.id())).findFirst().orElse(null);
+        if (kind == BoardKind.ARENA) {
+            var snapshot = arena.rankSnapshot(role, limit);
+            return new State(kind, snapshot.entries().stream().map(row -> arenaEntry(role.serverId(), row)).toList(),
+                    arenaEntry(role.serverId(), snapshot.own()));
+        }
+        var rows = ranking.players(kind, servers, role.id(), limit);
+        var own = rows.stream().filter(row -> role.id().equals(row.id())).findFirst().orElse(null);
         return new State(kind, rows.stream().filter(row -> row.rank() > 0).toList(), own);
     }
 
@@ -206,6 +227,12 @@ public class RankService {
     private static Entry guildEntry(GuildRankingService.Entry guild) {
         return new Entry(guild.rank(), guild.guildId(), guild.serverId(), guild.name(), guild.power(),
                 0, 0, 0, guild.badgeId(), guild.leaderName());
+    }
+
+    /** 竞技场杯数作为主城榜分值，外观沿用竞技场排行行。 */
+    private static Entry arenaEntry(String serverId, ArenaSeasonService.RankEntry row) {
+        return new Entry(row.rank(), row.roleId(), serverId, row.name(), row.score(), row.level(),
+                row.headId(), row.borderId(), 0, "");
     }
 
     /** 从服务端身份和榜种推导读榜区服，调用者不能扩大区服范围。 */
@@ -225,10 +252,10 @@ public class RankService {
                 .map(ServerCatalog.Server::id).toList();
     }
 
-    /** 读取登录角色，本服排行榜门槛未达时拒绝查询或交易。 */
-    private RoleProfile requireLocalAccess(String roleId) {
+    /** 读取登录角色，未达到当前入口的开放等级时拒绝访问。 */
+    private RoleProfile requireLevel(String roleId, int minimumLevel) {
         var role = roles.findById(roleId).orElseThrow(() -> failure(HttpStatus.UNAUTHORIZED, "INVALID_SESSION"));
-        if (role.level() < rules.localLevel) {
+        if (role.level() < minimumLevel) {
             throw failure(HttpStatus.CONFLICT, "RANK_LOCKED");
         }
         return role;

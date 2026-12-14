@@ -9347,7 +9347,7 @@
     "_fillStart": 0,
     "_fillRange": 0,
     "_isTrimmedMode": false,
-    "_useGrayscale": true,
+    "_useGrayscale": false,
     "_atlas": null,
     "node": {
       "__id__": 371
@@ -9368,7 +9368,7 @@
     "_enabled": true,
     "_id": "",
     "clickEvents": [],
-    "_interactable": false,
+    "_interactable": true,
     "_transition": 1,
     "_normalColor": {
       "__type__": "cc.Color",
@@ -10210,6 +10210,9 @@
     },
     "_pageStates": {
       "__id__": 514
+    },
+    "_history": {
+      "__id__": 378
     }
   },
   {

@@ -22,6 +22,7 @@ import { RulesView } from "../../common/ui/RulesView";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import type { MainFormation } from "../../hero/data/HeroSnapshotData";
 import { FormationView } from "../../hero/ui/FormationView";
+import { RankingDetailView } from "../../ranking/ui/RankingDetailView";
 import { TowerController } from "../TowerController";
 import { TowerModel } from "../TowerModel";
 import { TowerFloorCell } from "./TowerFloorCell";
@@ -62,6 +63,8 @@ export class TowerView extends BaseView {
     @property(Label) private progressLabel: Label | null = null;
     /** 进入独立层数领奖列表。 */
     @property(Button) private milestoneButton: Button | null = null;
+    /** 直接查看本服塔榜，不经过排行大厅。 */
+    @property(Button) private rankButton!: Button;
     /** 里程碑实时状态。 */
     @property(Label) private milestoneLabel: Label | null = null;
     /** 当前挑战层或最高层的奖励区标题。 */
@@ -108,6 +111,10 @@ export class TowerView extends BaseView {
         this.onClick(this.rulesButton, () => this.showRules());
         this.onClick(this.refreshButton, () => TowerController.instance.refreshVisible());
         this.onClick(this.milestoneButton, () => this.showMilestone());
+        this.onClick(this.rankButton, () => {
+            void GlobalUI.instance.openChild(this, RankingDetailView, { kind: "TOWER" })
+                .catch(() => { /* 开窗失败由 GlobalUI 提示。 */ });
+        });
         this.onClick(this.formationButton, () => this.openFormation());
         this.rewardButtons.forEach((button, index) => this.onClick(button, () => this.inspectReward(index)));
         this.bindScroll(this.floors, this.renderFloor, this.selectFloor);

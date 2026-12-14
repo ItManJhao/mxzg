@@ -3,6 +3,7 @@ import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { Node } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
+import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { GuildBadgeUtils } from "../../guild/utils/GuildBadgeUtils";
 import type { RankingBoardKind, RankingEntry } from "../data/RankingData";
 
@@ -30,11 +31,29 @@ export class RankingDisplayUtils {
     public static title(kind: RankingBoardKind): string {
         switch (kind) {
             case "CHAPTER": return GlobalI18n.instance.t("ranking.chapterTitle");
+            case "TOWER": return GlobalI18n.instance.t("ranking.towerTitle");
             case "GUILD": return GlobalI18n.instance.t("ranking.guildTitle");
+            case "ARENA": return GlobalI18n.instance.t("ranking.arenaTitle");
             case "POWER": return GlobalI18n.instance.t("ranking.powerTitle");
             case "CROSS_GUILD": return GlobalI18n.instance.t("ranking.crossGuildTitle");
             case "CROSS_POWER": return GlobalI18n.instance.t("ranking.crossPowerTitle");
         }
+    }
+
+    /** 榜首卡和详情列头使用相同的计分单位。 */
+    public static scoreHeading(kind: RankingBoardKind): string {
+        switch (kind) {
+            case "CHAPTER": return GlobalI18n.instance.t("ranking.stage");
+            case "TOWER": return GlobalI18n.instance.t("ranking.floors");
+            case "ARENA": return GlobalI18n.instance.t("ranking.points");
+            default: return GlobalI18n.instance.t("ranking.power");
+        }
+    }
+
+    /** 仅战力使用地区化缩写，通关数、塔层与竞技积分保留精确整数。 */
+    public static formatScore(kind: RankingBoardKind, score: number): string {
+        return kind === "CHAPTER" || kind === "TOWER" || kind === "ARENA"
+            ? String(score) : LocalizedNumberUtils.formatCompact(score);
     }
 
     /** 应用服务端的角色头像或公会徽章，空项释放图片持有。 */

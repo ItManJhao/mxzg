@@ -186,7 +186,7 @@ public class TowerService {
             tower.saveProgress(role, stored, before);
             return state(role, before);
         }
-        var after = new Progress(before.highestCleared(), before.energy(), before.energyTimeSeconds(),
+        var after = new Progress(before.highestCleared(), before.highestClearedAtSeconds(), before.energy(), before.energyTimeSeconds(),
                 before.sweepTimes(), before.sweepResetAtSeconds(),
                 before.formationVersion() + 1, formationId);
         tower.saveProgress(role, stored, after);
@@ -264,7 +264,7 @@ public class TowerService {
         }
     }
 
-    /** 用已保存的幻境阵容执行当前层；胜场不消耗精力，首次跌破上限开始计时。 */
+    /** 挑战下一层。胜场记录首通时刻，失败消耗精力且在首次跌破上限时开始计时。 */
     private Outcome fight(RoleProfile role, Progress before, int floor, Instant now, ThreadLocalRandom random) {
         if (floor > floors.size() || floor != before.highestCleared() + 1) {
             throw rejected("TOWER_FLOOR");
@@ -288,7 +288,9 @@ public class TowerService {
         }
         boolean won = HeroBattleRoundUtils.Outcome.ATTACKER_WIN.name().equals(report.getOutcome());
         long energyTime = !won && before.energy() == config.maxEnergy() ? now.getEpochSecond() : before.energyTimeSeconds();
-        var after = new Progress(won ? floor : before.highestCleared(), before.energy() - (won ? 0 : 1), energyTime,
+        Long highestClearedAt = won ? Long.valueOf(clock.epochSeconds()) : before.highestClearedAtSeconds();
+        var after = new Progress(won ? floor : before.highestCleared(), highestClearedAt,
+                before.energy() - (won ? 0 : 1), energyTime,
                 before.sweepTimes(), before.sweepResetAtSeconds(),
                 before.formationVersion(), before.formationId());
         return new Outcome(floor, after, report, won ? rule.firstRewards() : List.of());
@@ -309,7 +311,7 @@ public class TowerService {
         if (cost > 0 && !roles.debitDiamonds(role, cost)) {
             throw rejected("TOWER_DIAMONDS");
         }
-        var after = new Progress(before.highestCleared(), before.energy(), before.energyTimeSeconds(),
+        var after = new Progress(before.highestCleared(), before.highestClearedAtSeconds(), before.energy(), before.energyTimeSeconds(),
                 before.sweepTimes() + 1, before.sweepResetAtSeconds(),
                 before.formationVersion(), before.formationId());
         return new Outcome(floor, after, null, config.floors().get(floor - 1).sweepRewards());
@@ -368,7 +370,7 @@ public class TowerService {
     private Progress normalize(Progress stored, Instant now) {
         long tomorrow = now.atZone(clock.zone()).toLocalDate().plusDays(1).atStartOfDay(clock.zone()).toEpochSecond();
         if (stored == null) {
-            return new Progress(0, config.maxEnergy(), 0, 0, tomorrow, 0, 1);
+            return new Progress(0, null, config.maxEnergy(), 0, 0, tomorrow, 0, 1);
         }
         long seconds = now.getEpochSecond();
         long energyTime = stored.energyTimeSeconds();
@@ -379,7 +381,8 @@ public class TowerService {
             energyTime = energy == config.maxEnergy() ? 0 : energyTime + intervals * config.rechargeSeconds();
         }
         boolean reset = seconds >= stored.sweepResetAtSeconds();
-        return new Progress(stored.highestCleared(), energy, energyTime, reset ? 0 : stored.sweepTimes(),
+        return new Progress(stored.highestCleared(), stored.highestClearedAtSeconds(), energy, energyTime,
+                reset ? 0 : stored.sweepTimes(),
                 reset ? tomorrow : stored.sweepResetAtSeconds(),
                 stored.formationVersion(), stored.formationId());
     }

@@ -1,13 +1,23 @@
 /** 保存当前角色唯一的排行总览及已读详情。数据由 RankingController 提交，换号时清空。 */
-import type { RankingBoardKind, RankingDetail, RankingOverviewData } from "./data/RankingData";
+import type { RankingBoardData, RankingBoardKind, RankingDetail, RankingEntry, RankingOverviewData } from "./data/RankingData";
 
 export class RankingModel {
     /** 同一场景的总览和详情共用该实例。 */
     public static readonly instance = new RankingModel();
     /** 最近一次提交的总览，首次读取前和换号后为 null。 */
     private overview: RankingOverviewData | null = null;
-    /** 当前会话读取过的榜单，按五种榜单类型索引。 */
+    /** 当前会话读取过的榜单，按榜种索引。 */
     private readonly details = new Map<RankingBoardKind, RankingDetail>();
+
+    /** 大厅按钮、页签和主城红点共用此条件。竞技场只在自己的玩法内点赞。 */
+    public static canLike(board: RankingBoardData): board is RankingBoardData & { leader: RankingEntry } {
+        return board.kind !== "ARENA" && !!board.leader && !board.liked;
+    }
+
+    /** 主城聚合本服与已开放的跨服榜单。 */
+    public get hasPendingLike(): boolean {
+        return this.overview?.boards.some(RankingModel.canLike) ?? false;
+    }
 
     /** 获取已提交的榜首与点赞状态。 */
     public get state(): RankingOverviewData | null {

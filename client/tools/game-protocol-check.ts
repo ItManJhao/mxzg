@@ -23,6 +23,30 @@ import { GameProtocolLogUtils } from "../assets/scripts/game/protocol/GameProtoc
 import {mxzg} from "../assets/scripts/game/protocol/GameProtocol.generated";
 const state={revision:2,role:{id:"role",nickname:"测试😀",level:1,gold:0,diamonds:0,serverId:"local-1"},heroes:[],heroRoster:{capacity:325,buySpaceTimes:1},inventory:[{itemId:900101,quantity:4}]};
 
+/** 大厅历史的事件参数留给页面本地化，空请求和 Java 回复走同一信封。 */
+function checkGuildHistoryWire(): void {
+    const request = {version: 1, kind: "request", name: Protocol.GUILD_HISTORY,
+        id: "313b953e-8658-4cd3-aa6e-407682fc38be", body: {}} as const;
+    const reply = {...request, kind: "response", ok: true, body: {entries: [
+        {seq: 4_294_967_298, eventKind: "DONATE", occurredAtSeconds: 1_797_000_000,
+            actorName: "紋章の旅人", actorPosition: 0, referenceId: 2},
+        {seq: 4_294_967_297, eventKind: "APPROVE_JOIN", occurredAtSeconds: 1_796_999_999,
+            actorName: "会长", actorPosition: 2, targetName: "星の騎士"},
+    ]}} as const;
+    roundTrip(request);
+    roundTrip(reply);
+    roundTrip({...reply, body: {entries: []}});
+    const tsRequest = process.env.MXZG_GUILD_HISTORY_TS_REQUEST;
+    if (tsRequest) {
+        writeFileSync(tsRequest, new Uint8Array(GameProtocolCodecUtils.encodeGameFrame(request)));
+    }
+    const javaReply = process.env.MXZG_GUILD_HISTORY_JAVA_REPLY;
+    if (javaReply) {
+        assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(readFileSync(javaReply)), reply);
+        console.log("Guild history Java reply decoded by TypeScript");
+    }
+}
+
 /** 升阶回执保持独立实例字符串、真实扣返及角色资产版本。 */
 function checkSmithUpgradeWire(): void {
     const id = "2703144d-89af-46f3-aa0d-5773a262e641";
@@ -2131,6 +2155,7 @@ function checkAdventureDiaryWire(): void {
 }
 
 checkAdventureDiaryWire();
+checkGuildHistoryWire();
 checkTriggerGiftWire();
 checkFundChoiceWire();
 main();

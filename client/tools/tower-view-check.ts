@@ -10,6 +10,7 @@ import type { TowerFloorData, TowerState } from "../assets/scripts/features/towe
 import { TowerFloorDetailView } from "../assets/scripts/features/tower/ui/TowerFloorDetailView";
 import { TowerMilestoneView } from "../assets/scripts/features/tower/ui/TowerMilestoneView";
 import { TowerView } from "../assets/scripts/features/tower/ui/TowerView";
+import { RankingDetailView } from "../assets/scripts/features/ranking/ui/RankingDetailView";
 
 type Point = { readonly x: number; readonly y: number };
 type Size = { readonly width: number; readonly height: number };
@@ -27,6 +28,7 @@ type Entry = {
     readonly data?: Ref;
     readonly panel?: Ref;
     readonly milestoneButton?: Ref;
+    readonly rankButton?: Ref;
     readonly floors?: Ref;
     readonly backButton?: Ref;
     readonly _contentSize?: Size;
@@ -111,6 +113,12 @@ function checkMilestoneHitArea(): void {
     const buttonRect = box(rows, milestone, panel);
     const boardRect = box(rows, rows[milestone._parent!.__id__], panel);
     const scrollRect = box(rows, scroll, panel);
+    const rankNode = rows[rows[viewBinding.rankButton!.__id__].node!.__id__];
+    const rankRect = box(rows, rankNode, panel);
+    assert.equal(rankNode._name, "RankButton");
+    assert(rankRect.top < boardRect.bottom && rankRect.right < scrollRect.left);
+    assert(rows[rankNode._children![0].__id__]._components!.some(ref =>
+        rows[ref.__id__].langKey === "tower.ranking" && rows[ref.__id__].shrink));
     const maskRect = box(rows, mask, panel);
     const contentRect = box(rows, content, panel);
 
@@ -126,6 +134,7 @@ function checkMilestoneHitArea(): void {
     const makeLabel = () => new Node().addComponent(Label);
     const makeAudio = () => new Node().addComponent(AudioSource);
     const button = makeButton();
+    const rankButton = makeButton();
     const backButton = makeButton();
     const floor: TowerFloorData = { floor: 3, recommendedPower: 1, enemies: [], firstRewards: [], sweepRewards: [] };
     const state: TowerState = {
@@ -140,7 +149,7 @@ function checkMilestoneHitArea(): void {
     Object.assign(page, {
         panel: new Node().addComponent(UITransform), battleHost: new Node(), battleBackground: new Node(),
         backButton, rulesButton: makeButton(), refreshButton: makeButton(), formationButton: makeButton(),
-        milestoneButton: button, milestoneLabel: makeLabel(), energyLabel: makeLabel(), progressLabel: makeLabel(),
+        rankButton, milestoneButton: button, milestoneLabel: makeLabel(), energyLabel: makeLabel(), progressLabel: makeLabel(),
         floorRewardsTitle: makeLabel(), milestoneTitle: makeLabel(),
         floors: { validateBindings: () => {}, list: { node: contentNode } },
         lobbyMusic: makeAudio(), battleMusic: makeAudio(), render: () => {}, schedule: () => {}, unschedule: () => {},
@@ -149,11 +158,15 @@ function checkMilestoneHitArea(): void {
         rewardIcons: Array.from({ length: 5 }, () => new Node()),
         rewardQuantities: Array.from({ length: 5 }, makeLabel),
     });
-    Object.assign(GlobalUI.instance, { openChild: async (_view, child) => { opened.push(child); } });
+    Object.assign(GlobalUI.instance, { openChild: async (_view, child, args) => {
+        opened.push(child === RankingDetailView ? [child, args] : child);
+    } });
     Object.assign(TowerController.instance, { setVisible: () => {} });
     TowerModel.instance.state = state;
     try {
         page.runOpen();
+        rankButton.node.emit(Button.EventType.CLICK, rankButton);
+        assert.deepEqual(opened.pop(), [RankingDetailView, { kind: "TOWER" }]);
         const click = (x: number, y: number) => {
             if ([scrollRect, maskRect, contentRect, third].every(rect => contains(rect, x, y))) {
                 contentNode.emit(SuperContent.SELECT_ITEM, floor, 2);

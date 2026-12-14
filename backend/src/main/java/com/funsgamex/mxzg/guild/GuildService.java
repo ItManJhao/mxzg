@@ -6,6 +6,7 @@ package com.funsgamex.mxzg.guild;
 
 import com.funsgamex.mxzg.chat.ChatChannel;
 import com.funsgamex.mxzg.chat.ChatService;
+import com.funsgamex.mxzg.guild.GuildHistoryService.Kind;
 import com.funsgamex.mxzg.hero.HeroMainPowerService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.quest.QuestMetric;
@@ -108,11 +109,14 @@ public class GuildService {
     private final GuildWarRepository guildWars;
     /** 在同一事务发布建会世界公告，以及只对本会成员可见的入会公告。 */
     private final ChatService chat;
+    /** 记录已经完成业务校验的公会操作。 */
+    private final GuildHistoryService history;
 
     /** 装配会籍、科技属性、战时限制和公会公告所需的服务。 */
     GuildService(RoleRepository roles, GuildRepository guilds, GuildRules rules, WorldLevelService world,
                  GameClock clock, AssetSyncService sync, ApplicationEventPublisher events, HeroMainPowerService powers,
-                 GuildTechnologyAttributes guildTechnology, GuildWarRepository guildWars, ChatService chat) {
+                 GuildTechnologyAttributes guildTechnology, GuildWarRepository guildWars, ChatService chat,
+                 GuildHistoryService history) {
         this.roles = roles;
         this.guilds = guilds;
         this.rules = rules;
@@ -124,6 +128,7 @@ public class GuildService {
         this.guildTechnology = guildTechnology;
         this.guildWars = guildWars;
         this.chat = chat;
+        this.history = history;
     }
 
     /** 在同一只读快照内读取当前角色的公会或区服推荐页；页码从 1 开始。 */
@@ -177,8 +182,8 @@ public class GuildService {
             case REJECT -> review(actor, command, now, false, affected);
             case LEAVE -> leave(actor, command, now, affected);
             case UPDATE_NOTICE -> updateNotice(actor, command, affected);
-            case SET_DEPUTY -> changeDeputy(actor, command, true, affected);
-            case REMOVE_DEPUTY -> changeDeputy(actor, command, false, affected);
+            case SET_DEPUTY -> changeDeputy(actor, command, now, true, affected);
+            case REMOVE_DEPUTY -> changeDeputy(actor, command, now, false, affected);
         }
         guilds.saveCommand(roleId, command.requestId(), key);
         if (!affected.isEmpty()) {
@@ -221,9 +226,12 @@ public class GuildService {
         }
     }
 
-    /** 只有会长可审批真实待审记录；批准并写入成员后按旧公告 2 欢迎新成员。 */
+    /** 会长和副会长可批准待审申请，会长可拒绝申请。批准后记录历史并发布入会公告。 */
     private void review(RoleProfile actor, Command command, long now, boolean approve, Set<String> affected) {
-        var guild = managedGuild(actor, command.guildId());
+        var guild = ownGuild(actor, command.guildId());
+        if (!guild.leaderId().equals(actor.id()) && (!approve || !guilds.isDeputy(guild.id(), actor.id()))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "GUILD_FORBIDDEN");
+        }
         String target = command.applicantId();
         var applicant = roles.findById(target).orElseThrow(() -> conflict("GUILD_APPLICATION_MISSING"));
         if (!actor.serverId().equals(applicant.serverId()) || !guilds.hasApplication(guild.id(), target)) {
@@ -233,6 +241,7 @@ public class GuildService {
             requireLevel(applicant);
             requireCanJoin(target, guild, now);
             join(guild.id(), target, now, affected);
+            history.append(guild, Kind.APPROVE_JOIN, now, actor, applicant.nickname(), null);
             chat.publishNotice(actor.serverId(), ChatChannel.GUILD, guild.id(),
                     "%s加入了公会大家庭，公会实力得到大幅度提升！欢迎欢迎！".formatted(applicant.nickname()), 2,
                     List.of(applicant.nickname()));
@@ -253,7 +262,7 @@ public class GuildService {
     }
 
     /** 会长在公会锁内任免本会成员，升职数量受当前公会等级限制，提交后刷新全会名册。 */
-    private void changeDeputy(RoleProfile actor, Command command, boolean deputy, Set<String> affected) {
+    private void changeDeputy(RoleProfile actor, Command command, long now, boolean deputy, Set<String> affected) {
         var guild = managedGuild(actor, command.guildId());
         String target = command.memberId();
         if (guild.leaderId().equals(target)) {
@@ -266,10 +275,12 @@ public class GuildService {
         if (deputy && guilds.deputyCount(guild.id()) > rules.level(guild.level()).deputyLimit()) {
             throw conflict("GUILD_DEPUTY_LIMIT");
         }
+        var member = roles.findById(target).orElseThrow(() -> conflict("GUILD_MEMBER_POSITION_CHANGED"));
+        history.append(guild, deputy ? Kind.PROMOTE_DEPUTY : Kind.DEMOTE_DEPUTY, now, actor, member.nickname(), null);
         affected.addAll(guilds.memberIds(guild.id()));
     }
 
-    /** 在公会锁内校验会长身份，供审批、公告和职务变更使用。 */
+    /** 在公会锁内校验会长身份，供公告和职务变更使用。 */
     private GuildRepository.Guild managedGuild(RoleProfile actor, String expectedGuildId) {
         var guild = ownGuild(actor, expectedGuildId);
         if (!guild.leaderId().equals(actor.id())) {
@@ -304,6 +315,9 @@ public class GuildService {
         }
         boolean hadActiveTechnology = !guildTechnology.current(actor.id()).isEmpty();
         events.publishEvent(new GuildWorldBossMembershipLeaving(actor.id(), actor.serverId(), now));
+        if (!onlyMember) {
+            history.append(guild, Kind.LEAVE, now, actor, null, null);
+        }
         guilds.leave(guild.id(), actor.id(), Math.addExact(now, rules.rejoinSeconds));
         if (onlyMember) {
             affected.addAll(guilds.removeGuild(guild.id()));

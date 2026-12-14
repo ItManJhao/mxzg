@@ -26,6 +26,7 @@ import { GuildBadgeUtils } from "../utils/GuildBadgeUtils";
 import { GuildCreateView } from "./GuildCreateView";
 import { GuildDonationView } from "./GuildDonationView";
 import { GuildDungeonView } from "./GuildDungeonView";
+import { GuildHistoryView } from "./GuildHistoryView";
 import { GuildListCell } from "./GuildListCell";
 import { GuildMemberView } from "./GuildMemberView";
 import { GuildRankingView } from "./GuildRankingView";
@@ -106,6 +107,8 @@ export class GuildView extends BaseView<GuildViewArgs> {
     @property(Button) private _shop: Button | null = null;
     /** 入会后可打开捐献和每日贡献宝箱窗口。 */
     @property(Button) private _donation: Button | null = null;
+    /** 大厅可查询当前公会的最新事件。 */
+    @property(Button) private _history: Button | null = null;
     /** 入会后可打开本服公会战力排行榜。 */
     @property(Button) private _ranking: Button | null = null;
     /** 入会后打开当前角色的四系科技。 */
@@ -138,7 +141,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         if (!args?.account.snapshot.role || !this._createPanel || !this._createHost || !this._editQuery || !this._query
             || !this._guildLevel || !this._experience || !this._editNotice
             || !this._shop || !this._donation || !this._ranking || !this._technology || !this._dungeon || !this._worldBoss || !this._war
-            || !this._donationDotAnchor
+            || !this._history || !this._donationDotAnchor
             || !this._tabGroup || !this._pageStates || this._tabButtons.length !== 3) {
             throw new Error("公会资料或页面挂点缺失");
         }
@@ -156,6 +159,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         this.onClick(this._applications!, () => this.openApplications());
         this.onClick(this._shop, () => this.openMemberFeature("shop"));
         this.onClick(this._donation, () => this.openDonation());
+        this.onClick(this._history, () => this.openMemberFeature("history"));
         this.onClick(this._ranking, () => this.openMemberFeature("ranking"));
         this.onClick(this._technology, () => this.openTechnology());
         this.onClick(this._dungeon, () => this.openDungeon());
@@ -293,7 +297,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
     }
 
     /** 仅在当前已入会时打开功能窗，离开大厅后统一清理子窗。 */
-    private openMemberFeature(feature: "shop" | "donation" | "ranking"): void {
+    private openMemberFeature(feature: "shop" | "donation" | "history" | "ranking"): void {
         const guildId = GuildModel.instance.snapshot?.guild?.id;
         if (!guildId) {
             return;
@@ -301,6 +305,7 @@ export class GuildView extends BaseView<GuildViewArgs> {
         const ui = GlobalUI.instance;
         const opening = feature === "shop" ? ui.openChild(this, GuildShopView, { guildId })
             : feature === "donation" ? ui.openChild(this, GuildDonationView, { guildId })
+            : feature === "history" ? ui.openChild(this, GuildHistoryView, { guildId })
             : ui.openChild(this, GuildRankingView);
         void opening.catch(() => {
             // GlobalUI 统一反馈资源或绑定失败。

@@ -3044,9 +3044,10 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.smithSpiritCombineReceipt = null;
       Frame.prototype.smithGodEquipmentUpgradeRequest = null;
       Frame.prototype.smithGodEquipmentUpgradeReceipt = null;
+      Frame.prototype.guildHistoryState = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4551,6 +4552,11 @@ var mxzg = $root.mxzg = (() => {
             /* id 301, wireType 2 =*/
             2410
           ).fork(), q + 1).ldelim();
+        if (message.guildHistoryState != null && Object.hasOwnProperty.call(message, "guildHistoryState"))
+          $root.mxzg.game.GuildHistoryState.encode(message.guildHistoryState, writer.uint32(
+            /* id 302, wireType 2 =*/
+            2418
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -5770,6 +5776,10 @@ var mxzg = $root.mxzg = (() => {
             }
             case 301: {
               message.smithGodEquipmentUpgradeReceipt = $root.mxzg.game.SmithGodEquipmentUpgradeReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 302: {
+              message.guildHistoryState = $root.mxzg.game.GuildHistoryState.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -8739,6 +8749,16 @@ var mxzg = $root.mxzg = (() => {
               return "smithGodEquipmentUpgradeReceipt." + error;
           }
         }
+        if (message.guildHistoryState != null && Object.hasOwnProperty.call(message, "guildHistoryState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GuildHistoryState.verify(message.guildHistoryState, long + 1);
+            if (error)
+              return "guildHistoryState." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -10227,6 +10247,11 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.smithGodEquipmentUpgradeReceipt))
             throw TypeError(".mxzg.game.Frame.smithGodEquipmentUpgradeReceipt: object expected");
           message.smithGodEquipmentUpgradeReceipt = $root.mxzg.game.SmithGodEquipmentUpgradeReceipt.fromObject(object.smithGodEquipmentUpgradeReceipt, long + 1);
+        }
+        if (object.guildHistoryState != null) {
+          if (!$util.isObject(object.guildHistoryState))
+            throw TypeError(".mxzg.game.Frame.guildHistoryState: object expected");
+          message.guildHistoryState = $root.mxzg.game.GuildHistoryState.fromObject(object.guildHistoryState, long + 1);
         }
         return message;
       };
@@ -11720,6 +11745,11 @@ var mxzg = $root.mxzg = (() => {
           object.smithGodEquipmentUpgradeReceipt = $root.mxzg.game.SmithGodEquipmentUpgradeReceipt.toObject(message.smithGodEquipmentUpgradeReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "smithGodEquipmentUpgradeReceipt";
+        }
+        if (message.guildHistoryState != null && Object.hasOwnProperty.call(message, "guildHistoryState")) {
+          object.guildHistoryState = $root.mxzg.game.GuildHistoryState.toObject(message.guildHistoryState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "guildHistoryState";
         }
         return object;
       };
@@ -33579,6 +33609,404 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.GuildDonationState";
       };
       return GuildDonationState;
+    })();
+    game.GuildHistoryState = (function() {
+      function GuildHistoryState(properties) {
+        this.entries = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildHistoryState.prototype.entries = $util.emptyArray;
+      GuildHistoryState.create = function create(properties) {
+        return new GuildHistoryState(properties);
+      };
+      GuildHistoryState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        if (message.entries != null && message.entries.length)
+          for (let i = 0; i < message.entries.length; ++i)
+            $root.mxzg.game.GuildHistoryEntry.encode(message.entries[i], writer.uint32(
+              /* id 1, wireType 2 =*/
+              10
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GuildHistoryState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildHistoryState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              if (!(message.entries && message.entries.length))
+                message.entries = [];
+              message.entries.push($root.mxzg.game.GuildHistoryEntry.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        return message;
+      };
+      GuildHistoryState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (message.entries != null && Object.hasOwnProperty.call(message, "entries")) {
+          if (!Array.isArray(message.entries))
+            return "entries: array expected";
+          for (let i = 0; i < message.entries.length; ++i) {
+            let error = $root.mxzg.game.GuildHistoryEntry.verify(message.entries[i], long + 1);
+            if (error)
+              return "entries." + error;
+          }
+        }
+        return null;
+      };
+      GuildHistoryState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildHistoryState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildHistoryState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildHistoryState();
+        if (object.entries) {
+          if (!Array.isArray(object.entries))
+            throw TypeError(".mxzg.game.GuildHistoryState.entries: array expected");
+          message.entries = [];
+          for (let i = 0; i < object.entries.length; ++i) {
+            if (!$util.isObject(object.entries[i]))
+              throw TypeError(".mxzg.game.GuildHistoryState.entries: object expected");
+            message.entries[i] = $root.mxzg.game.GuildHistoryEntry.fromObject(object.entries[i], long + 1);
+          }
+        }
+        return message;
+      };
+      GuildHistoryState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.entries = [];
+        if (message.entries && message.entries.length) {
+          object.entries = [];
+          for (let j = 0; j < message.entries.length; ++j)
+            object.entries[j] = $root.mxzg.game.GuildHistoryEntry.toObject(message.entries[j], options, q + 1);
+        }
+        return object;
+      };
+      GuildHistoryState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildHistoryState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildHistoryState";
+      };
+      return GuildHistoryState;
+    })();
+    game.GuildHistoryEntry = (function() {
+      function GuildHistoryEntry(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GuildHistoryEntry.prototype.seq = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildHistoryEntry.prototype.eventKind = "";
+      GuildHistoryEntry.prototype.occurredAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GuildHistoryEntry.prototype.actorName = "";
+      GuildHistoryEntry.prototype.actorPosition = 0;
+      GuildHistoryEntry.prototype.targetName = "";
+      GuildHistoryEntry.prototype.referenceId = 0;
+      GuildHistoryEntry.create = function create(properties) {
+        return new GuildHistoryEntry(properties);
+      };
+      GuildHistoryEntry.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int64(message.seq);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.eventKind);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.occurredAtSeconds);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.actorName);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.actorPosition);
+        if (message.targetName != null && Object.hasOwnProperty.call(message, "targetName"))
+          writer.uint32(
+            /* id 6, wireType 2 =*/
+            50
+          ).string(message.targetName);
+        if (message.referenceId != null && Object.hasOwnProperty.call(message, "referenceId"))
+          writer.uint32(
+            /* id 7, wireType 0 =*/
+            56
+          ).uint32(message.referenceId);
+        return writer;
+      };
+      GuildHistoryEntry.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GuildHistoryEntry();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.seq = reader.int64();
+              break;
+            }
+            case 2: {
+              message.eventKind = reader.string();
+              break;
+            }
+            case 3: {
+              message.occurredAtSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.actorName = reader.string();
+              break;
+            }
+            case 5: {
+              message.actorPosition = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.targetName = reader.string();
+              break;
+            }
+            case 7: {
+              message.referenceId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "seq"))
+          throw $util.ProtocolError("missing required 'seq'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "eventKind"))
+          throw $util.ProtocolError("missing required 'eventKind'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "occurredAtSeconds"))
+          throw $util.ProtocolError("missing required 'occurredAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "actorName"))
+          throw $util.ProtocolError("missing required 'actorName'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "actorPosition"))
+          throw $util.ProtocolError("missing required 'actorPosition'", { instance: message });
+        return message;
+      };
+      GuildHistoryEntry.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.seq) && !(message.seq && $util.isInteger(message.seq.low) && $util.isInteger(message.seq.high)))
+          return "seq: integer|Long expected";
+        if (!$util.isString(message.eventKind))
+          return "eventKind: string expected";
+        if (!$util.isInteger(message.occurredAtSeconds) && !(message.occurredAtSeconds && $util.isInteger(message.occurredAtSeconds.low) && $util.isInteger(message.occurredAtSeconds.high)))
+          return "occurredAtSeconds: integer|Long expected";
+        if (!$util.isString(message.actorName))
+          return "actorName: string expected";
+        if (!$util.isInteger(message.actorPosition))
+          return "actorPosition: integer expected";
+        if (message.targetName != null && Object.hasOwnProperty.call(message, "targetName")) {
+          if (!$util.isString(message.targetName))
+            return "targetName: string expected";
+        }
+        if (message.referenceId != null && Object.hasOwnProperty.call(message, "referenceId")) {
+          if (!$util.isInteger(message.referenceId))
+            return "referenceId: integer expected";
+        }
+        return null;
+      };
+      GuildHistoryEntry.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GuildHistoryEntry)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GuildHistoryEntry: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GuildHistoryEntry();
+        if (object.seq != null) {
+          if ($util.Long)
+            message.seq = $util.Long.fromValue(object.seq, false);
+          else if (typeof object.seq === "string")
+            message.seq = parseInt(object.seq, 10);
+          else if (typeof object.seq === "number")
+            message.seq = object.seq;
+          else if (typeof object.seq === "object")
+            message.seq = new $util.LongBits(object.seq.low >>> 0, object.seq.high >>> 0).toNumber();
+        }
+        if (object.eventKind != null)
+          message.eventKind = String(object.eventKind);
+        if (object.occurredAtSeconds != null) {
+          if ($util.Long)
+            message.occurredAtSeconds = $util.Long.fromValue(object.occurredAtSeconds, false);
+          else if (typeof object.occurredAtSeconds === "string")
+            message.occurredAtSeconds = parseInt(object.occurredAtSeconds, 10);
+          else if (typeof object.occurredAtSeconds === "number")
+            message.occurredAtSeconds = object.occurredAtSeconds;
+          else if (typeof object.occurredAtSeconds === "object")
+            message.occurredAtSeconds = new $util.LongBits(object.occurredAtSeconds.low >>> 0, object.occurredAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.actorName != null)
+          message.actorName = String(object.actorName);
+        if (object.actorPosition != null)
+          message.actorPosition = object.actorPosition >>> 0;
+        if (object.targetName != null)
+          message.targetName = String(object.targetName);
+        if (object.referenceId != null)
+          message.referenceId = object.referenceId >>> 0;
+        return message;
+      };
+      GuildHistoryEntry.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.seq = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.seq = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.eventKind = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.occurredAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.occurredAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.actorName = "";
+          object.actorPosition = 0;
+          object.targetName = "";
+          object.referenceId = 0;
+        }
+        if (message.seq != null && Object.hasOwnProperty.call(message, "seq"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.seq = typeof message.seq === "number" ? BigInt(message.seq) : $util.Long.fromBits(message.seq.low >>> 0, message.seq.high >>> 0, false).toBigInt();
+          else if (typeof message.seq === "number")
+            object.seq = options.longs === String ? String(message.seq) : message.seq;
+          else
+            object.seq = options.longs === String ? $util.Long.prototype.toString.call(message.seq) : options.longs === Number ? new $util.LongBits(message.seq.low >>> 0, message.seq.high >>> 0).toNumber() : message.seq;
+        if (message.eventKind != null && Object.hasOwnProperty.call(message, "eventKind"))
+          object.eventKind = message.eventKind;
+        if (message.occurredAtSeconds != null && Object.hasOwnProperty.call(message, "occurredAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.occurredAtSeconds = typeof message.occurredAtSeconds === "number" ? BigInt(message.occurredAtSeconds) : $util.Long.fromBits(message.occurredAtSeconds.low >>> 0, message.occurredAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.occurredAtSeconds === "number")
+            object.occurredAtSeconds = options.longs === String ? String(message.occurredAtSeconds) : message.occurredAtSeconds;
+          else
+            object.occurredAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.occurredAtSeconds) : options.longs === Number ? new $util.LongBits(message.occurredAtSeconds.low >>> 0, message.occurredAtSeconds.high >>> 0).toNumber() : message.occurredAtSeconds;
+        if (message.actorName != null && Object.hasOwnProperty.call(message, "actorName"))
+          object.actorName = message.actorName;
+        if (message.actorPosition != null && Object.hasOwnProperty.call(message, "actorPosition"))
+          object.actorPosition = message.actorPosition;
+        if (message.targetName != null && Object.hasOwnProperty.call(message, "targetName"))
+          object.targetName = message.targetName;
+        if (message.referenceId != null && Object.hasOwnProperty.call(message, "referenceId"))
+          object.referenceId = message.referenceId;
+        return object;
+      };
+      GuildHistoryEntry.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GuildHistoryEntry.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GuildHistoryEntry";
+      };
+      return GuildHistoryEntry;
     })();
     game.GuildTechnologyState = (function() {
       function GuildTechnologyState(properties) {

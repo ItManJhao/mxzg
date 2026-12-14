@@ -71,6 +71,7 @@ const suites = [
   ["fund-growth-view", "ts", "client/tools/fund-growth-view-check.ts"],
   ["fund-month-view", "ts", "client/tools/fund-month-view-check.ts"],
   ["ranking-prefab-layout", "node", "client/tools/ranking-prefab-layout-check.cjs"],
+  ["ranking-client", "ts", "client/tools/ranking-client-check.ts"],
   ["bag-choice-ui", "ts", "client/tools/bag-choice-ui-check.ts"],
   ["bag-random-box-rules-generated", "python", "tools/export_bag_random_box_rules.py"],
   ["privilege-shop", "ts", "client/tools/privilege-shop-check.ts"],

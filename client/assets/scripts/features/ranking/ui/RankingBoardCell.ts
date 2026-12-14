@@ -1,24 +1,25 @@
 /** 排行总览的一张榜首卡片，由排行榜视图绑定数据并处理点击。 */
-import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
-import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Button, Component, Label, Node } from "cc";
 import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import type { RankingBoardData, RankingBoardKind } from "../data/RankingData";
+import { RankingModel } from "../RankingModel";
 import { RankingDisplayUtils } from "./RankingDisplayUtils";
 
 const { ccclass, property } = _decorator;
 
 /** 图集帧与排行种类同序，跨服图片的第一名图章单独绑定。 */
-const BOARD_ART = {
+const BOARD_ART: Record<RankingBoardKind, readonly [string, string]> = {
     CHAPTER: ["rank-lang_spr-rank-chapter", "ranking.boardChapter"],
+    TOWER: ["rank-lang_spr-rank-tower", "tower.title"],
     GUILD: ["rank-lang_spr-rank-clan", "ranking.boardGuild"],
+    ARENA: ["rank-lang_spr-rank-pvp", "ranking.boardArena"],
     POWER: ["rank-lang_spr-rank-player", "ranking.boardPower"],
     CROSS_GUILD: ["rank-lang_spr-rank-cross-clan", "ranking.boardGuild"],
     CROSS_POWER: ["rank-lang_spr-rank-cross-fighting", "ranking.boardPower"],
-} as const;
+};
 
 @ccclass("RankingBoardCell")
 export class RankingBoardCell extends Component {
@@ -36,7 +37,7 @@ export class RankingBoardCell extends Component {
     @property(Label) private displayName: Label | null = null;
     /** 第一名所在区服，仅跨服卡片显示。 */
     @property(Label) private serverName: Label | null = null;
-    /** 第一名的关卡或战力值。 */
+    /** 本服第一名的分数与对应单位。 */
     @property(Label) private score: Label | null = null;
     /** 跨服卡片分数位于区服行下方，布局由 Prefab 保存。 */
     @property(Label) private crossScore: Label | null = null;
@@ -63,9 +64,8 @@ export class RankingBoardCell extends Component {
     public paint(board: RankingBoardData, busy: boolean): void {
         const cross = RankingDisplayUtils.isCross(board.kind);
         const leader = board.leader;
-        const chapter = board.kind === "CHAPTER";
-        const caption = GlobalI18n.instance.t(chapter ? "ranking.stage" : "ranking.power");
-        const score = leader ? caption + " " + (chapter ? leader.score : LocalizedNumberUtils.formatCompact(leader.score)) : "";
+        const score = leader ? RankingDisplayUtils.scoreHeading(board.kind) + " "
+            + RankingDisplayUtils.formatScore(board.kind, leader.score) : "";
         const [art, title] = BOARD_ART[board.kind];
         GlobalRes.setSprite(this.node, "ranking/ui/" + art);
         this.caption.setKey(title);
@@ -78,7 +78,7 @@ export class RankingBoardCell extends Component {
         this.crossScore!.node.active = cross;
         this.crossScore!.string = score;
         RankingDisplayUtils.paintPortrait(this.face!, this.border!, board.kind, leader);
-        this.likeKind = leader && !board.liked ? board.kind : null;
+        this.likeKind = RankingModel.canLike(board) ? board.kind : null;
         this.likeButton!.node.active = this.likeKind !== null;
         this.likeButton!.interactable = !busy && this.likeKind !== null;
         this.likeDot ??= RedDotBinding.atAnchor(this.likeDotAnchor!);

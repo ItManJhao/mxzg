@@ -119,6 +119,8 @@ const paths = new Set<string>([
     "bundles/module/guild/prefabs/GuildDungeonRankingCell",
     "bundles/module/guild/prefabs/GuildDungeonRankingView",
     "bundles/module/guild/prefabs/GuildDungeonView",
+    "bundles/module/guild/prefabs/GuildHistoryCell",
+    "bundles/module/guild/prefabs/GuildHistoryView",
     "bundles/module/guild/prefabs/GuildListCell",
     "bundles/module/guild/prefabs/GuildMemberCell",
     "bundles/module/guild/prefabs/GuildMemberView",
