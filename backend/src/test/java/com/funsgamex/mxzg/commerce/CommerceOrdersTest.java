@@ -10,6 +10,7 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.adventurediary.AdventureDiaryService;
+import com.funsgamex.mxzg.commerce.retention.RetentionService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
@@ -542,7 +543,7 @@ class CommerceOrdersTest {
     private CommerceOrders newOrders(CommerceCatalog priceTable) {
         return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc, payloads), roles, assetSync, transactions,
                 events, firstRecharge, mock(MonthCardService.class), privilegeShop, mock(FundService.class),
-                packs, triggerGifts, heroPass, mock(AdventureDiaryService.class), feedback, clock);
+                packs, triggerGifts, heroPass, mock(AdventureDiaryService.class), mock(RetentionService.class), feedback, clock);
     }
 
     private OrderData create(Player player, String product) {

@@ -11,6 +11,11 @@ import type { FundState, MonthFundProductId } from "../assets/scripts/features/c
 import { GrowthFundView } from "../assets/scripts/features/commerce/ui/GrowthFundView";
 import { MonthFundView } from "../assets/scripts/features/commerce/ui/MonthFundView";
 import { MonthCardModel } from "../assets/scripts/features/commerce/MonthCardModel";
+import { RetentionModel } from "../assets/scripts/features/commerce/RetentionModel";
+import type { RetentionModuleState, RetentionPageArgs } from "../assets/scripts/features/commerce/data/RetentionData";
+import { RetentionEvent } from "../assets/scripts/features/commerce/utils/RetentionEvent";
+import { RetentionRechargeView } from "../assets/scripts/features/commerce/ui/RetentionRechargeView";
+import { RetentionSignInView } from "../assets/scripts/features/commerce/ui/RetentionSignInView";
 import type { CommerceOrderData } from "../assets/scripts/features/commerce/data/CommerceData";
 import { PROMOTION_TABS } from "../assets/scripts/features/commerce/data/PromotionData";
 import { CommercePacksPage } from "../assets/scripts/features/commerce/ui/CommercePacksPage";
@@ -65,6 +70,7 @@ function createShell() {
     const tabPrefab = makePrefab(() => {
         const node = new Node("Tab");
         const tab = node.addComponent(PromotionTabCell);
+        node.addComponent(Button);
         const button = node.addComponent(UIButton);
         const icon = new Node("Icon");
         icon.addComponent(UITransform);
@@ -91,8 +97,103 @@ function createShell() {
         honorIcon: iconFrame(), supremeIcon: iconFrame(), contentHost: branch("ContentHost"),
         growthFundIcon: iconFrame(), monthFundStandardIcon: iconFrame(), monthFundPremiumIcon: iconFrame(),
         dailyPackIcon: iconFrame(), weeklyPackIcon: iconFrame(), monthlyPackIcon: iconFrame(),
+        signInIcon: iconFrame(), rechargeLowIcon: iconFrame(), rechargeHighIcon: iconFrame(),
     });
-    return { shell, dotNodes, iconNodes };
+    return { shell, dotNodes, iconNodes, tabStrip: content.node };
+}
+
+/** 按服务端各轨可见性动态插签，真实点击后保留当前选择，两条积天轨道共用一页。 */
+async function verifyRetentionTabs(): Promise<void> {
+    const { shell, dotNodes, tabStrip } = createShell();
+    const model = RetentionModel.instance;
+    const dots = GlobalRedDot.instance;
+    const oldLoad = PrefabLoader.loadPrefab;
+    const tracks: string[] = [];
+    let mounts = 0;
+    let revision = 0;
+    let goToShop!: () => void;
+    let signIn!: Node;
+    let shop!: Node;
+    const click = (index: number) => {
+        const node = tabStrip.children[index];
+        const button = node.getComponent(UIButton)!;
+        button["onLoad"]();
+        button["onEnable"]();
+        node.emit(Button.EventType.CLICK);
+        button["onDisable"]();
+    };
+    const publish = (level: number) => {
+        const row = (requiredLevel: number): RetentionModuleState => ({
+            requiredLevel, visible: level >= requiredLevel, redDot: level >= requiredLevel,
+            periodKey: "1", progress: 1, completed: false, tiers: [],
+        });
+        model.replace({ roleId: "fixture", serverDate: "2026-12-15", revision: ++revision,
+            nextResetAtSeconds: 0, paidMinor: 0, sevenDayLogin: row(7), monthlySignIn: row(6),
+            rechargeDaysLow: row(6), rechargeDaysHigh: row(13) });
+        GlobalEvent.instance.emit(RetentionEvent.Changed, undefined);
+    };
+    PrefabLoader.loadPrefab = async path => makePrefab(() => {
+        const node = new Node(path);
+        const stub = { onOpen: () => {}, onClose: () => {}, setContentSize: () => {} };
+        if (path.endsWith("RetentionSignInView")) {
+            signIn = node;
+            Object.assign(node.addComponent(RetentionSignInView), stub);
+        } else if (path.endsWith("RetentionRechargeView")) {
+            mounts++;
+            Object.assign(node.addComponent(RetentionRechargeView), stub, {
+                onOpen: (args: RetentionPageArgs) => { goToShop = args.openRechargeShop; },
+                selectKind: (kind: string) => tracks.push(kind),
+            });
+        } else if (path.endsWith("RechargeShopView")) {
+            shop = node;
+            Object.assign(node.addComponent(RechargeShopView), stub);
+        } else {
+            assert(path.endsWith("MonthCardView"));
+            Object.assign(node.addComponent(MonthCardView), stub, { selectCard: () => {} });
+        }
+        return node;
+    });
+    try {
+        publish(5);
+        shell.runOpen({ group: "welfare", account: new AccountModel(), bottomNavigationHeight: () => 134, openItemInfo: () => {} });
+        await atFrameEnd();
+        assert.equal(tabStrip.children.length, 5, "低等级不展示任何未开放的留存页签");
+        publish(6);
+        assert.equal(tabStrip.children.length, 7);
+        shell.navigate("welfare");
+        await atFrameEnd();
+        assert(signIn.active, "每日签到红点优先");
+        click(6);
+        await atFrameEnd();
+        assert.equal(tracks.at(-1), "RECHARGE_DAYS_LOW");
+        publish(12);
+        assert.equal(tabStrip.children.length, 7);
+        publish(13);
+        assert.equal(tabStrip.children.length, 8);
+        assert.equal(tracks.at(-1), "RECHARGE_DAYS_LOW");
+        assert.equal(tracks.length, 1, "新签解锁不得重新定位当前积天列表");
+        assert(!signIn.active, "新签解锁不抢手动选中页");
+        for (const [index, key] of [[0, GameRedDotKey.RETENTION_SIGN_IN], [6, GameRedDotKey.RECHARGE_DAYS_LOW],
+            [7, GameRedDotKey.RECHARGE_DAYS_HIGH]] as const) {
+            const dot = dotNodes.slice(-8)[index];
+            dots.set(key, true);
+            assert(dot.active && dots.isVisible(GameRedDotKey.MONTH_CARD));
+            dots.set(key, false);
+            assert(!dot.active && !dots.isVisible(GameRedDotKey.MONTH_CARD));
+        }
+        click(7);
+        await atFrameEnd();
+        assert.equal(tracks.at(-1), "RECHARGE_DAYS_HIGH");
+        assert.equal(mounts, 1, "切换双轨复用已挂载的积天页");
+        goToShop();
+        await atFrameEnd();
+        assert(shop.active, "未达标入口直切同壳充值商城");
+    } finally {
+        shell.runDispose();
+        PrefabLoader.loadPrefab = oldLoad;
+        model.reset();
+        dots.reset();
+    }
 }
 
 /** 较晚点击的活动入口撤销正在加载的英雄页，随后仍可通过底栏重新打开英雄。 */
@@ -195,7 +296,8 @@ function verifyPendingRechargeOnClose(): void {
 async function run(): Promise<void> {
     assert.deepEqual(PROMOTION_TABS.recharge.map(tab => [tab.order, tab.id]), [[101, "privilege-shop"], [103, "recharge-shop"], [105, "packs-daily"]]);
     assert.deepEqual(PROMOTION_TABS.welfare.map(tab => [tab.order, tab.id]),
-        [[2, "month-card-honor"], [3, "month-card-supreme"], [4, "packs-weekly"], [5, "packs-monthly"], [7, "growth-fund"]]);
+        [[1, "retention-sign-in"], [2, "month-card-honor"], [3, "month-card-supreme"], [4, "packs-weekly"],
+            [5, "packs-monthly"], [7, "growth-fund"], [8, "retention-recharge-low"], [9, "retention-recharge-high"]]);
     assert.deepEqual(PROMOTION_TABS["month-fund"].map(tab => tab.fundProductId), ["month_fund_21", "month_fund_22"]);
     assert.equal(PROMOTION_TABS.activity.length, 0);
     const design = PromotionLayoutUtils.layout({ width: 640, height: 1015 }, 134);
@@ -235,6 +337,7 @@ async function run(): Promise<void> {
 
     await installUiLocale();
     await verifyPromotionSupersedesPendingHero();
+    await verifyRetentionTabs();
     const { shell, dotNodes, iconNodes } = createShell();
     const mounted = { recharge: 0, privilege: 0, month: 0 };
     const tabs: number[] = [];

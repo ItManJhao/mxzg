@@ -1108,6 +1108,69 @@ function checkCommerceWire(): void {
     console.log("PASS commerce wire contracts, safe integers, and receipt ownership");
 }
 
+/** 四类福利共享状态载荷，签到的二签请求和领奖回执保留各自的签次与实际到账。 */
+function checkRetentionWire(): void {
+    const requestId = "30000000-3333-4333-8333-333333333333";
+    const roleId = "20000000-2222-4222-8222-222222222222";
+    const request = { version: 1, kind: "request", id: requestId, name: Protocol.RETENTION_STATUS, body: {} } as const;
+    const tier = { tierIndex: 1, rewards: [{ itemId: 900001, quantity: 100 }], state: "CLAIMABLE" };
+    const progress = { requiredLevel: 7, periodKey: "LOGIN", progress: 1, visible: true, redDot: true,
+        completed: false, tiers: [tier] };
+    const status = { roleId, serverDate: "2026-12-14", revision: 4_294_967_297, nextResetAtSeconds: 1_797_264_000,
+        paidMinor: 600, sevenDayLogin: progress,
+        monthlySignIn: { ...progress, requiredLevel: 6, periodKey: "2026-12", signedToday: 1, openingMonth: true,
+            tiers: [{ ...tier, state: "CLAIMED", bonusState: "CLAIMABLE" }] },
+        rechargeDaysLow: { ...progress, requiredLevel: 6, periodKey: "1", thresholdMinor: 99 },
+        rechargeDaysHigh: { ...progress, requiredLevel: 13, periodKey: "1", thresholdMinor: 1499, progress: 0,
+            redDot: false, tiers: [{ ...tier, state: "LOCKED" }] } };
+    const reply = { ...request, kind: "response", ok: true, body: status } as const;
+    roundTrip(request);
+    roundTrip(reply);
+    checkResponseIdentity(reply, roleId, [{ ...status, roleId: "other-role" }]);
+
+    const { Kind, Slot } = mxzg.game.RetentionClaimRequest;
+    const claim = { ...request, name: Protocol.RETENTION_CLAIM };
+    const command = { requestId, kind: Kind.MONTHLY_SIGN_IN, periodKey: status.monthlySignIn.periodKey,
+        tierIndex: 1, slot: Slot.PRIMARY };
+    for (const body of [command, { ...command, slot: Slot.BONUS },
+        { ...command, kind: Kind.SEVEN_DAY_LOGIN, periodKey: progress.periodKey },
+        { ...command, kind: Kind.RECHARGE_DAYS_LOW, periodKey: status.rechargeDaysLow.periodKey },
+        { ...command, kind: Kind.RECHARGE_DAYS_HIGH, periodKey: status.rechargeDaysHigh.periodKey }]) {
+        roundTrip({ ...claim, body });
+    }
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...claim, body: { ...command, kind: 5 } }));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...claim, body: { ...command, slot: 3 } }));
+    const actual = { roleId, items: [{ itemId: 900001, requested: 100, credited: 100, ignored: 0, reason: "NONE" }],
+        wallet: { goldBefore: 0, goldAfter: 100, diamondsBefore: 0, diamondsAfter: 0 },
+        stacks: [], experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [] }, heroes: [] };
+    const receipt = { requestId, receiptId: "receipt-1", roleId, assetRevision: 4_294_967_298, actual, status };
+    const claimed = { ...reply, name: claim.name, body: receipt };
+    roundTrip(claimed);
+    checkResponseIdentity(claimed, roleId, [
+        { ...receipt, roleId: "other-role" },
+        { ...receipt, actual: { ...actual, roleId: "other-role" } },
+        { ...receipt, status: { ...status, roleId: "other-role" } },
+    ]);
+    const changed = { version: 1, kind: "event", name: Protocol.RETENTION_CHANGED, body: status } as const;
+    roundTrip(changed);
+    assert.equal(MainSocketOptionsUtils.validatePush(changed, roleId), true);
+    assert.throws(() => MainSocketOptionsUtils.validatePush(changed, "other-role"));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, name: changed.name }));
+
+    if (process.argv.includes("--retention-java")) {
+        const result = GameProtocolCodecUtils.decodeGameFrame(readFileSync("backend/target/retention-claim-wire.pb"));
+        const event = GameProtocolCodecUtils.decodeGameFrame(readFileSync("backend/target/retention-changed-wire.pb"));
+        assert.equal(result.name, claim.name);
+        assert.equal(event.name, changed.name);
+        const body = result.body as typeof receipt;
+        MainSocketOptionsUtils.validateResponse(result, body.roleId);
+        assert.equal(MainSocketOptionsUtils.validatePush(event, body.roleId), true);
+        assert.deepEqual(event.body, body.status);
+        assert.equal(body.status.sevenDayLogin.tiers[0].state, "CLAIMED");
+        console.log("PASS Java → TS retention claim and changed");
+    }
+}
+
 /** 核对首充状态、持久领奖回执、归属守卫与提交后通知。 */
 function checkFirstRechargeWire(): void {
     const id = "ed38e48a-bb70-4a35-b079-4133430efe97";
@@ -2077,6 +2140,7 @@ checkGuildDungeonGuardReplays();
 checkWorldBossWire();
 checkDreamlandFormationPowerWire();
 checkCommerceWire();
+checkRetentionWire();
 checkFirstRechargeWire();
 checkMonthCardWire();
 /** 验证战令四种请求/回包、提交后推送和嵌套角色。可输出本轮 Java 互通输入。 */

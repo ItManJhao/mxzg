@@ -7,6 +7,7 @@ import type { BaseView } from "../../../kernel/framework/ui/BaseView";
 
 export type PromotionGroup = "recharge" | "welfare" | "month-fund" | "activity" | "trigger-gift";
 export type PromotionPage = "recharge" | "privilege" | "month-card" | "growth-fund" | "month-fund"
+    | "retention-sign-in" | "retention-recharge"
     | "packs-daily" | "packs-weekly" | "packs-monthly" | "trigger-gift";
 
 export interface PromotionTabData {
@@ -19,6 +20,7 @@ export interface PromotionTabData {
     readonly fundProductId?: MonthFundProductId;
     readonly periodType?: PackPeriodType;
     readonly triggerTabGroup?: number;
+    readonly retention?: "monthlySignIn" | "rechargeDaysLow" | "rechargeDaysHigh";
 }
 
 export interface PromotionShellArgs {
@@ -38,6 +40,8 @@ export const PROMOTION_TABS: Readonly<Record<PromotionGroup, readonly PromotionT
             redDot: GameRedDotKey.DAILY_PACK },
     ],
     welfare: [
+        { id: "retention-sign-in", page: "retention-sign-in", order: 1, label: "commerce.retention.signIn",
+            retention: "monthlySignIn", redDot: GameRedDotKey.RETENTION_SIGN_IN },
         { id: "month-card-honor", page: "month-card", order: 2, cardType: 1, label: "commerce.monthCard.honor",
             redDot: GameRedDotKey.MONTH_CARD_HONOR },
         { id: "month-card-supreme", page: "month-card", order: 3, cardType: 2, label: "commerce.monthCard.supreme",
@@ -46,6 +50,10 @@ export const PROMOTION_TABS: Readonly<Record<PromotionGroup, readonly PromotionT
         { id: "packs-monthly", page: "packs-monthly", order: 5, periodType: "MONTHLY", label: "commerce.packs.monthlyTitle" },
         { id: "growth-fund", page: "growth-fund", order: 7, label: "commerce.fund.growth.title",
             redDot: GameRedDotKey.GROWTH_FUND },
+        { id: "retention-recharge-low", page: "retention-recharge", order: 8, label: "commerce.retention.low",
+            retention: "rechargeDaysLow", redDot: GameRedDotKey.RECHARGE_DAYS_LOW },
+        { id: "retention-recharge-high", page: "retention-recharge", order: 9, label: "commerce.retention.high",
+            retention: "rechargeDaysHigh", redDot: GameRedDotKey.RECHARGE_DAYS_HIGH },
     ],
     "month-fund": [
         { id: "month-fund-standard", page: "month-fund", order: 21, fundProductId: "month_fund_21",

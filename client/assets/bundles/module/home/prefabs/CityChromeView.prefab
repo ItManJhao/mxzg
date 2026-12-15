@@ -16334,9 +16334,12 @@
     "_children": [
       {
         "__id__": 1189
+      },
+      {
+        "__id__": 1343
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 642
@@ -24820,9 +24823,6 @@
         "__id__": 633
       },
       {
-        "__id__": 641
-      },
-      {
         "__id__": 699
       },
       {
@@ -24925,6 +24925,9 @@
     },
     "adventureDiaryButton": {
       "__id__": 649
+    },
+    "sevenDayLoginButton": {
+      "__id__": 641
     }
   },
   {
@@ -28064,7 +28067,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 82,
+      "width": 90,
       "height": 26
     },
     "_anchorPoint": {
@@ -28108,7 +28111,7 @@
     "_fontFamily": "Arial",
     "_lineHeight": 15,
     "_overflow": 2,
-    "_enableWrapText": true,
+    "_enableWrapText": false,
     "_font": {
       "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9",
       "__expectedType__": "cc.TTFFont"
@@ -31525,5 +31528,93 @@
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "3ea93be79ad94db99c24e1059db8c17e"
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "RedDotAnchor",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "_parent": {
+      "__id__": 641
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 1345
+      }
+    ],
+    "_prefab": {
+      "__id__": 1344
+    },
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 25,
+      "y": 26,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_mobility": 0,
+    "_layer": 33554432,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": {
+      "__id__": 1
+    },
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "fab78952386948bbb17f23e7b67242d4",
+    "instance": null,
+    "targetOverrides": null,
+    "nestedPrefabInstanceRoots": null
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1343
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 1346
+    },
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 22,
+      "height": 22
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "404e4f54d8d54fd1adcbf48b3fdf7edb"
   }
 ]

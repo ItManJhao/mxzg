@@ -1344,6 +1344,18 @@
     "monthlyPackIcon": {
       "__uuid__": "9f5dc3ab-814b-4ae6-a649-b1abe1511516@f9941",
       "__expectedType__": "cc.SpriteFrame"
+    },
+    "signInIcon": {
+      "__uuid__": "96aa3752-2f96-45f8-8f17-ce6e7bad87ae@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "rechargeLowIcon": {
+      "__uuid__": "9f5dc3ab-814b-4ae6-a649-b1abe151151e@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "rechargeHighIcon": {
+      "__uuid__": "8a8fd5ba-bc60-4492-a1eb-108b16d98083@f9941",
+      "__expectedType__": "cc.SpriteFrame"
     }
   }
 ]

@@ -358,10 +358,16 @@ function checkChromePrefab(): void {
   one("btnMail", "BtnMail");
   const activity = comp.activityButtons;
   if (!Array.isArray(activity)) throw new Error("activity buttons missing");
-  assert(activity.length >= 6 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
+  assert(activity.length === 5 && activity.every(ref => componentOf(nodeAt(data, ref), "cc.Button")), "未接入活动入口分组使用现有图与按钮");
   one("monthFundButton", "ActivityMonthFund");
   const monthFund = nodeAt(data, comp.monthFundButton as { __id__: number });
   const leftRail = childOf(childOf(topDock, "ActGroup"), "LeftActivityRail");
+  one("sevenDayLoginButton", "ActivityLoginGift");
+  const login = nodeAt(data, comp.sevenDayLoginButton as { __id__: number });
+  assert(childOf(childOf(leftRail, "ActivityEntries"), "ActivityLoginGift") === login && !login._active
+    && componentOf(login, "cc.Button") && !activity.some(ref => nodeAt(data, ref) === login),
+    "七登仅从左轨独立触发，状态同步前不展示");
+  assert(transformOf(childOf(login, "RedDotAnchor"))?._contentSize?.width === 22, "七登使用独立红点锚点");
   one("adventureDiaryButton", "ActivityAdventureNotes");
   const diary = nodeAt(data, comp.adventureDiaryButton as { __id__: number });
   const diaryButton = componentOf(diary, "cc.Button") as (PrefabObj & { clickEvents: unknown[] }) | undefined;

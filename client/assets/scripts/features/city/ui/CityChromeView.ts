@@ -129,6 +129,8 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     heroPassButton: Node | null = null;
     @property(Node)
     adventureDiaryButton: Node | null = null;
+    @property(Node)
+    sevenDayLoginButton: Node | null = null;
     @property(CountdownLabel)
     triggerGiftCountdown: CountdownLabel | null = null;
     /** 复用主城福利图标，进入月卡窗口。 */
@@ -350,6 +352,13 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         }
     }
 
+    /** 仅按服务端可见状态显示，累计七天但尚有未领奖励时保留入口。 */
+    public setSevenDayLoginVisible(visible: boolean): void {
+        if (this.sevenDayLoginButton) {
+            this.sevenDayLoginButton.active = visible;
+        }
+    }
+
     public setAdventureDiaryVisible(visible: boolean): void {
         if (this.adventureDiaryButton) {
             this.adventureDiaryButton.active = visible;
@@ -453,6 +462,10 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         if (actions.openHeroPass) {
             this.bindRewardShortcut(this.requireNode(this.heroPassButton, "ActivityHeroPass"),
                 GameRedDotKey.HERO_PASS, actions.openHeroPass);
+        }
+        if (actions.openSevenDayLogin) {
+            this.bindRewardShortcut(this.requireNode(this.sevenDayLoginButton, "ActivityLoginGift"),
+                GameRedDotKey.SEVEN_DAY_LOGIN, actions.openSevenDayLogin);
         }
         if (actions.openAdventureDiary) {
             this.bindRewardShortcut(this.requireNode(this.adventureDiaryButton, "ActivityAdventureNotes"),

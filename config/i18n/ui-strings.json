@@ -1,4 +1,188 @@
 {
+  "990000901": {
+    "zh-Hans": "积天豪礼补发",
+    "ja": "チャージ日数特典のお届け"
+  },
+  "990000902": {
+    "zh-Hans": "第[1]轮第[2]天的积天豪礼未领取，奖励已随信补发。",
+    "ja": "第[1]回の[2]日目のチャージ日数特典（未受取分）をお届けします。"
+  },
+  "990000911": {
+    "zh-Hans": "积天累充补发",
+    "ja": "累計チャージ日数特典のお届け"
+  },
+  "990000912": {
+    "zh-Hans": "第[1]轮第[2]天的积天累充奖励未领取，奖励已随信补发。",
+    "ja": "第[1]回の[2]日目の累計チャージ日数特典（未受取分）をお届けします。"
+  },
+  "socket.failure.RETENTION_ALREADY_CLAIMED": {
+    "zh-Hans": "这份奖励已领取",
+    "ja": "この報酬は受け取り済みです"
+  },
+  "socket.failure.RETENTION_LEVEL_REQUIRED": {
+    "zh-Hans": "角色等级不足，暂时无法领取",
+    "ja": "プレイヤーレベルが足りません"
+  },
+  "socket.failure.RETENTION_NOT_CLAIMABLE": {
+    "zh-Hans": "尚未满足领取条件",
+    "ja": "受け取り条件を満たしていません"
+  },
+  "socket.failure.RETENTION_PERIOD_CHANGED": {
+    "zh-Hans": "奖励周期已更新，请重新领取",
+    "ja": "報酬期間が切り替わりました。もう一度お受け取りください"
+  },
+  "socket.failure.ROLE_UNAVAILABLE": {
+    "zh-Hans": "角色暂不可用，请重新登录",
+    "ja": "キャラクター情報を取得できません。再ログインしてください"
+  },
+  "socket.failure.PROTOCOL_UNKNOWN": {
+    "zh-Hans": "当前版本不支持此操作，请更新游戏",
+    "ja": "この操作にはゲームの更新が必要です"
+  },
+  "socket.failure.INVALID_MESSAGE": {
+    "zh-Hans": "请求无效，请重试",
+    "ja": "リクエストが無効です。もう一度お試しください"
+  },
+  "commerce.retention.signIn": {
+    "zh-Hans": "签到",
+    "ja": "出席"
+  },
+  "commerce.retention.low": {
+    "zh-Hans": "积天豪礼",
+    "ja": "チャージ日数特典"
+  },
+  "commerce.retention.high": {
+    "zh-Hans": "积天累充",
+    "ja": "累計チャージ日数特典"
+  },
+  "commerce.retention.signInTitle": {
+    "zh-Hans": "每日签到",
+    "ja": "デイリーログイン"
+  },
+  "commerce.retention.signInHint": {
+    "zh-Hans": "签到领奖，每月1日重置",
+    "ja": "ログインで報酬ゲット！毎月1日にリセット"
+  },
+  "commerce.retention.signInProgress": {
+    "zh-Hans": "本月已签 [1] 天",
+    "ja": "今月の出席：[1]日"
+  },
+  "commerce.retention.signInReady": {
+    "zh-Hans": "点击高亮奖励，完成今日签到",
+    "ja": "光る報酬をタップして出席"
+  },
+  "commerce.retention.signInPaid": {
+    "zh-Hans": "今日已签，充值后可再领一次",
+    "ja": "本日出席済み・チャージでもう1回"
+  },
+  "commerce.retention.signInBonus": {
+    "zh-Hans": "点击高亮奖励，再领一次",
+    "ja": "光る報酬をタップしてもう1回"
+  },
+  "commerce.retention.signInDone": {
+    "zh-Hans": "今日两次签到已完成",
+    "ja": "本日の出席は2回とも完了"
+  },
+  "commerce.retention.bonus": {
+    "zh-Hans": "再领",
+    "ja": "再受取"
+  },
+  "commerce.retention.lowBanner": {
+    "zh-Hans": "积天累充赢豪礼",
+    "ja": "チャージで豪華報酬！"
+  },
+  "commerce.retention.highBanner": {
+    "zh-Hans": "积天累充享好礼",
+    "ja": "毎日チャージで豪華ギフト！"
+  },
+  "commerce.retention.threshold": {
+    "zh-Hans": "每日累计充值满 [1]，即可领取当日奖励",
+    "ja": "1日合計[1]のチャージで報酬獲得！"
+  },
+  "commerce.retention.paid": {
+    "zh-Hans": "今日 [1] / [2]",
+    "ja": "本日 [1] / [2]"
+  },
+  "commerce.retention.days": {
+    "zh-Hans": "累计达标 [1] 天",
+    "ja": "累計チャージ [1] 日"
+  },
+  "commerce.retention.shop": {
+    "zh-Hans": "前往充值",
+    "ja": "チャージへ"
+  },
+  "commerce.retention.claim": {
+    "zh-Hans": "领取",
+    "ja": "受け取る"
+  },
+  "commerce.retention.claimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済み"
+  },
+  "commerce.retention.locked": {
+    "zh-Hans": "未达标",
+    "ja": "未達成"
+  },
+  "commerce.retention.mailed": {
+    "zh-Hans": "已补发",
+    "ja": "送付済み"
+  },
+  "commerce.retention.login.openFailed": {
+    "zh-Hans": "七日登录未能打开",
+    "ja": "ログインボーナスを開けませんでした"
+  },
+  "commerce.retention.login.number": {
+    "zh-Hans": "7",
+    "ja": "7"
+  },
+  "commerce.retention.login.headline": {
+    "zh-Hans": "日登录",
+    "ja": "日間連続"
+  },
+  "commerce.retention.login.subhead": {
+    "zh-Hans": "每日送好礼",
+    "ja": "ログインボーナス"
+  },
+  "commerce.retention.login.bonus": {
+    "zh-Hans": "第二天登录即送★5章鱼公主！",
+    "ja": "2日目ログインで★5タコ姫をゲット！"
+  },
+  "commerce.retention.login.day": {
+    "zh-Hans": "第[1]天",
+    "ja": "[1]日目"
+  },
+  "commerce.retention.login.locked": {
+    "zh-Hans": "未解锁",
+    "ja": "未開放"
+  },
+  "commerce.retention.login.diamond": {
+    "zh-Hans": "海量钻石",
+    "ja": "大量ダイヤ"
+  },
+  "commerce.retention.login.princess": {
+    "zh-Hans": "章鱼公主",
+    "ja": "タコ姫"
+  },
+  "commerce.retention.login.mage": {
+    "zh-Hans": "五星法师",
+    "ja": "星5メイジ"
+  },
+  "commerce.retention.login.equipment": {
+    "zh-Hans": "稀有装备",
+    "ja": "レア装備"
+  },
+  "commerce.retention.login.summon": {
+    "zh-Hans": "十连召唤",
+    "ja": "10連召喚"
+  },
+  "commerce.retention.login.book": {
+    "zh-Hans": "契约之书",
+    "ja": "契約の書"
+  },
+  "commerce.retention.login.orb": {
+    "zh-Hans": "先知之球",
+    "ja": "先知の玉"
+  },
   "city.activity.heroPass": {
     "zh-Hans": "英雄战令",
     "ja": "ヒーロー戦令"

@@ -24,8 +24,12 @@ export class GameRedDotKey {
     public static readonly RANKING = "ranking";
     /** 超值首充入口至少有一组已解锁奖励可领。 */
     public static readonly FIRST_RECHARGE = "firstRecharge";
-    /** 主城福利入口至少有一张月卡的日奖励可领。 */
+    /** 主城福利入口汇总月卡、基金、签到和积天奖励。 */
     public static readonly MONTH_CARD = "monthCard";
+    public static readonly RETENTION_SIGN_IN = "monthCard.signIn";
+    public static readonly RECHARGE_DAYS_LOW = "monthCard.rechargeDaysLow";
+    public static readonly RECHARGE_DAYS_HIGH = "monthCard.rechargeDaysHigh";
+    public static readonly SEVEN_DAY_LOGIN = "sevenDayLogin";
     public static readonly MONTH_CARD_HONOR = "monthCard.honor";
     public static readonly MONTH_CARD_SUPREME = "monthCard.supreme";
     public static readonly GROWTH_FUND = "monthCard.growthFund";

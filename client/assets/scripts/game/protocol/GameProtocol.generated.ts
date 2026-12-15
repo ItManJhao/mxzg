@@ -3054,9 +3054,12 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.prophetSwapBeginRequest = null;
       Frame.prototype.prophetSwapResolveRequest = null;
       Frame.prototype.prophetReceipt = null;
+      Frame.prototype.retentionStatusState = null;
+      Frame.prototype.retentionClaimRequest = null;
+      Frame.prototype.retentionClaimReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4611,6 +4614,21 @@ var mxzg = $root.mxzg = (() => {
             /* id 311, wireType 2 =*/
             2490
           ).fork(), q + 1).ldelim();
+        if (message.retentionStatusState != null && Object.hasOwnProperty.call(message, "retentionStatusState"))
+          $root.mxzg.game.RetentionStatusState.encode(message.retentionStatusState, writer.uint32(
+            /* id 312, wireType 2 =*/
+            2498
+          ).fork(), q + 1).ldelim();
+        if (message.retentionClaimRequest != null && Object.hasOwnProperty.call(message, "retentionClaimRequest"))
+          $root.mxzg.game.RetentionClaimRequest.encode(message.retentionClaimRequest, writer.uint32(
+            /* id 313, wireType 2 =*/
+            2506
+          ).fork(), q + 1).ldelim();
+        if (message.retentionClaimReceipt != null && Object.hasOwnProperty.call(message, "retentionClaimReceipt"))
+          $root.mxzg.game.RetentionClaimReceipt.encode(message.retentionClaimReceipt, writer.uint32(
+            /* id 314, wireType 2 =*/
+            2514
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -5870,6 +5888,18 @@ var mxzg = $root.mxzg = (() => {
             }
             case 311: {
               message.prophetReceipt = $root.mxzg.game.ProphetReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 312: {
+              message.retentionStatusState = $root.mxzg.game.RetentionStatusState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 313: {
+              message.retentionClaimRequest = $root.mxzg.game.RetentionClaimRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 314: {
+              message.retentionClaimReceipt = $root.mxzg.game.RetentionClaimReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -8939,6 +8969,36 @@ var mxzg = $root.mxzg = (() => {
               return "prophetReceipt." + error;
           }
         }
+        if (message.retentionStatusState != null && Object.hasOwnProperty.call(message, "retentionStatusState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.RetentionStatusState.verify(message.retentionStatusState, long + 1);
+            if (error)
+              return "retentionStatusState." + error;
+          }
+        }
+        if (message.retentionClaimRequest != null && Object.hasOwnProperty.call(message, "retentionClaimRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.RetentionClaimRequest.verify(message.retentionClaimRequest, long + 1);
+            if (error)
+              return "retentionClaimRequest." + error;
+          }
+        }
+        if (message.retentionClaimReceipt != null && Object.hasOwnProperty.call(message, "retentionClaimReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.RetentionClaimReceipt.verify(message.retentionClaimReceipt, long + 1);
+            if (error)
+              return "retentionClaimReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -10477,6 +10537,21 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.prophetReceipt))
             throw TypeError(".mxzg.game.Frame.prophetReceipt: object expected");
           message.prophetReceipt = $root.mxzg.game.ProphetReceipt.fromObject(object.prophetReceipt, long + 1);
+        }
+        if (object.retentionStatusState != null) {
+          if (!$util.isObject(object.retentionStatusState))
+            throw TypeError(".mxzg.game.Frame.retentionStatusState: object expected");
+          message.retentionStatusState = $root.mxzg.game.RetentionStatusState.fromObject(object.retentionStatusState, long + 1);
+        }
+        if (object.retentionClaimRequest != null) {
+          if (!$util.isObject(object.retentionClaimRequest))
+            throw TypeError(".mxzg.game.Frame.retentionClaimRequest: object expected");
+          message.retentionClaimRequest = $root.mxzg.game.RetentionClaimRequest.fromObject(object.retentionClaimRequest, long + 1);
+        }
+        if (object.retentionClaimReceipt != null) {
+          if (!$util.isObject(object.retentionClaimReceipt))
+            throw TypeError(".mxzg.game.Frame.retentionClaimReceipt: object expected");
+          message.retentionClaimReceipt = $root.mxzg.game.RetentionClaimReceipt.fromObject(object.retentionClaimReceipt, long + 1);
         }
         return message;
       };
@@ -12020,6 +12095,21 @@ var mxzg = $root.mxzg = (() => {
           object.prophetReceipt = $root.mxzg.game.ProphetReceipt.toObject(message.prophetReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "prophetReceipt";
+        }
+        if (message.retentionStatusState != null && Object.hasOwnProperty.call(message, "retentionStatusState")) {
+          object.retentionStatusState = $root.mxzg.game.RetentionStatusState.toObject(message.retentionStatusState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "retentionStatusState";
+        }
+        if (message.retentionClaimRequest != null && Object.hasOwnProperty.call(message, "retentionClaimRequest")) {
+          object.retentionClaimRequest = $root.mxzg.game.RetentionClaimRequest.toObject(message.retentionClaimRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "retentionClaimRequest";
+        }
+        if (message.retentionClaimReceipt != null && Object.hasOwnProperty.call(message, "retentionClaimReceipt")) {
+          object.retentionClaimReceipt = $root.mxzg.game.RetentionClaimReceipt.toObject(message.retentionClaimReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "retentionClaimReceipt";
         }
         return object;
       };
@@ -117194,6 +117284,1356 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.AdventureDiaryChanged";
       };
       return AdventureDiaryChanged;
+    })();
+    game.RetentionStatusState = (function() {
+      function RetentionStatusState(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      RetentionStatusState.prototype.roleId = "";
+      RetentionStatusState.prototype.serverDate = "";
+      RetentionStatusState.prototype.revision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      RetentionStatusState.prototype.nextResetAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      RetentionStatusState.prototype.paidMinor = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      RetentionStatusState.prototype.sevenDayLogin = null;
+      RetentionStatusState.prototype.monthlySignIn = null;
+      RetentionStatusState.prototype.rechargeDaysLow = null;
+      RetentionStatusState.prototype.rechargeDaysHigh = null;
+      RetentionStatusState.create = function create(properties) {
+        return new RetentionStatusState(properties);
+      };
+      RetentionStatusState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.serverDate);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.revision);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.nextResetAtSeconds);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.paidMinor);
+        $root.mxzg.game.RetentionModuleState.encode(message.sevenDayLogin, writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.RetentionModuleState.encode(message.monthlySignIn, writer.uint32(
+          /* id 7, wireType 2 =*/
+          58
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.RetentionModuleState.encode(message.rechargeDaysLow, writer.uint32(
+          /* id 8, wireType 2 =*/
+          66
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.RetentionModuleState.encode(message.rechargeDaysHigh, writer.uint32(
+          /* id 9, wireType 2 =*/
+          74
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      RetentionStatusState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.RetentionStatusState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.serverDate = reader.string();
+              break;
+            }
+            case 3: {
+              message.revision = reader.int64();
+              break;
+            }
+            case 4: {
+              message.nextResetAtSeconds = reader.int64();
+              break;
+            }
+            case 5: {
+              message.paidMinor = reader.int64();
+              break;
+            }
+            case 6: {
+              message.sevenDayLogin = $root.mxzg.game.RetentionModuleState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 7: {
+              message.monthlySignIn = $root.mxzg.game.RetentionModuleState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 8: {
+              message.rechargeDaysLow = $root.mxzg.game.RetentionModuleState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 9: {
+              message.rechargeDaysHigh = $root.mxzg.game.RetentionModuleState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "serverDate"))
+          throw $util.ProtocolError("missing required 'serverDate'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "revision"))
+          throw $util.ProtocolError("missing required 'revision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nextResetAtSeconds"))
+          throw $util.ProtocolError("missing required 'nextResetAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "paidMinor"))
+          throw $util.ProtocolError("missing required 'paidMinor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sevenDayLogin"))
+          throw $util.ProtocolError("missing required 'sevenDayLogin'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "monthlySignIn"))
+          throw $util.ProtocolError("missing required 'monthlySignIn'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rechargeDaysLow"))
+          throw $util.ProtocolError("missing required 'rechargeDaysLow'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rechargeDaysHigh"))
+          throw $util.ProtocolError("missing required 'rechargeDaysHigh'", { instance: message });
+        return message;
+      };
+      RetentionStatusState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.serverDate))
+          return "serverDate: string expected";
+        if (!$util.isInteger(message.revision) && !(message.revision && $util.isInteger(message.revision.low) && $util.isInteger(message.revision.high)))
+          return "revision: integer|Long expected";
+        if (!$util.isInteger(message.nextResetAtSeconds) && !(message.nextResetAtSeconds && $util.isInteger(message.nextResetAtSeconds.low) && $util.isInteger(message.nextResetAtSeconds.high)))
+          return "nextResetAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.paidMinor) && !(message.paidMinor && $util.isInteger(message.paidMinor.low) && $util.isInteger(message.paidMinor.high)))
+          return "paidMinor: integer|Long expected";
+        {
+          let error = $root.mxzg.game.RetentionModuleState.verify(message.sevenDayLogin, long + 1);
+          if (error)
+            return "sevenDayLogin." + error;
+        }
+        {
+          let error = $root.mxzg.game.RetentionModuleState.verify(message.monthlySignIn, long + 1);
+          if (error)
+            return "monthlySignIn." + error;
+        }
+        {
+          let error = $root.mxzg.game.RetentionModuleState.verify(message.rechargeDaysLow, long + 1);
+          if (error)
+            return "rechargeDaysLow." + error;
+        }
+        {
+          let error = $root.mxzg.game.RetentionModuleState.verify(message.rechargeDaysHigh, long + 1);
+          if (error)
+            return "rechargeDaysHigh." + error;
+        }
+        return null;
+      };
+      RetentionStatusState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.RetentionStatusState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.RetentionStatusState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.RetentionStatusState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.serverDate != null)
+          message.serverDate = String(object.serverDate);
+        if (object.revision != null) {
+          if ($util.Long)
+            message.revision = $util.Long.fromValue(object.revision, false);
+          else if (typeof object.revision === "string")
+            message.revision = parseInt(object.revision, 10);
+          else if (typeof object.revision === "number")
+            message.revision = object.revision;
+          else if (typeof object.revision === "object")
+            message.revision = new $util.LongBits(object.revision.low >>> 0, object.revision.high >>> 0).toNumber();
+        }
+        if (object.nextResetAtSeconds != null) {
+          if ($util.Long)
+            message.nextResetAtSeconds = $util.Long.fromValue(object.nextResetAtSeconds, false);
+          else if (typeof object.nextResetAtSeconds === "string")
+            message.nextResetAtSeconds = parseInt(object.nextResetAtSeconds, 10);
+          else if (typeof object.nextResetAtSeconds === "number")
+            message.nextResetAtSeconds = object.nextResetAtSeconds;
+          else if (typeof object.nextResetAtSeconds === "object")
+            message.nextResetAtSeconds = new $util.LongBits(object.nextResetAtSeconds.low >>> 0, object.nextResetAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.paidMinor != null) {
+          if ($util.Long)
+            message.paidMinor = $util.Long.fromValue(object.paidMinor, false);
+          else if (typeof object.paidMinor === "string")
+            message.paidMinor = parseInt(object.paidMinor, 10);
+          else if (typeof object.paidMinor === "number")
+            message.paidMinor = object.paidMinor;
+          else if (typeof object.paidMinor === "object")
+            message.paidMinor = new $util.LongBits(object.paidMinor.low >>> 0, object.paidMinor.high >>> 0).toNumber();
+        }
+        if (object.sevenDayLogin != null) {
+          if (!$util.isObject(object.sevenDayLogin))
+            throw TypeError(".mxzg.game.RetentionStatusState.sevenDayLogin: object expected");
+          message.sevenDayLogin = $root.mxzg.game.RetentionModuleState.fromObject(object.sevenDayLogin, long + 1);
+        }
+        if (object.monthlySignIn != null) {
+          if (!$util.isObject(object.monthlySignIn))
+            throw TypeError(".mxzg.game.RetentionStatusState.monthlySignIn: object expected");
+          message.monthlySignIn = $root.mxzg.game.RetentionModuleState.fromObject(object.monthlySignIn, long + 1);
+        }
+        if (object.rechargeDaysLow != null) {
+          if (!$util.isObject(object.rechargeDaysLow))
+            throw TypeError(".mxzg.game.RetentionStatusState.rechargeDaysLow: object expected");
+          message.rechargeDaysLow = $root.mxzg.game.RetentionModuleState.fromObject(object.rechargeDaysLow, long + 1);
+        }
+        if (object.rechargeDaysHigh != null) {
+          if (!$util.isObject(object.rechargeDaysHigh))
+            throw TypeError(".mxzg.game.RetentionStatusState.rechargeDaysHigh: object expected");
+          message.rechargeDaysHigh = $root.mxzg.game.RetentionModuleState.fromObject(object.rechargeDaysHigh, long + 1);
+        }
+        return message;
+      };
+      RetentionStatusState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.serverDate = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.revision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.revision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.nextResetAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.nextResetAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.paidMinor = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.paidMinor = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.sevenDayLogin = null;
+          object.monthlySignIn = null;
+          object.rechargeDaysLow = null;
+          object.rechargeDaysHigh = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.serverDate != null && Object.hasOwnProperty.call(message, "serverDate"))
+          object.serverDate = message.serverDate;
+        if (message.revision != null && Object.hasOwnProperty.call(message, "revision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.revision = typeof message.revision === "number" ? BigInt(message.revision) : $util.Long.fromBits(message.revision.low >>> 0, message.revision.high >>> 0, false).toBigInt();
+          else if (typeof message.revision === "number")
+            object.revision = options.longs === String ? String(message.revision) : message.revision;
+          else
+            object.revision = options.longs === String ? $util.Long.prototype.toString.call(message.revision) : options.longs === Number ? new $util.LongBits(message.revision.low >>> 0, message.revision.high >>> 0).toNumber() : message.revision;
+        if (message.nextResetAtSeconds != null && Object.hasOwnProperty.call(message, "nextResetAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.nextResetAtSeconds = typeof message.nextResetAtSeconds === "number" ? BigInt(message.nextResetAtSeconds) : $util.Long.fromBits(message.nextResetAtSeconds.low >>> 0, message.nextResetAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.nextResetAtSeconds === "number")
+            object.nextResetAtSeconds = options.longs === String ? String(message.nextResetAtSeconds) : message.nextResetAtSeconds;
+          else
+            object.nextResetAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.nextResetAtSeconds) : options.longs === Number ? new $util.LongBits(message.nextResetAtSeconds.low >>> 0, message.nextResetAtSeconds.high >>> 0).toNumber() : message.nextResetAtSeconds;
+        if (message.paidMinor != null && Object.hasOwnProperty.call(message, "paidMinor"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.paidMinor = typeof message.paidMinor === "number" ? BigInt(message.paidMinor) : $util.Long.fromBits(message.paidMinor.low >>> 0, message.paidMinor.high >>> 0, false).toBigInt();
+          else if (typeof message.paidMinor === "number")
+            object.paidMinor = options.longs === String ? String(message.paidMinor) : message.paidMinor;
+          else
+            object.paidMinor = options.longs === String ? $util.Long.prototype.toString.call(message.paidMinor) : options.longs === Number ? new $util.LongBits(message.paidMinor.low >>> 0, message.paidMinor.high >>> 0).toNumber() : message.paidMinor;
+        if (message.sevenDayLogin != null && Object.hasOwnProperty.call(message, "sevenDayLogin"))
+          object.sevenDayLogin = $root.mxzg.game.RetentionModuleState.toObject(message.sevenDayLogin, options, q + 1);
+        if (message.monthlySignIn != null && Object.hasOwnProperty.call(message, "monthlySignIn"))
+          object.monthlySignIn = $root.mxzg.game.RetentionModuleState.toObject(message.monthlySignIn, options, q + 1);
+        if (message.rechargeDaysLow != null && Object.hasOwnProperty.call(message, "rechargeDaysLow"))
+          object.rechargeDaysLow = $root.mxzg.game.RetentionModuleState.toObject(message.rechargeDaysLow, options, q + 1);
+        if (message.rechargeDaysHigh != null && Object.hasOwnProperty.call(message, "rechargeDaysHigh"))
+          object.rechargeDaysHigh = $root.mxzg.game.RetentionModuleState.toObject(message.rechargeDaysHigh, options, q + 1);
+        return object;
+      };
+      RetentionStatusState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      RetentionStatusState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.RetentionStatusState";
+      };
+      return RetentionStatusState;
+    })();
+    game.RetentionModuleState = (function() {
+      function RetentionModuleState(properties) {
+        this.tiers = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      RetentionModuleState.prototype.requiredLevel = 0;
+      RetentionModuleState.prototype.periodKey = "";
+      RetentionModuleState.prototype.progress = 0;
+      RetentionModuleState.prototype.visible = false;
+      RetentionModuleState.prototype.redDot = false;
+      RetentionModuleState.prototype.completed = false;
+      RetentionModuleState.prototype.tiers = $util.emptyArray;
+      RetentionModuleState.prototype.thresholdMinor = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      RetentionModuleState.prototype.signedToday = 0;
+      RetentionModuleState.prototype.openingMonth = false;
+      RetentionModuleState.create = function create(properties) {
+        return new RetentionModuleState(properties);
+      };
+      RetentionModuleState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.requiredLevel);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.periodKey);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.progress);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).bool(message.visible);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).bool(message.redDot);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).bool(message.completed);
+        if (message.tiers != null && message.tiers.length)
+          for (let i = 0; i < message.tiers.length; ++i)
+            $root.mxzg.game.RetentionTier.encode(message.tiers[i], writer.uint32(
+              /* id 7, wireType 2 =*/
+              58
+            ).fork(), q + 1).ldelim();
+        if (message.thresholdMinor != null && Object.hasOwnProperty.call(message, "thresholdMinor"))
+          writer.uint32(
+            /* id 8, wireType 0 =*/
+            64
+          ).int64(message.thresholdMinor);
+        if (message.signedToday != null && Object.hasOwnProperty.call(message, "signedToday"))
+          writer.uint32(
+            /* id 9, wireType 0 =*/
+            72
+          ).uint32(message.signedToday);
+        if (message.openingMonth != null && Object.hasOwnProperty.call(message, "openingMonth"))
+          writer.uint32(
+            /* id 10, wireType 0 =*/
+            80
+          ).bool(message.openingMonth);
+        return writer;
+      };
+      RetentionModuleState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.RetentionModuleState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requiredLevel = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.periodKey = reader.string();
+              break;
+            }
+            case 3: {
+              message.progress = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.visible = reader.bool();
+              break;
+            }
+            case 5: {
+              message.redDot = reader.bool();
+              break;
+            }
+            case 6: {
+              message.completed = reader.bool();
+              break;
+            }
+            case 7: {
+              if (!(message.tiers && message.tiers.length))
+                message.tiers = [];
+              message.tiers.push($root.mxzg.game.RetentionTier.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 8: {
+              message.thresholdMinor = reader.int64();
+              break;
+            }
+            case 9: {
+              message.signedToday = reader.uint32();
+              break;
+            }
+            case 10: {
+              message.openingMonth = reader.bool();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requiredLevel"))
+          throw $util.ProtocolError("missing required 'requiredLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "periodKey"))
+          throw $util.ProtocolError("missing required 'periodKey'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "progress"))
+          throw $util.ProtocolError("missing required 'progress'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "visible"))
+          throw $util.ProtocolError("missing required 'visible'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "redDot"))
+          throw $util.ProtocolError("missing required 'redDot'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "completed"))
+          throw $util.ProtocolError("missing required 'completed'", { instance: message });
+        return message;
+      };
+      RetentionModuleState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.requiredLevel))
+          return "requiredLevel: integer expected";
+        if (!$util.isString(message.periodKey))
+          return "periodKey: string expected";
+        if (!$util.isInteger(message.progress))
+          return "progress: integer expected";
+        if (typeof message.visible !== "boolean")
+          return "visible: boolean expected";
+        if (typeof message.redDot !== "boolean")
+          return "redDot: boolean expected";
+        if (typeof message.completed !== "boolean")
+          return "completed: boolean expected";
+        if (message.tiers != null && Object.hasOwnProperty.call(message, "tiers")) {
+          if (!Array.isArray(message.tiers))
+            return "tiers: array expected";
+          for (let i = 0; i < message.tiers.length; ++i) {
+            let error = $root.mxzg.game.RetentionTier.verify(message.tiers[i], long + 1);
+            if (error)
+              return "tiers." + error;
+          }
+        }
+        if (message.thresholdMinor != null && Object.hasOwnProperty.call(message, "thresholdMinor")) {
+          if (!$util.isInteger(message.thresholdMinor) && !(message.thresholdMinor && $util.isInteger(message.thresholdMinor.low) && $util.isInteger(message.thresholdMinor.high)))
+            return "thresholdMinor: integer|Long expected";
+        }
+        if (message.signedToday != null && Object.hasOwnProperty.call(message, "signedToday")) {
+          if (!$util.isInteger(message.signedToday))
+            return "signedToday: integer expected";
+        }
+        if (message.openingMonth != null && Object.hasOwnProperty.call(message, "openingMonth")) {
+          if (typeof message.openingMonth !== "boolean")
+            return "openingMonth: boolean expected";
+        }
+        return null;
+      };
+      RetentionModuleState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.RetentionModuleState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.RetentionModuleState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.RetentionModuleState();
+        if (object.requiredLevel != null)
+          message.requiredLevel = object.requiredLevel >>> 0;
+        if (object.periodKey != null)
+          message.periodKey = String(object.periodKey);
+        if (object.progress != null)
+          message.progress = object.progress >>> 0;
+        if (object.visible != null)
+          message.visible = Boolean(object.visible);
+        if (object.redDot != null)
+          message.redDot = Boolean(object.redDot);
+        if (object.completed != null)
+          message.completed = Boolean(object.completed);
+        if (object.tiers) {
+          if (!Array.isArray(object.tiers))
+            throw TypeError(".mxzg.game.RetentionModuleState.tiers: array expected");
+          message.tiers = [];
+          for (let i = 0; i < object.tiers.length; ++i) {
+            if (!$util.isObject(object.tiers[i]))
+              throw TypeError(".mxzg.game.RetentionModuleState.tiers: object expected");
+            message.tiers[i] = $root.mxzg.game.RetentionTier.fromObject(object.tiers[i], long + 1);
+          }
+        }
+        if (object.thresholdMinor != null) {
+          if ($util.Long)
+            message.thresholdMinor = $util.Long.fromValue(object.thresholdMinor, false);
+          else if (typeof object.thresholdMinor === "string")
+            message.thresholdMinor = parseInt(object.thresholdMinor, 10);
+          else if (typeof object.thresholdMinor === "number")
+            message.thresholdMinor = object.thresholdMinor;
+          else if (typeof object.thresholdMinor === "object")
+            message.thresholdMinor = new $util.LongBits(object.thresholdMinor.low >>> 0, object.thresholdMinor.high >>> 0).toNumber();
+        }
+        if (object.signedToday != null)
+          message.signedToday = object.signedToday >>> 0;
+        if (object.openingMonth != null)
+          message.openingMonth = Boolean(object.openingMonth);
+        return message;
+      };
+      RetentionModuleState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.tiers = [];
+        if (options.defaults) {
+          object.requiredLevel = 0;
+          object.periodKey = "";
+          object.progress = 0;
+          object.visible = false;
+          object.redDot = false;
+          object.completed = false;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.thresholdMinor = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.thresholdMinor = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.signedToday = 0;
+          object.openingMonth = false;
+        }
+        if (message.requiredLevel != null && Object.hasOwnProperty.call(message, "requiredLevel"))
+          object.requiredLevel = message.requiredLevel;
+        if (message.periodKey != null && Object.hasOwnProperty.call(message, "periodKey"))
+          object.periodKey = message.periodKey;
+        if (message.progress != null && Object.hasOwnProperty.call(message, "progress"))
+          object.progress = message.progress;
+        if (message.visible != null && Object.hasOwnProperty.call(message, "visible"))
+          object.visible = message.visible;
+        if (message.redDot != null && Object.hasOwnProperty.call(message, "redDot"))
+          object.redDot = message.redDot;
+        if (message.completed != null && Object.hasOwnProperty.call(message, "completed"))
+          object.completed = message.completed;
+        if (message.tiers && message.tiers.length) {
+          object.tiers = [];
+          for (let j = 0; j < message.tiers.length; ++j)
+            object.tiers[j] = $root.mxzg.game.RetentionTier.toObject(message.tiers[j], options, q + 1);
+        }
+        if (message.thresholdMinor != null && Object.hasOwnProperty.call(message, "thresholdMinor"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.thresholdMinor = typeof message.thresholdMinor === "number" ? BigInt(message.thresholdMinor) : $util.Long.fromBits(message.thresholdMinor.low >>> 0, message.thresholdMinor.high >>> 0, false).toBigInt();
+          else if (typeof message.thresholdMinor === "number")
+            object.thresholdMinor = options.longs === String ? String(message.thresholdMinor) : message.thresholdMinor;
+          else
+            object.thresholdMinor = options.longs === String ? $util.Long.prototype.toString.call(message.thresholdMinor) : options.longs === Number ? new $util.LongBits(message.thresholdMinor.low >>> 0, message.thresholdMinor.high >>> 0).toNumber() : message.thresholdMinor;
+        if (message.signedToday != null && Object.hasOwnProperty.call(message, "signedToday"))
+          object.signedToday = message.signedToday;
+        if (message.openingMonth != null && Object.hasOwnProperty.call(message, "openingMonth"))
+          object.openingMonth = message.openingMonth;
+        return object;
+      };
+      RetentionModuleState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      RetentionModuleState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.RetentionModuleState";
+      };
+      return RetentionModuleState;
+    })();
+    game.RetentionTier = (function() {
+      function RetentionTier(properties) {
+        this.rewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      RetentionTier.prototype.tierIndex = 0;
+      RetentionTier.prototype.rewards = $util.emptyArray;
+      RetentionTier.prototype.state = "";
+      RetentionTier.prototype.bonusState = "";
+      RetentionTier.create = function create(properties) {
+        return new RetentionTier(properties);
+      };
+      RetentionTier.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.tierIndex);
+        if (message.rewards != null && message.rewards.length)
+          for (let i = 0; i < message.rewards.length; ++i)
+            $root.mxzg.game.ChapterReward.encode(message.rewards[i], writer.uint32(
+              /* id 2, wireType 2 =*/
+              18
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.state);
+        if (message.bonusState != null && Object.hasOwnProperty.call(message, "bonusState"))
+          writer.uint32(
+            /* id 4, wireType 2 =*/
+            34
+          ).string(message.bonusState);
+        return writer;
+      };
+      RetentionTier.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.RetentionTier();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.tierIndex = reader.uint32();
+              break;
+            }
+            case 2: {
+              if (!(message.rewards && message.rewards.length))
+                message.rewards = [];
+              message.rewards.push($root.mxzg.game.ChapterReward.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 3: {
+              message.state = reader.string();
+              break;
+            }
+            case 4: {
+              message.bonusState = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "tierIndex"))
+          throw $util.ProtocolError("missing required 'tierIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      RetentionTier.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.tierIndex))
+          return "tierIndex: integer expected";
+        if (message.rewards != null && Object.hasOwnProperty.call(message, "rewards")) {
+          if (!Array.isArray(message.rewards))
+            return "rewards: array expected";
+          for (let i = 0; i < message.rewards.length; ++i) {
+            let error = $root.mxzg.game.ChapterReward.verify(message.rewards[i], long + 1);
+            if (error)
+              return "rewards." + error;
+          }
+        }
+        if (!$util.isString(message.state))
+          return "state: string expected";
+        if (message.bonusState != null && Object.hasOwnProperty.call(message, "bonusState")) {
+          if (!$util.isString(message.bonusState))
+            return "bonusState: string expected";
+        }
+        return null;
+      };
+      RetentionTier.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.RetentionTier)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.RetentionTier: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.RetentionTier();
+        if (object.tierIndex != null)
+          message.tierIndex = object.tierIndex >>> 0;
+        if (object.rewards) {
+          if (!Array.isArray(object.rewards))
+            throw TypeError(".mxzg.game.RetentionTier.rewards: array expected");
+          message.rewards = [];
+          for (let i = 0; i < object.rewards.length; ++i) {
+            if (!$util.isObject(object.rewards[i]))
+              throw TypeError(".mxzg.game.RetentionTier.rewards: object expected");
+            message.rewards[i] = $root.mxzg.game.ChapterReward.fromObject(object.rewards[i], long + 1);
+          }
+        }
+        if (object.state != null)
+          message.state = String(object.state);
+        if (object.bonusState != null)
+          message.bonusState = String(object.bonusState);
+        return message;
+      };
+      RetentionTier.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.rewards = [];
+        if (options.defaults) {
+          object.tierIndex = 0;
+          object.state = "";
+          object.bonusState = "";
+        }
+        if (message.tierIndex != null && Object.hasOwnProperty.call(message, "tierIndex"))
+          object.tierIndex = message.tierIndex;
+        if (message.rewards && message.rewards.length) {
+          object.rewards = [];
+          for (let j = 0; j < message.rewards.length; ++j)
+            object.rewards[j] = $root.mxzg.game.ChapterReward.toObject(message.rewards[j], options, q + 1);
+        }
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = message.state;
+        if (message.bonusState != null && Object.hasOwnProperty.call(message, "bonusState"))
+          object.bonusState = message.bonusState;
+        return object;
+      };
+      RetentionTier.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      RetentionTier.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.RetentionTier";
+      };
+      return RetentionTier;
+    })();
+    game.RetentionClaimRequest = (function() {
+      function RetentionClaimRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      RetentionClaimRequest.prototype.requestId = "";
+      RetentionClaimRequest.prototype.kind = 0;
+      RetentionClaimRequest.prototype.periodKey = "";
+      RetentionClaimRequest.prototype.tierIndex = 0;
+      RetentionClaimRequest.prototype.slot = 0;
+      RetentionClaimRequest.create = function create(properties) {
+        return new RetentionClaimRequest(properties);
+      };
+      RetentionClaimRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int32(message.kind);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.periodKey);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.tierIndex);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.slot);
+        return writer;
+      };
+      RetentionClaimRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.RetentionClaimRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.kind = reader.int32();
+              break;
+            }
+            case 3: {
+              message.periodKey = reader.string();
+              break;
+            }
+            case 4: {
+              message.tierIndex = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.slot = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "kind"))
+          throw $util.ProtocolError("missing required 'kind'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "periodKey"))
+          throw $util.ProtocolError("missing required 'periodKey'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "tierIndex"))
+          throw $util.ProtocolError("missing required 'tierIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slot"))
+          throw $util.ProtocolError("missing required 'slot'", { instance: message });
+        return message;
+      };
+      RetentionClaimRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        switch (message.kind) {
+          default:
+            return "kind: enum value expected";
+          case 0:
+          case 1:
+          case 2:
+          case 3:
+          case 4:
+            break;
+        }
+        if (!$util.isString(message.periodKey))
+          return "periodKey: string expected";
+        if (!$util.isInteger(message.tierIndex))
+          return "tierIndex: integer expected";
+        switch (message.slot) {
+          default:
+            return "slot: enum value expected";
+          case 0:
+          case 1:
+          case 2:
+            break;
+        }
+        return null;
+      };
+      RetentionClaimRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.RetentionClaimRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.RetentionClaimRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.RetentionClaimRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        switch (object.kind) {
+          default:
+            if (typeof object.kind === "number") {
+              message.kind = object.kind;
+              break;
+            }
+            break;
+          case "UNSPECIFIED":
+          case 0:
+            message.kind = 0;
+            break;
+          case "SEVEN_DAY_LOGIN":
+          case 1:
+            message.kind = 1;
+            break;
+          case "MONTHLY_SIGN_IN":
+          case 2:
+            message.kind = 2;
+            break;
+          case "RECHARGE_DAYS_LOW":
+          case 3:
+            message.kind = 3;
+            break;
+          case "RECHARGE_DAYS_HIGH":
+          case 4:
+            message.kind = 4;
+            break;
+        }
+        if (object.periodKey != null)
+          message.periodKey = String(object.periodKey);
+        if (object.tierIndex != null)
+          message.tierIndex = object.tierIndex >>> 0;
+        switch (object.slot) {
+          default:
+            if (typeof object.slot === "number") {
+              message.slot = object.slot;
+              break;
+            }
+            break;
+          case "SLOT_UNSPECIFIED":
+          case 0:
+            message.slot = 0;
+            break;
+          case "PRIMARY":
+          case 1:
+            message.slot = 1;
+            break;
+          case "BONUS":
+          case 2:
+            message.slot = 2;
+            break;
+        }
+        return message;
+      };
+      RetentionClaimRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.kind = options.enums === String ? "UNSPECIFIED" : 0;
+          object.periodKey = "";
+          object.tierIndex = 0;
+          object.slot = options.enums === String ? "SLOT_UNSPECIFIED" : 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.kind != null && Object.hasOwnProperty.call(message, "kind"))
+          object.kind = options.enums === String ? $root.mxzg.game.RetentionClaimRequest.Kind[message.kind] === void 0 ? message.kind : $root.mxzg.game.RetentionClaimRequest.Kind[message.kind] : message.kind;
+        if (message.periodKey != null && Object.hasOwnProperty.call(message, "periodKey"))
+          object.periodKey = message.periodKey;
+        if (message.tierIndex != null && Object.hasOwnProperty.call(message, "tierIndex"))
+          object.tierIndex = message.tierIndex;
+        if (message.slot != null && Object.hasOwnProperty.call(message, "slot"))
+          object.slot = options.enums === String ? $root.mxzg.game.RetentionClaimRequest.Slot[message.slot] === void 0 ? message.slot : $root.mxzg.game.RetentionClaimRequest.Slot[message.slot] : message.slot;
+        return object;
+      };
+      RetentionClaimRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      RetentionClaimRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.RetentionClaimRequest";
+      };
+      RetentionClaimRequest.Kind = (function() {
+        const valuesById = {}, values = Object.create(valuesById);
+        values[valuesById[0] = "UNSPECIFIED"] = 0;
+        values[valuesById[1] = "SEVEN_DAY_LOGIN"] = 1;
+        values[valuesById[2] = "MONTHLY_SIGN_IN"] = 2;
+        values[valuesById[3] = "RECHARGE_DAYS_LOW"] = 3;
+        values[valuesById[4] = "RECHARGE_DAYS_HIGH"] = 4;
+        return values;
+      })();
+      RetentionClaimRequest.Slot = (function() {
+        const valuesById = {}, values = Object.create(valuesById);
+        values[valuesById[0] = "SLOT_UNSPECIFIED"] = 0;
+        values[valuesById[1] = "PRIMARY"] = 1;
+        values[valuesById[2] = "BONUS"] = 2;
+        return values;
+      })();
+      return RetentionClaimRequest;
+    })();
+    game.RetentionClaimReceipt = (function() {
+      function RetentionClaimReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      RetentionClaimReceipt.prototype.requestId = "";
+      RetentionClaimReceipt.prototype.receiptId = "";
+      RetentionClaimReceipt.prototype.roleId = "";
+      RetentionClaimReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      RetentionClaimReceipt.prototype.actual = null;
+      RetentionClaimReceipt.prototype.status = null;
+      RetentionClaimReceipt.create = function create(properties) {
+        return new RetentionClaimReceipt(properties);
+      };
+      RetentionClaimReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.assetRevision);
+        $root.mxzg.game.RewardGrantResult.encode(message.actual, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.RetentionStatusState.encode(message.status, writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      RetentionClaimReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.RetentionClaimReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 3: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 4: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 5: {
+              message.actual = $root.mxzg.game.RewardGrantResult.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 6: {
+              message.status = $root.mxzg.game.RetentionStatusState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "actual"))
+          throw $util.ProtocolError("missing required 'actual'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "status"))
+          throw $util.ProtocolError("missing required 'status'", { instance: message });
+        return message;
+      };
+      RetentionClaimReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.RewardGrantResult.verify(message.actual, long + 1);
+          if (error)
+            return "actual." + error;
+        }
+        {
+          let error = $root.mxzg.game.RetentionStatusState.verify(message.status, long + 1);
+          if (error)
+            return "status." + error;
+        }
+        return null;
+      };
+      RetentionClaimReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.RetentionClaimReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.RetentionClaimReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.RetentionClaimReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.actual != null) {
+          if (!$util.isObject(object.actual))
+            throw TypeError(".mxzg.game.RetentionClaimReceipt.actual: object expected");
+          message.actual = $root.mxzg.game.RewardGrantResult.fromObject(object.actual, long + 1);
+        }
+        if (object.status != null) {
+          if (!$util.isObject(object.status))
+            throw TypeError(".mxzg.game.RetentionClaimReceipt.status: object expected");
+          message.status = $root.mxzg.game.RetentionStatusState.fromObject(object.status, long + 1);
+        }
+        return message;
+      };
+      RetentionClaimReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.receiptId = "";
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.actual = null;
+          object.status = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual"))
+          object.actual = $root.mxzg.game.RewardGrantResult.toObject(message.actual, options, q + 1);
+        if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+          object.status = $root.mxzg.game.RetentionStatusState.toObject(message.status, options, q + 1);
+        return object;
+      };
+      RetentionClaimReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      RetentionClaimReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.RetentionClaimReceipt";
+      };
+      return RetentionClaimReceipt;
     })();
     return game;
   })();

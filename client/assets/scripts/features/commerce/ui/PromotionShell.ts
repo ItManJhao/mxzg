@@ -14,6 +14,10 @@ import { CommerceModel } from "../CommerceModel";
 import { FundController } from "../FundController";
 import { MonthCardController } from "../MonthCardController";
 import { MonthCardModel } from "../MonthCardModel";
+import { RetentionModel } from "../RetentionModel";
+import { RetentionEvent } from "../utils/RetentionEvent";
+import { RetentionSignInView } from "./RetentionSignInView";
+import { RetentionRechargeView } from "./RetentionRechargeView";
 import { TriggerGiftController } from "../TriggerGiftController";
 import { PROMOTION_TABS, type PromotionGroup, type PromotionPage, type PromotionShellArgs, type PromotionTabData } from "../data/PromotionData";
 import { CommerceEvent } from "../utils/CommerceEvent";
@@ -35,6 +39,8 @@ const PREFABS: Readonly<Record<PromotionPage, string>> = {
     recharge: "bundles/module/commerce/prefabs/RechargeShopView",
     privilege: "bundles/module/commerce/prefabs/PrivilegeShopView",
     "month-card": "bundles/module/commerce/prefabs/MonthCardView",
+    "retention-sign-in": "bundles/module/commerce/prefabs/RetentionSignInView",
+    "retention-recharge": "bundles/module/commerce/prefabs/RetentionRechargeView",
     "growth-fund": "bundles/module/commerce/prefabs/GrowthFundView",
     "month-fund": "bundles/module/commerce/prefabs/MonthFundView",
     "packs-daily": "bundles/module/commerce/prefabs/CommercePacksPage",
@@ -43,7 +49,8 @@ const PREFABS: Readonly<Record<PromotionPage, string>> = {
     "trigger-gift": "bundles/module/commerce/prefabs/TriggerGiftPanel",
 };
 
-type EmbeddedPage = RechargeShopView | MonthCardView | PrivilegeShopView | GrowthFundView | MonthFundView | CommercePacksPage | TriggerGiftPanel;
+type EmbeddedPage = RechargeShopView | MonthCardView | PrivilegeShopView | GrowthFundView | MonthFundView | CommercePacksPage
+    | TriggerGiftPanel | RetentionSignInView | RetentionRechargeView;
 
 @UIRegistry.view({
     id: "promotion-shell",
@@ -74,6 +81,9 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
     @property(SpriteFrame) private dailyPackIcon!: SpriteFrame;
     @property(SpriteFrame) private weeklyPackIcon!: SpriteFrame;
     @property(SpriteFrame) private monthlyPackIcon!: SpriteFrame;
+    @property(SpriteFrame) private signInIcon!: SpriteFrame;
+    @property(SpriteFrame) private rechargeLowIcon!: SpriteFrame;
+    @property(SpriteFrame) private rechargeHighIcon!: SpriteFrame;
     @property(UITransform) private contentHost!: UITransform;
 
     private group?: PromotionGroup;
@@ -93,6 +103,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             this.onEvent(CommerceEvent.SandboxReady, this.openSandbox);
             this.onEvent(CommerceEvent.MonthCardUpdated, this.selectDefaultWhenReady);
             this.onEvent(FundEvent.Changed, this.selectDefaultWhenReady);
+            this.onEvent(RetentionEvent.Changed, this.onRetentionChanged);
             this.onEvent(TriggerGiftEvent.Changed, this.onGiftChanged);
             this.onEvent(CommerceEvent.Updated, this.onOrderChanged);
             const wallet = instantiate(this.walletPrefab);
@@ -112,8 +123,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             this.rebuildTabs(this.tabsFor(group));
         }
         this.awaitDefault = !tabId && this.defaultStatusDue();
-        this.select(this.tabs.find(tab => tab.id === tabId)
-            ?? (this.awaitDefault ? undefined : this.claimableTab()) ?? this.tabs[0]);
+        this.select(this.tabs.find(tab => tab.id === tabId) ?? this.claimableTab() ?? this.tabs[0]);
         if (group === "welfare") {
             MonthCardController.instance.refreshIfDue();
         }
@@ -124,7 +134,8 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
 
     private defaultStatusDue(): boolean {
         return this.group === "month-fund" ? FundController.instance.statusDue
-            : this.group === "welfare" && MonthCardController.instance.statusDue;
+            : this.group === "welfare" && (MonthCardController.instance.statusDue
+                || FundController.instance.statusDue || !RetentionModel.instance.state);
     }
 
     private selectDefaultWhenReady(): void {
@@ -140,6 +151,11 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             return this.tabs.find(tab => tab.fundProductId && fund.monthProduct(tab.fundProductId)?.redDot);
         }
         if (this.group === "welfare") {
+            const state = RetentionModel.instance.state;
+            const available = this.tabs.filter(tab => tab.retention && state?.[tab.retention].redDot);
+            if (available[0]?.retention === "monthlySignIn") {
+                return available[0];
+            }
             const card = MonthCardModel.instance.defaultCard();
             if (card?.active && card.claimableDays > 0) {
                 return this.tabs.find(tab => tab.cardType === card.cardType);
@@ -147,18 +163,35 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             if (fund.state?.growth.redDot) {
                 return this.tabs.find(tab => tab.id === "growth-fund");
             }
+            return available[0];
         }
     }
 
     private tabsFor(group: PromotionGroup): PromotionTabData[] {
         if (group !== "trigger-gift") {
-            return PROMOTION_TABS[group].slice().sort((left, right) => left.order - right.order);
+            const state = RetentionModel.instance.state;
+            return PROMOTION_TABS[group].filter(tab => !tab.retention || state?.[tab.retention].visible)
+                .sort((left, right) => left.order - right.order);
         }
         const gifts = TriggerGiftController.instance;
         return gifts.model.offersAt(gifts.nowMs).map(offer => ({
             id: offer.offerId, page: "trigger-gift", order: offer.sortOrder,
             label: `commerce.triggerGift.tab${offer.tabGroup}`, triggerTabGroup: offer.tabGroup,
         }));
+    }
+
+    /** 仅在可见页签变化时重建。红点由各格订阅，领取与充值不重置当前滚动位置。 */
+    private onRetentionChanged(): void {
+        if (this.group !== "welfare") {
+            return;
+        }
+        const tabs = this.tabsFor("welfare");
+        if (tabs.length !== this.tabs.length || tabs.some((tab, index) => tab !== this.tabs[index])) {
+            this.rebuildTabs(tabs);
+            const selected = tabs.find(tab => tab === this.selected);
+            this.select(selected ?? this.claimableTab() ?? tabs[0]);
+        }
+        this.selectDefaultWhenReady();
     }
 
     /** 保持选中报价，旧报价过期或售罄时切到服务端排序首项。 */
@@ -210,6 +243,9 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             "packs-daily": this.dailyPackIcon,
             "packs-weekly": this.weeklyPackIcon,
             "packs-monthly": this.monthlyPackIcon,
+            "retention-sign-in": this.signInIcon,
+            "retention-recharge-low": this.rechargeLowIcon,
+            "retention-recharge-high": this.rechargeHighIcon,
         };
         const tabsWidth = this.tabs.length * Layout.TAB_WIDTH;
         const width = Math.max(Layout.WIDTH, tabsWidth);
@@ -242,11 +278,15 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
     }
 
     private select(tab: PromotionTabData | undefined): void {
+        this.cells.forEach((cell, index) => cell.setSelected(this.tabs[index] === tab));
+        if (tab) {
+            const index = this.tabs.indexOf(tab);
+            this.tabScroll.scrollToOffset(new Vec2(Math.max(0, (index + 0.5) * Layout.TAB_WIDTH - Layout.WIDTH / 2), 0), 0);
+        }
         if (this.selected === tab && this.current) {
             return;
         }
         this.selected = tab;
-        this.cells.forEach((cell, index) => cell.setSelected(this.tabs[index] === tab));
         if (this.current) {
             GlobalUI.instance.closeChildren(this.current);
             this.current.node.active = false;
@@ -255,8 +295,6 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
         if (!tab) {
             return;
         }
-        const index = this.tabs.indexOf(tab);
-        this.tabScroll.scrollToOffset(new Vec2(Math.max(0, (index + 0.5) * Layout.TAB_WIDTH - Layout.WIDTH / 2), 0), 0);
         const page = this.pages.get(tab.page);
         if (page) {
             this.show(tab, page);
@@ -339,6 +377,12 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             });
             return page;
         }
+        if (tab.retention) {
+            const page = tab.page === "retention-sign-in"
+                ? node.getComponent(RetentionSignInView)! : node.getComponent(RetentionRechargeView)!;
+            page.runOpen({ openItemInfo, openRechargeShop: () => this.navigate("recharge", "recharge-shop") });
+            return page;
+        }
         const page = node.getComponent(MonthCardView)!;
         page.selectCard(tab.cardType!);
         page.runOpen({
@@ -353,6 +397,8 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             page.selectCard(tab.cardType!);
         } else if (page instanceof MonthFundView) {
             page.selectProduct(tab.fundProductId!);
+        } else if (page instanceof RetentionRechargeView) {
+            page.selectKind(tab.retention === "rechargeDaysLow" ? "RECHARGE_DAYS_LOW" : "RECHARGE_DAYS_HIGH");
         }
         page.setContentSize(this.contentHost.width, this.contentHost.height);
         page.node.active = true;
@@ -363,7 +409,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
         if (page instanceof GrowthFundView || page instanceof CommercePacksPage) {
             page.onSelected();
         }
-        if (tab.page !== "month-card") {
+        if (tab.page !== "month-card" && !tab.retention) {
             CommerceController.instance.ensureQuote();
         }
     }

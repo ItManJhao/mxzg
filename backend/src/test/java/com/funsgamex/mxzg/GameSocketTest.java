@@ -230,6 +230,89 @@ class GameSocketTest {
         }
     }
 
+    /** 查询和领取分别要求认证，枚举零值不得降级为七登或首签。 */
+    @Test
+    void retentionRequiresAuthenticationAndExplicitClaimEnums() throws Exception {
+        Map<String, Object> claim = Map.of("requestId", UUID.randomUUID().toString(), "periodKey", "LOGIN",
+                "kind", 1, "tierIndex", 1, "slot", 1);
+        try (Peer guest = new Peer()) {
+            assertEquals("UNAUTHENTICATED", guest.request("retention.status", Map.of()).at("/error/code").asString());
+        }
+        try (Peer guest = new Peer()) {
+            assertEquals("UNAUTHENTICATED", guest.request("retention.claim", claim).at("/error/code").asString());
+        }
+        var player = player();
+        for (String field : List.of("kind", "slot")) {
+            var invalid = new HashMap<>(claim);
+            invalid.put(field, 0);
+            try (Peer peer = new Peer()) {
+                assertTrue(peer.authenticate(player.session().accessToken()).path("ok").asBoolean());
+                assertEquals("INVALID_MESSAGE", peer.request("retention.claim", invalid).at("/error/code").asString());
+            }
+        }
+    }
+
+    /** 两个角色使用相同请求号独立领奖。仅查询过的连接收到本人进度，重放保持原回执和资产版本。 */
+    @Test
+    void retentionClaimPushesOnlyToTheSubscribedRole() throws Exception {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String server = "ws-rt-" + suffix;
+        jdbc.update("INSERT INTO game_server (id,region_id,region_name,server_name,enabled,opened_at_seconds)"
+                + " VALUES (?,?,?,?,TRUE,?)", server, "local", "独立区", "福利测试服", clock.epochSeconds());
+        var subscribed = login.login("ws_rt_a_" + suffix, server);
+        var legacy = login.login("ws_rt_b_" + suffix, server);
+        String role = subscribed.role().id();
+        String otherRole = legacy.role().id();
+        jdbc.update("UPDATE game_role SET role_level=6 WHERE id=?", role);
+        jdbc.update("UPDATE game_role SET role_level=7 WHERE id=?", otherRole);
+        try (Peer peer = new Peer(); Peer old = new Peer()) {
+            assertTrue(peer.authenticate(subscribed.session().accessToken()).path("ok").asBoolean());
+            assertTrue(old.authenticate(legacy.session().accessToken()).path("ok").asBoolean());
+            var query = peer.request("retention.status", Map.of());
+            assertTrue(query.path("ok").asBoolean(), query::toString);
+            var status = query.path("body");
+            assertEquals(role, status.path("roleId").asString());
+            assertEquals(1, status.at("/sevenDayLogin/progress").asInt());
+            assertEquals(7, status.at("/sevenDayLogin/tiers").size());
+            assertTrue(status.at("/monthlySignIn/openingMonth").asBoolean());
+            assertEquals(99, status.at("/rechargeDaysLow/thresholdMinor").asLong());
+            assertEquals(1499, status.at("/rechargeDaysHigh/thresholdMinor").asLong());
+            var claim = Map.of("requestId", UUID.randomUUID().toString(), "kind", 1,
+                    "periodKey", status.at("/sevenDayLogin/periodKey").asString(), "tierIndex", 1, "slot", 1);
+            assertEquals("RETENTION_LEVEL_REQUIRED", peer.request("retention.claim", claim).at("/error/code").asString());
+            jdbc.update("UPDATE game_role SET role_level=7 WHERE id=?", role);
+            var otherClaim = old.request("retention.claim", claim);
+            assertTrue(otherClaim.path("ok").asBoolean(), otherClaim::toString);
+            assertEquals(otherRole, otherClaim.at("/body/roleId").asString());
+            var response = peer.request("retention.claim", claim);
+            assertTrue(response.path("ok").asBoolean(), response::toString);
+            var receipt = response.path("body");
+            assertEquals(claim.get("requestId"), receipt.path("requestId").asString());
+            assertEquals(role, receipt.path("roleId").asString());
+            assertEquals(role, receipt.at("/actual/roleId").asString());
+            assertEquals(4, receipt.at("/actual/items").size());
+            assertEquals(role, receipt.at("/status/roleId").asString());
+            assertEquals("CLAIMED", receipt.at("/status/sevenDayLogin/tiers/0/state").asString());
+            assertTrue(receipt.at("/status/revision").asLong() > status.path("revision").asLong());
+            var changed = peer.event("retention.changed");
+            // 首次查询也可能推进当日进度，跳过该次查询自身的同版本推送。
+            if (changed.path("body").equals(status)) {
+                changed = peer.event("retention.changed");
+            }
+            assertEquals(peer.connectionId, changed.path("connectionId").asString());
+            assertEquals(receipt.path("status"), changed.path("body"));
+            assertEquals(receipt, peer.request("retention.claim", claim).path("body"));
+            assertEquals(receipt.path("assetRevision").asLong(), roles.revision(role));
+            assertTrue(old.request("session.heartbeat", Map.of()).path("ok").asBoolean());
+            assertTrue(old.events.stream().noneMatch(event -> "retention.changed".equals(event.path("name").asString())));
+            assertTrue(old.messages.stream().noneMatch(event -> "retention.changed".equals(event.path("name").asString())));
+            java.nio.file.Files.write(java.nio.file.Path.of("target", "retention-claim-wire.pb"),
+                    GameProtocolCodec.encode(response));
+            java.nio.file.Files.write(java.nio.file.Path.of("target", "retention-changed-wire.pb"),
+                    GameProtocolCodec.encode(changed));
+        }
+    }
+
     /** 实际 Protobuf 预演、单次合成、过期拒绝及一键结算均使用原版本和同一份资产。 */
     @Test
     void smithPreviewsAndSettlesEquipmentOnTheGameSocket() throws Exception {

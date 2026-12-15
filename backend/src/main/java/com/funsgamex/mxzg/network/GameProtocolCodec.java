@@ -92,6 +92,7 @@ public final class GameProtocolCodec {
         "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest",
         "heroPassBuyLevelsReceipt", "heroPassChanged",
         "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged",
+        "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt",
         "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt",
         "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt",
         "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt",
@@ -163,7 +164,9 @@ public final class GameProtocolCodec {
                 case "commerce.heroPass.claimTask" -> "heroPassClaimTaskRequest";
                 case "commerce.heroPass.buyLevels" -> "heroPassBuyLevelsRequest";
                 case "commerce.adventureDiary.claim" -> "adventureDiaryClaimRequest";
-                case "commerce.heroPass.changed", "commerce.adventureDiary.changed" ->
+                case "retention.status" -> "empty";
+                case "retention.claim" -> "retentionClaimRequest";
+                case "commerce.heroPass.changed", "commerce.adventureDiary.changed", "retention.changed" ->
                     throw new IllegalArgumentException("Invalid direction");
                 case "commerce.firstRecharge.status" -> "empty";
                 case "commerce.firstRecharge.claim" -> "firstRechargeClaimRequest";
@@ -306,6 +309,9 @@ public final class GameProtocolCodec {
         if (kind.equals("event") && name.equals("commerce.triggerGift.changed")) return "triggerGiftChanged";
         if (kind.equals("event") && name.equals("commerce.heroPass.changed")) return "heroPassChanged";
         if (kind.equals("event") && name.equals("commerce.adventureDiary.changed")) return "adventureDiaryChanged";
+        if (kind.equals("event") && name.equals("retention.changed")) {
+            return "retentionStatusState";
+        }
         if (kind.equals("event") && name.equals("commerce.dailyPurchase.changed")) return "dailyPurchaseChanged";
         if (kind.equals("event") && name.equals("commerce.packs.changed")) return "packsChanged";
         if (kind.equals("event")
@@ -328,6 +334,8 @@ public final class GameProtocolCodec {
             case "commerce.heroPass.buyLevels" -> "heroPassBuyLevelsReceipt";
             case "commerce.adventureDiary.status" -> "adventureDiaryStatus";
             case "commerce.adventureDiary.claim" -> "adventureDiaryClaimReceipt";
+            case "retention.status" -> "retentionStatusState";
+            case "retention.claim" -> "retentionClaimReceipt";
             case "commerce.firstRecharge.status" -> "firstRechargeState";
             case "commerce.firstRecharge.claim" -> "firstRechargeClaimReceipt";
             case "commerce.monthCard.status" -> "monthCardStatus";

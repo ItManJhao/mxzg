@@ -19,6 +19,7 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier.PaymentProof;
 import com.funsgamex.mxzg.commerce.PaymentVerifier.VerifiedPayment;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.adventurediary.AdventureDiaryService;
+import com.funsgamex.mxzg.commerce.retention.RetentionService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
@@ -123,6 +124,7 @@ public class CommerceOrders {
     private final TriggerGiftService triggerGifts;
     private final HeroPassService heroPass;
     private final AdventureDiaryService adventureDiary;
+    private final RetentionService retention;
     private final RewardFeedbackService feedback;
     private final GameClock clock;
     private final TransactionTemplate transaction;
@@ -135,7 +137,8 @@ public class CommerceOrders {
                           ApplicationEventPublisher events, FirstRechargeService firstRecharge,
                           MonthCardService monthCards, PrivilegeShopService privilegeShop, FundService funds,
                           CommercePacksService packs, TriggerGiftService triggerGifts, HeroPassService heroPass,
-                          AdventureDiaryService adventureDiary, RewardFeedbackService feedback, GameClock clock) {
+                          AdventureDiaryService adventureDiary, RetentionService retention,
+                          RewardFeedbackService feedback, GameClock clock) {
         this.catalog = catalog;
         this.repository = repository;
         this.roles = roles;
@@ -149,6 +152,7 @@ public class CommerceOrders {
         this.triggerGifts = triggerGifts;
         this.heroPass = heroPass;
         this.adventureDiary = adventureDiary;
+        this.retention = retention;
         this.feedback = feedback;
         this.clock = clock;
         transaction = new TransactionTemplate(manager);
@@ -412,6 +416,7 @@ public class CommerceOrders {
                     monthCards.recordFulfilledOrder(serverId, roleId, orderId, order.rechargeCredit());
                 }
                 boolean diarySettlementDue = false;
+                retention.recordPayment(serverId, roleId, order.currency(), order.priceMinor(), now);
                 if ("CNY".equals(order.currency())) {
                     packs.recordVerifiedPayment(serverId, roleId, order.paidAt(), order.priceMinor());
                     diarySettlementDue = adventureDiary.recordVerifiedPayment(serverId, roleId, order.paidAt(),

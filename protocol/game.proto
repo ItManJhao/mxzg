@@ -319,6 +319,9 @@ message Frame {
     ProphetSwapBeginRequest prophet_swap_begin_request = 309;
     ProphetSwapResolveRequest prophet_swap_resolve_request = 310;
     ProphetReceipt prophet_receipt = 311;
+    RetentionStatusState retention_status_state = 312;
+    RetentionClaimRequest retention_claim_request = 313;
+    RetentionClaimReceipt retention_claim_receipt = 314;
   }
 }
 
@@ -4162,4 +4165,66 @@ message AdventureDiaryClaimReceipt {
 message AdventureDiaryChanged {
   required string role_id = 1;
   required AdventureDiaryStatus status = 2;
+}
+
+// 福利进度由区服自然日、登录累计和各自充值轮次分别推进。
+message RetentionStatusState {
+  required string role_id = 1;
+  required string server_date = 2;
+  required int64 revision = 3;
+  required int64 next_reset_at_seconds = 4;
+  required int64 paid_minor = 5;
+  required RetentionModuleState seven_day_login = 6;
+  required RetentionModuleState monthly_sign_in = 7;
+  required RetentionModuleState recharge_days_low = 8;
+  required RetentionModuleState recharge_days_high = 9;
+}
+
+message RetentionModuleState {
+  required uint32 required_level = 1;
+  required string period_key = 2;
+  required uint32 progress = 3;
+  required bool visible = 4;
+  required bool red_dot = 5;
+  required bool completed = 6;
+  repeated RetentionTier tiers = 7;
+  optional int64 threshold_minor = 8;
+  optional uint32 signed_today = 9;
+  optional bool opening_month = 10;
+}
+
+message RetentionTier {
+  required uint32 tier_index = 1;
+  repeated ChapterReward rewards = 2;
+  required string state = 3;
+  optional string bonus_state = 4;
+}
+
+message RetentionClaimRequest {
+  enum Kind {
+    UNSPECIFIED = 0;
+    SEVEN_DAY_LOGIN = 1;
+    MONTHLY_SIGN_IN = 2;
+    RECHARGE_DAYS_LOW = 3;
+    RECHARGE_DAYS_HIGH = 4;
+  }
+  enum Slot {
+    SLOT_UNSPECIFIED = 0;
+    PRIMARY = 1;
+    BONUS = 2;
+  }
+  required string request_id = 1;
+  required Kind kind = 2;
+  required string period_key = 3;
+  required uint32 tier_index = 4;
+  required Slot slot = 5;
+}
+
+message RetentionClaimReceipt {
+  required string request_id = 1;
+  required string receipt_id = 2;
+  required string role_id = 3;
+  required int64 asset_revision = 4;
+  required RewardGrantResult actual = 5;
+  required RetentionStatusState status = 6;
 }

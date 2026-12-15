@@ -33,6 +33,8 @@ import { HeroPassController } from "../../commerce/HeroPassController";
 import { HeroPassEvent } from "../../commerce/utils/HeroPassEvent";
 import { AdventureDiaryController } from "../../commerce/AdventureDiaryController";
 import { AdventureDiaryEvent } from "../../commerce/utils/AdventureDiaryEvent";
+import { RetentionModel } from "../../commerce/RetentionModel";
+import { RetentionEvent } from "../../commerce/utils/RetentionEvent";
 import { TriggerGiftController } from "../../commerce/TriggerGiftController";
 import { TriggerGiftEvent } from "../../commerce/utils/TriggerGiftEvent";
 import { CommercePacksEvent } from "../../commerce/utils/CommercePacksEvent";
@@ -138,6 +140,7 @@ export class HomeView extends BaseView implements IHomeView {
         this.refreshTriggerGiftShortcut();
         this.refreshHeroPassShortcut();
         this.refreshAdventureDiaryShortcut();
+        this.refreshLoginShortcut();
         this.refreshWorldBossShortcut();
         this.syncGuildWarShortcut();
     }
@@ -161,6 +164,7 @@ export class HomeView extends BaseView implements IHomeView {
         this.onEvent(TriggerGiftEvent.Changed, this.refreshTriggerGiftShortcut);
         this.onEvent(HeroPassEvent.Changed, this.refreshHeroPassShortcut);
         this.onEvent(AdventureDiaryEvent.Changed, this.refreshAdventureDiaryShortcut);
+        this.onEvent(RetentionEvent.Changed, this.refreshLoginShortcut);
         const activityTicker = setInterval(() => {
             this.refreshWorldBossShortcut();
             if (this.cityVisible) {
@@ -206,6 +210,7 @@ export class HomeView extends BaseView implements IHomeView {
                     openTriggerGift: () => this.actions?.openFeature("trigger-gift"),
                     openHeroPass: () => this.actions?.openFeature("hero-pass"),
                     openAdventureDiary: () => this.actions?.openFeature("adventure-diary"),
+                    openSevenDayLogin: () => this.actions?.openFeature("seven-day-login"),
                     openMonthCard: () => this.actions?.openFeature("month-card"),
                     openMonthFund: () => this.actions?.openFeature("month-fund"),
                     openPrivilegeShop: () => this.actions?.openFeature("privilege-shop"),
@@ -272,6 +277,10 @@ export class HomeView extends BaseView implements IHomeView {
     private refreshAdventureDiaryShortcut(): void {
         const diary = AdventureDiaryController.instance;
         this.chrome?.setAdventureDiaryVisible(this.cityVisible && !!diary.model.availableAt(diary.nowMs));
+    }
+
+    private refreshLoginShortcut(): void {
+        this.chrome?.setSevenDayLoginVisible(this.cityVisible && !!RetentionModel.instance.state?.sevenDayLogin.visible);
     }
 
     /** 按当前有效礼包的最近截止时间更新右侧活动入口。 */

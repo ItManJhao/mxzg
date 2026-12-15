@@ -50,6 +50,8 @@ import { HeroPassController } from "../../features/commerce/HeroPassController";
 import { HeroPassEvent } from "../../features/commerce/utils/HeroPassEvent";
 import { AdventureDiaryController } from "../../features/commerce/AdventureDiaryController";
 import { AdventureDiaryEvent } from "../../features/commerce/utils/AdventureDiaryEvent";
+import { RetentionModel } from "../../features/commerce/RetentionModel";
+import { RetentionEvent } from "../../features/commerce/utils/RetentionEvent";
 
 export class ApplicationRedDots {
     /** 主城就绪且配置可读取时才投影业务状态。 */
@@ -89,6 +91,7 @@ export class ApplicationRedDots {
             GlobalEvent.instance.on(FundEvent.Changed, this, this.refreshFund),
             GlobalEvent.instance.on(HeroPassEvent.Changed, this, this.refreshHeroPass),
             GlobalEvent.instance.on(AdventureDiaryEvent.Changed, this, this.refreshAdventureDiary),
+            GlobalEvent.instance.on(RetentionEvent.Changed, this, this.refreshRetention),
             GlobalEvent.instance.on(PrivilegeShopEvent.Updated, this, this.refreshPrivilegeShop),
         ];
         this.unbindSocial = [
@@ -110,6 +113,7 @@ export class ApplicationRedDots {
         this.refreshFund();
         this.refreshHeroPass();
         this.refreshAdventureDiary();
+        this.refreshRetention();
         this.refreshPrivilegeShop();
         if (ready) {
             this.refreshSnapshot();
@@ -213,6 +217,17 @@ export class ApplicationRedDots {
         const model = FirstRechargeModel.instance;
         GlobalRedDot.instance.set(GameRedDotKey.FIRST_RECHARGE,
             this.ready && model.entryVisible && model.snapshot?.tiers.some(tier => tier.hasClaimable) === true);
+    }
+
+    /** 七登单独提示，签到和两档积天由福利入口统一汇总。 */
+    private refreshRetention(): void {
+        const state = this.ready ? RetentionModel.instance.state : undefined;
+        GlobalRedDot.instance.setMany({
+            [GameRedDotKey.SEVEN_DAY_LOGIN]: !!state?.sevenDayLogin.redDot,
+            [GameRedDotKey.RETENTION_SIGN_IN]: !!state?.monthlySignIn.redDot,
+            [GameRedDotKey.RECHARGE_DAYS_LOW]: !!state?.rechargeDaysLow.redDot,
+            [GameRedDotKey.RECHARGE_DAYS_HIGH]: !!state?.rechargeDaysHigh.redDot,
+        });
     }
 
     /** 当前角色至少有一张月卡可领时点亮福利红点。 */

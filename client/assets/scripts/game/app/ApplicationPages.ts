@@ -39,6 +39,8 @@ import { HeroEvent } from "../../features/hero/utils/HeroEvent";
 import { RewardEvent } from "../../features/reward/utils/RewardEvent";
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 import { FirstRechargeModel } from "../../features/commerce/FirstRechargeModel";
+import { RetentionModel } from "../../features/commerce/RetentionModel";
+import { SevenDayLoginView } from "../../features/commerce/ui/SevenDayLoginView";
 import { CommercePacksModel } from "../../features/commerce/CommercePacksModel";
 import { DailyPurchaseView } from "../../features/commerce/ui/DailyPurchaseView";
 import { FirstRechargeView } from "../../features/commerce/ui/FirstRechargeView";
@@ -346,6 +348,12 @@ export class ApplicationPages {
                             }
                             if (id === "trigger-gift") {
                                 openTriggerGift();
+                                return true;
+                            }
+                            if (id === "seven-day-login") {
+                                if (authorized() && RetentionModel.instance.state?.sevenDayLogin.visible) {
+                                    void ui.openChild(home, SevenDayLoginView, { openItemInfo }).catch(() => {});
+                                }
                                 return true;
                             }
                             if (id === "first-recharge") {
