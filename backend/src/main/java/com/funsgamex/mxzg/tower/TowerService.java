@@ -49,6 +49,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class TowerService {
+    /** 胜利首次推进的最高层，与挑战次数独立。 */
+    public record LevelReached(String roleId, int highestCleared, long occurredAtSeconds) {}
+
     private static final Logger LOG = LoggerFactory.getLogger(TowerService.class);
 
     /** 与客户端报价使用的精确整数范围相同。 */
@@ -295,6 +298,9 @@ public class TowerService {
         if (action != Action.MILESTONE) {
             events.publishEvent(new QuestProgressEvent(role, QuestMetric.TOWER_CHALLENGE, 0, 1));
             events.publishEvent(new HeroPassFact(role, Kind.TOWER_CHALLENGE, 1));
+            if (outcome.progress().highestCleared() > before.highestCleared()) {
+                events.publishEvent(new LevelReached(role, outcome.progress().highestCleared(), now.getEpochSecond()));
+            }
         } else if (outcome.announce()) {
             chat.publishSystem(profile.serverId(), "%s成功通关幻境之塔%d层，领取了强力五星英雄，真是让人羡慕！"
                     .formatted(profile.nickname(), outcome.floor()), 172,

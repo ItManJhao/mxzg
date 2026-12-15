@@ -4,6 +4,7 @@ package com.funsgamex.mxzg.prophet;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
+import com.funsgamex.mxzg.hero.HeroRosterChange;
 import com.funsgamex.mxzg.hero.HeroSwapService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.AssetSyncService;
@@ -158,6 +159,7 @@ public class ProphetService {
             long now = clock.epochSeconds();
             var source = heroes.requireSource(role, pending.sourceInstanceId(), pending.sourceTemplateId(),
                     pending.sourceStar(), now);
+            events.publishEvent(new HeroRosterChange.Acquired(role, source.star(), 1));
             heroes.replace(role, source, pending.targetTemplateId());
             sync.changed(role);
             events.publishEvent(new HeroPassFact(role, Kind.GET_HERO, source.star(), 1, now));

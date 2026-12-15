@@ -164,6 +164,8 @@ public class HeroStarService {
         for (var material : materials) {
             collectRefund(material, refunds);
         }
+        // 轮初名册需包含这次即将消耗的材料，失败由外层事务一并回滚。
+        events.publishEvent(new HeroRosterChange.Acquired(roleId, recipe.toStar(), 1));
         if (!heroMaterials.remove(roleId, materials)) {
             throw error(HttpStatus.CONFLICT, "HERO_STAR_MATERIAL_UNAVAILABLE");
         }

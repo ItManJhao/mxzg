@@ -86,8 +86,8 @@ public class CommerceOrders {
 
     public record SyncData(List<OrderData> orders, List<ReceiptData> receipts, String nextCursor, long totalRecharge) {}
 
-    /** 发货事务登记的类型化通知，监听端在 AFTER_COMMIT 后交付。 */
-    public record OrderFulfilled(ReceiptData receipt) {}
+    /** 限时活动在发货事务内读取实付分与支付毫秒，原订单回执仅在提交后交付。 */
+    public record OrderFulfilled(ReceiptData receipt, String currency, long priceMinor, long paidAtMs) {}
 
     private record Fulfillment(OrderData order, boolean diarySettlementDue) {}
 
@@ -422,7 +422,7 @@ public class CommerceOrders {
                     diarySettlementDue = adventureDiary.recordVerifiedPayment(serverId, roleId, order.paidAt(),
                             order.priceMinor(), now);
                 }
-                events.publishEvent(new OrderFulfilled(receipt));
+                events.publishEvent(new OrderFulfilled(receipt, order.currency(), order.priceMinor(), order.paidAt()));
                 return new Fulfillment(requireOrder(serverId, roleId, orderId, false).data(), diarySettlementDue);
             });
             // 发货事务释放连接后再尝试补信，满箱或重试失败也不影响订单到账。

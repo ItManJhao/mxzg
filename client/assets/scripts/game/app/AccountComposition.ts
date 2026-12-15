@@ -170,6 +170,7 @@ export class AccountComposition {
                 case Protocol.COMMERCE_HERO_PASS_CHANGED:
                 case Protocol.COMMERCE_ADVENTURE_DIARY_CHANGED:
                 case Protocol.RETENTION_CHANGED:
+                case Protocol.SEVEN_DAY_TARGET_CHANGED:
                     acceptCommerceChange?.(frame);
                     break;
                 case Protocol.GUILD_UPDATED:

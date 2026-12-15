@@ -26,6 +26,7 @@ export interface CityChromeOpenArgs {
         readonly openHeroPass?: () => void;
         readonly openAdventureDiary?: () => void;
         readonly openSevenDayLogin?: () => void;
+        readonly openSevenDayTarget?: () => void;
         /** 由福利入口打开双月卡窗口。 */
         readonly openMonthCard?: () => void;
         /** 打开独立的月度基金分组。 */

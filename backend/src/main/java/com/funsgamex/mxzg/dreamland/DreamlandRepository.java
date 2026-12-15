@@ -14,7 +14,7 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.databind.ObjectMapper;
 
 @Repository
-class DreamlandRepository {
+public class DreamlandRepository {
     /** 与其他角色玩法共用的事务内数据库连接。 */
     private final JdbcTemplate jdbc;
     /** 以同一映射器恢复冻结阵容、进度和已触发效果。 */
@@ -37,6 +37,13 @@ class DreamlandRepository {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.payloads = payloads;
+    }
+
+    /** 仅取已确认的最高层，不加载战报或推进到期战斗，供活动锁内初始化。 */
+    public int highestFloor(String role) {
+        return jdbc.query("SELECT progress_json FROM game_dreamland WHERE role_id=?",
+                row -> row.next() ? mapper.readValue(row.getString(1), DreamlandService.Progress.class).highestFloor()
+                        : 0, role);
     }
 
     /** 读取角色唯一的梦境状态，初次打开返回 null。 */

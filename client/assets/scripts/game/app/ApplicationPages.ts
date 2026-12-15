@@ -31,6 +31,9 @@ import { HeroPassView } from "../../features/commerce/ui/HeroPassView";
 import type { HeroPassTaskKind } from "../../features/commerce/data/HeroPassData";
 import type { AdventureDiaryTaskKind } from "../../features/commerce/data/AdventureDiaryData";
 import { AdventureDiaryController } from "../../features/commerce/AdventureDiaryController";
+import { SevenDayTargetController } from "../../features/commerce/SevenDayTargetController";
+import type { SevenDayTargetTaskData } from "../../features/commerce/data/SevenDayTargetData";
+import { SevenDayTargetView } from "../../features/commerce/ui/SevenDayTargetView";
 import { AdventureDiaryView } from "../../features/commerce/ui/AdventureDiaryView";
 import { GuildView } from "../../features/guild/ui/GuildView";
 import { TriggerGiftController } from "../../features/commerce/TriggerGiftController";
@@ -163,7 +166,8 @@ export class ApplicationPages {
         const openPromotionShell = (group: PromotionGroup, tabId?: string) => {
             const home = this.home;
             if (home && commerceOpen()) {
-                // 最新入口占用主城内容宿主，撤销先前尚未就绪的功能页及其重试。
+                // 两张独立整页共用主城宿主，切换时也撤销对方在途的资源加载。
+                ui.closeById("sevenDayTarget");
                 this.features.reset();
                 ui.invalidatePending();
                 void ui.openChild(home, PromotionShell, {
@@ -171,6 +175,31 @@ export class ApplicationPages {
                     bottomNavigationHeight: () => home.bottomNavigationHeight,
                 }).catch(() => {});
             }
+        };
+        const target = SevenDayTargetController.instance;
+        const openSevenDayTarget = (home: HomeView) => {
+            if (!authorized() || !target.model.availableAt(target.nowSeconds)) {
+                return;
+            }
+            ui.closeById("promotion-shell");
+            this.features.reset();
+            ui.invalidatePending();
+            void ui.openChild(home, SevenDayTargetView, {
+                account: model, openItemInfo,
+                bottomNavigationHeight: () => home.bottomNavigationHeight,
+                openRecharge: openRechargeShop,
+                openTask: task => {
+                    if (task.jumpType === 1 && task.jumpArg === "act_recharge") {
+                        openRechargeShop();
+                        return true;
+                    }
+                    const opened = this.openSevenDayTask(task, openRechargeShop);
+                    if (opened) {
+                        ui.closeById("sevenDayTarget");
+                    }
+                    return opened;
+                },
+            }).catch(() => {});
         };
         const heroPass = HeroPassController.instance;
         const openHeroPass = (home: HomeView) => {
@@ -250,6 +279,13 @@ export class ApplicationPages {
             notice: text => this.showNotice(text),
             resumeMusic: () => this.home?.resumeVisibleMusic(),
         });
+        const createFullPageBinding = () => {
+            const home = this.home;
+            return {
+                show: () => home?.showPromotion(true),
+                close: () => home?.showPromotion(false),
+            };
+        };
         ui.install(this.navigation, {showToast: context.showToast});
         this.unregister = [
             GlobalEvent.instance.on(HeroEvent.StarUpdated, this, receipt => {
@@ -278,15 +314,8 @@ export class ApplicationPages {
             }),
             ui.setResidentHost("remake-modal", () => context.pageHost),
             ui.setResidentHost("remake-feature", () => this.home?.featureHost ?? null),
-            UIRegistry.bindViewRuntime(PromotionShell, {
-                createBinding: () => {
-                    const home = this.home;
-                    return {
-                        show: () => home?.showPromotion(true),
-                        close: () => home?.showPromotion(false),
-                    };
-                },
-            }),
+            UIRegistry.bindViewRuntime(PromotionShell, { createBinding: createFullPageBinding }),
+            UIRegistry.bindViewRuntime(SevenDayTargetView, { createBinding: createFullPageBinding }),
             UIRegistry.bindViewRuntime(GuildWorldBossView, {
                 createBinding: () => {
                     const home = this.home;
@@ -327,6 +356,7 @@ export class ApplicationPages {
                                 ui.closeById("promotion-shell");
                                 ui.closeById("hero-pass");
                                 ui.closeById("adventure-diary");
+                                ui.closeById("sevenDayTarget");
                             }
                             if (id === "recharge-shop") {
                                 openRechargeShop();
@@ -348,6 +378,10 @@ export class ApplicationPages {
                             }
                             if (id === "trigger-gift") {
                                 openTriggerGift();
+                                return true;
+                            }
+                            if (id === "goal7") {
+                                openSevenDayTarget(home);
                                 return true;
                             }
                             if (id === "seven-day-login") {
@@ -411,6 +445,19 @@ export class ApplicationPages {
                 },
             }),
         ];
+    }
+
+    /** 未配置跳转的任务可能含占位 jumpArg，不直接执行。 */
+    private openSevenDayTask(task: SevenDayTargetTaskData, recharge: () => void): boolean {
+        if (task.jumpType !== 1) {
+            this.showNotice(GlobalI18n.instance.t("city.unavailable"));
+            return false;
+        }
+        const kind = task.metric;
+        if (kind === "QUICK_BATTLE" || kind === "CLAN_DONATE" || kind === "CHALLENGE_CLAN_DUNGEON") {
+            return this.openActivityTask(kind, task.target, recharge);
+        }
+        return this.features.openSevenDayDestination(task.jumpArg);
     }
 
     /** 战令与日记均走原玩法准入，允许携带目标子页。 */

@@ -58,7 +58,7 @@ class RewardGrantServiceTest {
     private static final long NOW = Instant.parse("2026-11-14T15:59:59Z").getEpochSecond();
     /** 所有用例的默认可信上下文，酒馆上限对应当前已核实的前三关。 */
     private static final Context CONTEXT = new Context(NOW, 11_000);
-    /** 当前唯一恢复的精灵配置ID，不是实例身份。 */
+    /** 混合发奖用二阶精灵配置 ID，不是实例身份。 */
     private static final int SPIRIT = 2_000_002;
     /** 独立库的数据准备、已提交核对和回执SQL故障注入入口。 */
     private JdbcTemplate jdbc;
@@ -330,13 +330,44 @@ class RewardGrantServiceTest {
         assertEquals(1, notifications.size());
     }
 
-    /** 全部15项及已恢复期限可提前验证，未知或未恢复精灵在抽样和任何资产写入前拒绝。 */
+    /** 首轮七日目标 D5 巨惠使用正式发奖入口，实例按铁匠铺同源规则落库并可从回执恢复。 */
+    @Test
+    void fourthRankSpiritGrantPersistsRealSkillsAndOneAssetRevision() {
+        String role = role(13, 0, 0, 0);
+        int itemId = 2_000_004;
+        var plan = List.of(new Reward(itemId, 1));
+        service.requireSupported(List.of(itemId));
+        service.requireSupportedPlan(plan);
+        var random = new LowestDraws();
+        var grantCalls = new AtomicInteger();
+        var result = replayableGrant(role, "seven-target-84", plan, random, grantCalls);
+        assertEquals(new RewardGrantResult.Outcome(itemId, 1, 1, 0, RewardGrantResult.Reduction.NONE),
+                outcome(result, itemId));
+        assertTrue(result.stacks().isEmpty());
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_inventory WHERE role_id=?", Integer.class, role));
+        assertEquals(1, result.spirits().items().size());
+        var spirit = result.spirits().items().getFirst();
+        assertEquals(itemId, spirit.itemId());
+        assertEquals(1, spirit.abilityId());
+        assertEquals(List.of(new SpiritRules.Skill(1, 150010001, 2)), spirit.skills());
+        assertEquals(result, replayableGrant(role, "seven-target-84", plan, random, grantCalls));
+        assertEquals(result.spirits(), spiritState(role));
+        assertEquals(1, grantCalls.get());
+        assertEquals(4, random.calls.get());
+        assertEquals(1, roles.revision(role));
+        assertEquals(List.of(new AssetSyncService.Changed(role)), notifications);
+    }
+
+    /** 未开放直发的精灵即使可在铁匠铺合成，也在抽样和任何资产写入前拒绝。 */
     @Test
     void candidateSupportAndWholePlanValidationRejectUnknownRoutesBeforeDrawing() {
         service.requireSupported(List.of(900001, 900002, 900003, 900101, 900102, 900401, 900502,
                 901701, 901702, 1001001, 1002001, 1003001, 1004001, SPIRIT, 20003000, 902025));
         assertThrows(IllegalArgumentException.class, () -> service.requireSupported(List.of(900001, Integer.MAX_VALUE)));
-        assertThrows(IllegalArgumentException.class, () -> service.requireSupported(List.of(2_000_004)));
+        for (int itemId : List.of(2_000_001, 2_000_005, 2_000_006)) {
+            assertThrows(IllegalArgumentException.class, () -> service.requireSupported(List.of(itemId)));
+            assertThrows(IllegalArgumentException.class, () -> service.requireSupportedPlan(List.of(new Reward(itemId, 1))));
+        }
         assertThrows(IllegalArgumentException.class, () -> service.requireSupported(Arrays.asList(900001, null)));
         String role = role(1, 0, 0, 0);
         var random = new LowestDraws();

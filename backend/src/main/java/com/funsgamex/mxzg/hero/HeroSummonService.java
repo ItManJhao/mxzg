@@ -32,6 +32,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class HeroSummonService {
+    /** 已写入唯一回执的实际池别和抽数，普通单抽与其余入口各发布一次。 */
+    public record Summoned(String roleId, Pool pool, int count, long occurredAtSeconds) {}
+
     /** JS 协议整数的精确上限，金额和服务器时间不得溢出。 */
     private static final long MAX_SAFE_INTEGER = 9_007_199_254_740_991L;
     /** 高级召唤积累的旧祈愿道具，可在背包快照查看。 */
@@ -208,6 +211,7 @@ public class HeroSummonService {
                 role, requestId, pool.name(), count, maxDiamonds, receipt.receiptId(), receipt.assetRevision(),
                 frozen.json(), frozen.hash());
         events.publishEvent(new QuestProgressEvent(role, QuestMetric.SUMMON, 0, count));
+        events.publishEvent(new Summoned(role, pool, count, now));
         if (pool == Pool.ADVANCED) {
             events.publishEvent(new HeroPassFact(role, Kind.SUMMON, count));
         }
@@ -268,6 +272,7 @@ public class HeroSummonService {
                         + "normal_free_at_seconds,payload_json,payload_hash) VALUES (?,?,?,?,?,?,?,?)",
                 role, requestId, first, receipt.receiptId(), receipt.assetRevision(), freeAt, frozen.json(), frozen.hash());
         events.publishEvent(new QuestProgressEvent(role, QuestMetric.SUMMON, 0, 1));
+        events.publishEvent(new Summoned(role, Pool.NORMAL, 1, now));
         return receipt;
     }
 

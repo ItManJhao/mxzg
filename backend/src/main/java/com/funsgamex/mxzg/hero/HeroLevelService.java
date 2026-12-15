@@ -155,6 +155,7 @@ public class HeroLevelService {
         if (!inventory.debit(role, EXPERIENCE_ITEM_ID, cost.experience())) {
             throw error(HttpStatus.CONFLICT, "INSUFFICIENT_HERO_EXP");
         }
+        events.publishEvent(new HeroRosterChange.Leveled(role, from, to));
         if (jdbc.update("UPDATE game_hero SET hero_level=? WHERE role_id=? AND id=? AND hero_level=?",
                 to, role, heroId, from) != 1) {
             throw error(HttpStatus.CONFLICT, "HERO_LEVEL_CHANGED");

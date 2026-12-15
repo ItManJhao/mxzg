@@ -313,6 +313,109 @@ class GameSocketTest {
         }
     }
 
+    /** 七日目标仅接纳认证查询和显式目标枚举，推送名不得作为请求。可用 TS 线帧交叉核对全部请求字段。 */
+    @Test
+    void sevenDayTargetRequiresAuthenticationAndExplicitTargetKind() throws Exception {
+        String requestId = "70000000-3333-4333-8333-333333333333";
+        Map<String, Object> claim = Map.of("requestId", requestId, "roundId", 1, "targetKind", 1,
+                "targetId", 84, "expectedDiamondCost", 2500, "rulesVersion", "target-v1");
+        var frame = Map.of("version", 1, "kind", "request", "id", requestId, "name", "sevenTarget.claim", "body", claim);
+        byte[] bytes = GameProtocolCodec.encode(frame);
+        assertEquals(316, GameProtocol.Frame.parseFrom(bytes).getPayloadCase().getNumber());
+        var tsClaim = System.getenv("MXZG_SEVEN_TARGET_TS_CLAIM");
+        if (tsClaim != null) {
+            assertEquals(GameProtocolCodec.decode(bytes),
+                    GameProtocolCodec.decode(java.nio.file.Files.readAllBytes(java.nio.file.Path.of(tsClaim))));
+            System.out.println("PASS TS → Java sevenTarget claim");
+        }
+        assertThrows(IllegalArgumentException.class, () -> GameProtocolCodec.encode(Map.of(
+                "version", 1, "kind", "request", "id", requestId, "name", "sevenTarget.changed", "body", Map.of())));
+        try (Peer guest = new Peer()) {
+            assertEquals("UNAUTHENTICATED", guest.request("sevenTarget.status", Map.of()).at("/error/code").asString());
+        }
+        try (Peer guest = new Peer()) {
+            assertEquals("UNAUTHENTICATED", guest.request("sevenTarget.claim", claim).at("/error/code").asString());
+        }
+        var invalid = new HashMap<>(claim);
+        invalid.put("targetKind", 0);
+        try (Peer peer = new Peer()) {
+            assertTrue(peer.authenticate(player().session().accessToken()).path("ok").asBoolean());
+            assertEquals("INVALID_MESSAGE", peer.request("sevenTarget.claim", invalid).at("/error/code").asString());
+        }
+    }
+
+    /** 独立 D1 区服验证低等级预记、升至 13 级后领奖、同号重放和两个已订阅角色的推送隔离。 */
+    @Test
+    void sevenDayTargetClaimPushesOnlyToItsRole() throws Exception {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String server = "ws-st-" + suffix;
+        jdbc.update("INSERT INTO game_server (id,region_id,region_name,server_name,enabled,opened_at_seconds)"
+                + " VALUES (?,?,?,?,TRUE,?)", server, "local", "独立区", "七日目标测试服", clock.epochSeconds());
+        var account = login.login("ws_st_a_" + suffix, server);
+        var other = login.login("ws_st_b_" + suffix, server);
+        String role = account.role().id();
+        String otherRole = other.role().id();
+        jdbc.update("UPDATE game_role SET role_level=12 WHERE id=?", role);
+        jdbc.update("UPDATE game_role SET role_level=13 WHERE id=?", otherRole);
+        try (Peer peer = new Peer(); Peer observer = new Peer()) {
+            assertTrue(peer.authenticate(account.session().accessToken()).path("ok").asBoolean());
+            assertTrue(observer.authenticate(other.session().accessToken()).path("ok").asBoolean());
+            var observed = observer.request("sevenTarget.status", Map.of());
+            assertEquals(otherRole, observed.at("/body/roleId").asString(), observed::toString);
+            var low = peer.request("sevenTarget.status", Map.of());
+            assertTrue(low.path("ok").asBoolean(), low::toString);
+            assertFalse(low.at("/body/visible").asBoolean());
+            var claim = Map.of("requestId", UUID.randomUUID().toString(), "roundId", 1, "targetKind", 1,
+                    "targetId", 1, "expectedDiamondCost", 0, "rulesVersion", observed.at("/body/rulesVersion").asString());
+            assertEquals("SEVEN_DAY_TARGET_LEVEL_REQUIRED",
+                    peer.request("sevenTarget.claim", claim).at("/error/code").asString());
+            jdbc.update("UPDATE game_role SET role_level=13 WHERE id=?", role);
+            var status = peer.request("sevenTarget.status", Map.of()).path("body");
+            assertEquals(role, status.path("roleId").asString());
+            assertTrue(status.path("visible").asBoolean());
+            assertEquals(1, status.path("currentDay").asInt());
+            assertEquals(119, status.path("tasks").size());
+            assertEquals(4, status.path("boxes").size());
+            assertEquals(7, status.path("dayRedDots").size());
+            assertEquals("LOGIN", status.at("/tasks/0/metric").asString());
+            assertEquals(1, status.at("/tasks/0/progress").asLong());
+            var response = peer.request("sevenTarget.claim", claim);
+            assertTrue(response.path("ok").asBoolean(), response::toString);
+            var receipt = response.path("body");
+            assertEquals(claim.get("requestId"), receipt.path("requestId").asString());
+            assertEquals(role, receipt.path("roleId").asString());
+            assertEquals(role, receipt.at("/actual/roleId").asString());
+            assertEquals(2, receipt.at("/actual/items").size());
+            assertEquals(role, receipt.at("/status/roleId").asString());
+            assertEquals("CLAIMED", receipt.at("/status/tasks/0/state").asString());
+            assertEquals(1, receipt.at("/status/score").asInt());
+            assertTrue(receipt.at("/status/revision").asLong() > status.path("revision").asLong());
+            var changed = peer.event("sevenTarget.changed");
+            // 查询可能先产生本轮初始化推送，只接纳当前角色后续的领奖版本。
+            while (changed.at("/body/revision").asLong() <= status.path("revision").asLong()) {
+                assertEquals(role, changed.at("/body/roleId").asString());
+                changed = peer.event("sevenTarget.changed");
+            }
+            assertEquals(peer.connectionId, changed.path("connectionId").asString());
+            assertEquals(receipt.path("status"), changed.path("body"));
+            assertEquals(receipt, peer.request("sevenTarget.claim", claim).path("body"));
+            assertEquals(receipt.path("assetRevision").asLong(), roles.revision(role));
+            assertTrue(observer.request("session.heartbeat", Map.of()).path("ok").asBoolean());
+            for (var event : observer.events) {
+                if ("sevenTarget.changed".equals(event.path("name").asString())) {
+                    assertEquals(otherRole, event.at("/body/roleId").asString());
+                    assertEquals(0, event.at("/body/score").asInt());
+                }
+            }
+            byte[] replyBytes = GameProtocolCodec.encode(response);
+            byte[] pushBytes = GameProtocolCodec.encode(changed);
+            assertEquals(317, GameProtocol.Frame.parseFrom(replyBytes).getPayloadCase().getNumber());
+            assertEquals(315, GameProtocol.Frame.parseFrom(pushBytes).getPayloadCase().getNumber());
+            java.nio.file.Files.write(java.nio.file.Path.of("target", "seven-target-claim.pb"), replyBytes);
+            java.nio.file.Files.write(java.nio.file.Path.of("target", "seven-target-changed.pb"), pushBytes);
+        }
+    }
+
     /** 实际 Protobuf 预演、单次合成、过期拒绝及一键结算均使用原版本和同一份资产。 */
     @Test
     void smithPreviewsAndSettlesEquipmentOnTheGameSocket() throws Exception {

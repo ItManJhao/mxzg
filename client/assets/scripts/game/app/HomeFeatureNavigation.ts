@@ -136,6 +136,16 @@ export class HomeFeatureNavigation {
         return Object.values(routes).find(route => route.page === page)?.tab ?? null;
     }
 
+    /** 七日目标沿用任务跳转与主城准入，精灵合成直接定位铁匠铺分签。 */
+    public openSevenDayDestination(arg: string): boolean {
+        const route = arg === "main_hero_make" || arg === "main_fetter" ? arg : questDestinations[arg];
+        if (!route) {
+            this.host.notice(GlobalI18n.instance.t("city.unavailable"));
+            return false;
+        }
+        return this.open(route, route === "smith" ? { smithTab: "spirit" } : {});
+    }
+
     /** 转交主城入口与任务跳转；满女神 VIP 后底栏进入培养，保留原返回路径。 */
     open(id: string, destination?: FeatureDestinationArgs): boolean {
         if (id === "quest") {

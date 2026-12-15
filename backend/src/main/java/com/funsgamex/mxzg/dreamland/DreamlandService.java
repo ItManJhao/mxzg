@@ -53,6 +53,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class DreamlandService {
+    /** 已确认的胜场提升历史最高层时发布，生成战报时还不能计入。 */
+    public record LevelReached(String roleId, int highestFloor, long occurredAtSeconds) {}
+
     /** 报告因战斗能力缺口而自动结束的冒险，保留进度后不再对同一场重试。 */
     private static final Logger LOG = LoggerFactory.getLogger(DreamlandService.class);
     /** 旧服每分钟检查自动开始和自动确认，正常续战的两次操作至少跨一个扫描点。 */
@@ -629,6 +632,7 @@ public class DreamlandService {
         var deadline = now + (chooseBuff ? config.buffAutoSeconds() : config.battleFrequencySeconds());
         if (floor > progress.highestFloor()) {
             ranking.recordBest(profile, floor);
+            events.publishEvent(new LevelReached(profile.id(), floor, now));
         }
         var won = new Progress(progress.version(), progress.startFloor(), Math.max(progress.highestFloor(), floor),
                 Math.max(progress.todayHighestFloor(), floor), progress.todayRewardFloor(), progress.challengeCount(),

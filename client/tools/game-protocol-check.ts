@@ -1171,6 +1171,74 @@ function checkRetentionWire(): void {
     }
 }
 
+/** 七日目标独立于七日登录，领取必须携带轮次、目标类型、规则版本及确认钻价。 */
+function checkSevenDayTargetWire(): void {
+    const requestId = "70000000-3333-4333-8333-333333333333";
+    const roleId = "20000000-2222-4222-8222-222222222222";
+    const request = { version: 1, kind: "request", id: requestId, name: Protocol.SEVEN_DAY_TARGET_STATUS, body: {} } as const;
+    const task = { taskId: 84, day: 5, tab: 4, tabTitleKey: 2820, kind: 2, descKey: 53259,
+        progress: 3000, target: 3000, diamondCost: 2500, rewards: [{ itemId: 2000004, quantity: 1 }],
+        state: "CLAIMED", jumpType: 0, jumpArg: "main_pub_task", metric: "TOTAL_RECHARGE", condition: 0 };
+    const status = { roleId, rulesVersion: "target-v1", revision: 4_294_967_297, active: true, visible: true,
+        requiredLevel: 13, roundId: 1, currentDay: 5, startsAtSeconds: 1_797_264_000, endsAtSeconds: 1_797_868_800,
+        nextStartsAtSeconds: 1_799_078_400, score: 20, maxScore: 119, redDot: true,
+        dayRedDots: [false, true, false, false, false, false, false], tasks: [task],
+        boxes: [{ boxId: 1, requiredScore: 20, rewards: [{ itemId: 900001, quantity: 100 }], state: "CLAIMABLE" }],
+        icons: [2000004] };
+    const reply = { ...request, kind: "response", ok: true, body: status } as const;
+    roundTrip(request);
+    roundTrip(reply);
+    checkResponseIdentity(reply, roleId, [{ ...status, roleId: "other-role" }]);
+
+    const { TargetKind } = mxzg.game.SevenDayTargetClaimRequest;
+    const command = { requestId, roundId: status.roundId, targetKind: TargetKind.TASK, targetId: task.taskId,
+        expectedDiamondCost: task.diamondCost, rulesVersion: status.rulesVersion };
+    const claim = { ...request, name: Protocol.SEVEN_DAY_TARGET_CLAIM, body: command };
+    roundTrip(claim);
+    roundTrip({ ...claim, body: { ...command, targetKind: TargetKind.BOX, targetId: 1, expectedDiamondCost: 0 } });
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...claim, body: { ...command, targetKind: 3 } }));
+    const spirit = { instanceId: "40000000-4444-4444-8444-444444444444", itemId: 2000004, abilityId: 1,
+        skills: [{ sort: 1, skillId: 150010001, level: 3 }, { sort: 2, skillId: 150020001, level: 2 }] };
+    const actual = { roleId, items: [{ itemId: spirit.itemId, requested: 1, credited: 1, ignored: 0, reason: "NONE" }],
+        wallet: { goldBefore: 0, goldAfter: 0, diamondsBefore: 0, diamondsAfter: 0 },
+        stacks: [], experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [spirit] },
+        heroes: [] };
+    const receipt = { requestId, receiptId: "target-receipt", roleId, assetRevision: 4_294_967_298, actual, status };
+    const claimed = { ...reply, name: claim.name, body: receipt };
+    roundTrip(claimed);
+    checkResponseIdentity(claimed, roleId, [
+        { ...receipt, roleId: "other-role" },
+        { ...receipt, actual: { ...actual, roleId: "other-role" } },
+        { ...receipt, status: { ...status, roleId: "other-role" } },
+    ]);
+    const changed = { version: 1, kind: "event", name: Protocol.SEVEN_DAY_TARGET_CHANGED, body: status } as const;
+    roundTrip(changed);
+    assert.equal(MainSocketOptionsUtils.validatePush(changed, roleId), true);
+    assert.throws(() => MainSocketOptionsUtils.validatePush(changed, "other-role"));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, name: changed.name }));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...changed, name: request.name }));
+
+    const tsClaim = process.env.MXZG_SEVEN_TARGET_TS_CLAIM;
+    if (tsClaim) {
+        writeFileSync(tsClaim, new Uint8Array(GameProtocolCodecUtils.encodeGameFrame(claim)));
+    }
+    const javaDir = process.env.MXZG_SEVEN_TARGET_JAVA_DIR;
+    if (javaDir) {
+        const response = GameProtocolCodecUtils.decodeGameFrame(readFileSync(join(javaDir, "seven-target-claim.pb")));
+        const event = GameProtocolCodecUtils.decodeGameFrame(readFileSync(join(javaDir, "seven-target-changed.pb")));
+        assert.equal(response.name, claim.name);
+        assert.equal(event.name, changed.name);
+        const body = response.body as typeof receipt;
+        MainSocketOptionsUtils.validateResponse(response, body.roleId);
+        assert.equal(MainSocketOptionsUtils.validatePush(event, body.roleId), true);
+        assert.deepEqual(event.body, body.status);
+        assert.equal(body.status.tasks.length, 119);
+        assert.equal(body.status.boxes.length, 4);
+        assert.equal(body.status.tasks.find(row => row.taskId === 1)?.state, "CLAIMED");
+        console.log("PASS Java → TS sevenTarget claim and changed");
+    }
+}
+
 /** 核对首充状态、持久领奖回执、归属守卫与提交后通知。 */
 function checkFirstRechargeWire(): void {
     const id = "ed38e48a-bb70-4a35-b079-4133430efe97";
@@ -2141,6 +2209,7 @@ checkWorldBossWire();
 checkDreamlandFormationPowerWire();
 checkCommerceWire();
 checkRetentionWire();
+checkSevenDayTargetWire();
 checkFirstRechargeWire();
 checkMonthCardWire();
 /** 验证战令四种请求/回包、提交后推送和嵌套角色。可输出本轮 Java 互通输入。 */

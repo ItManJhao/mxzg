@@ -40,8 +40,8 @@ public class SpiritInventoryService {
      * 不是玩家持有容量或玩法发放封顶；超限整次拒绝，不能裁剪，未来合法配置扩大时须显式复核。
      */
     private static final int MAX_GRANT_QUANTITY = 1_000;
-    /** 既有正式奖励路径只接受原挂机和祈福已核实的两种精灵。 */
-    private static final Set<Integer> REWARD_ITEMS = Set.of(2000002, 2000003);
+    /** 正式直发仅放行挂机、祈福与七日目标已核实的二至四阶精灵，合成和 GM 仍可使用全部六阶。 */
+    private static final Set<Integer> REWARD_ITEMS = Set.of(2000002, 2000003, 2000004);
     private static final String INSTANCE_COLUMNS = "instance_id,item_id,ability_id,skills_json,hero_id,place,exp,"
             + "wash_ability_id,wash_skills_json";
     /** 持久技能JSON格式1恰含这三项，不忽略陌生字段或让缺失数字默认为0。 */

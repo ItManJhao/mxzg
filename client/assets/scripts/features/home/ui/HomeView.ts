@@ -32,6 +32,8 @@ import { CommercePacksModel } from "../../commerce/CommercePacksModel";
 import { HeroPassController } from "../../commerce/HeroPassController";
 import { HeroPassEvent } from "../../commerce/utils/HeroPassEvent";
 import { AdventureDiaryController } from "../../commerce/AdventureDiaryController";
+import { SevenDayTargetController } from "../../commerce/SevenDayTargetController";
+import { SevenDayTargetEvent } from "../../commerce/utils/SevenDayTargetEvent";
 import { AdventureDiaryEvent } from "../../commerce/utils/AdventureDiaryEvent";
 import { RetentionModel } from "../../commerce/RetentionModel";
 import { RetentionEvent } from "../../commerce/utils/RetentionEvent";
@@ -141,6 +143,7 @@ export class HomeView extends BaseView implements IHomeView {
         this.refreshHeroPassShortcut();
         this.refreshAdventureDiaryShortcut();
         this.refreshLoginShortcut();
+        this.refreshSevenDayTargetShortcut();
         this.refreshWorldBossShortcut();
         this.syncGuildWarShortcut();
     }
@@ -163,6 +166,7 @@ export class HomeView extends BaseView implements IHomeView {
         this.onEvent(CommercePacksEvent.Changed, this.refreshDailyPurchaseShortcut);
         this.onEvent(TriggerGiftEvent.Changed, this.refreshTriggerGiftShortcut);
         this.onEvent(HeroPassEvent.Changed, this.refreshHeroPassShortcut);
+        this.onEvent(SevenDayTargetEvent.Changed, this.refreshSevenDayTargetShortcut);
         this.onEvent(AdventureDiaryEvent.Changed, this.refreshAdventureDiaryShortcut);
         this.onEvent(RetentionEvent.Changed, this.refreshLoginShortcut);
         const activityTicker = setInterval(() => {
@@ -210,6 +214,7 @@ export class HomeView extends BaseView implements IHomeView {
                     openTriggerGift: () => this.actions?.openFeature("trigger-gift"),
                     openHeroPass: () => this.actions?.openFeature("hero-pass"),
                     openAdventureDiary: () => this.actions?.openFeature("adventure-diary"),
+                    openSevenDayTarget: () => this.actions?.openFeature("goal7"),
                     openSevenDayLogin: () => this.actions?.openFeature("seven-day-login"),
                     openMonthCard: () => this.actions?.openFeature("month-card"),
                     openMonthFund: () => this.actions?.openFeature("month-fund"),
@@ -277,6 +282,11 @@ export class HomeView extends BaseView implements IHomeView {
     private refreshAdventureDiaryShortcut(): void {
         const diary = AdventureDiaryController.instance;
         this.chrome?.setAdventureDiaryVisible(this.cityVisible && !!diary.model.availableAt(diary.nowMs));
+    }
+
+    private refreshSevenDayTargetShortcut(): void {
+        const target = SevenDayTargetController.instance;
+        this.chrome?.setSevenDayTargetVisible(this.cityVisible && !!target.model.availableAt(target.nowSeconds));
     }
 
     private refreshLoginShortcut(): void {

@@ -49,6 +49,8 @@ import { RankingEvent } from "../../features/ranking/utils/RankingEvent";
 import { HeroPassController } from "../../features/commerce/HeroPassController";
 import { HeroPassEvent } from "../../features/commerce/utils/HeroPassEvent";
 import { AdventureDiaryController } from "../../features/commerce/AdventureDiaryController";
+import { SevenDayTargetController } from "../../features/commerce/SevenDayTargetController";
+import { SevenDayTargetEvent } from "../../features/commerce/utils/SevenDayTargetEvent";
 import { AdventureDiaryEvent } from "../../features/commerce/utils/AdventureDiaryEvent";
 import { RetentionModel } from "../../features/commerce/RetentionModel";
 import { RetentionEvent } from "../../features/commerce/utils/RetentionEvent";
@@ -92,6 +94,7 @@ export class ApplicationRedDots {
             GlobalEvent.instance.on(HeroPassEvent.Changed, this, this.refreshHeroPass),
             GlobalEvent.instance.on(AdventureDiaryEvent.Changed, this, this.refreshAdventureDiary),
             GlobalEvent.instance.on(RetentionEvent.Changed, this, this.refreshRetention),
+            GlobalEvent.instance.on(SevenDayTargetEvent.Changed, this, this.refreshSevenDayTarget),
             GlobalEvent.instance.on(PrivilegeShopEvent.Updated, this, this.refreshPrivilegeShop),
         ];
         this.unbindSocial = [
@@ -114,6 +117,7 @@ export class ApplicationRedDots {
         this.refreshHeroPass();
         this.refreshAdventureDiary();
         this.refreshRetention();
+        this.refreshSevenDayTarget();
         this.refreshPrivilegeShop();
         if (ready) {
             this.refreshSnapshot();
@@ -261,6 +265,12 @@ export class ApplicationRedDots {
     private refreshAdventureDiary(): void {
         const diary = AdventureDiaryController.instance;
         GlobalRedDot.instance.set(GameRedDotKey.ADVENTURE_DIARY, this.ready && diary.model.hasClaimableAt(diary.nowMs));
+    }
+
+    /** 入口直接取七日目标总红点，正钻巨惠不由客户端另行推算。 */
+    private refreshSevenDayTarget(): void {
+        const target = SevenDayTargetController.instance;
+        GlobalRedDot.instance.set(GameRedDotKey.SEVEN_DAY_TARGET, this.ready && target.model.hasClaimableAt(target.nowSeconds));
     }
 
     /** 日首充独立显示，免费礼包与特权页签共同汇总到充值入口。 */

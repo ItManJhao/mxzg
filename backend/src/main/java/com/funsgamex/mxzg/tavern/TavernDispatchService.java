@@ -42,6 +42,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class TavernDispatchService {
+    /** 主动刷新成功，排除换日、任务板初始化和旧命令重放。 */
+    public record Refreshed(String roleId, long occurredAtSeconds) {}
+
     /** 请求和派遣任务的规范持久 UUID 格式。 */
     private static final Pattern UUID_FORMAT = Pattern.compile("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
     private static final int ADVANCED_CAFE_GIFT_ID = 100700;
@@ -180,7 +183,9 @@ public class TavernDispatchService {
         var next = new Board(board.resetAt(), count, draw.history(), draw.daily(),
                 board.advancedPrivilegeGuaranteed() || guaranteeFour, board.luxuryPrivilegeGuaranteed() || guaranteeFive);
         repository.updateBoard(role, next);
-        return commit(token, role, command, next, 0, null);
+        var receipt = commit(token, role, command, next, 0, null);
+        events.publishEvent(new Refreshed(role, now));
+        return receipt;
     }
 
     /** 校验可选英雄和任务状态，原子扣冒险点、保存结束时间与当日接取次数。 */

@@ -30,6 +30,7 @@ export class GameRedDotKey {
     public static readonly RECHARGE_DAYS_LOW = "monthCard.rechargeDaysLow";
     public static readonly RECHARGE_DAYS_HIGH = "monthCard.rechargeDaysHigh";
     public static readonly SEVEN_DAY_LOGIN = "sevenDayLogin";
+    public static readonly SEVEN_DAY_TARGET = "sevenDayTarget";
     public static readonly MONTH_CARD_HONOR = "monthCard.honor";
     public static readonly MONTH_CARD_SUPREME = "monthCard.supreme";
     public static readonly GROWTH_FUND = "monthCard.growthFund";

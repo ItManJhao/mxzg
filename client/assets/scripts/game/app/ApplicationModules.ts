@@ -33,6 +33,7 @@ import { CommercePacksController } from "../../features/commerce/CommercePacksCo
 import { HeroPassController } from "../../features/commerce/HeroPassController";
 import { AdventureDiaryController } from "../../features/commerce/AdventureDiaryController";
 import { RetentionController } from "../../features/commerce/RetentionController";
+import { SevenDayTargetController } from "../../features/commerce/SevenDayTargetController";
 import { TriggerGiftController } from "../../features/commerce/TriggerGiftController";
 import { FirstRechargeController } from "../../features/commerce/FirstRechargeController";
 import { MonthCardController } from "../../features/commerce/MonthCardController";
@@ -179,6 +180,7 @@ export class ApplicationModules {
             case Protocol.COMMERCE_ORDER_FULFILLED:
                 ProtocolRouter.instance.dispatch(CommerceController.instance, frame);
                 RetentionController.instance.refresh();
+                SevenDayTargetController.instance.refresh();
                 break;
             case Protocol.COMMERCE_FIRST_RECHARGE_CHANGED:
                 ProtocolRouter.instance.dispatch(FirstRechargeController.instance, frame);
@@ -199,6 +201,9 @@ export class ApplicationModules {
                 break;
             case Protocol.COMMERCE_HERO_PASS_CHANGED:
                 ProtocolRouter.instance.dispatch(HeroPassController.instance, frame);
+                break;
+            case Protocol.SEVEN_DAY_TARGET_CHANGED:
+                ProtocolRouter.instance.dispatch(SevenDayTargetController.instance, frame);
                 break;
             case Protocol.RETENTION_CHANGED:
                 ProtocolRouter.instance.dispatch(RetentionController.instance, frame);
@@ -244,6 +249,7 @@ export class ApplicationModules {
             HeroPassController.instance.sync();
             AdventureDiaryController.instance.sync();
             RetentionController.instance.sync();
+            SevenDayTargetController.instance.sync();
             MonthCardController.instance.sync();
             FundController.instance.sync();
             PrivilegeShopController.instance.sync();
@@ -291,6 +297,9 @@ export class ApplicationModules {
             HeroPassController.instance.refresh();
             AdventureDiaryController.instance.refresh();
             RetentionController.instance.refresh();
+            if (frame.name !== Protocol.SESSION_LOGIN) {
+                SevenDayTargetController.instance.refresh();
+            }
         }
     }
 

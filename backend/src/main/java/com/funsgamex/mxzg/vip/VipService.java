@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -61,6 +62,10 @@ public class VipService {
     private final MainChapterQuickBattleRepository quickBattles;
     /** 先知抽数归先知之树持有，升档前已完成的召唤同样有效。 */
     private final ProphetRepository prophet;
+    private final ApplicationEventPublisher events;
+
+    /** 仅在完成整档任务时发布，持有条件由女神模块判定。 */
+    public record TierRaised(String roleId, int previousVip, int currentVip) {}
 
     /** 当前档的任务。进度为空表示该条件的玩法数据尚未接入。 */
     public record Task(int id, int target, Integer progress, boolean claimed) {}
@@ -80,7 +85,7 @@ public class VipService {
             MainChapterRules chapters, RewardGrantService grants, RewardFeedbackService feedback,
             RewardReceiptPayloads payloads, GameClock clock, ArenaRepository arena, TowerRepository tower,
             DailyDungeonRepository dungeon, HeroRepository heroes, MainChapterQuickBattleRepository quickBattles,
-            ProphetRepository prophet) {
+            ProphetRepository prophet, ApplicationEventPublisher events) {
         this.sessions = sessions;
         this.roles = roles;
         this.rules = rules;
@@ -96,6 +101,7 @@ public class VipService {
         this.heroes = heroes;
         this.quickBattles = quickBattles;
         this.prophet = prophet;
+        this.events = events;
     }
 
     /** 调用方在角色锁内读取登录、重连或资产通知需要的当前契约状态。 */
@@ -146,6 +152,7 @@ public class VipService {
         var actual = grants.grant(roleId, entry.rewards(), context, ThreadLocalRandom.current());
         if (entries.stream().allMatch(row -> row.id() == taskId || claimed.contains(row.id()))) {
             jdbc.update("UPDATE game_role SET goddess_vip=? WHERE id=?", progress.vipLevel() + 1, roleId);
+            events.publishEvent(new TierRaised(roleId, progress.vipLevel(), progress.vipLevel() + 1));
         }
         long revision = roles.revision(roleId);
         String receiptId = UUID.randomUUID().toString();

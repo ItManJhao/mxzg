@@ -95,6 +95,7 @@ export class MainSocketOptionsUtils {
             case Protocol.COMMERCE_DAILY_PURCHASE_CHANGED:
             case Protocol.COMMERCE_PACKS_CHANGED:
             case Protocol.RETENTION_CHANGED:
+            case Protocol.SEVEN_DAY_TARGET_CHANGED:
             case Protocol.REWARD_GRANTED:
             case Protocol.COMMERCE_ORDER_FULFILLED:
                 const body = frame.body as ReceiptOwner;

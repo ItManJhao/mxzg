@@ -1305,7 +1305,7 @@
     "zh-Hans": "七日目标",
     "zh-Hant": "七日目標",
     "en": "Seven-Day Goals",
-    "ja": "7日間目標"
+    "ja": "七日間目標"
   },
   "city.sevenGifts": {
     "zh-Hans": "七日礼包",
@@ -14658,5 +14658,105 @@
   "prophet.preview.title": {
     "zh-Hans": "奖励一览",
     "ja": "報酬一覧"
+  },
+  "commerce.sevenTarget.remaining": {
+    "zh-Hans": "剩余 [1]天 [2]",
+    "ja": "残り[1]日 [2]"
+  },
+  "commerce.sevenTarget.future": {
+    "zh-Hans": "第[1]天开启",
+    "ja": "[1]日目に開放されます"
+  },
+  "commerce.sevenTarget.score": {
+    "zh-Hans": "完成个数",
+    "ja": "達成数"
+  },
+  "commerce.sevenTarget.ended": {
+    "zh-Hans": "本轮七日目标已结束",
+    "ja": "今回の七日間目標は終了しました"
+  },
+  "commerce.sevenTarget.free": {
+    "zh-Hans": "免费领取",
+    "ja": "無料受取"
+  },
+  "commerce.sevenTarget.goRecharge": {
+    "zh-Hans": "前往充值",
+    "ja": "チャージへ"
+  },
+  "commerce.sevenTarget.go": {
+    "zh-Hans": "前往",
+    "ja": "移動"
+  },
+  "commerce.sevenTarget.boxPreview": {
+    "zh-Hans": "宝箱奖励",
+    "ja": "宝箱の報酬"
+  },
+  "commerce.sevenTarget.rule": {
+    "zh-Hans": "仅计本轮支付且到账的充值。跨期到账正常发货，不计入任何轮次。",
+    "ja": "期間内の決済・付与が条件です。期間後のお届けは今回・次回とも集計対象外です。"
+  },
+  "commerce.sevenTarget.desc.53240": {
+    "zh-Hans": "登录游戏[1]次",
+    "ja": "ゲームに[1]回ログイン"
+  },
+  "commerce.sevenTarget.desc.53259": {
+    "zh-Hans": "累计充值[1]",
+    "ja": "累計チャージ[1]"
+  },
+  "commerce.sevenTarget.desc.53201": {
+    "zh-Hans": "通关主线第[1]关",
+    "ja": "メインステージ[1]をクリア"
+  },
+  "commerce.sevenTarget.desc.53220": {
+    "zh-Hans": "接取[1]个[2]星以上咖啡馆任务",
+    "ja": "喫茶店で★[2]以上の任務を[1]件受注"
+  },
+  "commerce.sevenTarget.desc.53243": {
+    "zh-Hans": "挑战幻境之塔[1]次",
+    "ja": "幻境の塔に[1]回挑戦"
+  },
+  "commerce.sevenTarget.desc.53223": {
+    "zh-Hans": "培养羁绊女神[1]次",
+    "ja": "絆の女神を[1]回育成"
+  },
+  "socket.failure.SEVEN_DAY_TARGET_LEVEL_REQUIRED": {
+    "zh-Hans": "等级不足，暂未开启七日目标",
+    "ja": "七日間目標の開放レベルに達していません"
+  },
+  "socket.failure.SEVEN_DAY_TARGET_INACTIVE": {
+    "zh-Hans": "七日目标当前未开放",
+    "ja": "七日間目標の開催期間外です"
+  },
+  "socket.failure.SEVEN_DAY_TARGET_ROUND_CHANGED": {
+    "zh-Hans": "轮次已切换，请刷新后重试",
+    "ja": "開催回が変わりました。更新してからお試しください"
+  },
+  "socket.failure.SEVEN_DAY_TARGET_RULES_CHANGED": {
+    "zh-Hans": "活动规则已更新，请刷新后重试",
+    "ja": "イベント内容が変わりました。更新してからお試しください"
+  },
+  "socket.failure.SEVEN_DAY_TARGET_DAY_LOCKED": {
+    "zh-Hans": "当天目标尚未开放",
+    "ja": "この日の目標はまだ開放されていません"
+  },
+  "socket.failure.SEVEN_DAY_TARGET_DIAMONDS_INSUFFICIENT": {
+    "zh-Hans": "钻石不足",
+    "ja": "ダイヤが足りません"
+  },
+  "socket.failure.SEVEN_DAY_TARGET_CAPACITY_FULL": {
+    "zh-Hans": "英雄栏位不足，请整理英雄名册",
+    "ja": "ヒーローの所持枠が足りません。ヒーロー一覧を整理してください"
+  },
+  "socket.failure.SEVEN_DAY_TARGET_ALREADY_CLAIMED": {
+    "zh-Hans": "奖励已领取",
+    "ja": "報酬は受け取り済みです"
+  },
+  "socket.failure.SEVEN_DAY_TARGET_NOT_CLAIMABLE": {
+    "zh-Hans": "尚未满足领取条件",
+    "ja": "受取条件を満たしていません"
+  },
+  "socket.failure.SEVEN_DAY_TARGET_PRICE_CHANGED": {
+    "zh-Hans": "所需钻石已变化，请重新确认",
+    "ja": "必要なダイヤの数が変わりました。もう一度ご確認ください"
   }
 }

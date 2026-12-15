@@ -131,6 +131,8 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     adventureDiaryButton: Node | null = null;
     @property(Node)
     sevenDayLoginButton: Node | null = null;
+    @property(Node)
+    sevenDayTargetButton: Node | null = null;
     @property(CountdownLabel)
     triggerGiftCountdown: CountdownLabel | null = null;
     /** 复用主城福利图标，进入月卡窗口。 */
@@ -359,6 +361,12 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         }
     }
 
+    public setSevenDayTargetVisible(visible: boolean): void {
+        if (this.sevenDayTargetButton) {
+            this.sevenDayTargetButton.active = visible;
+        }
+    }
+
     public setAdventureDiaryVisible(visible: boolean): void {
         if (this.adventureDiaryButton) {
             this.adventureDiaryButton.active = visible;
@@ -466,6 +474,10 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         if (actions.openSevenDayLogin) {
             this.bindRewardShortcut(this.requireNode(this.sevenDayLoginButton, "ActivityLoginGift"),
                 GameRedDotKey.SEVEN_DAY_LOGIN, actions.openSevenDayLogin);
+        }
+        if (actions.openSevenDayTarget) {
+            this.bindRewardShortcut(this.requireNode(this.sevenDayTargetButton, "ActivitySevenDayTarget"),
+                GameRedDotKey.SEVEN_DAY_TARGET, actions.openSevenDayTarget);
         }
         if (actions.openAdventureDiary) {
             this.bindRewardShortcut(this.requireNode(this.adventureDiaryButton, "ActivityAdventureNotes"),

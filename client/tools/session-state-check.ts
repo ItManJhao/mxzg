@@ -837,11 +837,17 @@ async function main(){
    assetRevision: 1, mode: "POPUP", items: [{itemId: 900002, credited: 1}],
   }});
   socket.onPush?.({version: 1, kind: "event", name: Protocol.COMMERCE_HERO_PASS_CHANGED, body: {}});
+  server.wires[0].push({version: 1, kind: "event", name: Protocol.SEVEN_DAY_TARGET_CHANGED, body: {
+   roleId: "role-player", rulesVersion: "target-v1", revision: 1, active: false, visible: false,
+   requiredLevel: 13, roundId: 0, currentDay: 0, startsAtSeconds: 0, endsAtSeconds: 0,
+   nextStartsAtSeconds: 0, score: 0, maxScore: 119, redDot: false, dayRedDots: [], tasks: [], boxes: [], icons: [],
+  }});
   assert.deepEqual(pushed, [
    "guild:" + Protocol.GUILD_UPDATED, "social:" + Protocol.MAIL_CHANGED,
    "social:" + Protocol.FRIEND_CHANGED, "social:" + Protocol.CHAT_CHANGED,
    "quest:" + Protocol.QUEST_CHANGED, "reward:" + Protocol.REWARD_GRANTED,
    "commerce:" + Protocol.COMMERCE_HERO_PASS_CHANGED,
+   "commerce:" + Protocol.SEVEN_DAY_TARGET_CHANGED,
   ]);
   assert.equal(socket.latestState, initial, "项目通知不会提前提交资产快照");
   server.state.role.basics={...server.state.role.basics,experience:66};

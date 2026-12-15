@@ -150,6 +150,9 @@ public class HeroGrantService {
             throw new IllegalArgumentException("英雄奖励单次技术批量超限");
         }
         roles.lock(roleId);
+        if (gameplay) {
+            events.publishEvent(new HeroRosterChange.Acquired(roleId, star, quantity));
+        }
         var created = new ArrayList<Granted>(quantity);
         for (int index = 0; index < quantity; index++) {
             var hero = new Granted(UUID.randomUUID().toString(), templateId, 1, star, 0);

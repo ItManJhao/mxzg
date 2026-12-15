@@ -322,6 +322,9 @@ message Frame {
     RetentionStatusState retention_status_state = 312;
     RetentionClaimRequest retention_claim_request = 313;
     RetentionClaimReceipt retention_claim_receipt = 314;
+    SevenDayTargetStatusState seven_day_target_status_state = 315;
+    SevenDayTargetClaimRequest seven_day_target_claim_request = 316;
+    SevenDayTargetClaimReceipt seven_day_target_claim_receipt = 317;
   }
 }
 
@@ -4227,4 +4230,74 @@ message RetentionClaimReceipt {
   required int64 asset_revision = 4;
   required RewardGrantResult actual = 5;
   required RetentionStatusState status = 6;
+}
+
+/** 018 的状态、推送与冻结回执共用同一份展示数据，时间为区服自然日边界的 Unix 秒。 */
+message SevenDayTargetStatusState {
+  required string role_id = 1;
+  required string rules_version = 2;
+  required int64 revision = 3;
+  required bool active = 4;
+  required bool visible = 5;
+  required uint32 required_level = 6;
+  required uint32 round_id = 7;
+  required uint32 current_day = 8;
+  required int64 starts_at_seconds = 9;
+  required int64 ends_at_seconds = 10;
+  required int64 next_starts_at_seconds = 11;
+  required uint32 score = 12;
+  required uint32 max_score = 13;
+  required bool red_dot = 14;
+  repeated bool day_red_dots = 15;
+  repeated SevenDayTargetTask tasks = 16;
+  repeated SevenDayTargetBox boxes = 17;
+  repeated uint32 icons = 18;
+}
+
+message SevenDayTargetTask {
+  required uint32 task_id = 1;
+  required uint32 day = 2;
+  required uint32 tab = 3;
+  required uint32 tab_title_key = 4;
+  required uint32 kind = 5;
+  required uint32 desc_key = 6;
+  required int64 progress = 7;
+  required int64 target = 8;
+  required uint32 diamond_cost = 9;
+  repeated ChapterReward rewards = 10;
+  required string state = 11;
+  required uint32 jump_type = 12;
+  required string jump_arg = 13;
+  required string metric = 14;
+  required uint32 condition = 15;
+}
+
+message SevenDayTargetBox {
+  required uint32 box_id = 1;
+  required uint32 required_score = 2;
+  repeated ChapterReward rewards = 3;
+  required string state = 4;
+}
+
+message SevenDayTargetClaimRequest {
+  enum TargetKind {
+    UNSPECIFIED = 0;
+    TASK = 1;
+    BOX = 2;
+  }
+  required string request_id = 1;
+  required uint32 round_id = 2;
+  required TargetKind target_kind = 3;
+  required uint32 target_id = 4;
+  required uint32 expected_diamond_cost = 5;
+  required string rules_version = 6;
+}
+
+message SevenDayTargetClaimReceipt {
+  required string request_id = 1;
+  required string receipt_id = 2;
+  required string role_id = 3;
+  required int64 asset_revision = 4;
+  required RewardGrantResult actual = 5;
+  required SevenDayTargetStatusState status = 6;
 }
