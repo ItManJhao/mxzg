@@ -60,7 +60,12 @@ async function checkIdentityCleanup(): Promise<void> {
     UIRegistry.registerView(IdentityFeature, { id: "identity-feature", prefab: "test", layer: UILayer.Page,
       cache: true, allowMultiple: false, load: async () => prefab(IdentityFeature) }),
   ];
-  await ui.open(IdentityHome);
+  // 切到新号时取名窗可能比新主城更早到达同一宿主。
+  const dialog = new Node("RoleDialog");
+  dialog.parent = root;
+  const home = await ui.open(IdentityHome);
+  assert(home.node.parent!.getSiblingIndex() < dialog.getSiblingIndex(), "换号后主城根页必须位于已有弹窗之下");
+  dialog.destroy();
   const feature = await ui.open(IdentityFeature);
   assert.equal(listening, true);
   assert.equal(content.active, false, "功能页挂载完成时主城内容已隐藏");

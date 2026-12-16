@@ -49,6 +49,7 @@ interface FeatureHost {
     resumeMusic?(): void;
     /** 从召唤页直达推荐窗口的布阵页签。 */
     openLineups?(owner: BaseView): void;
+    openOnlineReward?(owner: BaseView): void;
 }
 
 /** 功能页占用主城的内容区域；地图进入的玩法仍点亮主城导航。 */
@@ -262,7 +263,7 @@ export class HomeFeatureNavigation {
         } else if (id === "fetter") {
             args = { openFeature: (featureId: string) => this.open(featureId) };
         } else if (id === "battle") {
-            args = { openQuest: () => this.openQuest("daily") };
+            args = { openQuest: () => this.openQuest("daily"), openOnlineReward: this.host.openOnlineReward };
         }
         void this.ui.openById(page, args).then(view => {
             this.clearLoadingNotice(epoch);

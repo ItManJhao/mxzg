@@ -95,6 +95,7 @@ public final class GameProtocolCodec {
         "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged",
         "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt",
         "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt",
+        "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt",
         "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt",
         "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt",
         "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt",
@@ -166,11 +167,12 @@ public final class GameProtocolCodec {
                 case "commerce.heroPass.claimTask" -> "heroPassClaimTaskRequest";
                 case "commerce.heroPass.buyLevels" -> "heroPassBuyLevelsRequest";
                 case "commerce.adventureDiary.claim" -> "adventureDiaryClaimRequest";
-                case "retention.status", "sevenTarget.status", "heroAdvice.status" -> "empty";
+                case "retention.status", "sevenTarget.status", "onlineReward.status", "heroAdvice.status" -> "empty";
                 case "retention.claim" -> "retentionClaimRequest";
                 case "sevenTarget.claim" -> "sevenDayTargetClaimRequest";
+                case "onlineReward.claim" -> "onlineRewardClaimRequest";
                 case "commerce.heroPass.changed", "commerce.adventureDiary.changed",
-                        "retention.changed", "sevenTarget.changed" ->
+                        "retention.changed", "sevenTarget.changed", "onlineReward.changed" ->
                     throw new IllegalArgumentException("Invalid direction");
                 case "commerce.firstRecharge.status" -> "empty";
                 case "commerce.firstRecharge.claim" -> "firstRechargeClaimRequest";
@@ -319,6 +321,9 @@ public final class GameProtocolCodec {
         if (kind.equals("event") && name.equals("sevenTarget.changed")) {
             return "sevenDayTargetStatusState";
         }
+        if (kind.equals("event") && name.equals("onlineReward.changed")) {
+            return "onlineRewardStatusState";
+        }
         if (kind.equals("event") && name.equals("commerce.dailyPurchase.changed")) return "dailyPurchaseChanged";
         if (kind.equals("event") && name.equals("commerce.packs.changed")) return "packsChanged";
         if (kind.equals("event")
@@ -345,6 +350,8 @@ public final class GameProtocolCodec {
             case "retention.claim" -> "retentionClaimReceipt";
             case "sevenTarget.status" -> "sevenDayTargetStatusState";
             case "sevenTarget.claim" -> "sevenDayTargetClaimReceipt";
+            case "onlineReward.status" -> "onlineRewardStatusState";
+            case "onlineReward.claim" -> "onlineRewardClaimReceipt";
             case "commerce.firstRecharge.status" -> "firstRechargeState";
             case "commerce.firstRecharge.claim" -> "firstRechargeClaimReceipt";
             case "commerce.monthCard.status" -> "monthCardStatus";

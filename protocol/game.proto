@@ -326,6 +326,9 @@ message Frame {
     SevenDayTargetClaimRequest seven_day_target_claim_request = 316;
     SevenDayTargetClaimReceipt seven_day_target_claim_receipt = 317;
     HeroAdviceStatusState hero_advice_status_state = 318;
+    OnlineRewardStatusState online_reward_status_state = 319;
+    OnlineRewardClaimRequest online_reward_claim_request = 320;
+    OnlineRewardClaimReceipt online_reward_claim_receipt = 321;
   }
 }
 
@@ -4329,4 +4332,41 @@ message HeroAdviceScoreBreakdown {
   required int64 goddess_score = 6;
   required int64 guild_tech_score = 7;
   required int64 spirit_score = 8;
+}
+
+message OnlineRewardStatusState {
+  required string role_id = 1;
+  required int64 server_time_seconds = 2;
+  required int64 online_seconds = 3;
+  required bool completed = 4;
+  required bool has_active_month_card = 5;
+  repeated OnlineRewardTierState tiers = 6;
+}
+
+message OnlineRewardTierState {
+  required uint32 tier_id = 1;
+  required uint32 increment_seconds = 2;
+  required uint32 required_seconds = 3;
+  required uint32 reward_item_id = 4;
+  required uint32 reward_count = 5;
+  required bool normal_claimed = 6;
+  required bool double_eligible = 7;
+  required bool double_claimed = 8;
+}
+
+message OnlineRewardClaimRequest {
+  required string request_id = 1;
+  required uint32 tier_id = 2;
+  required uint32 track = 3; // 1 普通，2 月卡二领
+}
+
+message OnlineRewardClaimReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required uint32 tier_id = 3;
+  required uint32 track = 4;
+  required int64 asset_revision = 5;
+  required RewardGrantResult actual = 6;
+  required bool bonus_mail_queued = 7;
+  required OnlineRewardStatusState state = 8;
 }

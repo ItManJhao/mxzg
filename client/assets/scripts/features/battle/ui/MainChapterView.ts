@@ -1,6 +1,7 @@
 /** 主线挂机主页：静态底板保存关卡、四项收益及三个正式入口，挑战交给页内战场。
  * 挂机显示服务器下发的累计与基础收益，首通结算关闭后对比新旧收益。领取成功后本页播放收取效果。
  * 页面关闭取消显示但保留服务端待结算状态，奖励到账与通用反馈由应用处理。 */
+import { OnlineRewardEntry } from "../../onlinereward/ui/OnlineRewardEntry";
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { chapterIdleIncomeIds, type ChapterBackgroundPlan } from "../data/BattleUtilityData";
@@ -47,6 +48,7 @@ const { ccclass, property } = _decorator;
 /** 主城导航注入战斗页可打开的跨模块入口。 */
 interface MainChapterOpenArgs {
     readonly openQuest?: () => void;
+    readonly openOnlineReward?: (owner: BaseView) => void;
 }
 
 @UIRegistry.view({
@@ -108,6 +110,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
     @property(Node) clearRewardDotAnchor: Node | null = null;
     /** 战斗主页的每日任务按钮，由应用导航打开共用任务窗口。 */
     @property(Button) dailyTaskButton: Button | null = null;
+    @property(OnlineRewardEntry) onlineReward: OnlineRewardEntry | null = null;
     /** 每日任务入口红点位置，与通关奖励分别布局。 */
     @property(Node) dailyTaskDotAnchor: Node | null = null;
     /** 静态宝箱挂点；本页只挂载一次骨骼，跨档仅切动作。 */
@@ -208,6 +211,10 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             });
         });
         this.onClick(this.clearRewardButton, () => this.openClearRewards());
+        const openReward = args?.openOnlineReward;
+        if (this.onlineReward && openReward) {
+            this.onClick(this.onlineReward.button, () => openReward(this));
+        }
         if (this.dailyTaskButton && args?.openQuest) {
             this.onClick(this.dailyTaskButton, args.openQuest);
         }
@@ -466,6 +473,9 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         const state = model.state;
         if (this.clearRewardButton?.isValid) {
             this.clearRewardButton.node.active = !this.playing;
+        }
+        if (this.onlineReward) {
+            this.onlineReward.node.active = !this.playing;
         }
         if (this.dailyTaskButton?.isValid) {
             this.dailyTaskButton.node.active = !this.playing;

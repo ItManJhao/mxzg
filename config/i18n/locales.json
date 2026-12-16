@@ -6,6 +6,7 @@
   ],
   "fullOnlyAppPrefixes": [
     "advice.",
+    "onlineReward.",
     "common.",
     "commonUi.",
     "commerce.",
@@ -52,6 +53,7 @@
   "v2SourceDirectories": [
     "features/account",
     "features/advice",
+    "features/onlinereward",
     "features/altar",
     "features/arena",
     "features/bag",

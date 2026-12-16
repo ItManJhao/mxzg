@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "c2ad8d3b-58ba-448a-8a43-14668f7e9df0",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "onlinereward",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

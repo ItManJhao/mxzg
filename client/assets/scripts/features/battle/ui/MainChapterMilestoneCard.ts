@@ -4,7 +4,7 @@
  * 结构和样式保存在主线 Prefab，停用时清理本页监听。
  */
 import { UIButton } from "../../../kernel/framework/ui/UIButton";
-import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
+import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { ISpineActor } from "../data/BattleViewData";
 import { _decorator, Button, Component, Label, Node, RichText, Sprite, SpriteFrame } from "cc";
@@ -35,7 +35,8 @@ export class MainChapterMilestoneCard extends Component {
     @property(Node) rewardGlow: Node | null = null;
     /** 原进度填充，比例来自最新绝对通关数/目标。 */
     @property(Sprite) progressFill: Sprite | null = null;
-    /** 模型上方的原奖励定位图，由当前配置的 tip_img 选帧。 */
+    /** 标题和原定位图共用 tip_img 序号，旧资源未挂双语标题时沿用本地静态帧。 */
+    @property(I18nText) tipTitle: I18nText | null = null;
     @property(Sprite) tipArtwork: Sprite | null = null;
     /** 原定位图静态帧，按 tip_img 从 1 开始排列。 */
     @property([SpriteFrame]) tipFrames: SpriteFrame[] = [];
@@ -126,14 +127,11 @@ export class MainChapterMilestoneCard extends Component {
         }
         const row = ProjectConfigStore.instance.requireConfig(GlobalConfig.ChapterExtraReward, this.rewardId);
         const tipFrame = this.tipFrames[row.tip_img - 1];
-        const localizedTip = this.tipArtwork!.node.getComponent(I18nSprite);
-        const tipPath = "battle/ui/chapter-reward-lang_" + row.tip_img;
-        if (!localizedTip || localizedTip.fallbackPath !== tipPath) {
-            this.tipArtwork!.spriteFrame = tipFrame ?? null;
-        }
         this.tipArtwork!.node.active = !!tipFrame;
-        if (tipFrame) {
-            localizedTip?.configure(tipPath + "-{locale}", tipPath);
+        if (this.tipTitle) {
+            this.tipTitle.setKey("battle.milestoneTip" + row.tip_img);
+        } else {
+            this.tipArtwork!.spriteFrame = tipFrame ?? null;
         }
         this.rewardGlow!.active = true;
         if (this.iconId !== row.show_model) {

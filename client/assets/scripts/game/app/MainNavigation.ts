@@ -61,6 +61,8 @@ export class MainNavigation implements IPageNav {
         // 准备失败不会进入挂载阶段，原可见页面继续保留，避免失败时出现空白。
         const previous = this.current;
         next.parent = this.parent;
+        // 换号时取名等弹窗可能先于主城挂载，根页始终放在它们下面。
+        next.setSiblingIndex(0);
         this.current = id;
         this.currentHost = next;
         if (previous) {

@@ -38,6 +38,9 @@ import { SevenDayTargetController } from "../../features/commerce/SevenDayTarget
 import { TriggerGiftController } from "../../features/commerce/TriggerGiftController";
 import { FirstRechargeController } from "../../features/commerce/FirstRechargeController";
 import { MonthCardController } from "../../features/commerce/MonthCardController";
+import { MonthCardModel } from "../../features/commerce/MonthCardModel";
+import { CommerceEvent } from "../../features/commerce/utils/CommerceEvent";
+import { OnlineRewardController } from "../../features/onlinereward/OnlineRewardController";
 import { FundController } from "../../features/commerce/FundController";
 import { PrivilegeShopController } from "../../features/commerce/PrivilegeShopController";
 import { MailController } from "../../features/mail/MailController";
@@ -136,7 +139,22 @@ export class ApplicationModules {
             frame => ProtocolRouter.instance.dispatch(QuestController.instance, frame),
             frame => this.acceptSocialChange(frame),
             frame => this.acceptCommerceChange(frame),
+            () => OnlineRewardController.instance.pause(),
         );
+        this.watchMonthCardExpiry();
+    }
+
+    /** 月卡控制器已按区服日界校时。最后一张卡到期时，让在线奖励重新确认二领资格。 */
+    private watchMonthCardExpiry(): void {
+        let wasActive = false;
+        GlobalEvent.instance.on(CommerceEvent.MonthCardUpdated, this, () => {
+            const snapshot = MonthCardModel.instance.snapshot;
+            const active = !!snapshot?.cards.some(card => card.active);
+            if (wasActive && snapshot && !active) {
+                OnlineRewardController.instance.status();
+            }
+            wasActive = active;
+        });
     }
 
     /** 本机转盘抽奖先播放停轮，其他奖励保持通用队列的展示时机。 */
@@ -189,6 +207,9 @@ export class ApplicationModules {
             case Protocol.COMMERCE_MONTH_CARD_CHANGED:
                 ProtocolRouter.instance.dispatch(MonthCardController.instance, frame);
                 FundController.instance.refresh();
+                break;
+            case Protocol.ONLINE_REWARD_CHANGED:
+                ProtocolRouter.instance.dispatch(OnlineRewardController.instance, frame);
                 break;
             case Protocol.COMMERCE_PRIVILEGE_CHANGED:
                 ProtocolRouter.instance.dispatch(PrivilegeShopController.instance, frame);
@@ -253,6 +274,7 @@ export class ApplicationModules {
             RetentionController.instance.sync();
             SevenDayTargetController.instance.sync();
             MonthCardController.instance.sync();
+            OnlineRewardController.instance.sync();
             FundController.instance.sync();
             PrivilegeShopController.instance.sync();
             this.commerceSyncPending = true;
@@ -346,6 +368,7 @@ export class ApplicationModules {
     /** 撤销回调、停止操作，释放模块及其对协议和界面的订阅。 */
     public dispose(): void {
         this.unbind();
+        GlobalEvent.instance.offTarget(this);
         this.assets.dispose();
         this.redDots.dispose();
         this.questCompletion.dispose();

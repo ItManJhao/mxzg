@@ -42,6 +42,7 @@ import { HeroRosterModel } from "../../features/hero/HeroRosterModel";
 import { HeroStarController } from "../../features/hero/HeroStarController";
 import { MailController } from "../../features/mail/MailController";
 import { MarketController } from "../../features/market/MarketController";
+import { OnlineRewardController } from "../../features/onlinereward/OnlineRewardController";
 import { QuestController } from "../../features/quest/QuestController";
 import { RainbowController } from "../../features/rainbow/RainbowController";
 import { RankingController } from "../../features/ranking/RankingController";
@@ -93,6 +94,7 @@ export class FeatureSessions {
             start(SevenDayTargetController.instance, operations, rewards),
             start(FirstRechargeController.instance, operations),
             start(MonthCardController.instance, operations, rewards),
+            start(OnlineRewardController.instance, operations),
             start(FundController.instance, operations, rewards),
             start(PrivilegeShopController.instance, operations, rewards),
             start(AltarController.instance, operations, model, restore, readRevision),

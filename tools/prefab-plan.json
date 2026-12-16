@@ -508,6 +508,16 @@
       ]
     },
     {
+      "directory": "bundles/module/onlinereward/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "主线在线奖励与月卡双倍引导",
+      "names": [
+        "OnlineRewardView"
+      ]
+    },
+    {
       "directory": "bundles/module/quest/prefabs",
       "phases": [
         "当前已实现"

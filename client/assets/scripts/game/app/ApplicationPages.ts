@@ -18,6 +18,7 @@ import "../../features/bag/ui/BagView";
 import { BagInfoView } from "../../features/bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../features/bag/utils/BagItemCatalog";
 import type { HeroAdviceViewArgs } from "../../features/advice/data/HeroAdviceData";
+import { OnlineRewardView } from "../../features/onlinereward/ui/OnlineRewardView";
 import { HeroAdviceView } from "../../features/advice/ui/HeroAdviceView";
 import { HeroRosterModel } from "../../features/hero/HeroRosterModel";
 import { FormationView } from "../../features/hero/ui/FormationView";
@@ -306,6 +307,11 @@ export class ApplicationPages {
             notice: text => this.showNotice(text),
             resumeMusic: () => this.home?.resumeVisibleMusic(),
             openLineups: owner => openAdvice(owner, 3),
+            openOnlineReward: owner => {
+                void ui.openChild(owner, OnlineRewardView, {
+                    openMonthCard: () => openPromotionShell("welfare", "month-card-honor"),
+                }).catch(() => {});
+            },
         });
         const createFullPageBinding = () => {
             const home = this.home;

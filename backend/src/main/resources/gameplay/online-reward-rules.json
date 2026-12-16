@@ -1,0 +1,100 @@
+{
+  "tiers": [
+    {
+      "tierId": 100100,
+      "incrementSeconds": 60,
+      "requiredSeconds": 60,
+      "rewardItemId": 900002,
+      "rewardCount": 50,
+      "doubleEligible": true
+    },
+    {
+      "tierId": 100200,
+      "incrementSeconds": 60,
+      "requiredSeconds": 120,
+      "rewardItemId": 900001,
+      "rewardCount": 50000,
+      "doubleEligible": false
+    },
+    {
+      "tierId": 100300,
+      "incrementSeconds": 60,
+      "requiredSeconds": 180,
+      "rewardItemId": 900101,
+      "rewardCount": 50000,
+      "doubleEligible": false
+    },
+    {
+      "tierId": 100400,
+      "incrementSeconds": 310,
+      "requiredSeconds": 490,
+      "rewardItemId": 10104005,
+      "rewardCount": 1,
+      "doubleEligible": false
+    },
+    {
+      "tierId": 100500,
+      "incrementSeconds": 310,
+      "requiredSeconds": 800,
+      "rewardItemId": 900002,
+      "rewardCount": 100,
+      "doubleEligible": true
+    },
+    {
+      "tierId": 100600,
+      "incrementSeconds": 840,
+      "requiredSeconds": 1640,
+      "rewardItemId": 900001,
+      "rewardCount": 150000,
+      "doubleEligible": false
+    },
+    {
+      "tierId": 100700,
+      "incrementSeconds": 720,
+      "requiredSeconds": 2360,
+      "rewardItemId": 900101,
+      "rewardCount": 150000,
+      "doubleEligible": false
+    },
+    {
+      "tierId": 100800,
+      "incrementSeconds": 1200,
+      "requiredSeconds": 3560,
+      "rewardItemId": 10404002,
+      "rewardCount": 1,
+      "doubleEligible": false
+    },
+    {
+      "tierId": 100900,
+      "incrementSeconds": 1680,
+      "requiredSeconds": 5240,
+      "rewardItemId": 900002,
+      "rewardCount": 200,
+      "doubleEligible": true
+    },
+    {
+      "tierId": 101000,
+      "incrementSeconds": 1800,
+      "requiredSeconds": 7040,
+      "rewardItemId": 900001,
+      "rewardCount": 300000,
+      "doubleEligible": false
+    },
+    {
+      "tierId": 101100,
+      "incrementSeconds": 3600,
+      "requiredSeconds": 10640,
+      "rewardItemId": 900101,
+      "rewardCount": 300000,
+      "doubleEligible": false
+    },
+    {
+      "tierId": 101200,
+      "incrementSeconds": 3600,
+      "requiredSeconds": 14240,
+      "rewardItemId": 900202,
+      "rewardCount": 10,
+      "doubleEligible": false
+    }
+  ]
+}

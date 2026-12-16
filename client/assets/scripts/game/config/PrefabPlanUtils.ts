@@ -203,6 +203,7 @@ const paths = new Set<string>([
     "bundles/module/market/prefabs/MarketBuyView",
     "bundles/module/market/prefabs/MarketItemCell",
     "bundles/module/market/prefabs/MarketView",
+    "bundles/module/onlinereward/prefabs/OnlineRewardView",
     "bundles/module/prophet/prefabs/ProphetPreviewCell",
     "bundles/module/prophet/prefabs/ProphetPreviewView",
     "bundles/module/prophet/prefabs/ProphetShopView",

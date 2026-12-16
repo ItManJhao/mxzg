@@ -3,6 +3,7 @@ package com.funsgamex.mxzg.network;
 
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.auth.SessionService;
+import com.funsgamex.mxzg.network.GameSocketPresence.Phase;
 import com.funsgamex.mxzg.server.ServerCatalog;
 import com.funsgamex.mxzg.time.GameClock;
 import java.io.IOException;
@@ -28,6 +29,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataAccessException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.TransactionException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.socket.BinaryMessage;
 import org.springframework.web.socket.CloseStatus;
@@ -49,6 +51,7 @@ import static com.funsgamex.mxzg.network.SocketFieldUtils.text;
 public class GameSocketHandler extends BinaryWebSocketHandler implements SubProtocolCapable, GameSocketPushGateway {
     private static final Logger LOG = LoggerFactory.getLogger(GameSocketHandler.class);
     private static final long ROLE_ACTIVITY_SAMPLE_SECONDS = 300;
+    private static final long SESSION_SAMPLE_SECONDS = 30;
     private static final int FRAME_LIMIT = GameProtocolCodec.FRAME_LIMIT;
     private static final int SNAPSHOT_PRIORITY = 0;
     private static final Set<String> SESSION_PROTOCOLS = Set.of(
@@ -75,6 +78,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         volatile long lastActivity = opened;
         /** 本连接最后尝试持久采样的游戏 Unix 秒，心跳限频与重试共享。 */
         volatile long lastPresenceSampleSeconds;
+        long lastSessionSampleSeconds;
         long rateWindow = opened;
         int rateCount;
         volatile String role;
@@ -254,8 +258,18 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
             connection.serverId = initial.serverId();
             accepted.put("initial", initial.body());
             if(issued!=null) accepted.put("session",issued);
-            recordPresence(connection, clock.epochSeconds(), true);
-            respond(connection,request,accepted); connection.ready=true;
+            long now = clock.epochSeconds();
+            recordPresence(connection, now, true);
+            try {
+                recordSession(connection, Phase.OPEN, now);
+                respond(connection, request, accepted);
+                connection.ready = true;
+            } finally {
+                // 接管期间通道也可能关闭，补齐早于 ready 的下线回调。
+                if (!connection.ready || online.get(role) != connection) {
+                    recordSession(connection, Phase.INTERRUPTED, now);
+                }
+            }
         } finally { roleLock.unlock(); }
     }
 
@@ -278,6 +292,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
             }
 
             JsonNode body = request.path("body");
+            recordSession(connection, Phase.ACTIVE, clock.epochSeconds());
             if (name.equals("session.heartbeat")) {
                 fields(body, Set.of());
                 long serverTimeMs = clock.millis();
@@ -552,9 +567,33 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         Connection connection = connections.remove(session.getId());
         if (connection != null) {
             capacity.release();
-            if (connection.role != null && online.remove(connection.role, connection) && connection.ready) {
-                recordPresence(connection, clock.epochSeconds(), true);
+            if (connection.role != null) {
+                boolean current = online.remove(connection.role, connection);
+                if (connection.ready) {
+                    long now = clock.epochSeconds();
+                    boolean normal = !current || status.getCode() == 1000 || status.getCode() == 1001;
+                    recordSession(connection, normal ? Phase.CLOSED : Phase.INTERRUPTED, now);
+                    if (current) {
+                        recordPresence(connection, now, true);
+                    }
+                }
             }
+        }
+    }
+
+    /** 仅已鉴权请求参与采样。接管失败不可带病上线，断开和采样失败不妨碍通道清理。 */
+    private void recordSession(Connection connection, Phase phase, long now) {
+        if (phase == Phase.ACTIVE && now - connection.lastSessionSampleSeconds < SESSION_SAMPLE_SECONDS) {
+            return;
+        }
+        try {
+            presence.recordSession(new GameSocketPresence.Session(connection.role, connection.socket.getId(), phase, now));
+            connection.lastSessionSampleSeconds = now;
+        } catch (DataAccessException | TransactionException error) {
+            if (phase == Phase.OPEN) {
+                throw error;
+            }
+            LOG.warn("连接状态采样失败，阶段 {}，原因 {}", phase, error.getClass().getSimpleName());
         }
     }
 
@@ -572,7 +611,7 @@ public class GameSocketHandler extends BinaryWebSocketHandler implements SubProt
         connection.lastPresenceSampleSeconds = Math.max(connection.lastPresenceSampleSeconds, nowSeconds);
         try {
             presence.recordActivity(connection.role, nowSeconds);
-        } catch (DataAccessException failure) {
+        } catch (DataAccessException | TransactionException failure) {
             LOG.warn("角色在线活动采样失败，等待下次采样：{}", failure.getClass().getSimpleName());
         }
     }

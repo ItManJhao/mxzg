@@ -96,6 +96,7 @@ export class MainSocketOptionsUtils {
             case Protocol.COMMERCE_PACKS_CHANGED:
             case Protocol.RETENTION_CHANGED:
             case Protocol.SEVEN_DAY_TARGET_CHANGED:
+            case Protocol.ONLINE_REWARD_CHANGED:
             case Protocol.REWARD_GRANTED:
             case Protocol.COMMERCE_ORDER_FULFILLED:
                 const body = frame.body as ReceiptOwner;
@@ -113,6 +114,8 @@ export class MainSocketOptionsUtils {
     public static validateResponse(frame: GameFrame, roleId: string): void {
         const body = frame.body as ReceiptOwner;
         if (((frame.name === Protocol.HERO_ADVICE_STATUS
+                || frame.name === Protocol.ONLINE_REWARD_STATUS
+                || frame.name === Protocol.ONLINE_REWARD_CLAIM
                 || frame.name === Protocol.COMMERCE_HERO_PASS_STATUS
                 || frame.name === Protocol.COMMERCE_ADVENTURE_DIARY_STATUS) && body.roleId !== roleId)
             || ((frame.name === Protocol.COMMERCE_HERO_PASS_CLAIM_REWARD
@@ -168,7 +171,7 @@ export class MainSocketOptionsUtils {
         }
         const prophet = frame.name === Protocol.PROPHET_DRAW || frame.name === Protocol.PROPHET_SWAP_BEGIN
             || frame.name === Protocol.PROPHET_SWAP_RESOLVE;
-        if ((fundClaim || prophet) && body.state?.roleId !== roleId) {
+        if ((fundClaim || prophet || frame.name === Protocol.ONLINE_REWARD_CLAIM) && body.state?.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         if (versionedClaim && versionedClaim.rewards.assetRevision !== versionedClaim.assetVersion) {

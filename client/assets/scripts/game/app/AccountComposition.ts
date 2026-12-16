@@ -136,7 +136,7 @@ export class AccountComposition {
     }
 
     /**
-     * 把登录首包、在线推送和重连鉴权接到同一个状态入口，定向交付邮件、好友和聊天事件。掉线只报告连接状态，
+     * 把登录首包、在线推送和重连鉴权接到同一个状态入口，定向交付邮件、好友和聊天事件。掉线暂停玩法计时并报告连接状态，
      * 服务端拒绝凭证才通知账号服务结束会话。返回的清理函数随模块卸载解除全部连接回调。
      */
     public static bind(
@@ -148,6 +148,7 @@ export class AccountComposition {
         acceptQuestChange: ((frame: GameFrame) => void) | null = null,
         acceptSocialChange: ((frame: GameFrame) => void) | null = null,
         acceptCommerceChange: ((frame: GameFrame) => void) | null = null,
+        pauseSession?: () => void,
     ): () => void {
         const {model, socket, controller} = account;
         let disconnected = false;
@@ -171,6 +172,7 @@ export class AccountComposition {
                 case Protocol.COMMERCE_ADVENTURE_DIARY_CHANGED:
                 case Protocol.RETENTION_CHANGED:
                 case Protocol.SEVEN_DAY_TARGET_CHANGED:
+                case Protocol.ONLINE_REWARD_CHANGED:
                     acceptCommerceChange?.(frame);
                     break;
                 case Protocol.GUILD_UPDATED:
@@ -197,6 +199,7 @@ export class AccountComposition {
             }
         };
         socket.onDisconnected = message => {
+            pauseSession?.();
             if (model.snapshot.role && !model.snapshot.busy) {
                 disconnected = true;
                 showConnectionNotice(message);

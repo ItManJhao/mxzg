@@ -326,6 +326,10 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
         assert.equal(rows("getstrong").length, 7);
         assert.equal(rows("getstrongsource").length, 8);
         assert.equal(rows("herorecommendation").length, 60);
+        const onlineRewards = rows("promotiononlinereward") as { idx: number; time: number; once_again: number }[];
+        assert.equal(onlineRewards.length, 12);
+        assert.equal(onlineRewards.reduce((total, tier) => total + tier.time, 0), 14240);
+        assert.deepEqual(onlineRewards.filter(tier => tier.once_again).map(tier => tier.idx), [100100, 100500, 100900]);
         const title = RolePersonalChoiceUtils.titles([], 0).find(row => row.id === 16)!;
         assert.equal(title.status, "locked", "图鉴元数据不赋予称号资格");
         assert.equal(title.icon, "role/ui/role-title_title16");

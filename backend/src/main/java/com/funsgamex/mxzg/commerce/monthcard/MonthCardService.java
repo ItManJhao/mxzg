@@ -59,6 +59,9 @@ public class MonthCardService {
     /** 仅在有进度或手动领取成功且事务提交后通知刷新。 */
     public record Changed(String roleId) {}
 
+    /** 同笔履约即使同时激活两张卡，也只通知一次。 */
+    public record Activated(String roleId) {}
+
     private final MonthCardRepository repository;
     private final MonthCardRules rules;
     private final RoleRepository roles;
@@ -100,13 +103,17 @@ public class MonthCardService {
         LocalDate today = clock.localDate();
         long now = clock.millis();
         boolean changed = false;
+        boolean activated = false;
         for (var card : rules.cards()) {
             var cycle = repository.lockLatest(serverId, roleId, card.cardType()).orElse(null);
             if (cycle != null && cycle.startsOn() != null && cycle.settledAt() == null && !expired(cycle, today)) {
                 continue;
             }
-            applyCredit(serverId, roleId, orderId, rechargeCredit, card, cycle, today, now);
+            activated |= applyCredit(serverId, roleId, orderId, rechargeCredit, card, cycle, today, now);
             changed = true;
+        }
+        if (activated) {
+            events.publishEvent(new Activated(roleId));
         }
         if (changed) {
             events.publishEvent(new Changed(roleId));
@@ -172,11 +179,16 @@ public class MonthCardService {
 
     /** 当前角色任一卡在区服自然日有效即有权益。 */
     public boolean isAnyActive(String serverId, String roleId) {
-        return repository.hasActiveCard(serverId, roleId, null, clock.localDate());
+        return isAnyActive(serverId, roleId, clock.localDate());
+    }
+
+    /** 联动发奖以同一服务端时点计算在线秒数与区服自然日，避免查询跨午夜改变资格。 */
+    public boolean isAnyActive(String serverId, String roleId, LocalDate serverDate) {
+        return repository.hasActiveCard(serverId, roleId, null, serverDate);
     }
 
     /** 旧期到期后建立新期，半途改配置只影响新期门槛和之后激活时冻结的日奖。 */
-    private void applyCredit(String serverId, String roleId, String orderId, long rechargeCredit, Card card,
+    private boolean applyCredit(String serverId, String roleId, String orderId, long rechargeCredit, Card card,
                              Cycle cycle, LocalDate today, long now) {
         CycleKey key;
         long threshold;
@@ -198,6 +210,7 @@ public class MonthCardService {
         } else {
             repository.recordCredit(serverId, roleId, key, credit, null, null, 0, 0, null, now);
         }
+        return credit == threshold;
     }
 
     /** 领取奖励只有钻石，冒险点容量未参与发放，回执保存实际到账、原请求及版本。 */

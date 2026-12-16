@@ -11,6 +11,13 @@ public interface GameSocketPresence {
     /** 持久记录当前角色的在线活动，时间使用 Unix 秒。 */
     void recordActivity(String roleId, long nowSeconds);
 
+    /** 在接管、活跃和断开时同步通知订阅者，连接标识始终取原始通道。 */
+    void recordSession(Session event);
+
+    enum Phase { OPEN, ACTIVE, CLOSED, INTERRUPTED }
+
+    record Session(String roleId, String sessionId, Phase phase, long nowSeconds) {}
+
     /** 成功发送鉴权回包并释放连接锁和角色锁后通知本次接管。 */
     default void authenticated(String roleId, String serverId) {}
 

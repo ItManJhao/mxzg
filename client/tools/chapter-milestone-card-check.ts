@@ -31,6 +31,10 @@ function staticBindings(): void {
     }
     const expectedArt = [1, 2, 3, 4].map(name => JSON.parse(readFileSync(
         `client/assets/bundles/module/battle/ui/chapter-reward-lang_${name}.png.meta`, "utf8")).subMetas.f9941.uuid);
+    const title = objects[component.tipTitle.__id__];
+    assert.equal(title.langKey, "battle.milestoneTip1");
+    assert.equal(objects[component.tipArtwork.__id__]._enabled, false);
+    assert(!objects.some((row: any) => row.pathTemplate?.includes("chapter-reward-lang_")));
     assert.deepEqual(component.tipFrames.map((asset: any) => asset.__uuid__), expectedArt);
     const claimBackground = JSON.parse(readFileSync(
         "client/assets/bundles/module/common/ui/button_btn-green-1.png.meta", "utf8")).subMetas.f9941.uuid;

@@ -137,6 +137,11 @@ public class SessionSnapshotService implements GameSocketPresence {
         events.publishEvent(new GameSocketPresence.Authenticated(roleId, serverId));
     }
 
+    @Override
+    public void recordSession(GameSocketPresence.Session event) {
+        events.publishEvent(event);
+    }
+
     /** 同一角色锁内组装角色、名册及图鉴进度，用实际主队补齐公开战力，不改变资产版本。 */
     @Transactional(isolation = Isolation.READ_COMMITTED, propagation = Propagation.REQUIRES_NEW)
     public Snapshot snapshot(String token) {

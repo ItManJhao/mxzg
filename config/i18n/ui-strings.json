@@ -1,4 +1,104 @@
 {
+  "battle.milestoneTip1": {
+    "zh-Hans": "烈焰骑士\n能打能扛",
+    "ja": "烈火騎士\n攻防両立"
+  },
+  "battle.milestoneTip2": {
+    "zh-Hans": "英雄进阶石\n升星必备",
+    "ja": "英雄昇格石\n星アップに必須"
+  },
+  "battle.milestoneTip3": {
+    "zh-Hans": "绝世红武\n海量战力",
+    "ja": "伝説の赤武器\n戦力大幅アップ"
+  },
+  "battle.milestoneTip4": {
+    "zh-Hans": "章鱼公主\n强力控场",
+    "ja": "タコ姫\n強力な行動妨害"
+  },
+  "onlineReward.retryOriginal": {
+    "zh-Hans": "请先重试刚才的奖励领取",
+    "ja": "先ほどの報酬をもう一度受け取ってください"
+  },
+  "onlineReward.title": {
+    "zh-Hans": "奖励一览",
+    "ja": "報酬一覧"
+  },
+  "onlineReward.ready": {
+    "zh-Hans": "可领取",
+    "ja": "受取可能"
+  },
+  "onlineReward.clock": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "onlineReward.offer": {
+    "zh-Hans": "开通月卡，指定奖励可再领一次！",
+    "ja": "月間パスで対象報酬をもう一度！"
+  },
+  "onlineReward.price": {
+    "zh-Hans": "累充¥[1]开月卡，指定奖励再领一次",
+    "ja": "累計¥[1]で月間パス！一部報酬2倍"
+  },
+  "onlineReward.buy": {
+    "zh-Hans": "前往购买",
+    "ja": "月間パスへ"
+  },
+  "onlineReward.next": {
+    "zh-Hans": "下次奖励：[1]",
+    "ja": "次の報酬：[1]"
+  },
+  "onlineReward.wait": {
+    "zh-Hans": "还需在线 [1]",
+    "ja": "受け取りまであと [1]"
+  },
+  "onlineReward.double": {
+    "zh-Hans": "月卡双倍",
+    "ja": "追加受取"
+  },
+  "onlineReward.guide": {
+    "zh-Hans": "月卡加领",
+    "ja": "パス特典"
+  },
+  "onlineReward.claimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済み"
+  },
+  "onlineReward.hero": {
+    "zh-Hans": "英雄",
+    "ja": "ヒーロー"
+  },
+  "onlineReward.mailQueued": {
+    "zh-Hans": "剩余月卡双倍奖励将通过邮件发放",
+    "ja": "残りの月間パス特典はメールで届きます"
+  },
+  "990000921": {
+    "zh-Hans": "在线奖励补发",
+    "ja": "オンライン報酬のお届け"
+  },
+  "990000922": {
+    "zh-Hans": "您还有未领取的月卡双倍在线奖励，已随信补发，请查收。",
+    "ja": "月間パスで追加獲得できるオンライン報酬の未受取分をお届けします。"
+  },
+  "socket.failure.ONLINE_REWARD_ALREADY_CLAIMED": {
+    "zh-Hans": "这份在线奖励已领取",
+    "ja": "このオンライン報酬は受け取り済みです"
+  },
+  "socket.failure.ONLINE_REWARD_NOT_READY": {
+    "zh-Hans": "在线时间不足",
+    "ja": "オンライン時間が足りません"
+  },
+  "socket.failure.ONLINE_REWARD_NORMAL_REQUIRED": {
+    "zh-Hans": "请先领取普通奖励",
+    "ja": "先に通常報酬を受け取ってください"
+  },
+  "socket.failure.ONLINE_REWARD_CARD_REQUIRED": {
+    "zh-Hans": "请先激活任意月卡",
+    "ja": "いずれかの月間パスを有効にしてください"
+  },
+  "socket.failure.ONLINE_REWARD_HERO_FULL": {
+    "zh-Hans": "英雄背包已满，请先整理",
+    "ja": "英雄枠がいっぱいです。英雄を整理してください"
+  },
   "990000901": {
     "zh-Hans": "积天豪礼补发",
     "ja": "チャージ日数特典のお届け"

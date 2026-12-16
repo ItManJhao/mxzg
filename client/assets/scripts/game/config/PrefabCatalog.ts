@@ -211,6 +211,7 @@ export const PREFAB_UUID: Readonly<Record<string, string>> = {
   "bundles/module/market/prefabs/MarketBuyView": "e6c1536e-a1f2-5250-8f2f-1b716536f458",
   "bundles/module/market/prefabs/MarketItemCell": "f9c005b1-2e7e-5bf3-86a8-f0eeeea76bc3",
   "bundles/module/market/prefabs/MarketView": "97b521c0-bb64-5a0b-b5a9-eefd898e5140",
+  "bundles/module/onlinereward/prefabs/OnlineRewardView": "0813cf7e-d3a7-49ad-a9e3-6e8840c6f16e",
   "bundles/module/prophet/prefabs/ProphetPreviewCell": "71165863-9570-44bf-a099-9f9d0025e938",
   "bundles/module/prophet/prefabs/ProphetPreviewView": "226a65d1-6428-4be2-a4e3-4ff134bb6ba6",
   "bundles/module/prophet/prefabs/ProphetShopView": "439ebaaf-883b-4ae5-9610-abb9aadcf214",

@@ -1201,6 +1201,55 @@ function checkHeroAdviceWire(): void {
     }
 }
 
+/** 在线奖励只传档位与领取轨道；角色归属覆盖回执、奖励明细、刷新状态和月卡推送。 */
+function checkOnlineRewardWire(): void {
+    const roleId = "online-reward-role";
+    const requestId = "70000000-3333-4333-8333-333333333320";
+    const query = { version: 1, kind: "request", id: "70000000-3333-4333-8333-333333333319",
+        name: Protocol.ONLINE_REWARD_STATUS, body: {} } as const;
+    const tier = { tierId: 100100, incrementSeconds: 60, requiredSeconds: 60, rewardItemId: 900002, rewardCount: 50,
+        normalClaimed: true, doubleEligible: true, doubleClaimed: false };
+    const state = { roleId, serverTimeSeconds: 1_797_264_000, onlineSeconds: 61, completed: false,
+        hasActiveMonthCard: true, tiers: [tier] };
+    const status = { ...query, kind: "response", ok: true, body: { ...state, hasActiveMonthCard: false } } as const;
+    const changed = { version: 1, kind: "event", name: Protocol.ONLINE_REWARD_CHANGED, body: state } as const;
+    const claim = { ...query, id: requestId, name: Protocol.ONLINE_REWARD_CLAIM,
+        body: { requestId, tierId: tier.tierId, track: 2 } };
+    const actual = { roleId, items: [{ itemId: tier.rewardItemId, requested: 50, credited: 50, ignored: 0, reason: "NONE" }],
+        wallet: { goldBefore: 0, goldAfter: 0, diamondsBefore: 50, diamondsAfter: 100 },
+        stacks: [], experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [] }, heroes: [] };
+    const receipt = { ...claim.body, roleId, assetRevision: 4_294_967_298, actual, bonusMailQueued: false,
+        state: { ...state, tiers: [{ ...tier, doubleClaimed: true }] } };
+    const claimed = { ...claim, kind: "response", ok: true, body: receipt } as const;
+    for (const frame of [query, status, changed, claim, claimed]) {
+        roundTrip(frame);
+    }
+    roundTrip({ ...claim, body: { ...claim.body, track: 1 } });
+    checkResponseIdentity(status, roleId, [{ ...status.body, roleId: "other" }]);
+    checkResponseIdentity(claimed, roleId, [
+        { ...receipt, roleId: "other" },
+        { ...receipt, actual: { ...actual, roleId: "other" } },
+        { ...receipt, state: { ...receipt.state, roleId: "other" } },
+    ]);
+    assert.equal(MainSocketOptionsUtils.validatePush(changed, roleId), true);
+    assert.throws(() => MainSocketOptionsUtils.validatePush(changed, "other"));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...query, name: changed.name }));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...changed, name: query.name }));
+
+    const dir = process.env.MXZG_ONLINE_REWARD_WIRE;
+    if (dir) {
+        for (const request of [query, claim]) {
+            writeFileSync(join(dir, request.name + ".request.pb"), new Uint8Array(GameProtocolCodecUtils.encodeGameFrame(request)));
+        }
+        if (process.env.MXZG_ONLINE_REWARD_REPLY) {
+            for (const frame of [status, changed, claimed]) {
+                assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(readFileSync(join(dir, frame.name + ".pb"))), frame);
+            }
+            console.log("PASS Java → TS onlineReward.status, onlineReward.claim, onlineReward.changed");
+        }
+    }
+}
+
 /** 七日目标独立于七日登录，领取必须携带轮次、目标类型、规则版本及确认钻价。 */
 function checkSevenDayTargetWire(): void {
     const requestId = "70000000-3333-4333-8333-333333333333";
@@ -2240,6 +2289,7 @@ checkDreamlandFormationPowerWire();
 checkCommerceWire();
 checkRetentionWire();
 checkHeroAdviceWire();
+checkOnlineRewardWire();
 checkSevenDayTargetWire();
 checkFirstRechargeWire();
 checkMonthCardWire();

@@ -56,6 +56,7 @@ class GameSocketTest {
     @Autowired com.funsgamex.mxzg.campaign.IdleRewardInputService idleInputs;
     @Autowired JdbcTemplate jdbc;
     @Autowired MailService mail;
+    @Autowired com.funsgamex.mxzg.commerce.monthcard.MonthCardService cards;
     @Autowired ChatService chat;
     /** 控制实际活动采样的服务器秒数，测试结束后重置。 */
     @Autowired GameClock clock;
@@ -73,6 +74,44 @@ class GameSocketTest {
         var result = login.login("ws_" + UUID.randomUUID().toString().substring(0, 15), "local-1");
         campaign.initialize("Bearer " + result.session().accessToken());
         return result;
+    }
+
+    /** 旧版接入不收未知推送。新连接查询后只收一次激活事件，实领重试不再发奖。 */
+    @Test
+    void onlineRewardSubscriptionAndClaimAreBoundToTheAuthenticatedChannel() throws Exception {
+        String changed = "onlineReward.changed";
+        var tx = new org.springframework.transaction.support.TransactionTemplate(transactions);
+        try (Peer guest = new Peer()) {
+            assertEquals("UNAUTHENTICATED", guest.request("onlineReward.status", Map.of()).at("/error/code").asString());
+        }
+        try (Peer old = new Peer(); Peer current = new Peer()) {
+            var a = player();
+            var b = player();
+            old.authenticate(a.session().accessToken());
+            current.authenticate(b.session().accessToken());
+            var initial = current.request("onlineReward.status", Map.of()).path("body");
+            assertEquals(b.role().id(), initial.path("roleId").asString());
+            assertEquals(12, initial.path("tiers").size());
+            for (var owner : List.of(a, b)) {
+                tx.executeWithoutResult(status -> {
+                    roles.lock(owner.role().id());
+                    cards.recordFulfilledOrder("local-1", owner.role().id(), UUID.randomUUID().toString(), 9800);
+                });
+            }
+            var fresh = current.event(changed).path("body");
+            assertTrue(fresh.path("hasActiveMonthCard").asBoolean());
+            assertEquals(b.role().id(), fresh.path("roleId").asString());
+            clock.setEpochSeconds(clock.epochSeconds() + 65);
+            var body = Map.of("requestId", UUID.randomUUID().toString(), "tierId", 100100, "track", 1);
+            var claim = current.request("onlineReward.claim", body).path("body");
+            assertTrue(claim.at("/state/tiers/0/normalClaimed").asBoolean());
+            assertEquals(claim, current.request("onlineReward.claim", body).path("body"));
+            assertTrue(old.request("session.heartbeat", Map.of()).path("ok").asBoolean());
+            assertTrue(old.events.stream().noneMatch(event -> changed.equals(event.path("name").asString())));
+            assertTrue(current.events.stream().noneMatch(event -> changed.equals(event.path("name").asString())));
+        } finally {
+            clock.reset();
+        }
     }
 
     /** 真实主阵保存后以 TS 空查询访问，峰值与当前分由 Java 按 318 回传。 */
@@ -1691,7 +1730,9 @@ class GameSocketTest {
 
             clock.setEpochSeconds(baseline + 40);
             assertTrue(first.request("session.heartbeat", Map.of()).path("ok").asBoolean());
-            assertEquals(authenticatedAt, activityAt(roleId), "短间隔心跳不写数据库");
+            assertEquals(authenticatedAt, activityAt(roleId), "短间隔心跳不写公会战活动时间");
+            assertTrue(jdbc.queryForObject("SELECT last_trusted_at FROM game_online_reward WHERE role_id=?",
+                    Long.class, roleId) >= baseline + 40, "连接在线段使用独立的 30 秒采样");
 
             clock.setEpochSeconds(baseline + 310);
             assertTrue(first.request("session.heartbeat", Map.of()).path("ok").asBoolean());
@@ -1700,7 +1741,11 @@ class GameSocketTest {
             clock.setEpochSeconds(baseline + 350);
             var resumed = replacement.authenticate(token).path("body").path("initial");
             assertEquals(1008, first.closed.get(5, TimeUnit.SECONDS));
-            assertTrue(activityAt(roleId) >= baseline + 350, "重连接管立即记录活动");
+            long resumedAt = activityAt(roleId);
+            assertTrue(resumedAt >= baseline + 350, "重连接管立即记录活动");
+            long previousSeconds = jdbc.queryForObject(
+                    "SELECT accumulated_seconds FROM game_online_reward WHERE role_id=?", Long.class, roleId);
+            assertTrue(previousSeconds >= baseline + 350 - authenticatedAt && previousSeconds <= resumedAt - authenticatedAt);
             assertEquals(revision, resumed.path("revision").asLong());
             assertEquals(loginAt, roles.findById(roleId).orElseThrow().basics().lastLoginAtSeconds());
 
@@ -1713,6 +1758,9 @@ class GameSocketTest {
             }
             long disconnectedAt = activityAt(roleId);
             assertTrue(disconnectedAt >= baseline + 390, "当前鉴权连接的下线立即记录活动");
+            assertEquals(previousSeconds + disconnectedAt - resumedAt, jdbc.queryForObject("""
+                SELECT accumulated_seconds FROM game_online_reward WHERE role_id=? AND active_session_id IS NULL
+                """, Long.class, roleId), "同号接管前后的两个在线段只结算一次");
 
             clock.setEpochSeconds(baseline - 60);
             try (var afterClockReset = new Peer()) {

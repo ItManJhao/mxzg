@@ -35,7 +35,11 @@ import com.funsgamex.mxzg.hero.HeroGodEquipmentService;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService.AffixRef;
 import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.inventory.InventoryService;
+import com.funsgamex.mxzg.network.GameSocketPresence;
+import com.funsgamex.mxzg.network.GameSocketPresence.Phase;
+import com.funsgamex.mxzg.network.GameSocketPresence.Session;
 import com.funsgamex.mxzg.network.SessionSnapshotService;
+import com.funsgamex.mxzg.onlinereward.OnlineRewardService;
 import com.funsgamex.mxzg.network.SocketRejectedException;
 import com.funsgamex.mxzg.lineup.Lineup;
 import com.funsgamex.mxzg.lineup.LineupService;
@@ -396,7 +400,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V116，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V117，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -408,7 +412,8 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("116", appliedMigrations().getLast());
+        assertEquals("117", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_online_reward"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_advice_benchmark"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_prophet_state"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_prophet_swap_pending"));
@@ -425,7 +430,7 @@ class MySqlIT {
                 """, Integer.class, legacy));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_self_report"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_lowest_report"));
-        System.out.println("[MYSQL-IT] V116 retained legacy role, hero, inventory and stall limits; no fabricated replays");
+        System.out.println("[MYSQL-IT] V117 retained legacy role, hero, inventory and stall limits; no fabricated replays");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -498,6 +503,82 @@ class MySqlIT {
         assertEquals(Map.of(hero.templateId(), hero.currentScore()), app.getBean(HeroAdviceBenchmark.class)
                 .find(server, List.of(hero.templateId())));
         System.out.println("[MYSQL-IT] V116 concurrent MAIN observations and server peak survived DB + app restart");
+    }
+
+    /** 末档与月卡二领竞争同一权益，双重启验证补信、原回执和另一个角色的崩溃残段。 */
+    @Test @Order(47)
+    void onlineRewardConcurrencyAndRestart() throws Exception {
+        assertEquals("117", appliedMigrations().getLast());
+        var p = player();
+        var ongoing = player();
+        var commerce = app.getBean(CommerceOrders.class);
+        var clock = app.getBean(GameClock.class);
+        var rewards = app.getBean(OnlineRewardService.class);
+        var presence = app.getBean(GameSocketPresence.class);
+        long now = clock.epochSeconds();
+        presence.recordSession(new Session(ongoing.id(), "old", Phase.OPEN, now - 500));
+        presence.recordSession(new Session(ongoing.id(), "old", Phase.CLOSED, now - 480));
+        presence.recordSession(new Session(ongoing.id(), "crashed", Phase.OPEN, now - 400));
+        presence.recordSession(new Session(ongoing.id(), "crashed", Phase.ACTIVE, now - 350));
+        presence.recordSession(new Session(p.id(), "player", Phase.OPEN, now - 15_000));
+        String version = commerce.catalog("local-1", p.id(), false).catalogVersion();
+        var order = commerce.createOrder("local-1", p.id(), "recharge_gem_5", version, UUID.randomUUID().toString(), false);
+        var paid = commerce.applyVerifiedPayment("local-1", p.id(), order.orderId(),
+                (quote, proof) -> new PaymentVerifier.VerifiedPayment(quote.orderId(), quote.channelScope(),
+                        quote.channelSku(), quote.currency(), quote.priceMinor(), PaymentVerifier.PaymentOutcome.PAID,
+                        ((CommerceProof) proof).reference(), clock.millis()), new CommerceProof(UUID.randomUUID().toString()));
+        assertEquals(CommerceOrders.OrderStatus.FULFILLED, paid.status());
+        assertTrue(rewards.status(p.token(), p.id()).hasActiveMonthCard());
+        for (int tier = 100100; tier <= 101200; tier += 100) {
+            if (tier != 101000) {
+                rewards.claim(p.token(), p.id(), UUID.randomUUID().toString(), tier, 1);
+            }
+        }
+        long diamonds = number("SELECT diamonds FROM game_role WHERE id=?", p.id());
+        String last = UUID.randomUUID().toString();
+        String bonus = UUID.randomUUID().toString();
+        List<OnlineRewardService.ClaimReceipt> result = overlap("V117 final normal vs card", List.of(
+            () -> rewards.claim(p.token(), p.id(), last, 101000, 1),
+            () -> {
+                try {
+                    return rewards.claim(p.token(), p.id(), bonus, 100100, 2);
+                } catch (ResponseStatusException error) {
+                    assertEquals("ONLINE_REWARD_ALREADY_CLAIMED", error.getReason());
+                    return null;
+                }
+            }));
+        var receipt = result.getFirst();
+        assertTrue(receipt.state().completed());
+        assertTrue(receipt.bonusMailQueued());
+        int direct = result.getLast() == null ? 0 : 50;
+        assertEquals(diamonds + direct, number("SELECT diamonds FROM game_role WHERE id=?", p.id()));
+        assertEquals(350 - direct, number("SELECT diamonds FROM game_online_reward_mail_outbox WHERE role_id=?", p.id()));
+        assertEquals(3, number("SELECT COUNT(*) FROM game_online_reward_claim WHERE role_id=? AND track=2", p.id()));
+        String mail = jdbc.queryForObject("SELECT mail_id FROM game_online_reward_mail_outbox WHERE role_id=?",
+                String.class, p.id());
+        assertNotNull(mail);
+        for (int pass = 1; pass <= 2; pass++) {
+            app.close();
+            app = null;
+            mysql.restart();
+            boot();
+            var resumed = app.getBean(OnlineRewardService.class);
+            var sessions = app.getBean(GameSocketPresence.class);
+            if (pass == 1) {
+                assertEquals(70, resumed.status(ongoing.token(), ongoing.id()).onlineSeconds());
+                sessions.recordSession(new Session(ongoing.id(), "resumed", Phase.OPEN, now));
+                sessions.recordSession(new Session(ongoing.id(), "resumed", Phase.CLOSED, now + 31));
+            }
+            assertEquals(101, resumed.status(ongoing.token(), ongoing.id()).onlineSeconds());
+            sessions.authenticated(p.id(), "local-1");
+            assertEquals(receipt, resumed.claim(p.token(), p.id(), last, 101000, 1));
+            assertEquals(receipt.state().onlineSeconds(), resumed.status(p.token(), p.id()).onlineSeconds());
+            assertEquals(List.of(mail), jdbc.queryForList("""
+                    SELECT id FROM game_mail WHERE role_id=? AND title_lang_id=990000921 AND attachment_count=1
+                    """, String.class, p.id()));
+            assertEquals(diamonds + direct, number("SELECT diamonds FROM game_role WHERE id=?", p.id()));
+        }
+        System.out.println("[MYSQL-IT] V117 two DB + app restarts; elapsed 70/101s, one mail, unchanged receipt");
     }
 
     /** 用专用表锁观察至少两个真实数据库请求同时等待，再释放执行竞争。 */
