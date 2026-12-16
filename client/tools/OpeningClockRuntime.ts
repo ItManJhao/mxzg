@@ -8,6 +8,14 @@ import { AudioSource, Label, Sprite, Vec3 as BaseVec3 } from "./cc-runtime";
 
 /** 出场生产代码使用clone保存原位，基础替身不提供坐标计算，本专项仅补值复制。 */
 export class Vec3 extends BaseVec3 {
+    /** 战场比例特效会用转换后的坐标覆盖落点，保留原向量引用。 */
+    public set(point: BaseVec3): this {
+        this.x = point.x;
+        this.y = point.y;
+        this.z = point.z;
+        return this;
+    }
+
     /** 返回独立坐标值，不模拟矩阵或真实世界坐标。 */
     public clone(): Vec3 {
         return new Vec3(this.x, this.y, this.z);

@@ -987,6 +987,7 @@ export class BattleReplayPreview {
             /** 配对后的命中可由动作到位或关场完成，按当前技能的出手和目标独立保存。 */
             let impacts = new Map<string, { ready: Promise<void>; finish: () => void }>();
             const hitReadiness = new WeakMap<BattleReplayStep, Promise<void>>();
+            const pairedFoxShots = new WeakSet<BattleReplayStep>();
             /** 本次技能已播放的共享伤害表现，键为施法者和伤害配置。 */
             let sharedDamageEffects = new Set<string>();
             /** 同一群攻动作按来源和每个目标各自确认到达。 */
@@ -1009,6 +1010,13 @@ export class BattleReplayPreview {
                     impacts = new Map();
                     sharedDamageEffects = new Set();
                     const actions = events.filter(step => step.kind === "presentation");
+                    // 狐火普攻的旧动作已内含投射。只合并同次同轨的第二条，独立投射仍照常播放。
+                    for (const shot of actions) {
+                        if (shot.configId === 4130200 && actions.some(first => first.configId === 4130100
+                            && first.sourceId === shot.sourceId && first.targetId === shot.targetId)) {
+                            pairedFoxShots.add(shot);
+                        }
+                    }
                     for (const step of events) {
                         const damage = selected.get(step.configId);
                         if (step.kind !== "damage" || damage?.type !== 100) {
@@ -1018,7 +1026,7 @@ export class BattleReplayPreview {
                         let matched: BuffRow | undefined;
                         let earliest = Infinity;
                         for (const action of actions) {
-                            if (action.sourceId !== step.sourceId || action.targetId !== step.targetId) {
+                            if (action.sourceId !== step.sourceId || action.targetId !== step.targetId || pairedFoxShots.has(action)) {
                                 continue;
                             }
                             for (const row of expanded.get(action.configId) ?? [selected.get(action.configId)!]) {
@@ -1068,6 +1076,11 @@ export class BattleReplayPreview {
                  * 关闭后丢弃迟到回调，活跃帧失败统一取消。
                  */
                 play: async function play(step, targets = [step]) {
+                    if (step.configId === 4130200) {
+                        targets = targets.filter(hit => !pairedFoxShots.has(hit));
+                        if (!targets.length) return;
+                        step = targets[0];
+                    }
                     const actions = step.kind === "presentation" ? expanded.get(step.configId) : undefined;
                     if (actions) {
                         await Promise.all(actions.map(action => play({ ...step, configId: action.idx }, targets)));
@@ -1317,14 +1330,16 @@ export class BattleReplayPreview {
                         hp(step.targetId, step.hpByUnit[step.targetId]);
                         const target = slots.get(step.targetId)!;
                         showHealthChange(step, step.activeSkillDamage ? "skill" : "dmg");
-                        actors.get(step.targetId)!.play(step.dead ? "die" : "hit");
+                        // 非致死反弹只浮字，避免打断受反弹者正在播放的施法。
+                        const react = step.dead || row.type !== 236;
+                        if (react) actors.get(step.targetId)!.play(step.dead ? "die" : "hit");
                         if (idleEncounter && step.dead && !cancelled()) {
                             onIdleDeath?.(target.worldPosition.clone());
                         }
                         await wait(0.35);
                         if (!cancelled()) {
                             if (step.dead) actors.get(step.targetId)!.node.active = false;
-                            else actors.get(step.targetId)!.play("stand");
+                            else if (react) actors.get(step.targetId)!.play("stand");
                         }
                     } else if (step.kind === "recovery" || step.kind === "revival") {
                         if (step.kind === "revival") {

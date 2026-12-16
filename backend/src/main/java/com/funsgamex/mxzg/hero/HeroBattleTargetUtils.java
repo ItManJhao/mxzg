@@ -1,6 +1,6 @@
 /**
  * 旧版动作目标选择子集：由动作执行器在应用效果前调用，只计算本场目标，不修改资产。
- * 调用者提供战场维护的存活名单；死亡、控制改选和临时目标数尚未接入；随机选择由调用方提供有界下标。
+ * 存活和阵亡名单、控制改选、临时目标数及有界随机下标均由调用方提供。
  */
 package com.funsgamex.mxzg.hero;
 
@@ -10,14 +10,19 @@ import java.util.function.LongSupplier;
 
 public final class HeroBattleTargetUtils {
     /** 已核对的选择器，包括选择最多存活单位的列；未知类型仍拒绝。 */
-    private static final Set<Integer> SUPPORTED = Set.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 18, 19, 21, 22, 23, 101);
+    private static final Set<Integer> SUPPORTED = Set.of(0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 18, 19, 21, 22, 23, 25, 101);
 
     /** 纯规则工具禁止实例化。 */
     private HeroBattleTargetUtils() {}
 
-    /** 本场身份、站位与生命；job 为旧模板职业号，缺失仅适用于不读取职业的选择器。 */
+    /** 本场身份、站位与生命。职业和元素取自模板，缺失时不能执行相应选择器。 */
     public record Unit(int id, int faction, int position, double attack, long hp, long maxHp,
-                       LongSupplier speed, LongSupplier currentAttack, IntPredicate hasBuff, Integer job) {
+                       LongSupplier speed, LongSupplier currentAttack, IntPredicate hasBuff, Integer job, Integer element) {
+        /** 仅依赖职业的已有调用不提供元素。 */
+        public Unit(int id, int faction, int position, double attack, long hp, long maxHp,
+                    LongSupplier speed, LongSupplier currentAttack, IntPredicate hasBuff, Integer job) {
+            this(id, faction, position, attack, hp, maxHp, speed, currentAttack, hasBuff, job, null);
+        }
         /** 不使用速度选择器的已有调用无须伪造速度；14号选择器遇到缺失会明确拒绝。 */
         public Unit(int id, int faction, int position, double attack, long hp, long maxHp) {
             this(id, faction, position, attack, hp, maxHp, null);
@@ -33,7 +38,8 @@ public final class HeroBattleTargetUtils {
         }
         /** 拒绝无法用于定位或排序的单位。 */
         public Unit {
-            if (id <= 0 || position <= 0 || !Double.isFinite(attack) || (job != null && (job < 1 || job > 5))) {
+            if (id <= 0 || position <= 0 || !Double.isFinite(attack) || (job != null && (job < 1 || job > 5))
+                    || (element != null && (element < 1 || element > 5))) {
                 throw new IllegalArgumentException("战斗目标单位无效");
             }
         }
@@ -68,22 +74,35 @@ public final class HeroBattleTargetUtils {
         public Plan {
             selectors = List.copyOf(selectors);
             values = List.copyOf(values);
+            String error = rejection(artId, selectors, count, values);
+            if (error != null) {
+                throw new IllegalArgumentException(error + artId);
+            }
+        }
+
+        /** 候选动作筛选和实际构造共用同一套拒绝条件，缺失字段等配置异常由读表入口报告。 */
+        static String rejection(int artId, List<Integer> selectors, int count, List<Integer> values) {
             if (artId <= 0 || count < 0 || !SUPPORTED.containsAll(selectors)) {
-                throw new IllegalArgumentException("动作目标选择尚未支持或配置无效：" + artId);
+                return "动作目标选择尚未支持或配置无效：";
             }
             if (selectors.contains(23) && (values.isEmpty() || values.stream().anyMatch(value -> value < 1 || value > 2))) {
-                throw new IllegalArgumentException("前后排选择参数尚未支持或缺失：" + artId);
+                return "前后排选择参数尚未支持或缺失：";
+            }
+            if (selectors.contains(25) && (!selectors.equals(List.of(2, 4, 0, 25)) || count != 6
+                    || !values.equals(List.of(4)))) {
+                return "同阵营排除自身的元素选择参数尚未核对：";
             }
             if (selectors.contains(22) && (values.isEmpty() || !Set.of(1201, 1206).containsAll(values))) {
-                throw new IllegalArgumentException("状态顺序选择参数尚未核对：" + artId);
+                return "状态顺序选择参数尚未核对：";
             }
             if (selectors.contains(21) && (values.isEmpty() || values.stream().anyMatch(value -> value < 1 || value > 5))) {
-                throw new IllegalArgumentException("职业顺序选择参数无效：" + artId);
+                return "职业顺序选择参数无效：";
             }
             if (selectors.contains(101) && ((artId < 4104201 || artId > 4104203) || !selectors.equals(List.of(3, 4, 8, 101))
                     || count != 2 || !values.isEmpty())) {
-                throw new IllegalArgumentException("排除本次技能原目标的配置尚未核对：" + artId);
+                return "排除本次技能原目标的配置尚未核对：";
             }
+            return null;
         }
     }
 
@@ -130,7 +149,7 @@ public final class HeroBattleTargetUtils {
             // 旧isLastType比较类型值而非索引；重复出现末项类型时也使用最终数量。
             int count = type == lastType && plan.count() != 0 ? plan.count() : 99;
             switch (type) {
-                case 0 -> targets.remove(source);
+                case 0 -> targets.removeIf(unit -> unit.id() == source.id());
                 case 1 -> targets.add(source);
                 case 2, 3 -> liveUnits.stream()
                     .filter(unit -> (unit.faction() == source.faction()) == (type == 2))
@@ -196,6 +215,13 @@ public final class HeroBattleTargetUtils {
                 }
                 case 18 -> forwardColumn(source, targets);
                 case 19 -> largestColumn(targets);
+                case 25 -> {
+                    if (targets.stream().anyMatch(unit -> unit.element() == null)) {
+                        throw new IllegalArgumentException("元素选择缺少本场模板身份：" + plan.artId());
+                    }
+                    replace(targets, targets.stream().filter(unit -> plan.values().contains(unit.element()))
+                        .limit(count).toList());
+                }
                 case 21 -> {
                     if (targets.stream().anyMatch(unit -> unit.job() == null)) {
                         throw new IllegalArgumentException("职业顺序选择缺少本场职业：" + plan.artId());

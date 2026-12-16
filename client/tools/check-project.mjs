@@ -130,6 +130,7 @@ const suites = [
   ["battle-gold-dungeon-actions", "ts", "client/tools/battle-gold-dungeon-actions-check.ts"],
   ["battle-chapter10-20", "ts", "client/tools/battle-chapter10-20-check.ts"],
   ["battle-first-summon-actions", "ts", "client/tools/battle-first-summon-actions-check.ts"],
+  ["battle-prophet-actions", "ts", "client/tools/battle-prophet-actions-check.ts"],
   ["battle-opening", "ts", "client/tools/battle-opening-check.ts"],
   ["skill-audit-preview", "ts", "client/tools/skill-audit-preview-check.ts"],
   ["battle-layout", "python", "tools/check_battle_prefab_layout.py"],

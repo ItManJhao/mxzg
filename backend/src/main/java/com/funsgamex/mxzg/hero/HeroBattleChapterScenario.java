@@ -371,14 +371,18 @@ public final class HeroBattleChapterScenario {
 
     /** 公会战镜像在普通技能范围上接入自身生命上限变化的被动。 */
     private void requireSupportedSkill(HeroBattleSkillUtils.Skill skill, boolean guildWar) {
-        if (skill.first() && !skills.battleSchedule(List.of(new HeroEvolutionRules.Skill(skill.skillId(), skill.level())))
+        var plan = skills.effectPlan(skill.skillId(), skill.level());
+        if ((skill.first() || plan != null)
+                && !skills.battleSchedule(List.of(new HeroEvolutionRules.Skill(skill.skillId(), skill.level())))
                 .getFirst().equals(skill)) {
-            throw new IllegalArgumentException("先手技能与原排期配置不符：" + skill.skillId());
+            throw new IllegalArgumentException("战斗技能与原排期配置不符：" + skill.skillId());
+        }
+        if (plan != null) {
+            return;
         }
         if (skill.activeType() == 1 || skill.activeType() == 2) {
             skills.damageSkillArts(skill);
-        } else if (HeroSkillPanelRules.usesOpeningBattlePassive(skill.skillId())
-                || (guildWar && HeroSkillPanelRules.usesGuildWarMaximumHealthPassive(skill.skillId()))) {
+        } else if (skills.requiresOpening(skill, guildWar)) {
             skills.openingPassiveArts(skill.skillId(), skill.level());
         } else {
             skills.validateStaticPanelSkill(skill);
@@ -818,8 +822,7 @@ public final class HeroBattleChapterScenario {
                 continue;
             }
             for (var skill : unit.skills()) {
-                if (HeroSkillPanelRules.usesOpeningBattlePassive(skill.skillId())
-                        || (guildWar && HeroSkillPanelRules.usesGuildWarMaximumHealthPassive(skill.skillId()))) {
+                if (skills.requiresOpening(skill, guildWar)) {
                     engine.initializePassive(unit.id(), skill.skillId(), skill.level());
                 }
             }

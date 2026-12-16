@@ -10,7 +10,7 @@ public final class HeroBattleEventProcessor {
     /** 本批明确支持的旧事件编号；其他类型不得当作已执行。 */
     private static final Set<Integer> SUPPORTED = Set.of(197, 172, 173, 170, 171, 186, 206, 199, 200, 311, 174,
         143, 175, 176, 177, 178, 179, 181, 182, 184, 187, 190, 194, 201, 185, 207, 208, 209, 1004, 1014, 1204,
-        231, 232, 234, 235, 240, 180);
+        231, 232, 234, 235, 236, 240, 180, 195);
     /** 战斗是否已结束，触发处理器在每个监听前读取。 */
     private boolean ended;
     /** 当前事件所属回合，行动调度或战场回合入口显式设置。 */
@@ -323,7 +323,7 @@ public final class HeroBattleEventProcessor {
 
     /** 按旧监听快照稳定排序，受击反弹及其他守护效果走各自专用处理。 */
     public void dispatch(int event, Actor carrier, int target, Executor executor) {
-        if (!SUPPORTED.contains(event) && !Set.of(188, 189, 191, 176, 183, 195, 204, 185, 207).contains(event)) {
+        if (!SUPPORTED.contains(event) && !Set.of(188, 189, 191, 176, 183, 204, 185, 207).contains(event)) {
             throw new IllegalArgumentException("尚未支持的战斗事件：" + event);
         }
         Objects.requireNonNull(executor);
@@ -333,7 +333,7 @@ public final class HeroBattleEventProcessor {
         var pending = carrier.listeners.stream().filter(row -> row.definition().event() == event
             || (event == 171 && Set.of(1004, 1014, 1204, 232, 235).contains(row.definition().event()))
             || (event == 206 && row.definition().event() == 200)
-            || (event == 189 && Set.of(143, 199, 231, 234, 240).contains(row.definition().event())))
+            || (event == 189 && Set.of(143, 199, 231, 234, 236, 240).contains(row.definition().event())))
             .sorted(Comparator.comparing(row -> row.sourceId() == carrier.id)).toList();
         for (var listener : pending) {
             var definition = listener.definition();
@@ -357,7 +357,7 @@ public final class HeroBattleEventProcessor {
                 carrier.restore();
                 continue;
             }
-            if (Set.of(1004, 1014, 1204, 143, 176, 199, 231, 232, 234, 235, 240, 200, 311).contains(definition.event())) {
+            if (Set.of(1004, 1014, 1204, 143, 176, 195, 199, 231, 232, 234, 235, 236, 240, 200, 311).contains(definition.event())) {
                 // 旧专用trigger不经过AbstractArtTrigger的战斗结束检查。
                 executor.special(listener, carrier, target);
             } else if (!ended && (event != 173 || definition.skillFilter() == 0

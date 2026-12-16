@@ -29,7 +29,15 @@ public final class HeroBattleBuffState {
 
     /** 安装新实例；1008护盾优先复用首个现有护盾，只替换数值，不刷新来源、配置或期限。 */
     public Change add(long instanceId, int sourceId, int round, Spec spec, long value) {
-        if (instanceId <= 0 || sourceId <= 0 || round < 0) {
+        if (round < 0) {
+            throw new IllegalArgumentException("Buff安装回合无效");
+        }
+        return addUntil(instanceId, sourceId, Math.addExact(round, spec.duration()), spec, value);
+    }
+
+    /** 迁移减益时沿用原绝对期限，不重新延长持续时间。 */
+    Change addUntil(long instanceId, int sourceId, int expiresAt, Spec spec, long value) {
+        if (instanceId <= 0 || sourceId <= 0 || expiresAt < 0) {
             throw new IllegalArgumentException("Buff安装身份或回合无效");
         }
         if (spec.type() == 1008) {
@@ -43,7 +51,7 @@ public final class HeroBattleBuffState {
                 }
             }
         }
-        return addResolved(new Entry(instanceId, sourceId, Math.addExact(round, spec.duration()), spec, value, false));
+        return addResolved(new Entry(instanceId, sourceId, expiresAt, spec, value, false));
     }
 
     /** 旧偷取动作创建新实例，保留增益的原来源与绝对期限，并把触发次数等实例值归零。 */
@@ -199,9 +207,9 @@ public final class HeroBattleBuffState {
         return new Absorption(damage - remaining, List.copyOf(depleted));
     }
 
-    /** 当前运行接入的类型均非deathBuff；死亡时返回并清除实例，监听由调用方统一移除。 */
+    /** 封魂是死亡态效果，先于死亡清理安装，须保留到复活判定。 */
     public List<Entry> clearOnDeath() {
-        return remove(List.copyOf(entries));
+        return remove(entries.stream().filter(entry -> entry.spec().type() != 328).toList());
     }
 
     /** 返回安装顺序快照，不允许外部改写实例集合。 */

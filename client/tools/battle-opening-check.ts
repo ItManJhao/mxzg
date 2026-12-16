@@ -2,10 +2,12 @@
  * 正式战斗出场时序专项：直接执行BattleReplayPreview.open，控制真实资源入口和cc动画时钟。
  * 验证开场能先播、双边资源就绪后在开始骨骼70%起出场、出场60%渐入，以及技能慢载和关闭清理。
  * 同时执行真实技能、持续控制和飘字回调，核骨骼切换、材质、共享循环帧及关页清理；不能替代Creator渲染验收。
+ * 可设置 MXZG_PROPHET_REPLAY 指向后端五人竞技场原始 BattleReplay，追加整场回放和逐步交付检查。
  */
 import type { IBattleReplayPresentation } from "../assets/scripts/features/battle/data/BattleRuntimeData";
 import type { BattleReplayStep } from "../assets/scripts/features/battle/data/BattleUtilityData";
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { BitmapFont, Button, director, Director, Label, Node, sp, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3 } from "cc";
 import { OpeningClockRuntime } from "./OpeningClockRuntime";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
@@ -94,6 +96,8 @@ class OpeningFixture {
     public readonly errors: string[] = [];
     /** 实际伤害回调播放的音效，群攻用例据此校验与旧共享震屏同一条触发链。 */
     public readonly damageSounds: string[] = [];
+    /** 特效节点实际开始播帧的动作号，区分两条同图的火狐投射。 */
+    public readonly frameActions: number[] = [];
     /** 由真实Preview创建的显示能力，仅用来调用生产状态显示，不复制paintBuffs规则。 */
     public presentation: IBattleReplayPresentation | null = null;
     /** 资源门闩是否阻断；用例放行后不重新阻断其他请求。 */
@@ -238,6 +242,9 @@ class OpeningFixture {
             if (message.startsWith("damage.sound ")) {
                 this.damageSounds.push(message);
             }
+            if (message.startsWith("effect.frames ")) {
+                this.frameActions.push(Number(message.split(" ")[1]));
+            }
             if (String(message).startsWith("opening.fade.started")) {
                 this.fadeStarts.push({
                     at: OpeningClockRuntime.now,
@@ -263,20 +270,31 @@ class OpeningFixture {
         this.resource.resolve();
     }
 
-    /** 资源分段回归使用真实技能调度器，记录进入战报的时刻，沿用本用例配置的服务端步骤。 */
-    public useReplayPlayer(): void {
+    /** 使用真实技能调度器，可在原表现完成后记录每个实际目标，避免群攻合并掩盖漏播。 */
+    public useReplayPlayer(played?: BattleReplayStep[]): void {
         const fixture = this;
         const play = this.originals.play;
         BattleReplayPlayer.prototype.play = function(bytes, focus) {
             fixture.playbackStarts.push(OpeningClockRuntime.now);
+            if (played) {
+                const view: IBattleReplayPresentation = (this as any).presentation;
+                const present = view.play.bind(view);
+                view.play = async (step, targets) => {
+                    await present(step, targets);
+                    played.push(...(targets ?? [step]));
+                };
+            }
             return play.call(this, bytes, focus);
         };
     }
 
-    /** 调用真实正式/挂机入口，使用onCompleted隔离本专项不涉及的结算装配。 */
-    public open(idleEncounter = false): Promise<() => void> {
-        return BattleReplayPreview.open(this.parent, new Uint8Array(), false, undefined,
-            undefined, undefined, true, async () => {}, idleEncounter);
+    /** 调用正式/挂机入口；传入后端原包时恢复真实解析，结算由用例接收。 */
+    public open(idleEncounter = false, bytes?: Uint8Array, onCompleted: (won: boolean) => Promise<void> = async () => {}): Promise<() => void> {
+        if (bytes) {
+            BattleReplayUtils.parse = this.originals.parse;
+        }
+        return BattleReplayPreview.open(this.parent, bytes ?? new Uint8Array(), false, undefined,
+            undefined, undefined, true, onCompleted, idleEncounter);
     }
 
     /** 返回真实出场节点，仅按业务节点名定位而不读取生产源码文字。 */
@@ -855,6 +873,38 @@ async function checkStationaryCast(): Promise<void> {
     }
 }
 
+/** 创世反弹保留飘字和死亡，非致死时不能用受击或待机打断施法者。 */
+async function checkReflectedDamage(): Promise<void> {
+    OpeningClockRuntime.reset();
+    const cast = { kind: "presentation", configId: 5163103, sourceId: 1, targetId: 3, round: 1 } as BattleReplayStep;
+    const reflect = { kind: "damage", configId: 4151403, sourceId: 3, targetId: 1, round: 1, dead: false,
+        actualHpChange: -3, reportedHpChange: -3, hpByUnit: { 1: 7, 2: 10, 3: 10, 4: 10 } } as BattleReplayStep;
+    const lethal = { ...reflect, dead: true, actualHpChange: -7, reportedHpChange: -7, hpByUnit: { ...reflect.hpByUnit, 1: 0 } };
+    const fixture = new OpeningFixture(false, false, [cast, reflect, lethal]);
+    let close: (() => void) | undefined;
+    try {
+        const opening = fixture.open();
+        await OpeningClockRuntime.advance(4);
+        close = await opening;
+        const present = fixture.presentation!;
+        for (const damage of [reflect, lethal]) {
+            const start = fixture.actorActions.length;
+            present.prepareSkill!([cast, damage]);
+            const playing = Promise.all([present.play(cast), present.play(damage)]);
+            await OpeningClockRuntime.advance(0.4 / BattleInfoUtils.defaultTimeScale());
+            assert(fixture.child("LayerFloat/FloatDamageRoot").children.some(node => node.name === "BattleHealthFloat"));
+            assert.deepEqual(fixture.actorActions.slice(start), damage.dead ? ["attack3", "die"] : ["attack3"]);
+            await OpeningClockRuntime.advance(4);
+            await playing;
+        }
+        assert.deepEqual(fixture.errors, []);
+    } finally {
+        close?.();
+        fixture.dispose();
+        OpeningClockRuntime.reset();
+    }
+}
+
 /** 复现旧标记早于投射到达、动作长于归位等待，以及切断战报的生命周期。 */
 async function checkActionTiming(): Promise<void> {
     OpeningClockRuntime.reset();
@@ -1055,6 +1105,51 @@ function checkGoddessCastSounds(): void {
     }
 }
 
+/** 原包从正式出场播到结算。各目标可并行，逐项检查交付完整性，不在测试里重排战报。 */
+async function checkProphetReplay(file: string): Promise<void> {
+    const bytes = readFileSync(file);
+    const report = BattleReplayUtils.parse(bytes);
+    assert.match(report.scenario, /^arena:pvp:/);
+    assert.deepEqual(report.units.map(unit => unit.templateId).sort(), [10404013, 10405015, 10405016, 10505015, 10505016]);
+    assert.equal(report.steps.length, 610);
+    OpeningClockRuntime.reset();
+    const fixture = new OpeningFixture();
+    const played: BattleReplayStep[] = [];
+    const results: boolean[] = [];
+    let close: (() => void) | undefined;
+    try {
+        fixture.useReplayPlayer(played);
+        const opening = fixture.open(false, bytes, async won => { results.push(won); });
+        await OpeningClockRuntime.advance(4);
+        close = await opening;
+        // 分段推进，若命中等待或技能组永不结束，十分钟模拟时间后明确失败。
+        for (let second = 0; second < 600 && !results.length && !fixture.errors.length; second++) {
+            await OpeningClockRuntime.advance(1);
+        }
+        assert.deepEqual(fixture.errors, []);
+        assert.deepEqual(results, [report.outcome === "ATTACKER_WIN"], "战报应完整结算一次");
+        assert.equal(played.length, report.steps.length);
+        assert.deepEqual(new Set(played), new Set(report.steps));
+        assert.equal(fixture.models.length, 5);
+        const pairs = report.steps.filter((step, index) => {
+            const next = report.steps[index + 1];
+            return step.configId === 4130100 && next?.configId === 4130200
+                && step.sourceId === next.sourceId && step.targetId === next.targetId;
+        });
+        assert.equal(pairs.length, 12, "原战报应有十二对同次出手、同目标的火狐投射");
+        assert.deepEqual(fixture.frameActions.filter(id => id === 41301001 || id === 4130200),
+            Array(12).fill(41301001), "火狐同次普攻的双记录只播一条投射");
+        close();
+        await OpeningClockRuntime.advance(1);
+        assert.equal(OpeningClockRuntime.pending(), 0, "整场关闭后不得残留时钟任务");
+        console.log("PASS 先知五人竞技场原始战报完整播放 " + played.length + " 步，火狐 12 对动作只投射 12 次");
+    } finally {
+        close?.();
+        fixture.dispose();
+        OpeningClockRuntime.reset();
+    }
+}
+
 /** 使用真实配置完成出场、施法、持续控制和飘字回归；不运行玩家服务或实际战斗。 */
 async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
@@ -1072,8 +1167,12 @@ async function main(): Promise<void> {
     await checkControlLifecycle();
     await checkBattleNumbers();
     await checkStationaryCast();
+    await checkReflectedDamage();
     await checkActionTiming();
     await checkDreamlandEffects();
+    if (process.env.MXZG_PROPHET_REPLAY) {
+        await checkProphetReplay(process.env.MXZG_PROPHET_REPLAY);
+    }
     OpeningClockRuntime.reset();
     console.log("PASS 正式出场与控制；群攻双飘字独立落点、正确字库、轨迹渐隐、正常收尾与关闭清理");
 }

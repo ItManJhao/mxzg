@@ -1,4 +1,6 @@
+/** 供 BattleReplayPreview 展开战报动作并规划特效与音效，播放状态和资源缓存由回放页面管理。 */
 import type { BattleAttackPlan } from "../data/BattleUtilityData";
+
 /** 已核实旧覆盖子动作；不保存当前关卡、资源缓存或网络状态。 */
 interface LegacyAttackAction {
     /** 旧动作类型，决定角色、投射或独立帧语义。 */
@@ -996,7 +998,11 @@ export class BattleAttackUtils {
                         scale_x: 1, scale_y: 1 },
                         files: ["skill-104050101-1"], sounds: [] },
                 ];
+            // 创世普攻与普攻改共用目标特效。旧包和现包均缺 150-1、151-1、151-2 同名音频，仅这三层留空。
             case 4150100:
+            case 4155101:
+            case 4155102:
+            case 4155103:
                 return [
                     { type: 3, delay: 0, dimly: 0, base: {
                         attack_time: 0.2, action_time: 1.2 },
@@ -1007,6 +1013,8 @@ export class BattleAttackUtils {
                         files: ["skill-104050150-1"], sounds: [] },
                 ];
             case 4151101:
+            case 4151102:
+            case 4151103:
                 return [
                     { type: 3, delay: 0, dimly: 0, base: {
                         action: "skill", attack_time: 1.6, action_time: 1.7,
@@ -1017,6 +1025,48 @@ export class BattleAttackUtils {
                         format: "skill-104050151-2/%d.png", anchor_y: 0.35, anchor_x: 0.2, duration: 0.03,
                         scale_x: 2, scale_y: 2 },
                         files: ["skill-104050151-2"], sounds: [] },
+                ];
+            case 4153101:
+            case 4153102:
+            case 4153103:
+                return [
+                    { type: 3, delay: 0, dimly: 0, base: { action: "skill2", attack_time: 0.2, action_time: 1.5 },
+                        files: [], sounds: [] },
+                    { type: 7, delay: 100, dimly: 0, base: { format: "skill-104050153/%d.png",
+                        anchor_x: 0.5, anchor_y: id === 4153103 ? 0.4 : 0.5, scale_x: 2, scale_y: 2 },
+                        files: ["skill-104050153"], sounds: ["skill-104050153"] },
+                ];
+            case 4160100: // 樱普攻的目标特效自带反向缩放，阵营镜像仍由播放器处理。
+                return [
+                    { type: 2, delay: 0, dimly: 0, base: { move_time: 0.1, attack_delay: 0.3, move_back: 1 },
+                        files: [], sounds: [] },
+                    { type: 7, delay: 30, dimly: 0, base: { format: "skill-104050160/%d.png",
+                        anchor_x: 0.65, anchor_y: 0.35, duration: 0.05, scale_x: -3, scale_y: 3 },
+                        files: ["skill-104050160"], sounds: ["skill-104050160"] },
+                ];
+            // 旧动作表只覆盖樱的前三档，两招进化后的 4～6 级按原 Buff 读表。
+            case 4161101:
+            case 4161102:
+            case 4161103:
+                return [
+                    { type: 3, delay: 0, dimly: 0, base: { action: "skill", attack_time: 0.6, action_time: 1.8 },
+                        files: [], sounds: [] },
+                    { type: 7, delay: 50, dimly: 1, base: { format: "skill-104050161/%d.png",
+                        anchor_x: 0.5, anchor_y: 0.3, duration: 0.06, scale_x: 3.6, scale_y: 3.6 },
+                        files: ["skill-104050161"], sounds: ["skill-104050161"] },
+                    { type: 6, delay: 35, dimly: 0, base: { format: "skill-104050161-1/%d.png",
+                        anchor_x: 0.35, anchor_y: 0, duration: 0.05, scale_x: 4, scale_y: 4 },
+                        files: ["skill-104050161-1"], sounds: [] },
+                ];
+            case 4163101:
+            case 4163102:
+            case 4163103:
+                return [
+                    { type: 3, delay: 0, dimly: 0, base: { action: "skill2", attack_time: 0.6, action_time: 1.8 },
+                        files: [], sounds: [] },
+                    { type: 9, delay: 50, dimly: 1, base: { format: "skill-104050163/%d.png",
+                        anchor_x: 0.5, anchor_y: 0.2, duration: 0.06, scale_x: 3, scale_y: 3, offset_x: 0.8, offset_y: 0.3 },
+                        files: ["skill-104050163"], sounds: ["skill-104050163"] },
                 ];
             case 5053202:
             case 5053203:
@@ -1160,6 +1210,70 @@ export class BattleAttackUtils {
                         format: "skill-105100141-1/%d.png", anchor_x: 0.37, anchor_y: 0.4, duration: 0.025,
                         scale_x: 1, scale_y: 1 },
                         files: ["skill-105100141-1"], sounds: [] },
+                ];
+            case 5150100:
+                return [
+                    { type: 2, delay: 0, dimly: 0, base: { move_time: 0.1, attack_delay: 0.3, move_back: 1 },
+                        files: [], sounds: [] },
+                    { type: 7, delay: 40, dimly: 0, base: { format: "skill-105050150-1/%d.png",
+                        anchor_x: 0.5, anchor_y: 0.4, duration: 0.1, scale_x: 2.2, scale_y: 2.2 },
+                        files: ["skill-105050150-1"], sounds: [] },
+                ];
+            case 5151101:
+            case 5151102:
+            case 5151103:
+            case 5151104:
+            case 5151105:
+            case 5151106: // 卡卡六档只在第 60 帧的施法者特效上复用原音效。
+                return [
+                    { type: 3, delay: 0, dimly: 0, base: { action: "skill", attack_time: 1, action_time: 1.7,
+                        format: "skill-105050151-1/%d.png", anchor_x: 0.6, anchor_y: 0.25, duration: 0.1,
+                        scale_x: 2, scale_y: 2 }, files: ["skill-105050151-1"], sounds: [] },
+                    { type: 6, delay: 60, dimly: 0, base: { format: "skill-105050151-2/%d.png",
+                        anchor_x: 0.5, anchor_y: 0.2, duration: 0.025, scale_x: 2, scale_y: 2 },
+                        files: ["skill-105050151-2"], sounds: ["skill-104050071"] },
+                ];
+            case 5153101:
+            case 5153102:
+            case 5153103:
+                return [
+                    { type: 3, delay: 0, dimly: 0, base: { action: "skill2", attack_time: 1, action_time: 1.5 },
+                        files: [], sounds: [] },
+                    { type: 7, delay: 60, dimly: 0, base: { format: "skill-105050143/%d.png",
+                        anchor_x: 0.5, anchor_y: 0.3, duration: 0.05, scale_x: 2, scale_y: 2 },
+                        files: ["skill-105050143"], sounds: ["skill-105050143"] },
+                ];
+            case 5160100:
+                return [
+                    { type: 2, delay: 0, dimly: 0, base: { move_time: 0.1, attack_delay: 0.3, move_back: 1 },
+                        files: [], sounds: [] },
+                    { type: 7, delay: 25, dimly: 0, base: { format: "skill-105050160/%d.png",
+                        anchor_x: 0.57, anchor_y: 0.35, duration: 0.06, scale_x: 3.5, scale_y: 3.5 },
+                        files: ["skill-105050160"], sounds: ["skill-105050160"] },
+                ];
+            case 5161101:
+            case 5161102:
+            case 5161103: // 芭芭拉三级提前出手，场地暗屏仍从技能起点计到第 80 帧。
+                return [
+                    { type: 3, delay: 0, dimly: 0, base: {
+                        action: "skill", attack_time: id === 5161103 ? 0.65 : 1.22, action_time: 1.8 },
+                        files: [], sounds: [] },
+                    { type: 9, delay: 80, dimly: 1, base: { format: "skill-105050161/%d.png",
+                        anchor_x: 0.5, anchor_y: 0.4, duration: 0.06, scale_x: 3.5, scale_y: 7, offset_x: 0.8, offset_y: 0.3 },
+                        files: ["skill-105050161"], sounds: ["skill-105050161"] },
+                ];
+            case 5163101:
+            case 5163102:
+            case 5163103:
+                return [
+                    { type: 3, delay: 0, dimly: 0, base: { action: "skill2", attack_time: 0.6, action_time: 1.8 },
+                        files: [], sounds: [] },
+                    { type: 9, delay: 80, dimly: 1, base: { format: "skill-105050163/%d.png",
+                        anchor_x: 0.5, anchor_y: 0.4, duration: 0.06, scale_x: 2.5, scale_y: 5, offset_x: 0.8, offset_y: 0.3 },
+                        files: ["skill-105050163"], sounds: ["skill-105050163"] },
+                    { type: 6, delay: 50, dimly: 0, base: { format: "skill-105050161-1/%d.png",
+                        anchor_x: 0.15, anchor_y: 0.5, duration: 0.05, scale_x: 2, scale_y: 2 },
+                        files: ["skill-105050161-1"], sounds: [] },
                 ];
             case 1130100:
                 return [
@@ -2626,6 +2740,11 @@ export class BattleAttackUtils {
                 "skill-104050070": 11, "skill-104050073": 12,
                 "skill-105050100": 10, "skill-105050101": 26,
                 "skill-105050101-1": 63, "skill-105050103": 17,
+                // 先知英雄的特效按旧图集和现有散帧核对，卡卡群攻复用 105050143。
+                "skill-104050153": 21, "skill-104050160": 11, "skill-104050161": 19,
+                "skill-104050161-1": 10, "skill-104050163": 20, "skill-105050143": 13,
+                "skill-105050150-1": 14, "skill-105050151-1": 14, "skill-105050151-2": 14,
+                "skill-105050160": 13, "skill-105050161": 20, "skill-105050161-1": 14, "skill-105050163": 19,
             };
             const knownArrow = row.type === 10 && format === "skill-102040041/arrow-%d.png";
             const file = knownArrow ? "skill-102040041" : directFrames ? format.slice(0, -frameSuffix.length) : files[0];

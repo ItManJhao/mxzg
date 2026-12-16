@@ -36,8 +36,13 @@ public final class HeroBattleDamageAction {
         }
     }
 
-    /** 未扣血的负数伤害；miss时-1是旧计算标记，不能当真实扣血；暴击抽样与实际暴击分开记录。 */
-    public record Result(long damage, boolean missed, boolean rolledCritical, boolean critical, boolean blocked) {}
+    /** 未扣血的负数伤害；miss 的 -1 仅在旧 111 副目标按伤害结算；暴击抽样与实际暴击分开记录。 */
+    public record Result(long damage, boolean missed, boolean rolledCritical, boolean critical, boolean blocked) {
+        /** 已拍板 2B 偏离旧服 Bug 修正：111 比较带符号的负伤害，单人伤害不得超过攻击的四倍。 */
+        Result capped(long maximum) {
+            return missed || damage >= -maximum ? this : new Result(-maximum, false, rolledCritical, critical, blocked);
+        }
+    }
 
     /** 注入配置与判定源；无默认随机实现，保留缺失RandomUtils的核查边界。 */
     public HeroBattleDamageAction(HeroBattleElementRules elements, DoublePredicate random) {
@@ -70,11 +75,11 @@ public final class HeroBattleDamageAction {
 
     /** 严格沿旧calDamage的读取顺序计算，不能预读成Map或复用被消费前的攻击/精准值。 */
     private Result calculate(Request r) {
-        return calculate(r, null);
+        return calculate(r, 0, null);
     }
 
-    /** 由战场根事务调用；抗暴移除回调必须与属性、Buff和血量共同回滚。 */
-    Result calculate(Request r, Runnable removeCounterCrit) {
+    /** 由战场根事务传入受击方魔法易伤万分比；抗暴移除回调必须与属性、Buff和血量共同回滚。 */
+    Result calculate(Request r, long magicVulnerability, Runnable removeCounterCrit) {
         var a = r.attacker();
         var d = r.defender();
         long attack = a.get(220);
@@ -127,6 +132,10 @@ public final class HeroBattleDamageAction {
             * (1D + damageAdd + precision) * criticalRate * element * (skill + skillAdd + energy)
             * (1D + weak) * (1D + statusAdd) * (1D + job) * (1D - resistance)
             * (1D + typeAdd) * (1D + effect) * (1D + spellDamage);
+        // 已拍板 2B 偏离旧服 Bug 修正：501.272 只放大受击者承受的魔法伤害，保留攻击方原有 272。
+        if (r.damageType() == 2) {
+            total *= 1D + magicVulnerability / 10000D;
+        }
         total += fixedDamage;
         if (!Double.isFinite(total) || total >= 0x1p63 || total <= -0x1p63) {
             throw new IllegalArgumentException("普通伤害计算超出long范围");

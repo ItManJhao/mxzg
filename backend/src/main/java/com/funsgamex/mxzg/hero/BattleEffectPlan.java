@@ -1,0 +1,358 @@
+/**
+ * 解析有分支、条件和监听的战斗动作。由 HeroSkillPanelRules 构建，预检与执行读取同一棵不可变动作树。
+ * 只收录结构完整的已核对组合，保留配置顺序、继承目标和零概率节点。战场状态、随机判定归执行器。
+ */
+package com.funsgamex.mxzg.hero;
+
+import java.util.*;
+import java.util.function.IntFunction;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+record BattleEffectPlan(boolean opening, List<Art> arts) {
+    private static final List<Integer> SELF = List.of(1);
+    private static final List<Integer> ENEMIES = List.of(3, 4);
+    private static final List<Integer> RANDOM_ENEMY = List.of(3, 4, 8);
+    private static final List<Integer> BY_ROW = List.of(3, 4, 23);
+    private static final List<Integer> INHERIT = List.of();
+
+    /** 兼容只读取顶层动作编号的依赖审计，战斗仍执行完整子树。 */
+    List<HeroSkillPanelRules.DamageArt> rootArts() {
+        return arts.stream().map(art -> new HeroSkillPanelRules.DamageArt(art.targets(),
+            art.effects().stream().map(Effect::buffId).toList())).toList();
+    }
+
+    /** 单个动作按原选人计划执行全部效果，空选择器由父动作传递目标。 */
+    record Art(HeroBattleTargetUtils.Plan targets, int sourceType, List<Effect> effects) {
+        private boolean matches(List<Integer> selectors, int count, Integer... types) {
+            return matches(selectors, count, List.of(), types);
+        }
+
+        /** 严格比对选人和全部有序效果，避免只校验首个节点就漏掉后续。 */
+        private boolean matches(List<Integer> selectors, int count, List<Integer> values, Integer... types) {
+            return targets.selectors().equals(selectors) && targets.count() == count && targets.values().equals(values)
+                && effects.stream().map(Effect::type).toList().equals(List.of(types));
+        }
+
+        private Effect first() {
+            return effects.getFirst();
+        }
+    }
+
+    /** 保留原效果实例规格和四个整数参数。241 的候选来自 value，其余子动作来自 art_list。 */
+    record Effect(HeroBattleBuffState.Spec spec, List<Integer> values, int percent, List<Art> children) {
+        int buffId() { return spec.id(); }
+        int type() { return spec.type(); }
+        int value(int index) { return values.get(index); }
+        double chance() { return percent / 10000D; }
+
+        private boolean hasChild(List<Integer> selectors, int count, Integer... types) {
+            return children.size() == 1 && children.getFirst().matches(selectors, count, types);
+        }
+
+        private boolean attribute(int key, int effect, int rounds) {
+            return value(0) == key && spec.effect() == effect && spec.duration() == rounds;
+        }
+
+        /** 周期、概率、复制标志与子链同时约束。其他技能中的同型效果仍走原有预检。 */
+        private boolean valid(int copyTarget) {
+            int type = type();
+            int rounds = spec.duration();
+            int effect = spec.effect();
+            int first = value(0);
+            int second = value(1);
+            boolean always = percent == 10000;
+            boolean instant = rounds == 0 && effect == 0 && always;
+            boolean listener = rounds == 999 && effect == 0 && always;
+            boolean leaf = children.isEmpty();
+            boolean copies = type == 172 || type == 173 || (type == 1207 && !leaf);
+            boolean grouped = effect == 2 && (type == 160 || type == 1009);
+            boolean dispellable = rounds != 100;
+            if (percent < 0 || percent > 10000 || spec.stacking() != 10
+                    || spec.dispelled() != dispellable || copyTarget != (copies ? 1 : 0)
+                    || spec.conflict() < 0 || (spec.conflict() > 0) != grouped
+                    || (type != 165 && type != 241 && (value(2) != 0 || value(3) != 0))) {
+                return false;
+            }
+            return switch (type) {
+                case 3 -> instant && first == 0 && second == 0 && (leaf || (hasChild(ENEMIES, 6, 100, 1207)
+                    && children.getFirst().effects().stream().allMatch(child -> child.children().isEmpty())));
+                case 100, 111 -> instant && first > 0 && second == 0;
+                case 130, 131 -> instant && first > 0 && second == 0 && leaf;
+                case 141 -> rounds == 2 && effect == 0 && (first == 291 || first == 201)
+                    && second < 0 && (always || percent == 0) && leaf;
+                case 160 -> leaf && validFixedAttribute();
+                case 165 -> rounds == 2 && effect == 1 && (always || percent == 0) && first > 0
+                    && second == 207 && value(2) == 5 && value(3) > 0 && leaf;
+                case 167 -> switch (first) {
+                    case 202 -> instant && second < 0 && leaf;
+                    case 270 -> listener && second > 0 && leaf;
+                    case 200 -> effect == 0 && rounds == 0 && second == 3000 && hasChild(ENEMIES, 6, 1207)
+                        && children.getFirst().first().children().isEmpty();
+                    default -> false;
+                };
+                case 170, 172, 173, 190 -> listener && first == 0 && second == 0 && children.size() == 1;
+                case 218 -> listener && first == 3000 && second == 0 && hasChild(SELF, 0, 167)
+                    && children.getFirst().first().value(0) == 270;
+                case 219 -> instant && first == 1009 && second == 0 && hasChild(INHERIT, 0, 1005);
+                case 236 -> rounds == 2 && effect == 1 && (always || percent == 0)
+                    && first == 3000 && second == 3000 && leaf;
+                case 241 -> instant && first == 1 && validRandomGroup();
+                case 302 -> instant && first == 1 && second >= 3 && second <= 6 && leaf;
+                case 328 -> rounds == 999 && effect == 0 && first == 0 && second == 0 && leaf;
+                case 501 -> rounds == 2 && effect == 2 && always && first == 272 && second > 0 && leaf;
+                case 510 -> listener && first == 1207 && second > 0 && leaf;
+                case 1005 -> rounds == 0 && effect == 0 && first == 0 && second == 0 && leaf;
+                case 1009 -> rounds == 2 && second == 0 && leaf
+                    && ((effect == 0 && first == 10000) || (effect == 2 && first == 0 && always));
+                case 1207 -> rounds == 2 && effect == 0 && first > 0 && second == 0
+                    && (leaf || (hasChild(INHERIT, 1, 141, 141) && children.getFirst().first().value(0) == 291
+                        && children.getFirst().effects().getLast().value(0) == 201));
+                default -> false;
+            };
+        }
+
+        /** 区分可驱散的短期属性、不可驱散的开场属性和按普攻累加的永久属性。 */
+        private boolean validFixedAttribute() {
+            int key = value(0);
+            int delta = value(1);
+            return switch (spec.effect()) {
+                case 0 -> percent == 10000 && ((key == 225 && spec.duration() == 999 && delta > 0)
+                    || (key == 201 && spec.duration() == 2 && delta > 0)
+                    || (key == 202 && spec.duration() == 3 && delta < 0));
+                case 1 -> percent == 10000 && delta > 0 && ((spec.duration() == 100 && (key == 201 || key == 222))
+                    || (spec.duration() == 2 && (key == 201 || key == 202)));
+                case 2 -> spec.duration() == 2 && delta < 0 && (key == 201 || key == 202 || key == 226);
+                default -> false;
+            };
+        }
+
+        /** 241 仅开放从三个独立选人组抽一个：后排降攻、前排禁疗、全体概率降防。 */
+        private boolean validRandomGroup() {
+            if (children.size() != 3) {
+                return false;
+            }
+            var attack = children.getFirst();
+            var control = children.get(1);
+            var armor = children.getLast();
+            return attack.matches(BY_ROW, 3, List.of(2), 160) && attack.first().attribute(201, 2, 2)
+                && (control.matches(BY_ROW, 2, List.of(1), 1009) || control.matches(BY_ROW, 3, List.of(1), 1009))
+                && control.first().spec().effect() == 2
+                && armor.matches(ENEMIES, 6, 160) && armor.first().attribute(202, 2, 2);
+        }
+    }
+
+    /** 入口和子动作都按用途核对，监听、回合到期、一次性开场属性各有独立触发时机。 */
+    private boolean validOpening(int activeType) {
+        var root = arts.getFirst();
+        if (activeType == 3) {
+            return arts.size() == 1 && root.matches(List.of(2), 6, 510);
+        }
+        if (arts.size() == 2) {
+            var next = arts.getLast();
+            if (root.matches(SELF, 0, 170)) {
+                return root.first().hasChild(INHERIT, 0, 218) && next.matches(SELF, 0, 190)
+                    && next.first().hasChild(INHERIT, 0, 328);
+            }
+            return root.matches(SELF, 0, 160, 160) && root.first().attribute(222, 1, 100)
+                && root.effects().getLast().attribute(201, 1, 100)
+                && next.matches(List.of(2, 4, 0, 25), 6, List.of(4), 160) && next.first().attribute(201, 1, 100);
+        }
+        if (root.matches(SELF, 0, 172)) {
+            return root.first().hasChild(SELF, 0, 160)
+                && root.first().children().getFirst().first().attribute(225, 0, 999);
+        }
+        if (!root.matches(SELF, 0, 172, 173) || !root.first().children().equals(root.effects().getLast().children())) {
+            return false;
+        }
+        var transfer = root.first().children().getFirst();
+        int count = transfer.targets().count();
+        return (count >= 1 && count <= 2 && transfer.matches(BY_ROW, count, List.of(2), 302))
+            || (transfer.matches(BY_ROW, 3, List.of(2), 302, 1009)
+                && transfer.effects().getLast().spec().effect() == 0);
+    }
+
+    /** 伤害、继承命中目标的后继与自行重新选人的子动作不能交换。 */
+    private boolean validActive() {
+        var root = arts.getFirst();
+        var effects = root.effects();
+        var next = arts.size() == 2 ? arts.getLast() : null;
+        if (root.matches(ENEMIES, 6, 3)) {
+            return !root.first().children().isEmpty() && next != null && next.matches(SELF, 1, 167, 131)
+                && next.first().value(0) == 200;
+        }
+        if (!root.first().children().isEmpty()) {
+            return false;
+        }
+        if (root.matches(RANDOM_ENEMY, 1, 3, 167, 100)) {
+            return effects.get(1).value(0) == 202 && effects.getLast().hasChild(INHERIT, 1, 219)
+                && (next == null || (next.matches(SELF, 0, 160) && next.first().attribute(201, 0, 2)));
+        }
+        if (next != null) {
+            return root.matches(ENEMIES, 6, 3, 100) && effects.getLast().children().isEmpty()
+                && next.matches(RANDOM_ENEMY, 1, 241);
+        }
+        if (root.matches(RANDOM_ENEMY, 2, 3, 100) || root.matches(RANDOM_ENEMY, 3, 3, 100)) {
+            var children = effects.getLast().children();
+            return children.size() == 2 && children.getFirst().matches(INHERIT, 0, 160)
+                && children.getFirst().first().attribute(202, 0, 3) && children.getLast().matches(INHERIT, 0, 1009)
+                && children.getLast().first().spec().effect() == 0;
+        }
+        if (root.matches(List.of(3, 4, 12), 2, 3, 100, 501) || root.matches(RANDOM_ENEMY, 1, 3, 111, 160)) {
+            return effects.get(1).hasChild(SELF, 0, 236)
+                && (effects.getLast().type() == 501 || effects.getLast().attribute(226, 2, 2));
+        }
+        if (root.matches(List.of(2, 4), 6, 3, 130, 160, 165) || root.matches(List.of(2, 4), 6, 3, 130, 160, 165, 160)) {
+            return effects.get(2).attribute(201, 1, 2)
+                && (effects.size() == 4 || effects.getLast().attribute(202, 1, 2));
+        }
+        return (root.matches(RANDOM_ENEMY, 4, 3, 100, 1207) || root.matches(ENEMIES, 6, 3, 100, 1207))
+            && effects.get(1).children().isEmpty() && !effects.getLast().children().isEmpty();
+    }
+
+    /** 仅在整棵树受支持时登记动作和效果。其他配置继续交给原预检，不能借单个节点放行整条技能。 */
+    record Index(Map<String, BattleEffectPlan> skills, Map<Integer, Art> arts, Map<Integer, Effect> effects) {
+        private static void collect(List<Art> roots, Map<Integer, Art> arts, Map<Integer, Effect> effects) {
+            for (var art : roots) {
+                if (arts.putIfAbsent(art.targets().artId(), art) == null) {
+                    for (var effect : art.effects()) {
+                        effects.put(effect.buffId(), effect);
+                        collect(effect.children(), arts, effects);
+                    }
+                }
+            }
+        }
+    }
+
+    /** 只读配置表。全表含未开放技能和不完整旁支，无法完整解析时保持原有拒绝路径。 */
+    record Parser(ObjectMapper mapper, Map<Integer, JsonNode> artRows, Map<Integer, JsonNode> buffRows,
+                  IntFunction<HeroBattleTargetUtils.Plan> targets) {
+        /** 随规则表一次建索引，运行期只读，预检和执行没有调用顺序要求。 */
+        Index compile(Map<String, JsonNode> skills) {
+            var plans = new HashMap<String, BattleEffectPlan>();
+            var arts = new HashMap<Integer, Art>();
+            var effects = new HashMap<Integer, Effect>();
+            for (var entry : skills.entrySet()) {
+                var plan = parse(entry.getValue());
+                if (plan != null) {
+                    plans.put(entry.getKey(), plan);
+                    Index.collect(plan.arts(), arts, effects);
+                }
+            }
+            return new Index(Map.copyOf(plans), Map.copyOf(arts), Map.copyOf(effects));
+        }
+
+        private BattleEffectPlan parse(JsonNode skill) {
+            int active = skill.path("active_type").asInt();
+            if (skill.path("count_stats").asInt() != 0 || (active != 0 && active != 1 && active != 3)) {
+                return null;
+            }
+            var roots = ids(skill, "art_list");
+            if (roots.size() > 2 || roots.stream().noneMatch(this::candidate)) {
+                return null;
+            }
+            var arts = new ArrayList<Art>();
+            for (int id : roots) {
+                var art = parseArt(id, 0);
+                if (art == null) {
+                    return null;
+                }
+                arts.add(art);
+            }
+            var plan = new BattleEffectPlan(active != 1, List.copyOf(arts));
+            boolean accepted = plan.opening() ? plan.validOpening(active) : plan.validActive();
+            return accepted ? plan : null;
+        }
+
+        /** 只让含已核对入口的技能递归解析。缺失的旁支引用仍交给原预检独立报告。 */
+        private boolean candidate(int id) {
+            var row = artRows.get(id);
+            if (row == null) {
+                return false;
+            }
+            for (int key : ids(row, "buff_list")) {
+                var effect = buffRows.get(key);
+                if (effect != null && switch (effect.path("type").asInt()) {
+                    case 3, 100 -> !ids(effect, "art_list").isEmpty();
+                    case 160 -> effect.path("round").asInt() == 100 && effect.path("dispelled").asInt() == 0;
+                    case 111, 165, 170, 172, 241, 501, 510, 1207 -> true;
+                    default -> false;
+                }) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** 已核对动作最多两级后继。更深的链和环引用均不能进入执行器。 */
+        private Art parseArt(int id, int depth) {
+            var row = artRows.get(id);
+            if (depth > 2 || row == null || row.path("source_type").asInt() != 0) {
+                return null;
+            }
+            var buffs = ids(row, "buff_list");
+            if (buffs.isEmpty()) {
+                return null;
+            }
+            var effects = new ArrayList<Effect>();
+            for (int buff : buffs) {
+                var effect = parseEffect(buff, depth);
+                if (effect == null) {
+                    return null;
+                }
+                effects.add(effect);
+            }
+            var plan = targets.apply(id);
+            return plan == null ? null : new Art(plan, 0, List.copyOf(effects));
+        }
+
+        private Effect parseEffect(int id, int depth) {
+            var row = buffRows.get(id);
+            if (row == null || row.path("life").asInt() != 0) {
+                return null;
+            }
+            int type = row.path("type").asInt();
+            var parts = row.path("value").asString().split("\\|", -1);
+            if (parts.length != 4) {
+                return null;
+            }
+            var values = Arrays.stream(parts).map(Integer::parseInt).toList();
+            var childIds = ids(row, "art_list");
+            if (type == 241) {
+                if (!childIds.isEmpty()) {
+                    return null;
+                }
+                childIds = values.subList(1, 4);
+            }
+            var children = new ArrayList<Art>();
+            for (int child : childIds) {
+                var art = parseArt(child, depth + 1);
+                if (art == null) {
+                    return null;
+                }
+                children.add(art);
+            }
+            var spec = new HeroBattleBuffState.Spec(id, type, row.path("round").asInt(),
+                row.path("dispelled").asInt() == 1, row.path("effecttype").asInt(),
+                row.path("conflict_type").asInt(), row.path("stacking_max").asInt(),
+                type == 160 || type == 165 || type == 167 || type == 501);
+            var result = new Effect(spec, values, row.path("attach_percent").asInt(), List.copyOf(children));
+            return result.valid(row.path("copy_target").asInt()) ? result : null;
+        }
+
+        private List<Integer> ids(JsonNode row, String name) {
+            var raw = mapper.readTree(row.path(name).asString());
+            if (!raw.isArray()) {
+                throw new IllegalArgumentException("战斗动作引用不是列表：" + name);
+            }
+            var result = new ArrayList<Integer>();
+            for (var id : raw) {
+                if (!id.isIntegralNumber() || !id.canConvertToInt() || id.asInt() <= 0) {
+                    throw new IllegalArgumentException("战斗动作引用无效：" + name);
+                }
+                result.add(id.asInt());
+            }
+            return result;
+        }
+    }
+}

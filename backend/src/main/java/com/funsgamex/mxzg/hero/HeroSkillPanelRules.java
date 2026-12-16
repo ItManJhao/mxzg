@@ -15,6 +15,8 @@ public class HeroSkillPanelRules {
     private final Map<String,Map<Integer,JsonNode>> tables=new HashMap<>();
     /** 技能按 type/level 复合键查找，禁止混用行号 idx。 */
     private final Map<String,JsonNode> skills=new HashMap<>();
+    /** 已核对的有序动作和后继索引。执行器与预检共用，不保留任何战场状态。 */
+    private final BattleEffectPlan.Index effectPlans;
     /** 启动读取同源表，缺表或重复键明确失败。 */
     public HeroSkillPanelRules(ObjectMapper mapper){
         this.mapper=mapper;
@@ -30,7 +32,37 @@ public class HeroSkillPanelRules {
                 if(rows.isEmpty())throw new IllegalStateException("技能面板表为空");tables.put(name,Map.copyOf(rows));
             }catch(java.io.IOException error){throw new IllegalStateException("技能面板表读取失败",error);}
         }
+        effectPlans = new BattleEffectPlan.Parser(mapper, tables.get("buffart"), tables.get("buff"),
+            id -> battleTargets(id, false)).compile(skills);
     }
+
+    /** 未收录的技能仍需通过下方原有的逐项校验。 */
+    BattleEffectPlan effectPlan(int skillId, int level) {
+        return effectPlans.skills().get(skillId + ":" + level);
+    }
+
+    /** 监听或到期时只取已经随完整技能核对过的动作。 */
+    BattleEffectPlan.Art effectArt(int artId) {
+        return effectPlans.arts().get(artId);
+    }
+
+    /** 状态结算和移除使用与安装相同的参数及期限。 */
+    BattleEffectPlan.Effect effect(int buffId) {
+        return effectPlans.effects().get(buffId);
+    }
+
+    /** 开场与公会战替补共用，纯面板属性不会重复安装。 */
+    boolean requiresOpening(HeroBattleSkillUtils.Skill skill, boolean guildWar) {
+        return requiresOpening(skill.skillId(), skill.level(), guildWar);
+    }
+
+    /** 直接按已选技能编号和等级初始化时，同样以完整动作树判定。 */
+    boolean requiresOpening(int skillId, int level, boolean guildWar) {
+        var plan = effectPlan(skillId, level);
+        return plan != null ? plan.opening()
+            : usesOpeningBattlePassive(skillId) || (guildWar && usesGuildWarMaximumHealthPassive(skillId));
+    }
+
     /** 名册面板与战斗输入共用技能选择；普攻等级为0，其余受强化解锁和真实星级控制。 */
     public List<HeroEvolutionRules.Skill> select(int template,int star,int stage){
         var hero=row("herotype",template);var rank=row("herostar",star);var upgrade=row("heroupgrade",stage);
@@ -170,6 +202,11 @@ public class HeroSkillPanelRules {
 
     /** 从同源动作表解析已支持的目标选择计划；未知选择器拒绝，不猜默认目标。 */
     public HeroBattleTargetUtils.Plan battleTargets(int artId) {
+        return battleTargets(artId, true);
+    }
+
+    /** 构建候选索引时跳过未接入的选人形态。真实技能预检仍报告具体拒绝原因。 */
+    private HeroBattleTargetUtils.Plan battleTargets(int artId, boolean required) {
         var art = row("buffart", artId);
         var raw = mapper.readTree(art.path("target").asString());
         if (!raw.isArray() || !art.path("target_num").isIntegralNumber()
@@ -194,7 +231,11 @@ public class HeroSkillPanelRules {
             }
             values.add(value.asInt());
         }
-        return new HeroBattleTargetUtils.Plan(artId, selectors, art.path("target_num").asInt(), values);
+        int count = art.path("target_num").asInt();
+        if (!required && HeroBattleTargetUtils.Plan.rejection(artId, selectors, count, values) != null) {
+            return null;
+        }
+        return new HeroBattleTargetUtils.Plan(artId, selectors, count, values);
     }
 
     /** 原 helperbuff 表的 5 至 13 星档；从已有动作表读取选人及实际增益。 */
@@ -472,6 +513,13 @@ public class HeroSkillPanelRules {
 
     /** 解析战斗效果的生命周期，包括怒气、免疫和死亡监听；移除副作用由执行器统一处理。 */
     public HeroBattleBuffState.Spec battleBuff(int buffId) {
+        var effect = effect(buffId);
+        if (effect != null && switch (effect.type()) {
+            case 141, 160, 165, 170, 172, 173, 190, 236, 328, 501, 510, 1005, 1009, 1207 -> true;
+            default -> false;
+        }) {
+            return effect.spec();
+        }
         var buff = row("buff", buffId);
         int type = buff.path("type").asInt();
         if (!Set.of(130, 1005, 1008, 171, 186, 206, 197, 172, 173, 170, 199, 200, 303, 304, 311, 1009, 1251,
@@ -512,23 +560,30 @@ public class HeroSkillPanelRules {
             type == 140 || type == 151 || type == 160 || type == 166 || type == 167 || type == 501 || type == 1202);
     }
 
-    /** 当前模板真实职业和元素，用于装配战场，不从UI面板或调用方猜测。 */
-    public record BattleIdentity(int element, int jobBonus) {
+    /** 当前模板的职业、元素与伤害类别。伤害类别按战斗公式的 1 物理、2 魔法表示。 */
+    public record BattleIdentity(int element, int jobBonus, int damageType) {
         /** 从职业伤害属性编号还原原模板职业，用于选择器和职业条件。 */
         public int job() {
             return jobBonus - 280;
         }
     }
 
-    /** 根据旧herotype occupation/elem生成普通伤害所需身份。 */
+    /** 旧 herotype 的 damage_type 从 0 起，转换为战斗公式的伤害类别。 */
     public BattleIdentity battleIdentity(int templateId) {
         var hero = row("herotype", templateId);
         int job = hero.path("occupation").asInt();
         int element = hero.path("elem").asInt();
-        if (job < 1 || job > 5 || element < 1 || element > 5) {
+        int damageType = hero.path("damage_type").asInt() + 1;
+        if (job < 1 || job > 5 || element < 1 || element > 5 || damageType < 1 || damageType > 2) {
             throw new IllegalArgumentException("战斗英雄身份配置无效");
         }
-        return new BattleIdentity(element, 280 + job);
+        return new BattleIdentity(element, 280 + job, damageType);
+    }
+
+    /** 111 使用配置总倍率，战斗执行时再按敌方存活数向下取整。其他伤害返回零。 */
+    int battleAverageDamageRate(int buffId) {
+        var effect = effect(buffId);
+        return effect != null && effect.type() == 111 ? effect.value(0) : 0;
     }
 
     /** 解析禁止反击入口的100号伤害；只允许已核对的即时控制等子链，其他下游拒绝。 */
@@ -538,6 +593,10 @@ public class HeroSkillPanelRules {
 
     /** 完整后置入口可允许反击和旧版分段概率；独立扣血仍禁止绕过动作生命周期。 */
     public int battleOrdinaryDamageRate(int buffId, boolean allowCounterattack) {
+        var effect = effect(buffId);
+        if (allowCounterattack && effect != null && effect.type() == 100) {
+            return effect.value(0);
+        }
         var buff = row("buff", buffId);
         var values = buff.path("value").asString().split("\\|", -1);
         int chance = buff.path("attach_percent").asInt();
@@ -1079,6 +1138,10 @@ public class HeroSkillPanelRules {
 
     /** 预检真实技能的效果和演出，包括怒气追加、先手标记及一次性属性。 */
     public List<DamageArt> damageSkillArts(HeroBattleSkillUtils.Skill skill) {
+        var plan = effectPlan(skill.skillId(), skill.level());
+        if (plan != null && !plan.opening()) {
+            return plan.rootArts();
+        }
         var config = skills.get(skill.skillId() + ":" + skill.level());
         if (config == null || !Set.of(1, 2).contains(config.path("active_type").asInt())) {
             throw new IllegalArgumentException("当前只接入真实普通或主动伤害技能");
@@ -1395,6 +1458,10 @@ public class HeroSkillPanelRules {
 
     /** 解析并预检开场被动的安装及触发动作，保持配置顺序。 */
     public List<DamageArt> openingPassiveArts(int skillId, int level) {
+        var effects = effectPlan(skillId, level);
+        if (effects != null && effects.opening()) {
+            return effects.rootArts();
+        }
         if (usesGuildWarMaximumHealthPassive(skillId)) {
             return guildWarMaximumHealthPassiveArts(skillId, level);
         }
@@ -2187,6 +2254,10 @@ public class HeroSkillPanelRules {
 
     /** 查询已核对的固定属性效果，供安装和移除使用同一数值。 */
     public ControlAttributeDefinition controlAttribute(int buffId) {
+        var effect = effect(buffId);
+        if (effect != null && (effect.type() == 160 || effect.type() == 141 || effect.type() == 501)) {
+            return new ControlAttributeDefinition(buffId, effect.value(0), effect.value(1), effect.spec().duration());
+        }
         if (buffId >= 1113201 && buffId <= 1113203) {
             return charmDeathCriticalAttribute(buffId);
         }
@@ -3503,14 +3574,15 @@ public class HeroSkillPanelRules {
      */
     public void validateStaticPanelSkill(HeroBattleSkillUtils.Skill reference) {
         var skill = skills.get(reference.skillId() + ":" + reference.level());
-        if (skill == null || skill.path("active_type").asInt() != 0
+        boolean aura = reference.activeType() == 3;
+        if (skill == null || skill.path("active_type").asInt() != reference.activeType()
             || skill.path("count_stats").asInt() != 1 || !reference.countStats()
-            || reference.activeType() != 0 || reference.first()) {
+            || (!aura && reference.activeType() != 0) || reference.first()) {
             throw new IllegalArgumentException("不是已核对的静态属性被动：" + reference.skillId());
         }
         var arts = mapper.readTree(skill.path("art_list").asString());
-        if (!arts.isArray() || arts.isEmpty()) {
-            throw new IllegalArgumentException("静态属性被动没有动作");
+        if (!arts.isArray() || arts.isEmpty() || (aura && arts.size() != 1)) {
+            throw new IllegalArgumentException("静态属性被动动作数量无效：" + reference.skillId());
         }
         for (var artId : arts) {
             var art = row("buffart", artId.asInt());
@@ -3524,6 +3596,13 @@ public class HeroSkillPanelRules {
             }
             for (var buffId : buffs) {
                 validatePanelAttribute(buffId.asInt());
+                if (aura) {
+                    var buff = row("buff", buffId.asInt());
+                    if (buff.path("round").asInt() != 999 || buff.path("effecttype").asInt() != 0
+                            || buff.path("copy_target").asInt() != 0) {
+                        throw new IllegalArgumentException("光环包含非静态属性：" + buffId.asInt());
+                    }
+                }
             }
         }
     }
