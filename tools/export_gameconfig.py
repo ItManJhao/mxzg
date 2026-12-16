@@ -84,7 +84,7 @@ def check_table_reads(text: str) -> set[str]:
         names.update(re.findall(r'''["'`]''' + re.escape(prefix) + r'''/([A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*)\.json["'`]''', text))
     names.update(re.findall(r'''bundle_asset_path\(\s*["']config["']\s*,\s*["']([A-Za-z0-9_/-]+)\.json["']''', text))
     defines_rows = re.search(r"\b(?:function\s+rows\s*\(|(?:const|let)\s+rows\s*=|def\s+rows\s*\()", text)
-    config_reader = any(prefix in text for prefix in prefixes) or re.search(r'''bundle_(?:directory|asset_path)\(\s*["']config["']''', text)
+    config_reader = any(prefix in text for prefix in prefixes) or re.search(r'''(?:bundle_directory|bundle_asset_path|bundleRoot)\(\s*["']config["']''', text)
     if config_reader and defines_rows:
         names.update(re.findall(r'''\brows\s*\(\s*["']([A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*)["']\s*\)''', text))
     return names
@@ -212,6 +212,36 @@ def project_attrshow(rows: list[dict]) -> list[dict]:
     return result
 
 
+def hero_recommendations() -> list[dict]:
+    """原服两份 Lua 同源，按 HeroSuggestCtr 的 ipairs 数字键顺序取卡，不读 48 行旧工作簿。"""
+    source = ROOT / "config/legacy-client/herorecommendation.lua"
+    cards = {}
+    for index, block in re.findall(r"\[(\d+)\]\s*=\s*\{([^{}]*)\}", source.read_text(encoding="utf-8")):
+        row = {key: int(value) for key, value in re.findall(r"(\w+)\s*=\s*(\d+),", block)}
+        if row.keys() != {"idx", "hero_type", "level", "star", "is_precious"} or row["idx"] != int(index) or row["idx"] in cards:
+            raise ValueError("英雄推荐字段或索引错误：" + index)
+        cards[row["idx"]] = row
+    if sorted(cards) != list(range(1, 61)):
+        raise ValueError("英雄推荐必须为连续 60 行")
+    return [cards[i] for i in sorted(cards)]
+
+
+def advice_link(row: dict) -> dict:
+    """只保留语言键与真实入口，不下发策划列中的简中注释。"""
+    return {"idx": row["idx"], "title_lang": row["title_lang"], "description_lang": row["description_lang"],
+            "jump_info": json.loads(row["jump_info"])}
+
+
+def advice_sources(resources: list[dict], sources: list[dict]) -> dict:
+    """只附带资源页引用的 itemsource 行。每项按原顺序展开，入口门槛由现行导航处理。"""
+    rows = [{"idx": row["idx"], "item": row["item"], "title_lang": row["title_lang"],
+             "description_lang": row["description_lang"], "source": [int(key) for key in row["source"].split(",")]}
+            for row in resources]
+    items = {row["idx"]: row for row in sources}
+    required = sorted({key for row in rows for key in row["source"]})
+    return {"table": "getstrongsource", "rows": rows, "itemsource": {key: advice_link(items[key]) for key in required}}
+
+
 def export_current(src: Path, out: Path) -> int:
     """从指定目录导出当前读取闭包，复合表复用专项投影；只有默认资源目录会重打配置包。"""
     targets = current_client_tables()
@@ -270,6 +300,22 @@ def export_current(src: Path, out: Path) -> int:
             write_json(target, {"table": name, "rows": [project_full(src)]})
             ensure_meta(Path(str(target) + ".meta"))
             continue
+        if name == "herorecommendation":
+            write_table(out, name, "config/legacy-client/herorecommendation.lua (ipairs)", hero_recommendations())
+            continue
+        if name == "getstrong":
+            # HeroSuggestCtr.HERO_SCORE_MAP 的原图集键，转成 common/ui 下已有文件名。
+            icons = {1: "hero-level", 2: "equip", 3: "hero-star", 4: "hero-grade",
+                     5: "fetter", 6: "clan-skill", 7: "runes"}
+            rows = [{**advice_link(row), "icon": "hero-strong-icon_" + icons[row["idx"]]}
+                    for row in primary(stem)["rows"]]
+            write_table(out, name, "config/gameconfig/getstrong.xlsx + HeroSuggestCtr.HERO_SCORE_MAP", rows)
+            continue
+        if name == "getstrongsource":
+            target = out / (name + ".json")
+            write_json(target, advice_sources(primary(stem)["rows"], primary("itemsource")["rows"]))
+            ensure_meta(Path(str(target) + ".meta"))
+            continue
         if name == "hero-illustration":
             # 图鉴补齐旧版外观与只读预览数据；共享养成表和服务端可获得模板范围保持独立。
             source = ROOT / "config/legacy-client/hero-illustration.json"
@@ -297,6 +343,11 @@ def export_current(src: Path, out: Path) -> int:
             note = PRIMARY_NOTE % (stem + ".xlsx", primary(stem)["sheet"])
             if stem == "peerageemblem" and src.resolve() == DEFAULT_SRC.resolve():
                 note = "exported from config/legacy-client/peerageemblem-jp.xlsx, verified against the JP overlay."
+        if name == "title" and not any(row["idx"] == 16 for row in rows):
+            # 两服 title.lua 第 16 行仅补个人空间未解锁预览，不参与服务端称号发放。
+            title = ROOT / "config/legacy-client/title16.json"
+            rows = [*rows, json.loads(title.read_text(encoding="utf-8"))]
+            note += " Title 16 from config/legacy-client/title16.json (title.lua)."
         if name == "attrshow":
             rows = project_attrshow(rows)
             note += " Identical duplicate attribute keys merged with legacy Lua key semantics."

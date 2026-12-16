@@ -17,7 +17,12 @@ import type { RoleController } from "../../features/account/RoleController";
 import "../../features/bag/ui/BagView";
 import { BagInfoView } from "../../features/bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../features/bag/utils/BagItemCatalog";
-import "../../features/hero/ui/FormationView";
+import type { HeroAdviceViewArgs } from "../../features/advice/data/HeroAdviceData";
+import { HeroAdviceView } from "../../features/advice/ui/HeroAdviceView";
+import { HeroRosterModel } from "../../features/hero/HeroRosterModel";
+import { FormationView } from "../../features/hero/ui/FormationView";
+import { HeroIllustrationView } from "../../features/hero/ui/HeroIllustrationView";
+import { HeroIllustrationUtils } from "../../features/hero/utils/HeroIllustrationUtils";
 import "../../features/hero/ui/FirstSummonView";
 import "../../features/hero/ui/HeroInfoView";
 import "../../features/hero/ui/HeroListView";
@@ -163,6 +168,28 @@ export class ApplicationPages {
                 },
             }).catch(() => {});
         };
+        const openAdvice = (owner: BaseView, tab: 0 | 3) => {
+            if (!authorized()) {
+                return;
+            }
+            const args: HeroAdviceViewArgs = {
+                tab,
+                owns: id => HeroRosterModel.instance.snapshot.heroes.some(hero => hero.templateId === id),
+                preview: (view, id) => {
+                    void ui.openChild(view, HeroIllustrationView, {
+                        entries: [HeroIllustrationUtils.recommended(id)], index: 0,
+                    }).catch(() => {});
+                },
+                navigate: target => {
+                    if (target === "formation") {
+                        void ui.openChild(owner, FormationView, { complete: () => {} }).catch(() => {});
+                    } else {
+                        this.features.openConfiguredDestination(target);
+                    }
+                },
+            };
+            void ui.openChild(owner, HeroAdviceView, args).catch(() => {});
+        };
         const openPromotionShell = (group: PromotionGroup, tabId?: string) => {
             const home = this.home;
             if (home && commerceOpen()) {
@@ -278,6 +305,7 @@ export class ApplicationPages {
             authorized,
             notice: text => this.showNotice(text),
             resumeMusic: () => this.home?.resumeVisibleMusic(),
+            openLineups: owner => openAdvice(owner, 3),
         });
         const createFullPageBinding = () => {
             const home = this.home;
@@ -368,6 +396,10 @@ export class ApplicationPages {
                                 }
                                 return true;
                             }
+                            if (id === "hero-advice") {
+                                openAdvice(home, 0);
+                                return true;
+                            }
                             if (id === "hero-pass") {
                                 openHeroPass(home);
                                 return true;
@@ -427,6 +459,7 @@ export class ApplicationPages {
                                     ?? model.snapshot.role.serverId ?? GlobalI18n.instance.t("account.serverUnsynced"),
                                 logout: () => controller.logout(),
                                 changeLanguage: context.changeLanguage,
+                                openRechargeShop,
                                 onOpenGm: (owner: BaseView<unknown>) => context.openGmFromProfile(owner),
                             }).catch(error => {
                                 if (!GlobalUI.isOpenCancelled(error)) {
@@ -457,7 +490,7 @@ export class ApplicationPages {
         if (kind === "QUICK_BATTLE" || kind === "CLAN_DONATE" || kind === "CHALLENGE_CLAN_DUNGEON") {
             return this.openActivityTask(kind, task.target, recharge);
         }
-        return this.features.openSevenDayDestination(task.jumpArg);
+        return this.features.openConfiguredDestination(task.jumpArg);
     }
 
     /** 战令与日记均走原玩法准入，允许携带目标子页。 */

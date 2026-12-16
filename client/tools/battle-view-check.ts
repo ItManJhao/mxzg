@@ -19,6 +19,33 @@ function checkCombatBounds(): void {
  }
  assert.equal(IdleHangSkirmishPlanUtils.hangStageScale(960),1);assert(Number.isFinite(IdleHangSkirmishPlanUtils.hangStageScale(NaN)));
 }
+/** Creator 预览未装入 Spine 时，原资产也无法安全析构，两种入口都必须在请求前降级。 */
+async function checkMissingSpineRuntime(): Promise<void> {
+    const { wasmUtil } = sp.spine;
+    const original = resources.load;
+    const host = new Node("unavailable-spine");
+    let requests = 0, failures = 0;
+    const onFail = () => { failures++; };
+    try {
+        sp.spine.wasmUtil = undefined;
+        resources.load = (_path, _type, done) => {
+            requests++;
+            done(new Error("missing runtime"), null);
+        };
+        BattleSpineService.instance.mountBattleSpine(host, "10304012", onFail);
+        BattleSpineService.instance.mountNamedSpine(host, "dx", "stand", { onFail });
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+        assert.equal(requests, 0, "缺运行时时不能加载无法释放的骨骼");
+        assert.equal(failures, 2);
+        host.destroy();
+        assert.equal(failures, 2, "快速切页销毁不能重复通知失败");
+    } finally {
+        sp.spine.wasmUtil = wasmUtil;
+        resources.load = original;
+        host.destroy();
+    }
+}
+
 /** 使用实际资源动作表验证可选动作查询及销毁边界，不伪造资源具备的动作。 */
 async function checkOptionalClips(): Promise<void> {
  const originalLoad=resources.load, originalFind=sp.Skeleton.prototype.findAnimation;
@@ -43,15 +70,22 @@ async function checkSharedSkeleton(): Promise<void> {
  Object.assign(asset, { uuid: "shared-copy", skeletonJson: JSON.parse(readFileSync("client/assets/bundles/resources/spine/10101001.json", "utf8")), atlasText: "fixture", textures: [], textureNames: [] });
  resources.load = (_path, _type, done) => done(null, asset);
  const a = new Node("one"), b = new Node("two");
+ let cancelled = 0;
  try {
+  // 切出形象后立即重开，旧挂点已销毁，三次请求共用同一份在途资源。
+  const stale = BattleSpineService.instance.mountBattleSpine(a, "shared-copy", () => { cancelled++; });
+  stale.node.destroy();
   const first = BattleSpineService.instance.mountBattleSpine(a, "shared-copy", () => { throw new Error("first failed"); });
   const second = BattleSpineService.instance.mountBattleSpine(b, "shared-copy", () => { throw new Error("second failed"); });
   for (let i=0;i<10;i++) await Promise.resolve();
+  assert.equal(cancelled, 1);
+  assert(!stale.node.getComponent(sp.Skeleton), "迟到资源不得挂回旧形象");
   const copy = first.node.getComponent(sp.Skeleton)!.skeletonData!;
   assert.notEqual(copy, asset);
   assert.equal(second.node.getComponent(sp.Skeleton)!.skeletonData, copy);
   a.destroy(); assert.equal(copy.isValid, true); assert.equal(asset.refCount, 1);
   b.destroy(); assert.equal(copy.isValid, false); assert.equal(asset.refCount, 0);
+  assert.equal(cancelled, 1, "重开和关窗不能重复通知旧形象");
  } finally { a.destroy(); b.destroy(); resources.load = original; }
 }
 
@@ -166,6 +200,7 @@ async function checkPlaybackFinishCancellation(): Promise<void> {
 /** 执行站位、资源、动画参数和战报交付回归，失败时以非零状态退出。 */
 async function main() {
     checkCombatBounds();
+    await checkMissingSpineRuntime();
     await checkOptionalClips();
     await checkSharedSkeleton();
     checkFloatMotion();

@@ -16,8 +16,6 @@ import type { OwnedHeroData } from "../../hero/data/HeroSnapshotData";
 import { HeroAttributesView } from "../../hero/ui/HeroAttributesView";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
-import type { AccountModel } from "../AccountModel";
-import type { RoleController } from "../RoleController";
 import { RolePortraitUtils } from "../utils/RolePortraitUtils";
 import { RolePersonalChoiceView } from "./RolePersonalChoiceView";
 import { RolePersonalChoiceUtils } from "../utils/RolePersonalChoiceUtils";
@@ -61,6 +59,8 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
     @property(Button) renameButton: Button | null = null;
     /** 打开图鉴形象选择。 */
     @property(Button) imageButton: Button | null = null;
+    /** 直接进入装饰窗的尊贵标识页。 */
+    @property(Button) honorButton: Button | null = null;
     /** 打开个人称号目录。 */
     @property(Button) titleButton: Button | null = null;
     /** 打开系统设置子窗口。 */
@@ -112,9 +112,16 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
     /** 注册个人空间的四个子窗和展示格子。 */
     private bindButtons(args: RoleProfileOpenArgs): void {
         this.bindRequiredButton(this.closeButton, () => this.close());
-        const choice = { account: args.model, role: args.controller };
+        const choice = {
+            account: args.model, role: args.controller,
+            openRechargeShop: () => {
+                this.close();
+                args.openRechargeShop();
+            },
+        };
         this.bindRequiredButton(this.portraitButton, () => this.openWindow(RolePersonalChoiceView, { ...choice, mode: "head" }));
         this.bindRequiredButton(this.imageButton, () => this.openWindow(RolePersonalChoiceView, { ...choice, mode: "image" }));
+        this.bindRequiredButton(this.honorButton, () => this.openWindow(RolePersonalChoiceView, { ...choice, mode: "honor" }));
         this.bindRequiredButton(this.titleButton, () => this.openWindow(RolePersonalChoiceView, { ...choice, mode: "title" }));
         this.bindRequiredButton(this.renameButton, () => this.openWindow(RoleRenameView, args));
         this.bindRequiredButton(this.settingsButton, () => this.openWindow(RoleSettingsView, args));

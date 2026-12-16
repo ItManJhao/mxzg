@@ -24,10 +24,11 @@ import static com.funsgamex.mxzg.network.SocketFieldUtils.text;
 public final class HeroSocketHandler implements GameMessageHandler {
     private static final Set<String> PROTOCOLS = Set.of(
             "hero.summon", "hero.summon.normal", "hero.summon.first", "hero.summon.first.status",
-            "hero.level.upgrade", "hero.level.upgrade.status", "hero.stage.advance", "hero.stage.advance.status",
+            "heroAdvice.status", "hero.level.upgrade", "hero.level.upgrade.status", "hero.stage.advance", "hero.stage.advance.status",
             "hero.lock.set", "hero.equipment.change", "hero.star.upgrade", "hero.jewel.change",
             "hero.god-equipment.change", "hero.god-equipment.draw", "hero.artifact.change", "hero.god-equipment.shop.buy");
 
+    private final HeroAdviceService advice;
     private final HeroSummonService heroSummons;
     private final HeroLevelService heroLevels;
     private final HeroLockService heroLocks;
@@ -39,11 +40,12 @@ public final class HeroSocketHandler implements GameMessageHandler {
     private final HeroGodEquipmentShopService godEquipmentShop;
 
     /** 注入本模块的事务及查询入口。 */
-    public HeroSocketHandler(HeroSummonService heroSummons, HeroLevelService heroLevels,
+    public HeroSocketHandler(HeroAdviceService advice, HeroSummonService heroSummons, HeroLevelService heroLevels,
             HeroLockService heroLocks, HeroEquipmentService heroEquipment,
             HeroStarService heroStars, HeroJewelService heroJewels,
             HeroGodEquipmentService heroGodEquipment, HeroArtifactService heroArtifacts,
             HeroGodEquipmentShopService godEquipmentShop) {
+        this.advice = advice;
         this.heroSummons = heroSummons;
         this.heroLevels = heroLevels;
         this.heroLocks = heroLocks;
@@ -64,6 +66,10 @@ public final class HeroSocketHandler implements GameMessageHandler {
     @Override
     public Object handle(GameSocketContext context, String protocol, JsonNode body) {
         return switch (protocol) {
+            case "heroAdvice.status" -> {
+                fields(body, Set.of());
+                yield advice.status(context.token(), context.roleId(), context.serverId());
+            }
             case "hero.summon", "hero.summon.normal", "hero.summon.first", "hero.summon.first.status" ->
                     summon(context, body, protocol);
             case "hero.level.upgrade", "hero.level.upgrade.status" ->

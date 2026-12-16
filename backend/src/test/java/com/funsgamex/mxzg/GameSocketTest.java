@@ -75,6 +75,50 @@ class GameSocketTest {
         return result;
     }
 
+    /** 真实主阵保存后以 TS 空查询访问，峰值与当前分由 Java 按 318 回传。 */
+    @Test
+    void heroAdviceIsAuthenticatedAndReadOnly() throws Exception {
+        String name = "heroAdvice.status";
+        try (Peer guest = new Peer()) {
+            assertEquals("UNAUTHENTICATED", guest.request(name, Map.of()).at("/error/code").asString());
+        }
+        var player = login.login("advice_" + UUID.randomUUID().toString().substring(0, 12), "local-1");
+        String roleId = player.role().id();
+        String hero = UUID.randomUUID().toString();
+        jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star) VALUES (?,?,10105008,1,5)",
+                hero, roleId);
+        try (Peer peer = new Peer()) {
+            assertTrue(peer.authenticate(player.session().accessToken()).path("ok").asBoolean());
+            var empty = peer.request(name, Map.of());
+            assertTrue(empty.path("ok").asBoolean(), empty::toString);
+            assertEquals(0, empty.at("/body/heroes").size());
+            assertTrue(peer.request("formation.save", Map.of("requestId", UUID.randomUUID().toString(),
+                    "expectedVersion", 0L, "formationId", 1, "slots", List.of(Map.of("position", 2, "heroId", hero))))
+                    .path("ok").asBoolean());
+            var dir = System.getenv("MXZG_HERO_ADVICE_WIRE");
+            JsonNode response;
+            if (dir != null) {
+                var request = GameProtocol.Frame.parseFrom(java.nio.file.Files.readAllBytes(
+                        java.nio.file.Path.of(dir, "advice-query.pb")));
+                assertTrue(request.hasEmpty());
+                assertEquals(name, request.getName());
+                var wire = request.toBuilder().setConnectionId(peer.connectionId).build();
+                response = peer.exchange(name, request.getId(), wire.toByteArray());
+                System.out.println("PASS TS → Java heroAdvice.status");
+            } else {
+                response = peer.request(name, Map.of());
+            }
+            assertEquals(roleId, response.at("/body/roleId").asString());
+            assertEquals(hero, response.at("/body/heroes/0/heroId").asString());
+            assertTrue(response.at("/body/heroes/0/hasServerPeak").asBoolean());
+            byte[] reply = GameProtocolCodec.encode(response);
+            assertEquals(318, GameProtocol.Frame.parseFrom(reply).getPayloadCase().getNumber());
+            if (dir != null) {
+                java.nio.file.Files.write(java.nio.file.Path.of(dir, "advice-reply.pb"), reply);
+            }
+        }
+    }
+
     /** VIP0 在真实认证连接收到完整图鉴，培养请求仍由服务端拒绝。 */
     @Test
     void vipZeroGoddessPreviewRoundTripsWithoutGrantingTraining() throws Exception {
@@ -719,7 +763,12 @@ class GameSocketTest {
             String id = UUID.randomUUID().toString();
             Map<String, Object> frame = new LinkedHashMap<>(Map.of("version", 1, "kind", "request", "name", name, "id", id, "body", body));
             if (connectionId != null) frame.put("connectionId", connectionId);
-            socket.sendBinary(ByteBuffer.wrap(GameProtocolCodec.encode(frame)), true).get(5, TimeUnit.SECONDS);
+            return exchange(name, id, GameProtocolCodec.encode(frame));
+        }
+
+        /** 同一连接可发送本地编码或 TypeScript 生成的二进制请求。 */
+        JsonNode exchange(String name, String id, byte[] bytes) throws Exception {
+            socket.sendBinary(ByteBuffer.wrap(bytes), true).get(5, TimeUnit.SECONDS);
             JsonNode response = messages.poll(5, TimeUnit.SECONDS);
             while (response != null && response.path("kind").asString().equals("event")) {
                 events.add(response);

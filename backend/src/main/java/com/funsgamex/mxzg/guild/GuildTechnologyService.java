@@ -132,7 +132,7 @@ public class GuildTechnologyService {
         long version = Math.incrementExact(header.version());
         technology.saveProgress(roleId, input.profession(), updated);
         technology.saveHeader(roleId, new Header(version, resets));
-        power.observe(roleId);
+        power.observeTraining(roleId);
         assets.changed(roleId);
         var stored = new Stored(action, input.profession(), header.version(), version, roles.revision(roleId));
         technology.saveReceipt(roleId, input.requestId(), stored);

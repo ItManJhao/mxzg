@@ -4,6 +4,15 @@
  */
 import type { QuestViewArgs } from "../assets/scripts/features/quest/data/QuestViewData";
 import { strict as assert } from "node:assert";
+import { Node } from "cc";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import type { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
+import type { HeroAdviceViewArgs } from "../assets/scripts/features/advice/data/HeroAdviceData";
+import { HeroAdviceView } from "../assets/scripts/features/advice/ui/HeroAdviceView";
+import { HeroIllustrationView } from "../assets/scripts/features/hero/ui/HeroIllustrationView";
+import { FormationView } from "../assets/scripts/features/hero/ui/FormationView";
+import { HomeView } from "../assets/scripts/features/home/ui/HomeView";
+import type { IHomeActions } from "../assets/scripts/features/home/data/HomeViewData";
 import { ApplicationPages } from "../assets/scripts/game/app/ApplicationPages";
 import { HomeFeatureNavigation } from "../assets/scripts/game/app/HomeFeatureNavigation";
 import { CityNavigationUtils } from "../assets/scripts/game/config/CityNavigationUtils";
@@ -480,6 +489,71 @@ async function prophetNavigation(): Promise<void> {
     }
 }
 
+/** 通过真实应用装配检查主城和召唤的入口分签、只读图鉴预览与策划来源跳转。 */
+async function heroAdviceNavigation(): Promise<void> {
+    const model = new AccountModel();
+    model.replace({ busy: false, role: { id: "advice", nickname: "推荐", gold: 0, diamonds: 0, level: 1 }, error: "" });
+    const ui = GlobalUI.instance;
+    const { openChild, openById } = ui;
+    const host = new Node("Host");
+    const pages = new ApplicationPages({
+        pageHost: host, account: { model }, inHome: () => true,
+    } as ConstructorParameters<typeof ApplicationPages>[0]);
+    const home = host.addComponent(HomeView);
+    let actions!: IHomeActions;
+    home.bind = events => { actions = events; return () => {}; };
+    home.render = () => {};
+    home.showNotice = () => {};
+    const binding = UIRegistry.viewSpecOf(HomeView)!.createBinding!(home);
+    const children: { owner: BaseView; ctor: Function; args: unknown }[] = [];
+    const destinations: string[] = [];
+    let fromSummon!: (owner: BaseView) => void;
+    ui.openChild = (async (owner, ctor, args) => {
+        children.push({ owner, ctor, args });
+        return home;
+    }) as typeof openChild;
+    ui.openById = (async (id: string, args?: { openAdvice?: (owner: BaseView) => void }) => {
+        destinations.push(id);
+        if (args?.openAdvice) {
+            fromSummon = args.openAdvice;
+        }
+        return home;
+    }) as typeof openById;
+    try {
+        binding.show();
+        actions.openFeature("hero-advice");
+        const advice = children[0].args as HeroAdviceViewArgs;
+        assert.equal(children[0].ctor, HeroAdviceView);
+        assert.equal(children[0].owner, home);
+        assert.equal(advice.tab, 0);
+        advice.navigate("formation");
+        assert.equal(children[1].ctor, FormationView);
+        actions.openFeature("main_summon");
+        const owner = new HomeView();
+        fromSummon(owner);
+        assert.equal(children[2].owner, owner);
+        assert.equal(children[2].ctor, HeroAdviceView);
+        assert.equal((children[2].args as HeroAdviceViewArgs).tab, 3);
+        advice.preview(owner, 10405021);
+        assert.equal(children[3].ctor, HeroIllustrationView);
+        assert.equal(children[3].owner, owner);
+        const preview = children[3].args as { entries: { templateId: number; stars: number }[] };
+        assert.equal(preview.entries[0].templateId, 10405021);
+        assert.equal(preview.entries[0].stars, 10);
+        for (const id of ["main_hero", "main_fetter", "main_clan", "main_battle"]) {
+            advice.navigate(id);
+        }
+        assert.deepEqual(destinations, ["first-summon", "hero", "goddess", "remake-campaign"], "一级公会未开放，其余目标沿用统一导航");
+        await settle();
+    } finally {
+        ui.openChild = openChild;
+        ui.openById = openById;
+        binding.close();
+        pages.dispose();
+        host.destroy();
+    }
+}
+
 /** 控制计时不改变生产路径，成功和失败退出均恢复全局入口。 */
 async function main(): Promise<void> {
     // 配置安装会通过零延迟定时器分帧，须先装完再接管导航时钟。
@@ -491,6 +565,7 @@ async function main(): Promise<void> {
         await tavernNavigation();
         await altarNavigation();
         await prophetNavigation();
+        await heroAdviceNavigation();
         await failures(clock);
         await cityPlays();
         assert.equal(clock.pending(), 0, "专项结束没有导航计时器残留");

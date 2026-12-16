@@ -1,8 +1,7 @@
-/** 将实际召唤池和推荐阵容配置转为公示列表，数据与抽取共享同一份策划来源。 */
+/** 将实际召唤池配置转为公示列表，数据与抽取共享同一份策划来源。 */
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { SummonReferenceRow } from "../data/HeroUtilityData";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
-import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { FirstSummonUtils } from "./FirstSummonUtils";
 import type { SummonPool } from "../data/FirstSummonData";
 import { HeroCatalog } from "./HeroCatalog";
@@ -65,28 +64,6 @@ export class SummonReferenceUtils {
             }
         }
         return rows;
-    }
-
-    /** 展示旧版推荐阵容的队名、实际英雄和配置说明。 */
-    public static lineups(): SummonReferenceRow[] {
-        const config = ProjectConfigStore.instance;
-        const { rows } = config.getFileByPath("config/herolineupsuggestion") as {
-            rows: readonly { line_up: string; name_lang: number; description_lang: number }[];
-        };
-        const result: SummonReferenceRow[] = [];
-        for (const row of rows) {
-            const line = JSON.parse(row.line_up) as { hero_type: number; star: number }[];
-            const name = config.getConfig(GlobalConfig.Language, row.name_lang)?.value;
-            const description = config.getConfig(GlobalConfig.Language, row.description_lang)?.value;
-            const choices: SummonReferenceRow[] = line.map(hero => hero.hero_type
-                ? this.hero(hero.hero_type, GlobalI18n.instance.t("heroGrowth.star", hero.star)) : { text: GlobalI18n.instance.t("heroSummon.flexSlot") });
-            const paragraphs = typeof description === "string"
-                ? description.replace(/<[^>]*>/g, "").split(/[\uFF0C\u3002\uFF1B;\n]|\.\s+/).map(part => part.trim()).filter(Boolean)
-                : [];
-            result.push({ text: typeof name === "string" ? name : GlobalI18n.instance.t("heroSummon.lineups") }, ...choices,
-                ...paragraphs.map(text => ({ text })));
-        }
-        return result;
     }
 
     /** 返回内部保留足够精度的百分比，小概率仍显示有效数字。 */

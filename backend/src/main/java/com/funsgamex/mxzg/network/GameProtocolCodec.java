@@ -29,6 +29,7 @@ public final class GameProtocolCodec {
         "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus",
         "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus",
         "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus",
+        "heroAdviceStatusState",
         "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus",
         "heroStageAdvanceRequest", "heroStageAdvanceStatusRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus",
         "heroLockSetRequest", "heroLockSetReceipt",
@@ -165,7 +166,7 @@ public final class GameProtocolCodec {
                 case "commerce.heroPass.claimTask" -> "heroPassClaimTaskRequest";
                 case "commerce.heroPass.buyLevels" -> "heroPassBuyLevelsRequest";
                 case "commerce.adventureDiary.claim" -> "adventureDiaryClaimRequest";
-                case "retention.status", "sevenTarget.status" -> "empty";
+                case "retention.status", "sevenTarget.status", "heroAdvice.status" -> "empty";
                 case "retention.claim" -> "retentionClaimRequest";
                 case "sevenTarget.claim" -> "sevenDayTargetClaimRequest";
                 case "commerce.heroPass.changed", "commerce.adventureDiary.changed",
@@ -371,6 +372,7 @@ public final class GameProtocolCodec {
             case "chapter.firstreward.claim.status" -> "chapterFirstRewardStatus";
             case "bag.fragment.combine" -> "heroFragmentCombineReceipt";
             case "bag.fragment.combine.status" -> "heroFragmentCombineStatus";
+            case "heroAdvice.status" -> "heroAdviceStatusState";
             case "hero.level.upgrade" -> "heroLevelUpgradeReceipt";
             case "hero.level.upgrade.status" -> "heroLevelUpgradeStatus";
             case "hero.stage.advance" -> "heroStageAdvanceReceipt";

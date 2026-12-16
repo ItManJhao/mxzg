@@ -99,7 +99,7 @@ public class HeroEquipmentService {
             case UNEQUIP_ALL -> unequipAll(roleId, heroId, slots.values().stream().toList());
         };
         if (changed && hero.deployed()) {
-            powers.observe(roleId);
+            powers.observeTraining(roleId);
         }
         var receipt = new Receipt(request.requestId(), roleId, heroId, request.action(), request.equipmentId(),
                 request.slot(), request.expectedTemplateId(), roles.revision(roleId), changed);

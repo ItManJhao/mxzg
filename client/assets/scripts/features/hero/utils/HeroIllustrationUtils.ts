@@ -93,22 +93,38 @@ export class HeroIllustrationUtils {
             if (!template || template.kind !== 1 || template.elem !== elem) {
                 continue;
             }
-            const handbook = this.numbers(skin.handbook);
-            const limits = this.numbers(skin.star_limit);
-            const models = this.numbers(skin.skin);
-            for (const [index, stars] of handbook.entries()) {
-                const level = config.getConfig(GlobalConfig.HeroStar, stars)?.level_limit;
-                const iconIndex = limits.findIndex(limit => limit >= stars);
-                const faceModel = models[iconIndex < 0 ? models.length - 1 : iconIndex];
-                const skinId = models[index];
-                if (!level || !faceModel || !skinId) {
-                    this.warnMissing("BOOK_ROW", `${skin.type}:${stars}`);
-                    continue;
-                }
-                entries.push(this.entry(template, stars, level, skinId, faceModel, (maxStars.get(skin.type) ?? 0) >= stars, config));
-            }
+            entries.push(...this.bookEntries(skin, template, maxStars.get(skin.type) ?? 0, config));
         }
         return entries.sort((left, right) => right.stars - left.stars || right.templateId - left.templateId);
+    }
+
+    /** 推荐卡与阵容预览共用图鉴十星行，旧服独有模板从图鉴补表读取。 */
+    public static recommended(templateId: number, config = ProjectConfigStore.instance): HeroIllustrationEntry {
+        const legacy = this.legacyData(config);
+        const template = this.template(config, legacy, templateId)!;
+        const skin = this.skinRows(config, legacy).find(row => row.type === templateId)!;
+        return this.bookEntries(skin, template, 0, config).find(row => row.stars === 10)!;
+    }
+
+    /** 编排星级、头像和立绘分别取自同一套图鉴配置。 */
+    private static bookEntries(skin: SkinRow, template: PreviewTemplate, maxStars: number,
+        config: ProjectConfigStore): HeroIllustrationEntry[] {
+        const entries: HeroIllustrationEntry[] = [];
+        const handbook = this.numbers(skin.handbook);
+        const limits = this.numbers(skin.star_limit);
+        const models = this.numbers(skin.skin);
+        for (const [index, stars] of handbook.entries()) {
+            const level = config.getConfig(GlobalConfig.HeroStar, stars)?.level_limit;
+            const iconIndex = limits.findIndex(limit => limit >= stars);
+            const faceModel = models[iconIndex < 0 ? models.length - 1 : iconIndex];
+            const skinId = models[index];
+            if (!level || !faceModel || !skinId) {
+                this.warnMissing("BOOK_ROW", `${skin.type}:${stars}`);
+                continue;
+            }
+            entries.push(this.entry(template, stars, level, skinId, faceModel, maxStars >= stars, config));
+        }
+        return entries;
     }
 
     /** 按原表首条记录的顺序浏览已配置进化的英雄，每个分支使用自己的最高等级。 */

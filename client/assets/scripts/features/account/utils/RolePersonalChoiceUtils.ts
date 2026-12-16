@@ -155,7 +155,7 @@ export class RolePersonalChoiceUtils {
                 choices.push({
                     id, name: GlobalI18n.instance.text(config.getConfig(GlobalConfig.Item, row.type)?.name ?? row.type)
                         ?? face?.name ?? String(row.type), star, modelId,
-                    icon: [modelId === row.type ? null : GameAssetPathUtils.portrait(modelId), face?.icon, HERO_FACE_FALLBACK]
+                    icon: [modelId === row.type ? null : GameAssetPathUtils.hero(modelId + 10_000_000), face?.icon, HERO_FACE_FALLBACK]
                         .filter((source): source is string => !!source),
                     condition: GlobalI18n.instance.t("account.decor.unlockStars", star),
                     bonus: RolePersonalChoiceUtils.lang(41273, GlobalI18n.instance.t("account.decor.noStats")),
@@ -171,7 +171,7 @@ export class RolePersonalChoiceUtils {
         return ProjectConfigStore.instance.getConfig(GlobalConfig.RoleTitle).map(row => {
             const end = expires.get(row.idx);
             const status = states === null ? "unknown" : end === -1 ? "permanent" : end === undefined ? "locked"
-                : end === 0 ? "expired" : now === null ? "unknown" : now < end ? "active" : "expired";
+                : end === 0 ? "expired" : now === null ? "unknown" : now <= end ? "active" : "expired";
             const availability = status === "permanent" ? GlobalI18n.instance.t("account.decor.permanent") : status === "active" && now !== null && end !== undefined
                 ? GlobalI18n.instance.t("account.decor.remaining", RolePersonalChoiceUtils.duration(end - now)) : status === "expired" ? GlobalI18n.instance.t("account.decor.expired")
                 : status === "locked" ? (row.time > 0 ? GlobalI18n.instance.t("account.decor.missingTimed") : GlobalI18n.instance.t("account.decor.missingPermanent")) : GlobalI18n.instance.t("account.decor.waitStatus");

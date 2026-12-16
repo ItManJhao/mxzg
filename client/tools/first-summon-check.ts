@@ -393,6 +393,7 @@ async function rendersOnlyAvailableAction(): Promise<void> {
     view.panel = panel.addComponent(UITransform);
     view.panel.setContentSize(518, 494);
     view.closeButton = new Node("Close").addComponent(Button);
+    view.recommendButton = new Node("Recommend").addComponent(Button);
     const prices = Array.from({ length: 6 }, (_, index) => summonPrice(root, index));
     view.drawPrices = prices.map(entry => entry.price);
     view.poolBalances = Array.from({ length: 3 }, (_, index) => new Node(`Balance${index}`).addComponent(Label));
@@ -419,7 +420,13 @@ async function rendersOnlyAvailableAction(): Promise<void> {
     view.unschedule = callback => { timers.delete(callback); };
     try {
         view.configure(app.summons, app.roster, app.bag);
-        view.runOpen();
+        let lineups = 0;
+        view.runOpen({ openAdvice: owner => {
+            assert.equal(owner, view);
+            lineups++;
+        } });
+        view.recommendButton.node.emit(Button.EventType.CLICK);
+        assert.equal(lineups, 1, "召唤的推荐按钮将当前页面交给应用打开布阵推荐");
         const [{ button: normalDraw, currencyAmount, freeLabel }] = prices;
         assert.equal(normalDraw.interactable, false, "尚未同步召唤时间时不可点击");
         assert.equal(timers.size, 1);
@@ -566,7 +573,6 @@ function checksSummonConfiguration(): void {
     assert.equal(FirstSummonUtils.cost("POINTS", 1).item_num, 1000);
     assert(SummonReferenceUtils.rates("NORMAL").some(row => row.text === "5 星英雄  0.4%"));
     assert(SummonReferenceUtils.rates("ADVANCED").some(row => row.text === "首次高级十连保底"));
-    assert(SummonReferenceUtils.lineups().some(row => row.text === "三系平衡队"));
 }
 
 /** 顺序运行共享协议路由与事件环境中的独立案例。 */

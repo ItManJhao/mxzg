@@ -146,6 +146,9 @@ class RoleProfileServiceTest {
             profiles.changeBorder(owner.token(), borderId);
             assertEquals(borderId, names.current(owner.token()).basics().borderId());
 
+            clock.setEpochSeconds(activated.expiresAtSeconds());
+            assertEquals(List.of(defaultBorder, activated), profiles.decorations(owner.token()).borders());
+            assertEquals(borderId, names.current(owner.token()).basics().borderId());
             clock.setEpochSeconds(activated.expiresAtSeconds() + 1);
             assertRejected("ROLE_BORDER_UNAVAILABLE", () -> profiles.changeBorder(owner.token(), borderId));
             assertEquals(List.of(defaultBorder), profiles.decorations(owner.token()).borders());
@@ -242,6 +245,22 @@ class RoleProfileServiceTest {
         profiles.rename(player.token(), "白沙", 2);
         assertFalse(names.current(player.token()).welcomeGiftAvailable());
         assertTrue(names.current(player.token()).firstNamed());
+    }
+
+    /** 到期当秒与次秒都传原截止秒，不授权只读图鉴中的第 16 枚称号。 */
+    @Test
+    void titleQueryPreservesExpiryAtTheBoundary() {
+        Player owner = player();
+        long end = Instant.parse("2026-11-27T16:00:00Z").getEpochSecond();
+        jdbc.update("INSERT INTO game_role_title(role_id,title_id,end_time_seconds) VALUES (?,?,?)", owner.id(), 1, end);
+        try {
+            clock.setEpochSeconds(end);
+            assertEquals(List.of(new RoleTitle(1, end)), profiles.titles(owner.token()));
+            clock.setEpochSeconds(end + 1);
+            assertEquals(List.of(new RoleTitle(1, end)), profiles.titles(owner.token()));
+        } finally {
+            clock.reset();
+        }
     }
 
     /** 称号只查询当前角色的持久记录，按旧协议回传永久、回收及原到期秒。 */

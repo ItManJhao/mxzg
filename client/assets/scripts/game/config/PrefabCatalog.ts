@@ -8,6 +8,10 @@ export const CITY_HUB_PREFAB_PATH = "bundles/module/home/prefabs/CityHubView";
 
 /** 与 .prefab.meta 的 uuid 一致。供离线绑定检查使用；运行时按Bundle路径加载，不按UUID回退。 */
 export const PREFAB_UUID: Readonly<Record<string, string>> = {
+  "bundles/module/advice/prefabs/AdviceActionCell": "bc995e0f-cd8d-488b-9a86-53b7e43a6856",
+  "bundles/module/advice/prefabs/AdviceCardRow": "0ffb9e2b-cf9a-40c5-8568-5a3c882f24c0",
+  "bundles/module/advice/prefabs/AdviceLineupCell": "c4006e10-23e9-4acb-bb0a-9de5dcb9e8b0",
+  "bundles/module/advice/prefabs/HeroAdviceView": "d45bd0ed-e29d-4ba7-bc5c-b43dd103368f",
   "bundles/module/altar/prefabs/AltarConfirmView": "c2e3ea9d-6af0-522e-bbd1-0bf8821b99e4",
   "bundles/module/altar/prefabs/AltarHeroCell": "584fcb33-1b6d-581e-a411-3eaa29e8d597",
   "bundles/module/altar/prefabs/AltarItemCell": "2350de6e-2910-5b00-8e91-91a19aca53de",

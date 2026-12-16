@@ -102,7 +102,7 @@ def item_rule(item_id, rare, item_rows, rune_rows, combine_rows):
         gold = integer(recipe, "cost_gold", "runescombine")
         if ITEM_RARITIES.get(target) != rare + 1:
             raise ValueError(f"精灵合成目标未升一阶：{item_id}/{target}")
-    return dict(itemId=item_id, rare=rare, skillMaximum=maximum,
+    return dict(itemId=item_id, rare=rare, skillMaximum=maximum, score=integer(runes, "score", "runestype"),
                 materialPoints=integer(runes, "point", "runestype"), combineTarget=target,
                 combineNeedPoints=need_points, combineGoldCost=gold,
                 skillCounts=[dict(count=row["num"], weight=row["weight"]) for row in counts], skillSlots=slots)

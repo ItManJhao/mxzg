@@ -88,7 +88,7 @@ public final class SpiritRules {
         }
     }
 
-    private record ItemRule(int materialPoints, CombineRecipe recipe, List<Ability> abilities,
+    private record ItemRule(int materialPoints, int score, CombineRecipe recipe, List<Ability> abilities,
                             Distribution counts, List<Distribution> slots) {}
 
     /** 启动读取实际规则资源，缺失或坏配置拒绝启动，不返回假生成结果。 */
@@ -201,8 +201,8 @@ public final class SpiritRules {
             throw new IllegalStateException("精灵四项基础能力配置不完整");
         }
         loadedAbilities.sort(Comparator.comparingInt(Ability::id));
-        return new ItemRule(positive(item, "materialPoints"), new CombineRecipe(target, needPoints, gold),
-                List.copyOf(loadedAbilities), counts, List.copyOf(slots));
+        return new ItemRule(positive(item, "materialPoints"), positive(item, "score"),
+                new CombineRecipe(target, needPoints, gold), List.copyOf(loadedAbilities), counts, List.copyOf(slots));
     }
 
     /**
@@ -259,6 +259,11 @@ public final class SpiritRules {
                 throw new IllegalArgumentException("精灵实例技能位置、等级或配置非法");
             }
         }
+    }
+
+    /** 英雄推荐使用穿戴精灵的原表评分，和合成素材点数相互独立。 */
+    public int score(int itemId) {
+        return items.get(itemId).score();
     }
 
     /** 返回该物品作为素材时提供的策划点数。 */

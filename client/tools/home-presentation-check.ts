@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { Button, EditBox, Label, Mask, Node, Prefab, Sprite, UITransform, Vec3 } from "cc";
 import { CityChatDrag } from "../assets/scripts/features/city/ui/CityChatDrag";
 import { HomeView } from "../assets/scripts/features/home/ui/HomeView";
+import { RolePersonalChoiceView } from "../assets/scripts/features/account/ui/RolePersonalChoiceView";
 import { RoleProfileView } from "../assets/scripts/features/account/ui/RoleProfileView";
 import { RoleSettingsView } from "../assets/scripts/features/account/ui/RoleSettingsView";
 import { CityHubView } from "../assets/scripts/features/city/ui/CityHubView";
@@ -71,6 +72,7 @@ function fixture() {
   profile.renameButton = new Node("RenameButton").addComponent(Button);
   profile.imageButton = new Node("ImageButton").addComponent(Button);
   profile.titleButton = new Node("TitleButton").addComponent(Button);
+  profile.honorButton = new Node("HonorButton").addComponent(Button);
   profile.emptyShowcase = new Node("NoDeployedHeroes").addComponent(Label);
   for (let index = 0; index < 8; index++) {
     profile.showcaseButtons.push(new Node(`ShowcaseButton${index}`).addComponent(Button));
@@ -186,7 +188,7 @@ function checkRoleProfileGmGesture(): void {
   const controller = new RoleController(model);
   const badge = profile.gmBadgeButton!;
   let opens = 0;
-  const baseArgs = { model, controller, serverName: "测试一服", logout: () => {} };
+  const baseArgs = { model, controller, serverName: "测试一服", logout: () => {}, openRechargeShop: () => {} };
   const args = { ...baseArgs, onOpenGm: (owner: RoleProfileView) => {
     assert.equal(owner, profile, "把当前资料页作为菜单归属");
     opens += 1;
@@ -257,6 +259,14 @@ async function checkProfileCaptions(): Promise<void> {
   };
 
   const profile = read("RoleProfileView");
+  const honor = label(profile, "HonorCaption");
+  const honorButton = profile[profile.find((entry: any) => entry.honorButton).honorButton.__id__];
+  assert.equal(honorButton.__type__, "cc.Button");
+  assert.equal(honorButton.node.__id__, honor.owner._parent.__id__);
+  const honorSize = parts(profile, profile[honorButton.node.__id__]).find(c => c.__type__ === "cc.UITransform")._contentSize;
+  assert(honorSize.width - honor.width >= 28);
+  assert.equal(honor.key, "account.decor.honor");
+  assert(node(read("RoleTitleChoiceCell"), "Name")._active, "保留称号原图并显示当前语言的名称");
   for (const name of ["lbl_image", "lbl_title", "lbl_setting"]) {
     assert(label(profile, name).width <= 64, name + " 预留丝带两端的斜边");
   }
@@ -664,13 +674,21 @@ async function main() {
   model.replace({busy:false,error:"",role:{id:"role-id",nickname:"玩家甲",level:7,gold:0,diamonds:123}});
   const ui = GlobalUI.instance;
   const releaseHost = ui.setResidentHost("test-role-modal",()=>new Node("ModalHost"));
-  const unregister = UIRegistry.registerView(RoleProfileView,{id:"role-profile",prefab:"bundles/module/role/prefabs/RoleProfileView",layer:UILayer.Popup,cache:false,allowMultiple:false,hostId:"test-role-modal",load:async()=>Object.assign(new Prefab(), {_instantiate:()=>profile.node})});
+  let activeProfile = profile;
+  const unregister = UIRegistry.registerView(RoleProfileView, {
+    ...UIRegistry.viewSpecOf(RoleProfileView)!, hostId: "test-role-modal", modal: undefined,
+    load: async () => Object.assign(new Prefab(), { _instantiate: () => activeProfile.node }),
+  });
   const unregisterSettings = UIRegistry.registerView(RoleSettingsView, {
     id: "role-settings", prefab: "bundles/module/role/prefabs/RoleSettingsView", layer: UILayer.Dialog,
     cache: false, allowMultiple: false, hostId: "test-role-modal", load: async () => Object.assign(new Prefab(), {_instantiate: () => settings.node})
   });
   const controller = new RoleController(model);
-  const roleArgs = { model, controller, serverName: "测试一服", logout: () => { logouts++; } };
+  let rechargeOpens = 0;
+  const roleArgs = { model, controller, serverName: "测试一服", logout: () => { logouts++; }, openRechargeShop: () => {
+    assert(!ui.isOpen(RoleProfileView) && !ui.isOpen(RolePersonalChoiceView), "切换充值前先关闭整个个人空间");
+    rechargeOpens++;
+  } };
   let opening: Promise<unknown> | undefined;
   const rebound=home.bind({openFeature:id=>{assert.equal(id,"role-profile");opening=ui.openById(id,roleArgs);}});
   chrome.avatar!.emit(Button.EventType.CLICK); await opening;
@@ -688,6 +706,28 @@ async function main() {
   assert.equal(logouts, 1);
   assert(!ui.isOpen(RoleSettingsView));
   profile.closeButton!.node.emit(Button.EventType.CLICK);
+  assert(!ui.isOpen(RoleProfileView));
+
+  // 新建资料窗口，装饰资格不依赖网络，仍走父子窗口生命周期和前往按钮的真实分派。
+  activeProfile = fixture().profile;
+  await ui.openById("role-profile", roleArgs);
+  const choice = new Node("Choice").addComponent(RolePersonalChoiceView);
+  choice.onBind = () => {};
+  choice.onOpen = args => {
+    choice["mode"] = args!.mode;
+    choice["selected"] = 1;
+  };
+  const releaseChoice = UIRegistry.registerView(RolePersonalChoiceView, {
+    ...UIRegistry.viewSpecOf(RolePersonalChoiceView)!, hostId: "test-role-modal", modal: undefined,
+    load: async () => Object.assign(new Prefab(), { _instantiate: () => choice.node }),
+  });
+  activeProfile.honorButton!.node.emit(Button.EventType.CLICK);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(choice["mode"], "honor");
+  assert(ui.ownsChild(activeProfile, choice));
+  choice["apply"]();
+  assert.equal(rechargeOpens, 1);
+  releaseChoice();
   model.replace({busy:false,error:"",role:{id:"late",nickname:"迟到",level:1,gold:0,diamonds:0}});
   assert.equal(profile.nickname!.string,"玩家乙","关闭后已退订，不能继续刷新销毁的页面");
   rebound();unbind();unregisterSettings();unregister();releaseHost();

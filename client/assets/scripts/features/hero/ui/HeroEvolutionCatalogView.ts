@@ -22,7 +22,7 @@ const { ccclass, property } = _decorator;
 @UIRegistry.view({
     id: "hero-evolution-catalog",
     prefab: "bundles/module/hero/prefabs/HeroEvolutionCatalogView",
-    layer: UILayer.Dialog,
+    layer: UILayer.Popup,
     hostId: "remake-modal",
     cache: false,
     allowMultiple: false,
@@ -72,16 +72,12 @@ export class HeroEvolutionCatalogView extends BaseView {
         node.getComponent(HeroIconCellView)!.show(entry);
     }
 
-    /** 先沿页面导航打开预览，成功后关闭原图鉴弹层。 */
+    /** 预览与目录同层，保留父窗及滚动位置，关目录时一并撤销加载。 */
     private openDetail(cell: HeroIllustrationCellModel): void {
         const index = this.rows.indexOf(cell.illustration);
         if (index >= 0) {
-            void GlobalUI.instance.open(HeroIllustrationView, { entries: this.rows, index, evolution: true })
-                .then(() => {
-                    if (this.node.isValid) {
-                        this.close();
-                    }
-                }).catch(() => { /* 开窗失败由框架报告，保留当前目录。 */ });
+            void GlobalUI.instance.openChild(this, HeroIllustrationView, { entries: this.rows, index, evolution: true })
+                .catch(() => { /* 开窗失败由框架报告，保留当前目录。 */ });
         }
     }
 }

@@ -4,6 +4,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+import zipfile
+from bundle_paths import bundle_asset_path
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -49,6 +51,58 @@ class ClientConfigScopeTests(unittest.TestCase):
         spirit_display = json.loads((DEFAULT_OUT / "spirit-display.json").read_text(encoding="utf-8"))
         self.assertEqual([row["idx"] for row in spirit_display["rows"]], list(range(2000001, 2000007)))
         self.assertEqual(counts["attrshow"], 50)
+
+    def test_hero_advice_sources(self):
+        """旧版强化路径和折叠资源引用真实入口，推荐与普通英雄模板权限分离。"""
+        def table(name):
+            return json.loads((DEFAULT_OUT / (name + ".json")).read_text(encoding="utf-8"))
+
+        strong = table("getstrong")["rows"]
+        self.assertEqual([row["jump_info"]["event_arg"] for row in strong],
+                         ["main_hero"] * 4 + ["main_fetter", "main_clan", "main_hero"])
+        for row in strong:
+            self.assertTrue(bundle_asset_path("common", "ui/" + row["icon"] + ".png").is_file())
+        resources = table("getstrongsource")
+        self.assertEqual([row["item"] for row in resources["rows"]],
+                         [900001, 900002, 900102, 20005000, 900101, 2000003, 901301, 901501])
+        for row in resources["rows"]:
+            self.assertTrue(bundle_asset_path("icons", f'item/backpack_{row["item"]}.png').is_file())
+        self.assertTrue(all(row["source"] == [1, 2, 3, 4] for row in resources["rows"]))
+        self.assertEqual([resources["itemsource"][str(i)]["jump_info"]["event_arg"] for i in range(1, 5)],
+                         ["main_battle"] * 4)
+        text_keys = {str(row[key]) for row in strong + resources["rows"] + list(resources["itemsource"].values())
+                     for key in ("title_lang", "description_lang")}
+
+        cards = table("herorecommendation")["rows"]
+        self.assertEqual([row["idx"] for row in cards], list(range(1, 61)))
+        self.assertTrue(all(row["star"] == 10 and row["is_precious"] in (1, 2) for row in cards))
+        templates = {row["hero_type"] for row in cards}
+        normal = {row["type"]: row["elem"] for row in table("herotype")["rows"]}
+        preview = {row["type"]: row["elem"] for row in table("hero-illustration")["templates"]}
+        self.assertEqual(len(templates & normal.keys()), 39)
+        self.assertEqual(templates - normal.keys(), {10405021})
+        self.assertEqual(preview[10405021], 4)
+        elements = {**normal, **preview}
+        for element in range(1, 6):
+            levels = [row["level"] for row in cards if elements[row["hero_type"]] == element]
+            self.assertEqual(levels, [0, 1, 1, 1] + [2] * (6 if element <= 3 else 11))
+        text_keys.update(str(template + offset) for template in templates for offset in (0, 5000000, 7000000))
+        text_keys.update(("4516", "52499", "122102", "122201", "account.decor.titleName.16"))
+        for locale in ("zh-Hans", "ja"):
+            with zipfile.ZipFile(DEFAULT_OUT / f"lang-{locale}.bin") as package:
+                language = json.loads(package.read("messages.json"))["rows"]
+            keys = {str(row["key"]) for row in language if row["value"] and row["value"] != str(row["key"])}
+            self.assertEqual(text_keys - keys, set(), locale)
+
+    def test_title_16_metadata(self):
+        """第 16 枚仅补永久预览及属性来源，沿用个人空间称号图。"""
+        rows = json.loads((DEFAULT_OUT / "title.json").read_text(encoding="utf-8"))["rows"]
+        self.assertEqual([row["idx"] for row in rows], list(range(1, 17)))
+        row = rows[-1]
+        self.assertEqual((row["resources_id"], row["time"], row["remark"]), (16, 0, 4516))
+        self.assertEqual(json.loads(row["ability"]), [{"102": 200}, {"201": 200}])
+        self.assertEqual(json.loads(row["jump"])["event_arg"], "magic_tower_buy_king")
+        self.assertTrue(bundle_asset_path("role", "ui/role-title_title16.png").is_file())
 
     def test_missing_and_empty_table_fail(self):
         """缺表、额外旧表、空内容及养成复合表缺少次级容器时，应指出出错的配置。"""

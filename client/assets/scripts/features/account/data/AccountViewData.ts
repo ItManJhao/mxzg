@@ -58,6 +58,8 @@ export interface RolePersonalChoiceArgs {
     readonly account: AccountModel;
     /** 负责装饰资格、使用和激活协议。 */
     readonly role: RoleController;
+    /** 离开个人空间并进入充值商城。 */
+    readonly openRechargeShop: () => void;
 }
 
 /** 应用层注入唯一账号状态与既有操作，不携带凭证或另存角色快照。 */
@@ -72,6 +74,8 @@ export interface RoleProfileOpenArgs {
     logout: () => void;
     /** 语言偏好由应用保存并重载入口场景。 */
     changeLanguage?: (locale: string) => void;
+    /** 复用主城顶栏的充值入口。 */
+    openRechargeShop: () => void;
     /** 应用允许调试入口时注入，资料页检测到徽章手势后调用。 */
     onOpenGm?: (owner: RoleProfileView) => void;
 }

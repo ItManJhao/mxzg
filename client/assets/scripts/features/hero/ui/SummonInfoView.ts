@@ -1,4 +1,4 @@
-/** 召唤法阵的概率公示、推荐阵容及祈愿说明，使用同一个只读滚动窗口。 */
+/** 召唤法阵的概率公示及祈愿说明，使用同一个只读滚动窗口。 */
 import type { SummonReferenceRow } from "../data/HeroUtilityData";
 import { _decorator, Button, Label, Node, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
@@ -19,10 +19,10 @@ import { SummonReferenceUtils } from "../utils/SummonReferenceUtils";
 const { ccclass, property } = _decorator;
 /** 前四个页签直接使用召唤池标识，最后一个展示祈愿条件。 */
 const pools = ["NORMAL", "FRIENDSHIP", "ADVANCED", "POINTS", "prayer"] as const;
-const titles = { rates: "heroSummon.rates", lineups: "heroSummon.lineups", prayer: "heroSummon.prayer" } as const;
+const titles = { rates: "heroSummon.rates", prayer: "heroSummon.prayer" } as const;
 
-/** 公示、推荐及祈愿使用不同数据，共享面板布局。 */
-type SummonInfoKind = "rates" | "lineups" | "prayer";
+/** 公示及祈愿使用不同数据，共享面板布局。 */
+type SummonInfoKind = keyof typeof titles;
 interface SummonInfoArgs {
     /** 本次打开的说明类型。 */
     readonly kind: SummonInfoKind;
@@ -83,8 +83,6 @@ export class SummonInfoView extends BaseView<SummonInfoArgs> {
         if (args.kind === "rates") {
             const pool = pools.find(key => key === this.tabGroup!.selectedKey) ?? "ADVANCED";
             this.showRows(pool === "prayer" ? this.prayerRows(args.state) : SummonReferenceUtils.rates(pool));
-        } else if (args.kind === "lineups") {
-            this.showRows(SummonReferenceUtils.lineups());
         } else {
             this.showRows(this.prayerRows(args.state));
         }

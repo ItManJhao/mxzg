@@ -5,6 +5,7 @@
     "zh-Hans"
   ],
   "fullOnlyAppPrefixes": [
+    "advice.",
     "common.",
     "commonUi.",
     "commerce.",
@@ -50,6 +51,7 @@
   ],
   "v2SourceDirectories": [
     "features/account",
+    "features/advice",
     "features/altar",
     "features/arena",
     "features/bag",

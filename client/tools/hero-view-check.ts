@@ -11,6 +11,8 @@ import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
 import { FormationView } from "../assets/scripts/features/hero/ui/FormationView";
 import { HeroInfoView } from "../assets/scripts/features/hero/ui/HeroInfoView";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { HeroIllustrationUtils } from "../assets/scripts/features/hero/utils/HeroIllustrationUtils";
 import { HeroIllustrationView } from "../assets/scripts/features/hero/ui/HeroIllustrationView";
 import { HeroEvolutionCatalogView } from "../assets/scripts/features/hero/ui/HeroEvolutionCatalogView";
 import { HeroLevelController } from "../assets/scripts/features/hero/HeroLevelController";
@@ -527,19 +529,18 @@ async function checkRemakeRoster(): Promise<void> {
   let formationOpens = 0;
   let evolutionOpens = 0;
   ui.toast = text => { notice = text; };
-  ui.open = (async (ctor: unknown, args: { heroId?: string; entries?: {templateId: number}[]; index?: number }) => {
-    if (ctor === HeroIllustrationView) {
-      assert(!!args.entries?.[args.index ?? -1] && args.heroId === undefined, "图鉴预览接收模板顺序和索引");
-      selectedTemplates.push(args.entries![args.index!].templateId);
-    } else {
-      assert(ctor === HeroInfoView && !!args.heroId, "名册仍按实例打开英雄详情类");
-      selectedIds.push(args.heroId!);
-    }
+  ui.open = (async (ctor: unknown, args: { heroId?: string }) => {
+    assert(ctor === HeroInfoView && !!args.heroId, "名册仍按实例打开英雄详情类");
+    selectedIds.push(args.heroId!);
     return view;
   }) as typeof ui.open;
-  ui.openChild = (async (owner, ctor) => {
-    assert(owner === view, "出阵和进化图鉴以英雄列表为所属页");
-    if (ctor === HeroEvolutionCatalogView) {
+  ui.openChild = (async (owner, ctor, args) => {
+    assert(owner === view, "出阵、图鉴预览和进化目录以英雄列表为所属页");
+    if (ctor === HeroIllustrationView) {
+      const preview = args as { heroId?: string; entries: {templateId: number}[]; index: number };
+      assert(!!preview.entries[preview.index] && preview.heroId === undefined, "图鉴预览接收模板顺序和索引");
+      selectedTemplates.push(preview.entries[preview.index].templateId);
+    } else if (ctor === HeroEvolutionCatalogView) {
       evolutionOpens++;
     } else {
       assert(ctor === FormationView, "出阵打开阵容选择窗口");
@@ -646,6 +647,34 @@ async function checkRemakeRoster(): Promise<void> {
     assert(GlobalEvent.instance.listenerCount(HeroRosterEvent.Updated)===baseline,"关页只清理本页名册监听");
     service.dispose(); view.node.destroy();
 
+  }
+}
+
+/** 进化预览由目录持有，完成打开时不能关闭目录并连带销毁自己。 */
+async function checkEvolutionOwner(): Promise<void> {
+  const catalog = new Node("Evolution").addComponent(HeroEvolutionCatalogView);
+  const rows = HeroIllustrationUtils.evolutions(1);
+  const ui = GlobalUI.instance;
+  const original = ui.openChild;
+  let opened = false;
+  let closed = false;
+  try {
+    assert(UIRegistry.viewSpecOf(HeroEvolutionCatalogView)!.layer === UIRegistry.viewSpecOf(HeroIllustrationView)!.layer,
+      "同层后开的进化预览应在目录上方");
+    Reflect.set(catalog, "rows", rows);
+    catalog.close = () => { closed = true; };
+    ui.openChild = (async (owner, ctor, args) => {
+      const preview = args as { entries: unknown; index: number; evolution: boolean };
+      opened = owner === catalog && ctor === HeroIllustrationView && preview.entries === rows
+        && preview.index === 1 && preview.evolution;
+      return catalog;
+    }) as typeof ui.openChild;
+    Reflect.get(catalog, "openDetail").call(catalog, { illustration: rows[1] });
+    await Promise.resolve();
+    assert(opened && !closed, "进化预览打开后保留父目录及原翻页顺序");
+  } finally {
+    ui.openChild = original;
+    catalog.node.destroy();
   }
 }
 
@@ -1463,6 +1492,7 @@ async function main() {
   await checkSharedHeroPortraitAssets();
   checkGrowthReference();
   await checkDefaultRoster();
+  await checkEvolutionOwner();
   await checkReadonlyInfo();
   await checkLevelPresentation();
   await checkDetailIconContinuity();

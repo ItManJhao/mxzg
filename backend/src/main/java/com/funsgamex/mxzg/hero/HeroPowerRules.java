@@ -73,9 +73,14 @@ public final class HeroPowerRules {
 
     /** 装备评分逐属性向上取整，缺少该属性权重时贡献为零。 */
     public long equipmentScore(int attribute, long amount) {
+        return (long) Math.ceil(Math.multiplyExact(amount, (long) equipmentRatio(attribute)) / 10000D);
+    }
+
+    /** 共用万分比权重，穿装择优与英雄推荐各自保留原取整时机。 */
+    int equipmentRatio(int attribute) {
         for (var weight : weights) {
             if (weight.attribute() == attribute) {
-                return (long) Math.ceil(Math.multiplyExact(amount, (long) weight.ratio()) / 10000D);
+                return weight.ratio();
             }
         }
         return 0;

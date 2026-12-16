@@ -568,6 +568,15 @@ public class HeroSkillPanelRules {
         }
     }
 
+    /** 读取当前进阶对应的推荐评分，包含初始阶和已封顶阶。 */
+    int gradeScore(int tier) {
+        var value = row("heroupgrade", tier).path("score");
+        if (!value.isIntegralNumber() || !value.canConvertToInt() || value.asInt() < 0) {
+            throw new IllegalStateException("英雄进阶评分非法：" + tier);
+        }
+        return value.asInt();
+    }
+
     /** 旧 herotype 的 damage_type 从 0 起，转换为战斗公式的伤害类别。 */
     public BattleIdentity battleIdentity(int templateId) {
         var hero = row("herotype", templateId);

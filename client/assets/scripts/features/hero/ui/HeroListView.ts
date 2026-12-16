@@ -226,7 +226,7 @@ export class HeroListView extends BaseView {
         if (this.catalogOpen && hero.illustration) {
             const index = this.catalogRows.indexOf(hero.illustration);
             if (index >= 0) {
-                void GlobalUI.instance.open(HeroIllustrationView, { entries: this.catalogRows, index })
+                void GlobalUI.instance.openChild(this, HeroIllustrationView, { entries: this.catalogRows, index })
                     .catch(() => { /* GlobalUI 负责报告加载异常。 */ });
             }
             return;

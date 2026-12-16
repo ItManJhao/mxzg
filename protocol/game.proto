@@ -325,6 +325,7 @@ message Frame {
     SevenDayTargetStatusState seven_day_target_status_state = 315;
     SevenDayTargetClaimRequest seven_day_target_claim_request = 316;
     SevenDayTargetClaimReceipt seven_day_target_claim_receipt = 317;
+    HeroAdviceStatusState hero_advice_status_state = 318;
   }
 }
 
@@ -4300,4 +4301,32 @@ message SevenDayTargetClaimReceipt {
   required int64 asset_revision = 4;
   required RewardGrantResult actual = 5;
   required SevenDayTargetStatusState status = 6;
+}
+
+message HeroAdviceStatusState {
+  required string role_id = 1;
+  repeated HeroAdviceHeroEntry heroes = 2;
+}
+
+message HeroAdviceHeroEntry {
+  required string hero_id = 1;
+  required int32 template_id = 2;
+  required int32 position = 3;
+  required int32 level = 4;
+  required int32 star = 5;
+  required int32 tier = 6;
+  required HeroAdviceScoreBreakdown current_score = 7;
+  required bool has_server_peak = 8;
+  optional HeroAdviceScoreBreakdown server_peak_score = 9;
+}
+
+message HeroAdviceScoreBreakdown {
+  required int64 total_score = 1;
+  required int64 level_score = 2;
+  required int64 equip_score = 3;
+  required int64 star_score = 4;
+  required int64 grade_score = 5;
+  required int64 goddess_score = 6;
+  required int64 guild_tech_score = 7;
+  required int64 spirit_score = 8;
 }

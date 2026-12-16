@@ -7,7 +7,7 @@
  * Creator 3.8.8 仍可能加载失败，失败只回调，攻击照旧。不播 bisha。
  */
 import type { ISpineActor, NamedSpinePlayData, SpineMountOptions } from "../data/BattleViewData";
-import { EffectAsset, Material, Node, sp } from "cc";
+import { EffectAsset, Material, Node, sp, sys } from "cc";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { TrackedTimers } from "../../../kernel/framework/TrackedTimers";
@@ -76,8 +76,21 @@ export class BattleSpineService {
         return raw;
     }
 
+    /** Web 引擎未初始化时，连原始 SkeletonData 的销毁都依赖 wasmUtil，必须在加载前结束。 */
+    private runtimeReady(): boolean {
+        if (sys.isNative || sp.spine.wasmUtil) {
+            return true;
+        }
+        GlobalLog.shared.warnOnce("MODULE", "BattleSpine", "runtime", "Spine 运行时未初始化，无法显示骨骼");
+        return false;
+    }
+
     /** 单节点特效沿原资源池加载；显式旧PNG预乘保持原slot混合，材质归同一运行副本，失败回调且不假成功。 */
     public mountNamedSpine(host: Node, stem: string, clip: string, play?: NamedSpinePlayData): void {
+        if (!this.runtimeReady()) {
+            play?.onFail?.();
+            return;
+        }
         const loop = !play || play.loop !== false;
         let loading = true;
         host.once(Node.EventType.NODE_DESTROYED, () => {
@@ -277,6 +290,12 @@ export class BattleSpineService {
             }
             return played;
         };
+        if (!this.runtimeReady()) {
+            loading = false;
+            dead = true;
+            onFail();
+            return { node, stem, play, burst, gesture, hasGesture };
+        }
         try {
             ResourceAssetsUtils.loadForNode(node, "spine/" + stem, "SkeletonData", (err, asset) => {
                 if (!node.isValid) {

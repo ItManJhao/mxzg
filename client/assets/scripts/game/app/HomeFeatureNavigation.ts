@@ -5,6 +5,7 @@
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { ChatWorldViewArgs } from "../../features/chat/data/ChatViewData";
 import "../../features/hero/ui/HeroCreationView";
+import type { BaseView } from "../../kernel/framework/ui/BaseView";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { CityNavigationUtils } from "../config/CityNavigationUtils";
@@ -46,6 +47,8 @@ interface FeatureHost {
     notice(text: string): void;
     /** 竞技场关闭时恢复原内容页持有的音乐。 */
     resumeMusic?(): void;
+    /** 从召唤页直达推荐窗口的布阵页签。 */
+    openLineups?(owner: BaseView): void;
 }
 
 /** 功能页占用主城的内容区域；地图进入的玩法仍点亮主城导航。 */
@@ -60,7 +63,6 @@ interface FeatureDestinationArgs {
 /** 主城点击目标、页面和内容区域对应关系。 */
 const routes: Readonly<Record<string, { page: string; titleKey: string; tab: FeatureTab }>> = {
     "hero-info": {page: "hero-info", titleKey: "city.heroInfo", tab: "hero"},
-    "hero-illustration": {page: "hero-illustration", titleKey: "city.heroGuide", tab: "hero"},
     hero: {page: "hero", titleKey: "city.hero", tab: "hero"},
     bag: {page: "bag", titleKey: "city.bag", tab: "bag"},
     battle: {page: "remake-campaign", titleKey: "city.battle", tab: "battle"},
@@ -136,8 +138,8 @@ export class HomeFeatureNavigation {
         return Object.values(routes).find(route => route.page === page)?.tab ?? null;
     }
 
-    /** 七日目标沿用任务跳转与主城准入，精灵合成直接定位铁匠铺分签。 */
-    public openSevenDayDestination(arg: string): boolean {
+    /** 英雄推荐与七日目标沿用任务跳转及主城准入，精灵合成直接定位铁匠铺分签。 */
+    public openConfiguredDestination(arg: string): boolean {
         const route = arg === "main_hero_make" || arg === "main_fetter" ? arg : questDestinations[arg];
         if (!route) {
             this.host.notice(GlobalI18n.instance.t("city.unavailable"));
@@ -243,6 +245,8 @@ export class HomeFeatureNavigation {
         } else if (id === "rainbow") {
             args = { account: this.host.account, backToHall: () => this.open("dungeon"),
                 openArena: () => this.open("arena") };
+        } else if (id === "main_summon") {
+            args = { openAdvice: this.host.openLineups };
         } else if (id === "main_shop") {
             args = this.host.account;
         } else if (id === "main_black_market") {

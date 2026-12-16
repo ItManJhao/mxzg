@@ -4,6 +4,7 @@
  */
 package com.funsgamex.mxzg.goddess;
 
+import com.funsgamex.mxzg.hero.HeroAdviceService;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.goddess.GoddessRepository.Progress;
@@ -89,6 +90,13 @@ public class GoddessService {
         this.events = events;
     }
 
+    /** 英雄推荐只采共享等级，未解锁时不计入初始等级。沿用采样事务的一次进度查询。 */
+    public int unlockedLevel(String roleId) {
+        var progress = repository.progress(roleId);
+        return rules.definitions().stream().anyMatch(definition -> progress.vip() >= definition.requiredVip())
+                ? progress.level() : 0;
+    }
+
     /** 单次读取当前角色 VIP、真实持有和原表训练报价，不需要先执行同步写入。 */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public State current(String roleId) {
@@ -133,6 +141,7 @@ public class GoddessService {
         long assetRevision = roles.revision(roleId);
         repository.saveReceipt(roleId, requestId, new Stored(type, operation, expectedVersion, assetRevision));
         if (action == Action.LEVEL) {
+            events.publishEvent(new HeroAdviceService.Changed(roleId));
             events.publishEvent(new HeroPassFact(roleId, Kind.GODDESS_LEVEL_UP, 1));
         }
         return new Receipt(requestId, roleId, assetRevision, state(updated));

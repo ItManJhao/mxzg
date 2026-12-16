@@ -293,7 +293,7 @@ public class GuildService {
     private void join(String guildId, String roleId, long now, Set<String> affected) {
         guilds.insertMember(guildId, roleId, now);
         if (!guildTechnology.current(roleId).isEmpty()) {
-            powers.observe(roleId);
+            powers.observeTraining(roleId);
         }
         events.publishEvent(new QuestProgressEvent(roleId, QuestMetric.JOIN_CLAN, 0, 1));
         affected.addAll(guilds.clearApplications(roleId));
@@ -325,7 +325,7 @@ public class GuildService {
             affected.addAll(guilds.memberIds(guild.id()));
         }
         if (hadActiveTechnology) {
-            powers.observe(actor.id());
+            powers.observeTraining(actor.id());
         }
         sync.changed(actor.id());
     }

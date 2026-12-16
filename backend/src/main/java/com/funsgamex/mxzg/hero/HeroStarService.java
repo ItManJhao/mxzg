@@ -183,7 +183,7 @@ public class HeroStarService {
         heroes.recordIllustration(roleId, target.templateId(), recipe.toStar());
         formations.refresh(roleId);
         if (target.deployed()) {
-            powers.observe(roleId);
+            powers.observeTraining(roleId);
         }
         sync.changed(roleId);
         var refunded = refunds.entrySet().stream()

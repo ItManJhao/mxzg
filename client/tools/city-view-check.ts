@@ -454,8 +454,8 @@ function checkChromePrefab(): void {
   one("btnChat", "BtnChat");
   const chat = childOf(floatingDock, "BtnChat");
   assert(chat._lpos!.x === 274 && chat._lpos!.y === 535, "聊天初始位置仍由预制体保存");
-  assert(Array.isArray(comp.shortcutButtons)
-    && !comp.shortcutButtons.some(ref => nodeName(data, ref) === "BtnChat"), "聊天点击不重复走快捷入口");
+  one("heroAdviceButton", "BtnHeroRecommend");
+  assert(!("shortcutButtons" in comp), "推荐与聊天均不重复绑定旧的占位快捷入口");
   one("utilityEntries", "ShortcutArtwork");
   one("utilityFoldAnchor", "UtilityFoldAnchor");
   const utilityRow = nodeAt(data, comp.utilityRow as { __id__: number });

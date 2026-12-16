@@ -24,13 +24,15 @@ public class GuildTechnologyAttributes {
         this.rules = rules;
     }
 
+    /** 面板和英雄推荐共用会员门槛，退会后保留的个人进度暂不生效。 */
+    public Map<Integer, GuildTechnologyRules.Progress> activeProgress(String roleId) {
+        return guilds.memberGuild(roleId) == null ? Map.of() : technology.progress(roleId);
+    }
+
     /** 返回此角色各已生效职业的原始属性，退会或从未培养时为空。 */
     public Map<Integer, Map<Integer, Long>> current(String roleId) {
-        if (guilds.memberGuild(roleId) == null) {
-            return Map.of();
-        }
         var attributes = new HashMap<Integer, Map<Integer, Long>>();
-        technology.progress(roleId).forEach((profession, progress) -> {
+        activeProgress(roleId).forEach((profession, progress) -> {
             var active = rules.attributes(profession, progress);
             if (!active.isEmpty()) {
                 attributes.put(profession, Map.copyOf(active));

@@ -12,7 +12,6 @@ import { CITY_BAR } from "../../../game/config/CityNavigationUtils";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
-import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
@@ -168,9 +167,9 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
     /** 和加号重合的收拢位置，放在工具组内以便直接使用局部坐标。 */
     @property(Node)
     utilityFoldAnchor: Node | null = null;
-    /** 已还原图案但尚未接入业务的快捷按钮，只给出统一未开放提示。 */
-    @property([Node])
-    shortcutButtons: Node[] = [];
+    /** 主城左下英雄推荐入口，独立于右侧折叠工具组。 */
+    @property(Node)
+    heroAdviceButton: Node | null = null;
     /** 独立浮动层里的聊天按钮，短按和拖动由同一手势处理区分。 */
     @property(Node)
     btnChat: Node | null = null;
@@ -512,9 +511,8 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
             }
             this.bindEntryClick(button, actions.openGuildWar);
         }
-        for (const [index, node] of this.shortcutButtons.entries()) {
-            this.bindEntryClick(this.requireNode(node, `shortcutButtons[${index}]`),
-                () => GlobalUI.instance.toast(GlobalI18n.instance.t("city.unavailable")));
+        if (actions.openHeroAdvice) {
+            this.bindEntryClick(this.requireNode(this.heroAdviceButton, "BtnHeroRecommend"), actions.openHeroAdvice);
         }
         this.bindEntryClick(this.requireNode(this.btnReplay, "BtnReplay"), actions.openMore);
         const friend = this.requireNode(this.btnFriend, "BtnFriend");

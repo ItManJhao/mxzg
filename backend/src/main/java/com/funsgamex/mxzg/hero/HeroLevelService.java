@@ -161,7 +161,7 @@ public class HeroLevelService {
             throw error(HttpStatus.CONFLICT, "HERO_LEVEL_CHANGED");
         }
         if (hero.deployed()) {
-            powers.observe(role);
+            powers.observeTraining(role);
         }
         sync.changed(role);
         var receipt = new Receipt(request.requestId(), heroId, from, to, rules.version(), roles.revision(role), role);
@@ -228,7 +228,7 @@ public class HeroLevelService {
             throw error(HttpStatus.CONFLICT, "HERO_STAGE_CHANGED");
         }
         if (hero.deployed()) {
-            powers.observe(role);
+            powers.observeTraining(role);
         }
         sync.changed(role);
         var receipt = new StageReceipt(request.requestId(), request.heroId(), from, to, rules.version(),

@@ -66,6 +66,8 @@ async function main(): Promise<void> {
 
     const light = catalogs[3][0];
     assert.equal(light.templateId, 10405021);
+    assert.deepEqual(HeroIllustrationUtils.recommended(light.templateId, config), light, "推荐末位欧娅应复用补表十星模板");
+    assert.deepEqual(HeroIllustrationUtils.recommended(fire.templateId, config), fire, "普通推荐共用图鉴十星外观与属性");
     assert(!config.getConfig(GlobalConfig.HeroType, light.templateId), "旧版补充只能用于客户端只读图鉴");
     const lightPreview = HeroIllustrationUtils.preview(light, undefined, config);
     assert.deepEqual(stats(lightPreview), [46686, 274159, 1866, 1549]);

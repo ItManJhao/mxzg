@@ -19,8 +19,6 @@ import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
-import type { AccountModel } from "../AccountModel";
-import { type RoleController } from "../RoleController";
 import { RolePersonalChoiceUtils } from "../utils/RolePersonalChoiceUtils";
 import { RolePersonalChoiceCell } from "./RolePersonalChoiceCell";
 import { RoleProfileEvent } from "../utils/RoleEvent";
@@ -94,6 +92,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
     private images: ReadonlySet<number> | null = null;
     /** 本次开窗取得称号及有效期，查询之前为空。 */
     private titles: readonly OwnedRoleTitleData[] | null = null;
+    private titleSource = "";
     /** 当前星段的形象候选，切换星段时替换。 */
     private choices: readonly RoleImageChoice[] = [];
     /** 收到回复前防止快速切换页签重复查询。 */
@@ -186,6 +185,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         this.decorations = null;
         this.images = null;
         this.titles = null;
+        this.titleSource = "";
         this.pending.clear();
         this.failed.clear();
         this.listening = false;
@@ -388,6 +388,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         const choices = RolePersonalChoiceUtils.titles(this.titles, GlobalClock.instance.nowSeconds());
         const picked = choices.find(choice => choice.id === this.selected) ?? choices[0];
         this.selected = picked?.id ?? null;
+        this.titleSource = picked?.condition ?? "";
         this.titleList!.list.setData<RoleChoiceCellData>(choices.map(choice => ({
             tab: "title", id: choice.id, name: choice.name, icon: choice.icon, detail: choice.bonus,
             condition: choice.condition, tag: choice.tag,
@@ -491,11 +492,11 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
                 role.changeImage(selected);
                 break;
             case "honor":
-                GlobalUI.instance.toast(GlobalI18n.instance.t("account.decor.rechargeClosed"));
-                break;
+                this.args!.openRechargeShop();
+                return;
             case "title":
-                GlobalUI.instance.toast(GlobalI18n.instance.t("account.decor.titleClosed"));
-                break;
+                GlobalUI.instance.toast(this.titleSource || GlobalI18n.instance.t("account.decor.titleClosed"));
+                return;
         }
         this.render();
     }

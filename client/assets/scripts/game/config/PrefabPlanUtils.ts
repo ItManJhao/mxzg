@@ -1,5 +1,9 @@
 /** 由tools/prefab-plan.json和generate_resources.cjs生成的Prefab准入查询，不手工修改。 */
 const paths = new Set<string>([
+    "bundles/module/advice/prefabs/AdviceActionCell",
+    "bundles/module/advice/prefabs/AdviceCardRow",
+    "bundles/module/advice/prefabs/AdviceLineupCell",
+    "bundles/module/advice/prefabs/HeroAdviceView",
     "bundles/module/altar/prefabs/AltarConfirmView",
     "bundles/module/altar/prefabs/AltarHeroCell",
     "bundles/module/altar/prefabs/AltarItemCell",

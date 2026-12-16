@@ -41,7 +41,7 @@ const actions: readonly { pool: SummonPool; count: SummonCount }[] = [
     allowMultiple: false,
 })
 @ccclass("FirstSummonView")
-export class FirstSummonView extends BaseView<void> {
+export class FirstSummonView extends BaseView<{ openAdvice: (owner: BaseView) => void }> {
     /** 预制体面板尺寸，用于统一等比适配。 */
     @property(UITransform) panel: UITransform | null = null;
     /** 返回主城地图，已发出的请求仍由账号层接收结果。 */
@@ -98,7 +98,7 @@ export class FirstSummonView extends BaseView<void> {
         }
         this.bindOptionalClick(this.closeButton, () => this.close());
         this.bindOptionalClick(this.infoButton, () => SummonInfoView.openFor(this, "rates", this.roster.snapshot.summonDetails));
-        this.bindOptionalClick(this.recommendButton, () => SummonInfoView.openFor(this, "lineups"));
+        this.bindOptionalClick(this.recommendButton, () => this.args!.openAdvice(this));
         this.bindOptionalClick(this.prayerButton, () => SummonInfoView.openFor(this, "prayer", this.roster.snapshot.summonDetails));
         this.bindOptionalClick(this.pointsButton, () => this.openPointExchange());
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitSummonLayout()));

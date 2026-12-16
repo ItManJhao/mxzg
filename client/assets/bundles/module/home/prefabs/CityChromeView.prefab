@@ -24860,11 +24860,9 @@
     "utilityFoldAnchor": {
       "__id__": 989
     },
-    "shortcutButtons": [
-      {
-        "__id__": 548
-      }
-    ],
+    "heroAdviceButton": {
+      "__id__": 548
+    },
     "btnChat": {
       "__id__": 603
     },

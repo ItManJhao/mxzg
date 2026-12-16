@@ -23,6 +23,7 @@ export interface CityChromeOpenArgs {
         readonly openDailyPurchase?: () => void;
         /** 打开有有效报价的限时礼包。 */
         readonly openTriggerGift?: () => void;
+        readonly openHeroAdvice?: () => void;
         readonly openHeroPass?: () => void;
         readonly openAdventureDiary?: () => void;
         readonly openSevenDayLogin?: () => void;

@@ -1,0 +1,11 @@
+{
+  "idx": 16,
+  "resources_id": 16,
+  "name": "斩魔王者",
+  "type": 6,
+  "time": 0,
+  "condition": "0_0",
+  "remark": 4516,
+  "ability": "[{\"102\":200},{\"201\":200}]",
+  "jump": "{\"event_arg\":\"magic_tower_buy_king\",\"event_type\":120,\"no_jump_hint\":52499}"
+}

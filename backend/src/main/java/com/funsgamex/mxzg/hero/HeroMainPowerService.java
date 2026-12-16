@@ -71,6 +71,13 @@ public class HeroMainPowerService {
         this.events = events;
     }
 
+    /** 只有影响推荐分项的培养变更才采样，草稿与玩法门槛查询不建峰。 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void observeTraining(String roleId) {
+        observe(roleId);
+        events.publishEvent(new HeroAdviceService.Changed(roleId));
+    }
+
     /** 在角色锁内同步当前值和记录峰值，刷新纪录才通知任务领域。 */
     @Transactional(propagation = Propagation.MANDATORY)
     public Measured observe(String roleId) {

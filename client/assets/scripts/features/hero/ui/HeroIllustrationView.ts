@@ -42,7 +42,9 @@ const { ccclass, property } = _decorator;
 @UIRegistry.view({
     id: "hero-illustration",
     prefab: "bundles/module/hero/prefabs/HeroIllustrationView",
-    layer: UILayer.Page,
+    layer: UILayer.Popup,
+    hostId: "remake-modal",
+    modal: { mask: false, closeOnOutside: false },
     cache: false,
     allowMultiple: false,
 })

@@ -27,6 +27,8 @@ import com.funsgamex.mxzg.dungeon.DailyDungeonType;
 import com.funsgamex.mxzg.guild.GuildDonationService;
 import com.funsgamex.mxzg.guild.GuildHistoryService;
 import com.funsgamex.mxzg.guild.GuildService;
+import com.funsgamex.mxzg.hero.HeroAdviceBenchmark;
+import com.funsgamex.mxzg.hero.HeroAdviceService;
 import com.funsgamex.mxzg.hero.HeroQueries;
 import com.funsgamex.mxzg.hero.GodEquipmentRepository;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService;
@@ -394,7 +396,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V115，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V116，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -406,7 +408,8 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("115", appliedMigrations().getLast());
+        assertEquals("116", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_advice_benchmark"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_prophet_state"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_prophet_swap_pending"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_prophet_request"));
@@ -422,7 +425,7 @@ class MySqlIT {
                 """, Integer.class, legacy));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_self_report"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_lowest_report"));
-        System.out.println("[MYSQL-IT] V115 retained legacy role, hero, inventory and stall limits; no fabricated replays");
+        System.out.println("[MYSQL-IT] V116 retained legacy role, hero, inventory and stall limits; no fabricated replays");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -465,6 +468,36 @@ class MySqlIT {
             boot();
             return app;
         });
+    }
+
+    /** 两个不同角色同时布阵争同一模板的首条记录，重启存储与进程后仍保持高分者整行。 */
+    @Test @Order(46)
+    void heroAdviceConcurrencyAndRestart() throws Exception {
+        String server = "advice-it";
+        jdbc.update("INSERT INTO game_server (id,region_id,region_name,server_name,enabled) VALUES (?,?,?,?,TRUE)",
+                server, "local", "独立区", "英雄推荐测试服");
+        var saves = new ArrayList<Callable<Lineup>>();
+        for (int level : List.of(1, 10)) {
+            var owner = login.login("advice_it_" + level, server);
+            String hero = UUID.randomUUID().toString();
+            jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star) VALUES (?,?,10105008,?,5)",
+                    hero, owner.role().id(), level);
+            saves.add(() -> lineups.save("Bearer " + owner.session().accessToken(),
+                    new Lineup.Save(0L, List.of(new Lineup.Slot(2, hero)))));
+        }
+        overlap("advice same template", saves);
+        var owner = login.login("advice_it_10", server);
+        var hero = app.getBean(HeroAdviceService.class).status("Bearer " + owner.session().accessToken(),
+                owner.role().id(), server).heroes().getFirst();
+        assertEquals(550, hero.currentScore().levelScore());
+        assertEquals(hero.currentScore(), hero.serverPeakScore());
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        assertEquals(Map.of(hero.templateId(), hero.currentScore()), app.getBean(HeroAdviceBenchmark.class)
+                .find(server, List.of(hero.templateId())));
+        System.out.println("[MYSQL-IT] V116 concurrent MAIN observations and server peak survived DB + app restart");
     }
 
     /** 用专用表锁观察至少两个真实数据库请求同时等待，再释放执行竞争。 */

@@ -8,6 +8,7 @@ import type { AccountOperations } from "../../features/account/AccountOperations
 import { ProphetController } from "../../features/prophet/ProphetController";
 import { AltarController } from "../../features/altar/AltarController";
 import { BlessingPoolController } from "../../features/blessingpool/BlessingPoolController";
+import { HeroAdviceController } from "../../features/advice/HeroAdviceController";
 import { ArenaController } from "../../features/arena/ArenaController";
 import { MainChapterSession } from "../../features/battle/MainChapterSession";
 import { BlackMarketController } from "../../features/blackmarket/BlackMarketController";
@@ -74,6 +75,7 @@ export class FeatureSessions {
         const start = FeatureSessions.start;
         const restore = (notice: RewardNotice) => rewards.restore(notice);
         this.controllers = [
+            start(HeroAdviceController.instance, operations),
             start(HeroLevelController.instance, operations, model),
             start(HeroEquipmentController.instance, operations),
             start(HeroStarController.instance, operations, model, rewards),

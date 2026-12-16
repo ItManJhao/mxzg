@@ -8,6 +8,7 @@ import { ProjectConfigStore } from "../config/ProjectConfigStore";
 import { GlobalConfig } from "../config/GlobalConfig";
 import type { AccountModel } from "../../features/account/AccountModel";
 import { RoleController } from "../../features/account/RoleController";
+import { HeroAdviceController } from "../../features/advice/HeroAdviceController";
 import { ArenaController } from "../../features/arena/ArenaController";
 import { DreamlandController } from "../../features/dreamland/DreamlandController";
 import { TrialController } from "../../features/trial/TrialController";
@@ -233,6 +234,7 @@ export class ApplicationModules {
                 TrialShopController.instance.refreshVisible();
                 TavernDispatchController.instance.refreshVisible();
                 RainbowController.instance.refreshVisible();
+                HeroAdviceController.instance.refreshVisible();
                 TowerController.instance.refreshVisible();
                 ArenaController.instance.refreshVisible();
             }

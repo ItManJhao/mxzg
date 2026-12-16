@@ -2,6 +2,19 @@
   "scope": "仅保留当前已实现入口、嵌入组件和动态战场/启动模板；不为后续路线预留未实现页面。",
   "groups": [
     {
+      "directory": "bundles/module/advice/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "英雄强化、资源获得、英雄与布阵推荐",
+      "names": [
+        "AdviceActionCell",
+        "AdviceCardRow",
+        "AdviceLineupCell",
+        "HeroAdviceView"
+      ]
+    },
+    {
       "directory": "bundles/module/altar/prefabs",
       "phases": [
         "当前已实现"

@@ -1171,6 +1171,36 @@ function checkRetentionWire(): void {
     }
 }
 
+/** 空阵与空基准保留区别，跨角色回包不可投递。可与隔离 Java WebSocket 交换真实帧。 */
+function checkHeroAdviceWire(): void {
+    const roleId = "hero-advice-owner";
+    const request = { version: 1, kind: "request", id: "70000000-3333-4333-8333-333333333318", name: Protocol.HERO_ADVICE_STATUS, body: {} } as const;
+    const reply = { ...request, kind: "response", ok: true, body: { roleId, heroes: [] } } as const;
+    const score = { totalScore: 4_294_967_897, levelScore: 100, equipScore: 4_294_967_297, starScore: 500,
+        gradeScore: 0, goddessScore: 0, guildTechScore: 0, spiritScore: 0 };
+    const hero = { heroId: "hero-1", templateId: 10105008, position: 2, level: 1, star: 5, tier: 0,
+        currentScore: score, hasServerPeak: false };
+    roundTrip(request);
+    roundTrip(reply);
+    roundTrip({ ...reply, body: { roleId, heroes: [hero] } });
+    roundTrip({ ...reply, body: { roleId, heroes: [{ ...hero, hasServerPeak: true, serverPeakScore: score }] } });
+    checkResponseIdentity(reply, roleId, [{ roleId: "other-role", heroes: [] }]);
+    const dir = process.env.MXZG_HERO_ADVICE_WIRE;
+    if (dir) {
+        writeFileSync(join(dir, "advice-query.pb"), new Uint8Array(GameProtocolCodecUtils.encodeGameFrame(request)));
+        if (process.env.MXZG_HERO_ADVICE_REPLY) {
+            const frame = GameProtocolCodecUtils.decodeGameFrame(readFileSync(join(dir, "advice-reply.pb")));
+            assert.equal(frame.name, Protocol.HERO_ADVICE_STATUS);
+            const state = frame.body as { roleId: string; heroes: (typeof hero)[] };
+            MainSocketOptionsUtils.validateResponse(frame, state.roleId);
+            assert.equal(state.heroes[0].templateId, hero.templateId);
+            assert.equal(state.heroes[0].currentScore.levelScore, 100);
+            assert.equal(state.heroes[0].hasServerPeak, true);
+            console.log("PASS Java → TS heroAdvice.status");
+        }
+    }
+}
+
 /** 七日目标独立于七日登录，领取必须携带轮次、目标类型、规则版本及确认钻价。 */
 function checkSevenDayTargetWire(): void {
     const requestId = "70000000-3333-4333-8333-333333333333";
@@ -2209,6 +2239,7 @@ checkWorldBossWire();
 checkDreamlandFormationPowerWire();
 checkCommerceWire();
 checkRetentionWire();
+checkHeroAdviceWire();
 checkSevenDayTargetWire();
 checkFirstRechargeWire();
 checkMonthCardWire();

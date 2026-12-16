@@ -4,6 +4,7 @@
  */
 export const sys = {
   isBrowser: false,
+  isNative: false,
   platform: "native",
   os: "Android",
   languageCode: "zh-CN",
@@ -708,6 +709,7 @@ export const assetManager = {
 };
 
 export namespace sp {
+  export const spine = { wasmUtil: {} };
   export class SkeletonData {
     refCount = 0;
     isValid = true;

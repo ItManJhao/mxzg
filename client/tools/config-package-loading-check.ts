@@ -15,6 +15,7 @@ import { LOADING_PLAN } from "../assets/scripts/game/app/LoadingPlan";
 import { RoleLanguageSync } from "../assets/scripts/game/app/RoleLanguageSync";
 import type { RoleProfile } from "../assets/scripts/features/account/data/AccountModelData";
 import { MailDisplayUtils } from "../assets/scripts/features/mail/utils/MailDisplayUtils";
+import { RolePersonalChoiceUtils } from "../assets/scripts/features/account/utils/RolePersonalChoiceUtils";
 import { RoleSettingsView } from "../assets/scripts/features/account/ui/RoleSettingsView";
 import { MainConfigUtils } from "../assets/scripts/game/app/MainConfigUtils";
 import { GamePreferences } from "../assets/scripts/game/config/GamePreferences";
@@ -304,6 +305,32 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
         assert((config.getFileByPath("config/buff") as { rows: unknown[] }).rows.length > 0);
         assert((config.getFileByPath("config/chapterreward") as { rows: unknown[] }).rows.length > 0);
         assert.strictEqual(config.getFileByPath("config/herotype"), config.getFile(GlobalConfig.HeroType));
+        const imageTabs = [0, 1, 2, 3].map(tab => RolePersonalChoiceUtils.images(tab, 0));
+        for (const images of imageTabs) {
+            assert(images.length > 0);
+            for (const image of images) {
+                for (const icon of image.icon) {
+                    resolveBundleFile(icon + ".png");
+                }
+            }
+        }
+        const evolved = imageTabs[0].find(row => row.modelId === 10506008);
+        assert.equal(evolved?.icon[0], "hero/ui/hero-icon_20506008");
+        const titleStatus = (endTimeSeconds: number, now: number) =>
+            RolePersonalChoiceUtils.titles([{ idx: 1, endTimeSeconds }], now).find(row => row.id === 1)!.status;
+        assert.equal(titleStatus(100, 100), "active", "称号到期当秒仍有效");
+        assert.equal(titleStatus(100, 101), "expired", "称号到期下一秒失效");
+        assert.equal(titleStatus(-1, 100), "permanent");
+        assert.equal(titleStatus(0, 100), "expired", "回收记录不等于未持有");
+        const rows = (name: string) => (config.getFileByPath("config/" + name) as { rows: unknown[] }).rows;
+        assert.equal(rows("getstrong").length, 7);
+        assert.equal(rows("getstrongsource").length, 8);
+        assert.equal(rows("herorecommendation").length, 60);
+        const title = RolePersonalChoiceUtils.titles([], 0).find(row => row.id === 16)!;
+        assert.equal(title.status, "locked", "图鉴元数据不赋予称号资格");
+        assert.equal(title.icon, "role/ui/role-title_title16");
+        assert.equal(title.condition, GlobalI18n.instance.text(4516));
+        assert.equal(title.name, "斩魔王者");
         assert.equal(requests.length, beforeRead, "英雄、背包、战斗与关卡查询直接读取同一已安装快照");
         const jsonRequests = requests.filter(request => request.type === JsonAsset);
         assert.equal(jsonRequests.length, 2, "游戏包安装不补发逐表JSON请求");
@@ -378,6 +405,10 @@ async function checkLanguageReload(): Promise<void> {
             assert.equal(i18n.t("boot.cityEffects"), startProgress.get(locale), "登录后进度标题来自启动语种包");
             assert.equal(await i18n.loadFull(), true);
             assert.deepEqual(requests, ["config/lang-manifest", boot.path, full.path]);
+            if (locale === "ja") {
+                assert.equal(i18n.text("account.decor.titleName.16"), "斬魔の王者");
+                assert.equal(i18n.text(4516), "幻魔の塔-斬魔ロードで獲得可能");
+            }
             const root = new Node("LocalizedSettings");
             const settings = root.addComponent(RoleSettingsView);
             const node = (name: string) => {

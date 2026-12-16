@@ -101,11 +101,11 @@ function checkRoutes(): void {
     });
     for (const task of tasks) {
         if (task.jumpType === 1 && task.jumpArg !== "act_recharge") {
-            assert.ok(nav.openSevenDayDestination(task.jumpArg), task.jumpArg);
+            assert.ok(nav.openConfiguredDestination(task.jumpArg), task.jumpArg);
         }
     }
     assert.ok(opened.includes("tower") && opened.includes("spirit") && opened.includes("main_prophet_tree"));
-    assert.equal(nav.openSevenDayDestination("unavailable"), false);
+    assert.equal(nav.openConfiguredDestination("unavailable"), false);
     assert.deepEqual(notices, [GlobalI18n.instance.t("city.unavailable")]);
 }
 

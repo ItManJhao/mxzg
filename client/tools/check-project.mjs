@@ -194,6 +194,7 @@ const suites = [
   ["super-scroll", "ts", "client/tools/super-scroll-check.ts"],
   ["hero-detail", "ts", "client/tools/hero-detail-check.ts"],
   ["hero-illustration", "ts", "client/tools/hero-illustration-check.ts"],
+  ["hero-advice", "ts", "client/tools/hero-advice-check.ts"],
   ["hero-equipment", "ts", "client/tools/hero-equipment-check.ts"],
   ["hero", "ts", "client/tools/hero-view-check.ts"],
   ["city", "ts", "client/tools/city-view-check.ts"],

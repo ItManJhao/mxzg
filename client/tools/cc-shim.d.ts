@@ -193,6 +193,7 @@ declare module "cc" {
 
   export const sys: {
     isBrowser: boolean;
+    isNative: boolean;
     platform: string;
     os: string;
     languageCode: string;
@@ -238,6 +239,7 @@ declare module "cc" {
   };
 
   export namespace sp {
+    export const spine: { wasmUtil?: object };
     export class SkeletonData {}
     export class Skeleton extends Component {
       skeletonData: SkeletonData | null;

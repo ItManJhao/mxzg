@@ -44,6 +44,7 @@ const exchanges = new Map<string, readonly [request: string, response: string]>(
     [Protocol.HERO_NORMAL_SUMMON, ["heroFirstSummonRequest", "heroFirstSummonReceipt"]],
     [Protocol.HERO_FIRST_SUMMON, ["heroFirstSummonRequest", "heroFirstSummonReceipt"]],
     [Protocol.HERO_FIRST_SUMMON_STATUS, ["heroFirstSummonRequest", "heroFirstSummonStatus"]],
+    [Protocol.HERO_ADVICE_STATUS, ["empty", "heroAdviceStatusState"]],
     [Protocol.HERO_LEVEL_UPGRADE, ["heroLevelUpgradeRequest", "heroLevelUpgradeReceipt"]],
     [Protocol.HERO_LEVEL_UPGRADE_STATUS, ["heroLevelUpgradeStatusRequest", "heroLevelUpgradeStatus"]],
     [Protocol.HERO_STAGE_ADVANCE, ["heroStageAdvanceRequest", "heroStageAdvanceReceipt"]],

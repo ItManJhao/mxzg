@@ -13,8 +13,8 @@ import tools.jackson.databind.ObjectMapper;
 
 @Component
 public class HeroEquipmentRules {
-    /** 真实普通装备模板、槽位与旧客户端的单件评分。 */
-    public record Definition(int templateId, int slot, long score) {}
+    /** 一键穿装用旧客户端逐属性评分，英雄推荐用旧服逐件评分。 */
+    public record Definition(int templateId, int slot, long score, long adviceScore) {}
 
     /** 普通装备模板 ID 到规则，构造时校验后不再写入。 */
     private final Map<Integer, Definition> equipment;
@@ -32,8 +32,8 @@ public class HeroEquipmentRules {
                 if (id <= 0 || slot < 1 || slot > 4 || definitions.containsKey(id)) {
                     throw new IllegalStateException("普通装备配置无效：" + id);
                 }
-                long score = score(mapper.readTree(row.path("ability").asString()), powers);
-                definitions.put(id, new Definition(id, slot, score));
+                var attributes = mapper.readTree(row.path("ability").asString());
+                definitions.put(id, definition(id, slot, attributes, powers));
             }
         } catch (IOException error) {
             throw new IllegalStateException("普通装备配置读取失败", error);
@@ -59,11 +59,12 @@ public class HeroEquipmentRules {
     }
 
     /** 逐个属性计算贡献，保留先取整再累加的旧算法。 */
-    private static long score(JsonNode attributes, HeroPowerRules powers) {
+    private static Definition definition(int id, int slot, JsonNode attributes, HeroPowerRules powers) {
         if (!attributes.isArray()) {
             throw new IllegalStateException("普通装备属性必须是数组");
         }
         long result = 0;
+        var raw = new HashMap<Integer, Long>();
         for (var attribute : attributes) {
             if (!attribute.isObject()) {
                 throw new IllegalStateException("普通装备属性条目无效");
@@ -73,9 +74,11 @@ public class HeroEquipmentRules {
                 if (!amount.isIntegralNumber() || !amount.canConvertToLong()) {
                     throw new IllegalStateException("普通装备属性数值无效");
                 }
-                result = Math.addExact(result, powers.equipmentScore(Integer.parseInt(type), amount.asLong()));
+                int key = Integer.parseInt(type);
+                result = Math.addExact(result, powers.equipmentScore(key, amount.asLong()));
+                raw.merge(key, amount.asLong(), Math::addExact);
             }
         }
-        return result;
+        return new Definition(id, slot, result, HeroAdviceScoreRules.equipment(raw, powers));
     }
 }
