@@ -1221,6 +1221,36 @@ function checkHeroAdviceWire(): void {
     }
 }
 
+/** 秘境商城往返保留成交明细，并隔离顶层、冻结货架与实际发奖的角色。 */
+function checkSecretShopWire(): void {
+    const roleId = "secret-shop-role";
+    const requestId = "70000000-3333-4333-8333-333333333326";
+    const offer = { productId: 1, itemId: 20105015, quantity: 50, costItemId: 901817, costQuantity: 35, buyLimit: 0 };
+    const state = { roleId, currencyItemId: offer.costItemId, offers: [offer] };
+    const query = { version: 1, kind: "request", id: "70000000-3333-4333-8333-333333333325",
+        name: Protocol.SECRET_SHOP_LIST, body: {} } as const;
+    const listed = { ...query, kind: "response", ok: true, body: state } as const;
+    const buy = { ...query, id: requestId, name: Protocol.SECRET_SHOP_BUY,
+        body: { requestId, productId: offer.productId, count: 2 } };
+    const actual = { roleId, items: [{ itemId: offer.itemId, requested: 100, credited: 100, ignored: 0, reason: "NONE" }],
+        wallet: { goldBefore: 0, goldAfter: 0, diamondsBefore: 0, diamondsAfter: 0 },
+        stacks: [{ itemId: offer.itemId, instanceId: "9007199254740993", beforeQuantity: 0, quantity: 100, afterQuantity: 100 }],
+        experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [] }, heroes: [] };
+    const receipt = { ...buy.body, roleId, receiptId: "70000000-3333-4333-8333-333333333327",
+        assetRevision: 4_294_967_298, actual, state };
+    const bought = { ...buy, kind: "response", ok: true, body: receipt } as const;
+    for (const frame of [query, listed, buy, bought]) {
+        roundTrip(frame);
+    }
+    const other = { ...state, roleId: "other" };
+    checkResponseIdentity(listed, roleId, [other]);
+    checkResponseIdentity(bought, roleId, [
+        { ...receipt, roleId: "other" },
+        { ...receipt, state: other },
+        { ...receipt, actual: { ...actual, roleId: "other" } },
+    ]);
+}
+
 /** 祈愿兑换只提交属性，碎片到账、召唤资格和资产版本由 Java 回帧给出。 */
 function checkHeroPrayerWire(): void {
     const roleId = "hero-prayer-role";
@@ -2357,6 +2387,7 @@ checkCommerceWire();
 checkRetentionWire();
 checkHeroAdviceWire();
 checkOnlineRewardWire();
+checkSecretShopWire();
 checkHeroPrayerWire();
 checkSevenDayTargetWire();
 checkFirstRechargeWire();

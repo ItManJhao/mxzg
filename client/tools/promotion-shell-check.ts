@@ -11,6 +11,8 @@ import type { FundState, MonthFundProductId } from "../assets/scripts/features/c
 import { GrowthFundView } from "../assets/scripts/features/commerce/ui/GrowthFundView";
 import { MonthFundView } from "../assets/scripts/features/commerce/ui/MonthFundView";
 import { MonthCardModel } from "../assets/scripts/features/commerce/MonthCardModel";
+import type { SecretShopPageArgs } from "../assets/scripts/features/commerce/data/SecretShopData";
+import { SecretShopPage } from "../assets/scripts/features/commerce/ui/SecretShopPage";
 import { RetentionModel } from "../assets/scripts/features/commerce/RetentionModel";
 import type { RetentionModuleState, RetentionPageArgs } from "../assets/scripts/features/commerce/data/RetentionData";
 import { RetentionEvent } from "../assets/scripts/features/commerce/utils/RetentionEvent";
@@ -94,7 +96,7 @@ function createShell() {
             return node;
         }),
         tabScroll: track, tabPrefab, rechargeIcon: iconFrame(), privilegeIcon: iconFrame(),
-        honorIcon: iconFrame(), supremeIcon: iconFrame(), contentHost: branch("ContentHost"),
+        secretShopIcon: iconFrame(), honorIcon: iconFrame(), supremeIcon: iconFrame(), contentHost: branch("ContentHost"),
         growthFundIcon: iconFrame(), monthFundStandardIcon: iconFrame(), monthFundPremiumIcon: iconFrame(),
         dailyPackIcon: iconFrame(), weeklyPackIcon: iconFrame(), monthlyPackIcon: iconFrame(),
         signInIcon: iconFrame(), rechargeLowIcon: iconFrame(), rechargeHighIcon: iconFrame(),
@@ -111,6 +113,7 @@ async function verifyRetentionTabs(): Promise<void> {
     const tracks: string[] = [];
     let mounts = 0;
     let revision = 0;
+    let goToRetention!: () => void;
     let goToShop!: () => void;
     let signIn!: Node;
     let shop!: Node;
@@ -135,7 +138,11 @@ async function verifyRetentionTabs(): Promise<void> {
     PrefabLoader.loadPrefab = async path => makePrefab(() => {
         const node = new Node(path);
         const stub = { onOpen: () => {}, onClose: () => {}, setContentSize: () => {} };
-        if (path.endsWith("RetentionSignInView")) {
+        if (path.endsWith("SecretShopPage")) {
+            Object.assign(node.addComponent(SecretShopPage), stub, {
+                onOpen: (args: SecretShopPageArgs) => { goToRetention = args.goToRetention; },
+            });
+        } else if (path.endsWith("RetentionSignInView")) {
             signIn = node;
             Object.assign(node.addComponent(RetentionSignInView), stub);
         } else if (path.endsWith("RetentionRechargeView")) {
@@ -157,31 +164,37 @@ async function verifyRetentionTabs(): Promise<void> {
         publish(5);
         shell.runOpen({ group: "welfare", account: new AccountModel(), bottomNavigationHeight: () => 134, openItemInfo: () => {} });
         await atFrameEnd();
-        assert.equal(tabStrip.children.length, 5, "低等级不展示任何未开放的留存页签");
+        assert.equal(tabStrip.children.length, 6, "低等级不展示任何未开放的留存页签");
         publish(6);
-        assert.equal(tabStrip.children.length, 7);
+        assert.equal(tabStrip.children.length, 8);
         shell.navigate("welfare");
         await atFrameEnd();
         assert(signIn.active, "每日签到红点优先");
-        click(6);
+        click(3);
+        await atFrameEnd();
+        assert(!dotNodes.at(-5)!.active, "秘境商城不接红点");
+        goToRetention();
         await atFrameEnd();
         assert.equal(tracks.at(-1), "RECHARGE_DAYS_LOW");
         publish(12);
-        assert.equal(tabStrip.children.length, 7);
-        publish(13);
         assert.equal(tabStrip.children.length, 8);
+        publish(13);
+        assert.equal(tabStrip.children.length, 9);
         assert.equal(tracks.at(-1), "RECHARGE_DAYS_LOW");
         assert.equal(tracks.length, 1, "新签解锁不得重新定位当前积天列表");
         assert(!signIn.active, "新签解锁不抢手动选中页");
-        for (const [index, key] of [[0, GameRedDotKey.RETENTION_SIGN_IN], [6, GameRedDotKey.RECHARGE_DAYS_LOW],
-            [7, GameRedDotKey.RECHARGE_DAYS_HIGH]] as const) {
-            const dot = dotNodes.slice(-8)[index];
+        for (const [index, key] of [[0, GameRedDotKey.RETENTION_SIGN_IN], [7, GameRedDotKey.RECHARGE_DAYS_LOW],
+            [8, GameRedDotKey.RECHARGE_DAYS_HIGH]] as const) {
+            const dot = dotNodes.slice(-9)[index];
             dots.set(key, true);
             assert(dot.active && dots.isVisible(GameRedDotKey.MONTH_CARD));
             dots.set(key, false);
             assert(!dot.active && !dots.isVisible(GameRedDotKey.MONTH_CARD));
         }
-        click(7);
+        click(3);
+        goToRetention();
+        assert.equal(tracks.at(-1), "RECHARGE_DAYS_LOW", "双轨同时可见时优先低档");
+        click(8);
         await atFrameEnd();
         assert.equal(tracks.at(-1), "RECHARGE_DAYS_HIGH");
         assert.equal(mounts, 1, "切换双轨复用已挂载的积天页");
@@ -296,8 +309,8 @@ function verifyPendingRechargeOnClose(): void {
 async function run(): Promise<void> {
     assert.deepEqual(PROMOTION_TABS.recharge.map(tab => [tab.order, tab.id]), [[101, "privilege-shop"], [103, "recharge-shop"], [105, "packs-daily"]]);
     assert.deepEqual(PROMOTION_TABS.welfare.map(tab => [tab.order, tab.id]),
-        [[1, "retention-sign-in"], [2, "month-card-honor"], [3, "month-card-supreme"], [4, "packs-weekly"],
-            [5, "packs-monthly"], [7, "growth-fund"], [8, "retention-recharge-low"], [9, "retention-recharge-high"]]);
+        [[1, "retention-sign-in"], [2, "month-card-honor"], [3, "month-card-supreme"], [4, "secret-shop"],
+            [5, "packs-weekly"], [6, "packs-monthly"], [7, "growth-fund"], [8, "retention-recharge-low"], [9, "retention-recharge-high"]]);
     assert.deepEqual(PROMOTION_TABS["month-fund"].map(tab => tab.fundProductId), ["month_fund_21", "month_fund_22"]);
     assert.equal(PROMOTION_TABS.activity.length, 0);
     const design = PromotionLayoutUtils.layout({ width: 640, height: 1015 }, 134);

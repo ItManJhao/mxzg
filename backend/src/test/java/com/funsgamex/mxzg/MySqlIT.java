@@ -21,6 +21,7 @@ import com.funsgamex.mxzg.commerce.heropass.HeroPassService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
 import com.funsgamex.mxzg.commerce.retention.RetentionMySqlIT;
+import com.funsgamex.mxzg.commerce.secretshop.SecretShopService;
 import com.funsgamex.mxzg.commerce.seventarget.SevenDayTargetMySqlIT;
 import com.funsgamex.mxzg.dungeon.DailyDungeonService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
@@ -419,7 +420,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V119，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V120，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -431,7 +432,8 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("119", appliedMigrations().getLast());
+        assertEquals("120", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_secret_shop_receipt"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_prayer"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_prayer_receipt"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_online_reward"));
@@ -466,7 +468,7 @@ class MySqlIT {
                 """, Integer.class, legacy));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_self_report"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_lowest_report"));
-        System.out.println("[MYSQL-IT] V119 retained legacy role, hero, inventory and stall limits; no fabricated replays");
+        System.out.println("[MYSQL-IT] V120 retained legacy role, hero, inventory and stall limits; no fabricated replays");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -680,7 +682,7 @@ class MySqlIT {
     /** 双请求争用最后一批铸魂额度，同号和异号重置各只结算一次，重启后仍还原首笔返还。 */
     @Test @Order(49)
     void goddessSoulResetConcurrencyAndRestart() throws Exception {
-        assertEquals("119", appliedMigrations().getLast());
+        assertTrue(appliedMigrations().contains("119"));
         var service = app.getBean(GoddessService.class);
         String role = player().id();
         String stack = UUID.randomUUID().toString();
@@ -691,13 +693,7 @@ class MySqlIT {
         String stock = "SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=901811";
         String diamonds = "SELECT diamonds FROM game_role WHERE id=?";
         var notices = new CopyOnWriteArrayList<RewardFeedbackService.Notice>();
-        ApplicationListener<ApplicationEvent> listener = event -> {
-            if (event instanceof PayloadApplicationEvent<?> payload
-                    && payload.getPayload() instanceof RewardFeedbackService.Committed committed
-                    && role.equals(committed.notice().roleId())) {
-                notices.add(committed.notice());
-            }
-        };
+        var listener = rewardListener(role, notices);
         app.addApplicationListener(listener);
         try {
             // 余额足够两次，只有基础等级对应的 30 魂上限和版本锁能拦住第二次。
@@ -784,6 +780,79 @@ class MySqlIT {
         var success = results.stream().filter(Objects::nonNull).toList();
         assertEquals(1, success.size());
         return success.getFirst();
+    }
+
+    /** 两个请求争用最后 70 枚彩虹灵石。数据库和应用一起重启，重放也只能收到原回执。 */
+    @Test @Order(50)
+    void secretShopConcurrencyAndRestart() throws Exception {
+        assertEquals("120", appliedMigrations().getLast());
+        var p = player();
+        var shop = app.getBean(SecretShopService.class);
+        var offer = shop.list(p.token()).offers().stream().filter(row -> row.costQuantity() == 35)
+                .findFirst().orElseThrow();
+        app.getBean(com.funsgamex.mxzg.gm.GmService.class)
+                .grant(p.token(), UUID.randomUUID().toString(), "item", 901817, 70);
+        long revision = number("SELECT state_revision FROM game_role WHERE id=?", p.id());
+        var notices = new CopyOnWriteArrayList<RewardFeedbackService.Notice>();
+        var listener = rewardListener(p.id(), notices);
+        app.addApplicationListener(listener);
+        try {
+            Callable<SecretShopService.Receipt> buy = () -> {
+                try {
+                    return shop.buy(p.token(), UUID.randomUUID().toString(), offer.productId(), 2);
+                } catch (ResponseStatusException error) {
+                    assertEquals("SECRET_SHOP_COST_INSUFFICIENT", error.getReason());
+                    return null;
+                }
+            };
+            var results = overlap("V120 two purchases for 70 stones", List.of(buy, buy));
+            var successes = results.stream().filter(Objects::nonNull).toList();
+            assertEquals(1, successes.size());
+            var receipt = successes.getFirst();
+            assertEquals(revision + 1, receipt.assetRevision());
+            assertEquals(1, notices.size());
+            var notice = notices.getFirst();
+            assertEquals(RewardFeedbackService.Mode.POPUP, notice.mode());
+            assertEquals(receipt.requestId(), notice.requestId());
+            assertEquals(receipt.receiptId(), notice.receiptId());
+            assertEquals(List.of(new RewardFeedbackService.Item(offer.itemId(), 100)), notice.items());
+            assertMysqlCheck("ck_secret_shop_count", () -> jdbc.update(
+                    "UPDATE game_secret_shop_receipt SET purchase_count=0 WHERE role_id=?", p.id()));
+            assertMysqlCheck("ck_secret_shop_cost", () -> jdbc.update(
+                    "UPDATE game_secret_shop_receipt SET cost_quantity=0 WHERE role_id=?", p.id()));
+
+            app.close();
+            app = null;
+            mysql.restart();
+            boot();
+            app.addApplicationListener(listener);
+            var restored = app.getBean(SecretShopService.class);
+            assertEquals(receipt, restored.buy(p.token(), receipt.requestId(), offer.productId(), 2));
+            assertEquals("SECRET_SHOP_REQUEST_CONFLICT", assertThrows(ResponseStatusException.class,
+                    () -> restored.buy(p.token(), receipt.requestId(), offer.productId(), 1)).getReason());
+            assertEquals(1, notices.size());
+            assertEquals(1, number("SELECT COUNT(*) FROM game_secret_shop_receipt WHERE role_id=?", p.id()));
+            assertEquals(revision + 1, number("SELECT state_revision FROM game_role WHERE id=?", p.id()));
+            String stock = "SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=?";
+            assertEquals(0, number(stock, p.id(), 901817));
+            assertEquals(100, number(stock, p.id(), offer.itemId()));
+        } finally {
+            if (app != null) {
+                app.removeApplicationListener(listener);
+            }
+        }
+    }
+
+    /** 仅收集当前测试角色的提交后通知，重启时将原监听器挂到新上下文。 */
+    private static ApplicationListener<ApplicationEvent> rewardListener(
+            String role, List<RewardFeedbackService.Notice> notices) {
+        return event -> {
+            if (event instanceof PayloadApplicationEvent<?> payload
+                    && payload.getPayload() instanceof RewardFeedbackService.Committed committed
+                    && role.equals(committed.notice().roleId())) {
+                notices.add(committed.notice());
+            }
+        };
     }
 
     /** 用专用表锁观察至少两个真实数据库请求同时等待，再释放执行竞争。 */

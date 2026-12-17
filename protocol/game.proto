@@ -332,6 +332,9 @@ message Frame {
     HeroPrayerDrawRequest hero_prayer_draw_request = 322;
     HeroPrayerDrawReceipt hero_prayer_draw_receipt = 323;
     HeroPrayerStatusState hero_prayer_status_state = 324;
+    SecretShopState secret_shop_state = 325;
+    SecretShopBuyRequest secret_shop_buy_request = 326;
+    SecretShopBuyReceipt secret_shop_buy_receipt = 327;
   }
 }
 
@@ -2741,6 +2744,39 @@ message VipClaimReceipt {
   required uint32 task_id = 4;
   // 与通用奖励推送共用回执标识，历史回包不会再次发放。
   required RewardNotice notice = 5;
+}
+
+// 秘境商城按货号提供常驻报价，数量与消耗均以一份为单位。
+message SecretShopOffer {
+  required int32 product_id = 1;
+  required int32 item_id = 2;
+  required int32 quantity = 3;
+  required int32 cost_item_id = 4;
+  required int32 cost_quantity = 5;
+  required int32 buy_limit = 6;
+}
+
+message SecretShopState {
+  required string role_id = 1;
+  required int32 currency_item_id = 2;
+  repeated SecretShopOffer offers = 3;
+}
+
+message SecretShopBuyRequest {
+  required string request_id = 1;
+  required int32 product_id = 2;
+  required int32 count = 3;
+}
+
+message SecretShopBuyReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required string receipt_id = 3;
+  required int32 product_id = 4;
+  required int32 count = 5;
+  required int64 asset_revision = 6;
+  required RewardGrantResult actual = 7;
+  required SecretShopState state = 8;
 }
 
 // 高级召唤祈愿。element 1 火、2 水、3 木。实际奖励为英雄碎片。

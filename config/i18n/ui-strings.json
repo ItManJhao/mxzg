@@ -159,6 +159,102 @@
     "zh-Hans": "请求无效，请重试",
     "ja": "リクエストが無効です。もう一度お試しください"
   },
+  "commerce.secretShop.title": {
+    "zh-Hans": "秘境商城",
+    "ja": "秘境ショップ"
+  },
+  "commerce.secretShop.welcome": {
+    "zh-Hans": "欢迎光临~",
+    "ja": "ようこそ~"
+  },
+  "commerce.secretShop.getNow": {
+    "zh-Hans": "立即获取 »",
+    "ja": "今すぐ入手 »"
+  },
+  "commerce.secretShop.loading": {
+    "zh-Hans": "正在加载商品…",
+    "ja": "商品を読み込み中…"
+  },
+  "commerce.secretShop.retry": {
+    "zh-Hans": "点击重试",
+    "ja": "タップして再試行"
+  },
+  "commerce.secretShop.buy.title": {
+    "zh-Hans": "确认购买",
+    "ja": "購入確認"
+  },
+  "commerce.secretShop.buy.item": {
+    "zh-Hans": "[1] ×[2]",
+    "ja": "[1] ×[2]"
+  },
+  "commerce.secretShop.buy.shards": {
+    "zh-Hans": "已持有碎片  [1]",
+    "ja": "欠片の所持数  [1]"
+  },
+  "commerce.secretShop.buy.quantity": {
+    "zh-Hans": "购买份数",
+    "ja": "購入数"
+  },
+  "commerce.secretShop.buy.max": {
+    "zh-Hans": "MAX",
+    "ja": "MAX"
+  },
+  "commerce.secretShop.buy.total": {
+    "zh-Hans": "共得碎片",
+    "ja": "獲得する欠片"
+  },
+  "commerce.secretShop.buy.cost": {
+    "zh-Hans": "消耗彩虹灵石",
+    "ja": "虹色霊石の消費数"
+  },
+  "commerce.secretShop.buy.owned": {
+    "zh-Hans": "持有彩虹灵石",
+    "ja": "虹色霊石の所持数"
+  },
+  "commerce.secretShop.buy.insufficient": {
+    "zh-Hans": "彩虹灵石不足",
+    "ja": "虹色霊石が足りません"
+  },
+  "commerce.secretShop.buy.available": {
+    "zh-Hans": "最多可购买 [1] 份",
+    "ja": "最大[1]セット購入できます"
+  },
+  "commerce.secretShop.buy.confirm": {
+    "zh-Hans": "购买",
+    "ja": "購入"
+  },
+  "commerce.secretShop.source.title": {
+    "zh-Hans": "获取途径",
+    "ja": "入手方法"
+  },
+  "commerce.secretShop.source.currency": {
+    "zh-Hans": "彩虹灵石",
+    "ja": "虹色霊石"
+  },
+  "commerce.secretShop.source.days": {
+    "zh-Hans": "每日充值达标，累积指定天数即可领取。",
+    "ja": "1日のチャージ条件を達成した日数に応じて獲得できます。"
+  },
+  "commerce.secretShop.source.unlock": {
+    "zh-Hans": "[1] 级开启",
+    "ja": "Lv.[1]で開放"
+  },
+  "commerce.secretShop.source.go": {
+    "zh-Hans": "前往",
+    "ja": "移動"
+  },
+  "commerce.secretShop.source.recharge": {
+    "zh-Hans": "累充福利",
+    "ja": "累計課金特典"
+  },
+  "commerce.secretShop.source.event": {
+    "zh-Hans": "活动期间累计充值达标即可领取。",
+    "ja": "期間中の累計チャージ額に応じて獲得できます。"
+  },
+  "commerce.secretShop.source.closed": {
+    "zh-Hans": "暂未开放",
+    "ja": "未開催"
+  },
   "commerce.retention.signIn": {
     "zh-Hans": "签到",
     "ja": "出席"
@@ -3095,7 +3191,7 @@
     "zh-Hans": "本次获得：[1]",
     "zh-Hant": "本次獲得：[1]",
     "en": "Received: [1]",
-    "ja": "今回の獲得数：[1]"
+    "ja": "獲得数：[1]"
   },
   "reward.notice": {
     "zh-Hans": "奖励提示",
@@ -4256,6 +4352,22 @@
     "zh-Hant": "黑市請求失敗",
     "en": "Black Market request failed",
     "ja": "闇市へのリクエストに失敗しました"
+  },
+  "shop.failure.SECRET_SHOP_REQUEST_INVALID": {
+    "zh-Hans": "购买请求无效，请重新选择",
+    "ja": "購入内容を選び直してください"
+  },
+  "shop.failure.SECRET_SHOP_PRODUCT_UNAVAILABLE": {
+    "zh-Hans": "商品已下架，请重新进入商城",
+    "ja": "この商品は販売終了しました。ショップを開き直してください"
+  },
+  "shop.failure.SECRET_SHOP_COST_INSUFFICIENT": {
+    "zh-Hans": "彩虹灵石不足",
+    "ja": "虹色霊石が足りません"
+  },
+  "shop.failure.SECRET_SHOP_REQUEST_CONFLICT": {
+    "zh-Hans": "订单内容不符，请重新购买",
+    "ja": "注文内容が一致しません。もう一度購入してください"
   },
   "shop.failure.MARKET_LOCKED": {
     "zh-Hans": "市场尚未开放，请先提升角色等级",

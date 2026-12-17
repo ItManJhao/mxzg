@@ -24,6 +24,7 @@ import { FirstRechargeController } from "../../features/commerce/FirstRechargeCo
 import { MonthCardController } from "../../features/commerce/MonthCardController";
 import { FundController } from "../../features/commerce/FundController";
 import { PrivilegeShopController } from "../../features/commerce/PrivilegeShopController";
+import { SecretShopController } from "../../features/commerce/SecretShopController";
 import { DreamlandController } from "../../features/dreamland/DreamlandController";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
 import { FriendController } from "../../features/friend/FriendController";
@@ -99,6 +100,7 @@ export class FeatureSessions {
             start(OnlineRewardController.instance, operations),
             start(FundController.instance, operations, rewards),
             start(PrivilegeShopController.instance, operations, rewards),
+            start(SecretShopController.instance, operations),
             start(AltarController.instance, operations, model, restore, readRevision),
             start(ProphetController.instance, operations, model, rewards, readRevision),
             start(BlessingPoolController.instance, operations, model, restore, readRevision),

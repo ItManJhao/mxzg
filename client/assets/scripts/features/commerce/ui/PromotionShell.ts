@@ -33,6 +33,7 @@ import { MonthFundView } from "./MonthFundView";
 import { PrivilegeShopView } from "./PrivilegeShopView";
 import { PromotionTabCell } from "./PromotionTabCell";
 import { RechargeShopView } from "./RechargeShopView";
+import { SecretShopPage } from "./SecretShopPage";
 import { TriggerGiftPanel } from "./TriggerGiftPanel";
 
 const { ccclass, property } = _decorator;
@@ -42,6 +43,7 @@ const PREFABS: Readonly<Record<PromotionPage, string>> = {
     "month-card": "bundles/module/commerce/prefabs/MonthCardView",
     "retention-sign-in": "bundles/module/commerce/prefabs/RetentionSignInView",
     "retention-recharge": "bundles/module/commerce/prefabs/RetentionRechargeView",
+    "secret-shop": "bundles/module/commerce/prefabs/SecretShopPage",
     "growth-fund": "bundles/module/commerce/prefabs/GrowthFundView",
     "month-fund": "bundles/module/commerce/prefabs/MonthFundView",
     "packs-daily": "bundles/module/commerce/prefabs/CommercePacksPage",
@@ -51,7 +53,7 @@ const PREFABS: Readonly<Record<PromotionPage, string>> = {
 };
 
 type EmbeddedPage = RechargeShopView | MonthCardView | PrivilegeShopView | GrowthFundView | MonthFundView | CommercePacksPage
-    | TriggerGiftPanel | RetentionSignInView | RetentionRechargeView;
+    | SecretShopPage | TriggerGiftPanel | RetentionSignInView | RetentionRechargeView;
 
 @UIRegistry.view({
     id: "promotion-shell",
@@ -76,6 +78,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
     @property(SpriteFrame) private privilegeIcon!: SpriteFrame;
     @property(SpriteFrame) private honorIcon!: SpriteFrame;
     @property(SpriteFrame) private supremeIcon!: SpriteFrame;
+    @property(SpriteFrame) private secretShopIcon!: SpriteFrame;
     @property(SpriteFrame) private growthFundIcon!: SpriteFrame;
     @property(SpriteFrame) private monthFundStandardIcon!: SpriteFrame;
     @property(SpriteFrame) private monthFundPremiumIcon!: SpriteFrame;
@@ -238,6 +241,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
         const icons: Readonly<Record<string, SpriteFrame>> = {
             "recharge-shop": this.rechargeIcon, "privilege-shop": this.privilegeIcon,
             "month-card-honor": this.honorIcon, "month-card-supreme": this.supremeIcon,
+            "secret-shop": this.secretShopIcon,
             "growth-fund": this.growthFundIcon,
             "month-fund-standard": this.monthFundStandardIcon,
             "month-fund-premium": this.monthFundPremiumIcon,
@@ -364,6 +368,19 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             page.runOpen({ owner: this, openItemInfo });
             return page;
         }
+        if (tab.page === "secret-shop") {
+            const page = node.getComponent(SecretShopPage)!;
+            page.runOpen({
+                openItemInfo,
+                goToRetention: () => {
+                    const target = this.tabs.find(item => item.page === "retention-recharge");
+                    if (target) {
+                        this.select(target);
+                    }
+                },
+            });
+            return page;
+        }
         if (tab.page === "growth-fund") {
             const page = node.getComponent(GrowthFundView)!;
             page.runOpen({ openItemInfo: (itemId, quantity) => openItemInfo(page, itemId, quantity) });
@@ -410,7 +427,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
         if (page instanceof GrowthFundView || page instanceof CommercePacksPage) {
             page.onSelected();
         }
-        if (tab.page !== "month-card" && !tab.retention) {
+        if (tab.page !== "month-card" && tab.page !== "secret-shop" && !tab.retention) {
             CommerceController.instance.ensureQuote();
         }
     }

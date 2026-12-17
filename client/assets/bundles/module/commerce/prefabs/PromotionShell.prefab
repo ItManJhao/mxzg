@@ -1337,6 +1337,10 @@
       "__uuid__": "9f5dc3ab-814b-4ae6-a649-b1abe1511514@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
+    "secretShopIcon": {
+      "__uuid__": "6d861c6b-7f2d-4ae1-95fc-038a38271f7c@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
     "weeklyPackIcon": {
       "__uuid__": "9f5dc3ab-814b-4ae6-a649-b1abe1511515@f9941",
       "__expectedType__": "cc.SpriteFrame"

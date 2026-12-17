@@ -7,7 +7,7 @@ import type { BaseView } from "../../../kernel/framework/ui/BaseView";
 
 export type PromotionGroup = "recharge" | "welfare" | "month-fund" | "activity" | "trigger-gift";
 export type PromotionPage = "recharge" | "privilege" | "month-card" | "growth-fund" | "month-fund"
-    | "retention-sign-in" | "retention-recharge"
+    | "secret-shop" | "retention-sign-in" | "retention-recharge"
     | "packs-daily" | "packs-weekly" | "packs-monthly" | "trigger-gift";
 
 export interface PromotionTabData {
@@ -46,8 +46,9 @@ export const PROMOTION_TABS: Readonly<Record<PromotionGroup, readonly PromotionT
             redDot: GameRedDotKey.MONTH_CARD_HONOR },
         { id: "month-card-supreme", page: "month-card", order: 3, cardType: 2, label: "commerce.monthCard.supreme",
             redDot: GameRedDotKey.MONTH_CARD_SUPREME },
-        { id: "packs-weekly", page: "packs-weekly", order: 4, periodType: "WEEKLY", label: "commerce.packs.weeklyTitle" },
-        { id: "packs-monthly", page: "packs-monthly", order: 5, periodType: "MONTHLY", label: "commerce.packs.monthlyTitle" },
+        { id: "secret-shop", page: "secret-shop", order: 4, label: "commerce.secretShop.title" },
+        { id: "packs-weekly", page: "packs-weekly", order: 5, periodType: "WEEKLY", label: "commerce.packs.weeklyTitle" },
+        { id: "packs-monthly", page: "packs-monthly", order: 6, periodType: "MONTHLY", label: "commerce.packs.monthlyTitle" },
         { id: "growth-fund", page: "growth-fund", order: 7, label: "commerce.fund.growth.title",
             redDot: GameRedDotKey.GROWTH_FUND },
         { id: "retention-recharge-low", page: "retention-recharge", order: 8, label: "commerce.retention.low",

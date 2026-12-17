@@ -104,6 +104,9 @@ export class Protocol {
     public static readonly MARKET_BUY = "market.buy";
     /** 使用当前货架版本刷新商品，服务端判断免费或付费。 */
     public static readonly MARKET_REFRESH = "market.refresh";
+    /** 福利大厅的秘境商城，按服务端报价兑换英雄碎片。 */
+    public static readonly SECRET_SHOP_LIST = "secretShop.list";
+    public static readonly SECRET_SHOP_BUY = "secretShop.buy";
     /** 角色祭坛的遣散、重生和独立货架。 */
     public static readonly ALTAR_SACRIFICE = "altar.sacrifice";
     public static readonly ALTAR_REBORN = "altar.reborn";
@@ -506,7 +509,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.ROLE_NAME_RANDOM | typeof Protocol.ROLE_TITLES_LIST | typeof Protocol.ROLE_IMAGES_LIST
     | typeof Protocol.ROLE_DECORATIONS_LIST
     | typeof Protocol.MARKET_LIST | typeof Protocol.BLACK_MARKET_LIST | typeof Protocol.SMITH_PREVIEW
-    | typeof Protocol.ALTAR_SHOP_LIST
+    | typeof Protocol.SECRET_SHOP_LIST | typeof Protocol.ALTAR_SHOP_LIST
     | typeof Protocol.BLESSING_STATE | typeof Protocol.BLESSING_SHOP_LIST
     | typeof Protocol.TAVERN_DISPATCH_LIST
     | DailyDungeonRoutes["list"]
@@ -554,7 +557,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.HERO_EQUIPMENT_CHANGE | typeof Protocol.MARKET_BUY | typeof Protocol.MARKET_REFRESH
     | typeof Protocol.PROPHET_DRAW | typeof Protocol.PROPHET_SWAP_BEGIN | typeof Protocol.PROPHET_SWAP_RESOLVE
     | typeof Protocol.ALTAR_SACRIFICE | typeof Protocol.ALTAR_REBORN
-    | typeof Protocol.ALTAR_SHOP_BUY | typeof Protocol.ALTAR_SHOP_REFRESH
+    | typeof Protocol.SECRET_SHOP_BUY | typeof Protocol.ALTAR_SHOP_BUY | typeof Protocol.ALTAR_SHOP_REFRESH
     | typeof Protocol.BLESSING_REFRESH | typeof Protocol.BLESSING_DRAW | typeof Protocol.BLESSING_LUCKY_CLAIM
     | typeof Protocol.BLESSING_SHOP_BUY | typeof Protocol.BLESSING_SHOP_REFRESH
     | typeof Protocol.BLACK_MARKET_BUY | typeof Protocol.SMITH_FORGE | typeof Protocol.SMITH_FORGE_ALL
@@ -1715,6 +1718,8 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.MARKET_REFRESH, module: "商店", description: "刷新普通市场货架" },
     { name: Protocol.ALTAR_SACRIFICE, module: "祭坛", description: "批量遣散英雄并按实际删除人数计数" },
     { name: Protocol.ALTAR_REBORN, module: "祭坛", description: "使用重生之叶重生七星或八星英雄" },
+    { name: Protocol.SECRET_SHOP_LIST, module: "福利", description: "查询秘境商城碎片目录" },
+    { name: Protocol.SECRET_SHOP_BUY, module: "福利", description: "用彩虹灵石兑换英雄碎片" },
     { name: Protocol.ALTAR_SHOP_LIST, module: "祭坛", description: "查询祭坛货架和当前英雄保护名单" },
     { name: Protocol.ALTAR_SHOP_BUY, module: "祭坛", description: "兑换祭坛当前货架商品" },
     { name: Protocol.ALTAR_SHOP_REFRESH, module: "祭坛", description: "付费补货并重置该货架限购" },

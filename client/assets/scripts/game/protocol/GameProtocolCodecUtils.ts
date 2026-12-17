@@ -59,6 +59,8 @@ const exchanges = new Map<string, readonly [request: string, response: string]>(
     [Protocol.HERO_ARTIFACT_CHANGE, ["heroArtifactChangeRequest", "heroArtifactChangeReceipt"]],
     [Protocol.HERO_GOD_EQUIPMENT_SHOP_BUY, ["godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt"]],
     [Protocol.HERO_EQUIPMENT_CHANGE, ["heroEquipmentChangeRequest", "heroEquipmentChangeReceipt"]],
+    [Protocol.SECRET_SHOP_LIST, ["empty", "secretShopState"]],
+    [Protocol.SECRET_SHOP_BUY, ["secretShopBuyRequest", "secretShopBuyReceipt"]],
     [Protocol.MARKET_LIST, ["empty", "marketState"]],
     [Protocol.MARKET_BUY, ["marketBuyRequest", "marketReceipt"]],
     [Protocol.MARKET_REFRESH, ["marketRefreshRequest", "marketReceipt"]],

@@ -78,6 +78,7 @@ const suites = [
   ["first-recharge", "ts", "client/tools/first-recharge-check.ts"],
   ["month-card", "ts", "client/tools/month-card-check.ts"],
   ["online-reward", "ts", "client/tools/online-reward-check.ts"],
+  ["secret-shop-ui", "ts", "client/tools/secret-shop-ui-check.ts"],
   ["promotion-shell", "ts", "client/tools/promotion-shell-check.ts"],
   ["fund-ui", "ts", "client/tools/fund-ui-check.ts"],
   ["fund-growth-view", "ts", "client/tools/fund-growth-view-check.ts"],

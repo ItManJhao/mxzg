@@ -114,6 +114,8 @@ export class MainSocketOptionsUtils {
     public static validateResponse(frame: GameFrame, roleId: string): void {
         const body = frame.body as ReceiptOwner;
         if (((frame.name === Protocol.HERO_ADVICE_STATUS
+                || frame.name === Protocol.SECRET_SHOP_LIST
+                || frame.name === Protocol.SECRET_SHOP_BUY
                 || frame.name === Protocol.HERO_PRAYER_STATUS
                 || frame.name === Protocol.HERO_PRAYER_DRAW
                 || frame.name === Protocol.ONLINE_REWARD_STATUS
@@ -137,7 +139,8 @@ export class MainSocketOptionsUtils {
             entry.roleId !== roleId || (entry.notice && entry.notice.roleId !== roleId))) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
-        if ((frame.name === Protocol.HERO_PRAYER_DRAW || receipt.actual !== undefined) && receipt.actual?.roleId !== roleId) {
+        if ((frame.name === Protocol.HERO_PRAYER_DRAW || frame.name === Protocol.SECRET_SHOP_BUY
+            || receipt.actual !== undefined) && receipt.actual?.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameAwardOwner"));
         }
         const fundClaim = frame.name === Protocol.COMMERCE_FUND_CLAIM;
@@ -174,7 +177,8 @@ export class MainSocketOptionsUtils {
         }
         const prophet = frame.name === Protocol.PROPHET_DRAW || frame.name === Protocol.PROPHET_SWAP_BEGIN
             || frame.name === Protocol.PROPHET_SWAP_RESOLVE;
-        if ((fundClaim || prophet || frame.name === Protocol.ONLINE_REWARD_CLAIM) && body.state?.roleId !== roleId) {
+        if ((fundClaim || prophet || frame.name === Protocol.SECRET_SHOP_BUY
+            || frame.name === Protocol.ONLINE_REWARD_CLAIM) && body.state?.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         if (versionedClaim && versionedClaim.rewards.assetRevision !== versionedClaim.assetVersion) {
