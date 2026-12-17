@@ -106,7 +106,8 @@ public class HeroGrantService {
         growth.stats(templateId, star, 1, 0);
     }
 
-    private int initialStar(int templateId) {
+    /** 祈愿合成预检与实际授予共用模板原星，不能从模板编号猜星级。 */
+    int initialStar(int templateId) {
         var star = initialStars.get(templateId);
         if (star == null) {
             throw new IllegalArgumentException("奖励英雄模板不存在：" + templateId);

@@ -18,6 +18,9 @@ import "../../features/bag/ui/BagView";
 import { BagInfoView } from "../../features/bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../features/bag/utils/BagItemCatalog";
 import type { HeroAdviceViewArgs } from "../../features/advice/data/HeroAdviceData";
+import { HeroPrayerView } from "../../features/hero/ui/HeroPrayerView";
+import { CommerceController } from "../../features/commerce/CommerceController";
+import { CommerceSandboxView } from "../../features/commerce/ui/CommerceSandboxView";
 import { OnlineRewardView } from "../../features/onlinereward/ui/OnlineRewardView";
 import { HeroAdviceView } from "../../features/advice/ui/HeroAdviceView";
 import { HeroRosterModel } from "../../features/hero/HeroRosterModel";
@@ -307,6 +310,15 @@ export class ApplicationPages {
             notice: text => this.showNotice(text),
             resumeMusic: () => this.home?.resumeVisibleMusic(),
             openLineups: owner => openAdvice(owner, 3),
+            openPrayer: owner => {
+                const commerce = CommerceController.instance;
+                void ui.openChild(owner, HeroPrayerView, {
+                    ensureQuote: () => commerce.ensureQuote(),
+                    canBuy: () => commerce.canUseQuote,
+                    buy: pending => commerce.buyHeroPrayer(pending),
+                    openSandbox: CommerceSandboxView.openHeroPrayer,
+                }).then(view => view.onViewClose(() => commerce.dismissHeroPrayer())).catch(() => {});
+            },
             openOnlineReward: owner => {
                 void ui.openChild(owner, OnlineRewardView, {
                     openMonthCard: () => openPromotionShell("welfare", "month-card-honor"),

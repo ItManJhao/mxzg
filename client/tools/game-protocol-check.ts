@@ -1201,6 +1201,53 @@ function checkHeroAdviceWire(): void {
     }
 }
 
+/** 祈愿兑换只提交属性，碎片到账、召唤资格和资产版本由 Java 回帧给出。 */
+function checkHeroPrayerWire(): void {
+    const roleId = "hero-prayer-role";
+    const requestId = "70000000-3333-4333-8333-333333333322";
+    const query = { version: 1, kind: "request", id: "70000000-3333-4333-8333-333333333324",
+        name: Protocol.HERO_PRAYER_STATUS, body: {} } as const;
+    const draw = { ...query, id: requestId, name: Protocol.HERO_PRAYER_DRAW, body: { requestId, element: 2 } };
+    const endsAtSeconds = 1_799_856_000;
+    const status = { ...query, kind: "response", ok: true, body: { roleId, serverTimeSeconds: 1_797_264_000,
+        active: true, endsAtSeconds, points: 45, cost: 30, durationDays: 30, productId: "hero_prayer_30d",
+        priceMinor: 3000, currency: "CNY", orderPending: false } } as const;
+    const actual = { roleId, items: [{ itemId: 20204013, requested: 50, credited: 50, ignored: 0, reason: "NONE" }],
+        wallet: { goldBefore: 0, goldAfter: 0, diamondsBefore: 0, diamondsAfter: 0 },
+        stacks: [{ itemId: 20204013, instanceId: "9007199254740993", beforeQuantity: 0, quantity: 50, afterQuantity: 50 }],
+        experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [] }, heroes: [] };
+    const state = { schemaVersion: 1, firstNormalCompleted: false, normalFreeAtSeconds: 0, advancedFreeAtSeconds: 0,
+        pointsExchangeAvailable: false, pointRechargeRequired: 3000, pointsCost: 1000, prayerEndsAtSeconds: endsAtSeconds };
+    const receipt = { ...draw.body, receiptId: "70000000-3333-4333-8333-333333333323", roleId,
+        assetRevision: 4_294_967_298, actual, state };
+    const drawn = { ...draw, kind: "response", ok: true, body: receipt } as const;
+    for (const frame of [query, draw, status, drawn]) {
+        roundTrip(frame);
+    }
+    roundTrip({ ...status, body: { ...status.body, active: false, endsAtSeconds: 0, orderPending: true } });
+    checkResponseIdentity(status, roleId, [{ ...status.body, roleId: "other" }]);
+    checkResponseIdentity(drawn, roleId, [
+        { ...receipt, roleId: "other" },
+        { ...receipt, actual: { ...actual, roleId: "other" } },
+    ]);
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({
+        version: 1, kind: "event", name: Protocol.HERO_PRAYER_DRAW, body: receipt,
+    }));
+
+    const dir = process.env.MXZG_HERO_PRAYER_WIRE;
+    if (dir) {
+        for (const request of [query, draw]) {
+            writeFileSync(join(dir, request.name + ".request.pb"), new Uint8Array(GameProtocolCodecUtils.encodeGameFrame(request)));
+        }
+        if (process.env.MXZG_HERO_PRAYER_REPLY) {
+            for (const frame of [status, drawn]) {
+                assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(readFileSync(join(dir, frame.name + ".pb"))), frame);
+            }
+            console.log("PASS Java → TS hero.prayer.status, hero.prayer.draw");
+        }
+    }
+}
+
 /** 在线奖励只传档位与领取轨道；角色归属覆盖回执、奖励明细、刷新状态和月卡推送。 */
 function checkOnlineRewardWire(): void {
     const roleId = "online-reward-role";
@@ -2290,6 +2337,7 @@ checkCommerceWire();
 checkRetentionWire();
 checkHeroAdviceWire();
 checkOnlineRewardWire();
+checkHeroPrayerWire();
 checkSevenDayTargetWire();
 checkFirstRechargeWire();
 checkMonthCardWire();

@@ -1,5 +1,6 @@
 /** 保存当前角色的权威充值报价、累充值与回执去重状态；钻石余额归资产快照。 */
 import { BaseModel } from "../../kernel/framework/BaseModel";
+import { HERO_PRAYER_PRODUCT } from "./data/CommerceData";
 import type {
     CommerceCatalogData,
     CommerceOrderData,
@@ -34,7 +35,13 @@ export class CommerceModel extends BaseModel {
         this.commit({
             totalRecharge: Math.max(this.state.totalRecharge, sync.totalRecharge),
             hasPaidOrder: sync.orders.some(order => order.status === "PAID"),
+            paidPrayerOrderId: sync.orders.find(order => order.productId === HERO_PRAYER_PRODUCT && order.status === "PAID")?.orderId,
         });
+    }
+
+    /** 原单重放可能先于同步返回已验付状态；补单失败后仍禁止重复支付。 */
+    public markPrayerPaid(orderId: string): void {
+        this.commit({ hasPaidOrder: true, paidPrayerOrderId: orderId });
     }
 
     /** 立即反映真实首购到账，避免目录刷新完成前仍显示双倍角标。 */
@@ -50,6 +57,7 @@ export class CommerceModel extends BaseModel {
         this.commit({
             catalog: catalog ? this.visibleCatalog(catalog) : null,
             totalRecharge: Math.max(this.state.totalRecharge, receipt.totalRecharge),
+            paidPrayerOrderId: this.state.paidPrayerOrderId === receipt.orderId ? undefined : this.state.paidPrayerOrderId,
         });
         return true;
     }

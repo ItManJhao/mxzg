@@ -326,6 +326,23 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
         assert.equal(rows("getstrong").length, 7);
         assert.equal(rows("getstrongsource").length, 8);
         assert.equal(rows("herorecommendation").length, 60);
+        const prayer = rows("heroprayer") as {
+            element: number; groupId: number; totalWeight: number;
+            entries: { itemId: number; quantity: number; weight: number }[];
+        }[];
+        assert.deepEqual(prayer.map(pool => [pool.element, pool.groupId, pool.totalWeight]),
+            [[1, 1051, 355], [2, 1052, 321], [3, 1053, 375]]);
+        for (const pool of prayer) {
+            assert.equal(pool.entries.reduce((sum, entry) => sum + entry.weight, 0), pool.totalWeight);
+            assert(pool.entries.every(entry => entry.quantity === 50));
+        }
+        const fragments = prayer.flatMap(pool => pool.entries.map(entry => entry.itemId));
+        assert.equal(fragments.length, 25);
+        assert.equal(new Set(fragments).size, 25);
+        const water = prayer[1].entries;
+        assert.equal(water.find(entry => entry.itemId === 20205010)?.weight, 51);
+        assert.equal(water.find(entry => entry.itemId === 20205014)?.weight, 0);
+        assert.equal(water.find(entry => entry.itemId === 20204013)?.weight, 50);
         const onlineRewards = rows("promotiononlinereward") as { idx: number; time: number; once_again: number }[];
         assert.equal(onlineRewards.length, 12);
         assert.equal(onlineRewards.reduce((total, tier) => total + tier.time, 0), 14240);

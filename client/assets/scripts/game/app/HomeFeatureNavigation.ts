@@ -49,6 +49,7 @@ interface FeatureHost {
     resumeMusic?(): void;
     /** 从召唤页直达推荐窗口的布阵页签。 */
     openLineups?(owner: BaseView): void;
+    openPrayer(owner: BaseView): void;
     openOnlineReward?(owner: BaseView): void;
 }
 
@@ -247,7 +248,7 @@ export class HomeFeatureNavigation {
             args = { account: this.host.account, backToHall: () => this.open("dungeon"),
                 openArena: () => this.open("arena") };
         } else if (id === "main_summon") {
-            args = { openAdvice: this.host.openLineups };
+            args = { openAdvice: this.host.openLineups, openPrayer: this.host.openPrayer };
         } else if (id === "main_shop") {
             args = this.host.account;
         } else if (id === "main_black_market") {

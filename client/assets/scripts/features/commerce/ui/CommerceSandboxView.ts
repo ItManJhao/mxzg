@@ -2,11 +2,12 @@
 import { _decorator, Button, Label, UITransform } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { CommerceController } from "../CommerceController";
 import { CommerceModel } from "../CommerceModel";
-import type { CommerceOrderData } from "../data/CommerceData";
+import { HERO_PRAYER_PRODUCT, type CommerceOrderData } from "../data/CommerceData";
 import { FUND_PRODUCT_NAMES } from "../data/FundData";
 import { HERO_PASS_PREMIUM_PRODUCT } from "../data/HeroPassData";
 import { TRIGGER_GIFT_PRODUCT_PREFIX } from "../data/TriggerGiftData";
@@ -36,6 +37,15 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
     @property(Button) private successButton!: Button;
     @property(Button) private failureButton!: Button;
     @property(Button) private cancelButton!: Button;
+
+    /** 应用在祈愿页显示期调用，父窗关闭后由全局页面框架撤销迟到的子窗。 */
+    public static openHeroPrayer(parent: BaseView): void {
+        const state = CommerceModel.instance.snapshot;
+        const ui = GlobalUI.instance;
+        if (state.catalog?.sandboxEnabled && state.sandboxOrder?.productId === HERO_PRAYER_PRODUCT && !ui.isOpen(CommerceSandboxView)) {
+            void ui.openChild(parent, CommerceSandboxView, { order: state.sandboxOrder }).catch(() => {});
+        }
+    }
 
     /** 展示冻结报价；同一时刻只受理一个测试结果。 */
     public onOpen(): void {
@@ -81,6 +91,7 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
     private static isFrozenEntitlementOrder(order: CommerceOrderData): boolean {
         return !!FUND_PRODUCT_NAMES[order.productId] || order.productId.startsWith("limited_pack_")
             || order.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX) || order.productId === HERO_PASS_PREMIUM_PRODUCT
+            || order.productId === HERO_PRAYER_PRODUCT
             || CommerceSandboxView.isPrivilegeOrder(order);
     }
 
@@ -92,6 +103,7 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
         const label = FUND_PRODUCT_NAMES[order.productId] ?? (giftId ? "commerce.privilege.gift." + giftId + ".name" : null)
             ?? (order.productId.startsWith("limited_pack_") ? "commerce.packs.purchaseTitle" : null)
             ?? (order.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX) ? "city.pack" : null)
+            ?? (order.productId === HERO_PRAYER_PRODUCT ? "commerce.heroPrayer.title" : null)
             ?? (order.productId === HERO_PASS_PREMIUM_PRODUCT ? "commerce.heroPass.premiumTitle" : null);
         this.diamondsText.string = label ? i18n.t(label) : i18n.t("commerce.diamonds", order.baseDiamonds);
         this.priceText.string = i18n.t("commerce.sandboxPrice", price);

@@ -34,7 +34,31 @@ class CommerceCatalogTest {
         assertThrows(InvalidFormatException.class, () -> catalog(PRICE_TABLE.formatted("600.9")));
     }
 
-    /** 零钻只用于现金特权，绑定只认现金白名单，现金价与累充额一致且无双倍。 */
+    /** 祈愿只能以独立商品上架，两个渠道都必须落到同一冻结 SKU。 */
+    @Test
+    void validatesPrayerAsItsOwnZeroDiamondProduct() {
+        String json = """
+                {"catalogVersion":"prayer","products":[
+                  {"productId":"hero_prayer_30d","category":"HERO_PRAYER","currency":"CNY","priceMinor":3000,
+                   "baseDiamonds":0,"firstBonusDiamonds":0,"rechargeCredit":3000,"minLevel":1,
+                   "channelSkus":[{"channelScope":"standard","channelSku":"hero_prayer_30d"},
+                                  {"channelScope":"sandbox","channelSku":"hero_prayer_30d"}]}
+                ]}
+                """;
+        var prayer = catalog(json);
+        assertEquals(new CommerceCatalog.HeroPrayerQuote("hero_prayer_30d", "CNY", 3000), prayer.heroPrayerQuote());
+        assertNull(prayer.privilegeQuote(59));
+        assertThrows(IllegalStateException.class, () -> catalog(json.replace("HERO_PRAYER", "PRIVILEGE_GIFT")));
+        assertThrows(IllegalStateException.class, () -> catalog(json.replace("hero_prayer_30d", "hero_prayer_15d")));
+        assertThrows(IllegalStateException.class, () -> catalog(json.replace("sandbox", "other")));
+        assertThrows(IllegalStateException.class, () -> catalog(json.replace("\"priceMinor\":3000", "\"priceMinor\":600")));
+        assertThrows(IllegalStateException.class, () -> catalog(json.replace("\"baseDiamonds\":0", "\"baseDiamonds\":1")));
+        assertThrows(IllegalStateException.class, () -> catalog(json.replace("\"minLevel\":1", "\"minLevel\":6")));
+        assertThrows(IllegalStateException.class, () -> catalog(json.replace("\"rechargeCredit\":3000", "\"rechargeCredit\":0")));
+        assertThrows(IllegalStateException.class, () -> catalog(PRICE_TABLE.formatted("600").replace("\"gem\"", "\"hero_prayer_30d\"")));
+    }
+
+    /** 现金特权绑定只认现金白名单，现金价与累充额一致且无双倍。 */
     @Test
     void validatesCashGiftBindingAndRechargeQuote() {
         var catalog = catalog(PRIVILEGE_PRICE_TABLE);

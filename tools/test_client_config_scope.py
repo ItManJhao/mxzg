@@ -52,6 +52,18 @@ class ClientConfigScopeTests(unittest.TestCase):
         self.assertEqual([row["idx"] for row in spirit_display["rows"]], list(range(2000001, 2000007)))
         self.assertEqual(counts["attrshow"], 50)
 
+    def test_hero_prayer_preview_uses_fragment_totals(self):
+        """三系预览按碎片合并概率，不丢失水系同名行或零权重条目。"""
+        pools = json.loads((DEFAULT_OUT / "heroprayer.json").read_text(encoding="utf-8"))["rows"]
+        self.assertEqual([(pool["element"], pool["groupId"], pool["totalWeight"]) for pool in pools],
+                         [(1, 1051, 355), (2, 1052, 321), (3, 1053, 375)])
+        items = {entry["itemId"]: entry for pool in pools for entry in pool["entries"]}
+        self.assertEqual(len(items), 25)
+        self.assertEqual(sum(len(pool["entries"]) for pool in pools), 25)
+        self.assertEqual(items[20205010]["weight"], 51)
+        self.assertEqual(items[20205014]["weight"], 0)
+        self.assertTrue(all(row["quantity"] == 50 for row in items.values()))
+
     def test_hero_advice_sources(self):
         """旧版强化路径和折叠资源引用真实入口，推荐与普通英雄模板权限分离。"""
         def table(name):

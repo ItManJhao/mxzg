@@ -37,8 +37,7 @@ public class HeroSummonService {
 
     /** JS 协议整数的精确上限，金额和服务器时间不得溢出。 */
     private static final long MAX_SAFE_INTEGER = 9_007_199_254_740_991L;
-    /** 高级召唤积累的旧祈愿道具，可在背包快照查看。 */
-    private static final int PRAYER_ITEM = 900303;
+    static final int PRAYER_ITEM = 900303;
 
     /** 事务锁前后校验当前凭证。 */
     private final SessionService sessions;
@@ -50,6 +49,7 @@ public class HeroSummonService {
     private final HeroCapacityService capacity;
     /** 提供策划配置、抽取和保底规则。 */
     private final HeroSummonRules rules;
+    private final HeroPrayerEntitlement prayer;
     /** 实际创建英雄和发放策划积分。 */
     private final RewardGrantService grants;
     /** 读余额和条件扣除道具。 */
@@ -126,7 +126,7 @@ public class HeroSummonService {
     public HeroSummonService(SessionService sessions, RoleRepository roles, JdbcTemplate jdbc,
             HeroCapacityService capacity, HeroSummonRules rules, RewardGrantService grants,
             InventoryService inventory, RewardReceiptPayloads payloads, GameClock clock,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, HeroPrayerEntitlement prayer) {
         this.sessions = sessions;
         this.roles = roles;
         this.jdbc = jdbc;
@@ -137,6 +137,7 @@ public class HeroSummonService {
         this.payloads = payloads;
         this.clock = clock;
         this.events = events;
+        this.prayer = prayer;
     }
 
     /** 旧普通单抽入口，同一请求仍使用原发奖和旧回执格式。 */
@@ -184,9 +185,11 @@ public class HeroSummonService {
             var draw = rules.advanced(progress, count, random);
             heroes = draw.heroes();
             saveAdvanced(role, draw.progress());
-            long freePrayerSpace = rules.prayerCost() - quantity(role, PRAYER_ITEM);
-            if (freePrayerSpace > 0) {
-                plan.add(new RewardGrantService.Reward(PRAYER_ITEM, Math.min(count, freePrayerSpace)));
+            // 到期后只限制新增，不截断已积攒的存量。发点与回执按同一秒判定。
+            long points = prayer.isActive(role, now) ? count
+                    : Math.min(count, rules.prayerCost() - quantity(role, PRAYER_ITEM));
+            if (points > 0) {
+                plan.add(new RewardGrantService.Reward(PRAYER_ITEM, points));
             }
         } else {
             chargeItems(role, pool, offer);
@@ -202,7 +205,7 @@ public class HeroSummonService {
         var actual = grants.grant(role, plan, new RewardGrantService.Context(now, 0), random);
         actual = inDrawOrder(actual, heroes);
         var receipt = new DrawReceipt(1, requestId, UUID.randomUUID().toString(), role,
-                roles.revision(role), current(role), actual, pool, count);
+                roles.revision(role), current(role, now), actual, pool, count);
         validate(1, receipt.requestId(), receipt.receiptId(), role, receipt.assetRevision(),
                 receipt.state(), receipt.actual(), count);
         var frozen = payloads.freeze(receipt);
@@ -229,15 +232,20 @@ public class HeroSummonService {
     /** 登录与资产快照读取该角色的持久免费及门槛状态。 */
     @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
     public State current(String role) {
+        return current(role, clock.epochSeconds());
+    }
+
+    /** 召唤和祈愿兑换使用事务内同一结算秒生成状态。 */
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
+    State current(String role, long now) {
         var times = jdbc.queryForList("SELECT normal_free_at_seconds FROM game_hero_normal_summon WHERE role_id=? "
                         + "ORDER BY asset_revision DESC LIMIT 1",
                 Long.class, role);
         long normal = times.isEmpty() ? 0 : times.getFirst();
         var entitlement = entitlement(role);
-        // 祈愿购买尚无可信到账入口；积攒的道具展示在普通背包快照。
         return new State(1, normal > 0, normal, loadAdvanced(role).freeAt(),
                 entitlement.totalRecharge() >= rules.pointRechargeRequired(), rules.pointRechargeRequired(),
-                rules.pointsCost(entitlement.clergyLevel()), 0L);
+                rules.pointsCost(entitlement.clergyLevel()), prayer.activeUntil(role, now));
     }
 
     /** 普通单抽按游戏时间判断免费与用券，原表保存唯一回执后计一次每日进度。 */
@@ -249,13 +257,13 @@ public class HeroSummonService {
         if (previous != null) {
             return previous;
         }
-        var previousState = current(role);
+        long now = clock.epochSeconds();
+        var previousState = current(role, now);
         boolean first = !previousState.firstNormalCompleted();
         if (firstOnly && !first) {
             throw new Rejected("SUMMON_ALREADY_COMPLETED", "普通免费首抽已完成");
         }
         requireCapacity(role, 1);
-        long now = clock.epochSeconds();
         long freeAt = previousState.normalFreeAtSeconds();
         if (now >= freeAt) {
             freeAt = rules.nextFreeAt(now);

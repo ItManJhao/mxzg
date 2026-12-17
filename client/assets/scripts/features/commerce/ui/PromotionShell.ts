@@ -19,6 +19,7 @@ import { RetentionEvent } from "../utils/RetentionEvent";
 import { RetentionSignInView } from "./RetentionSignInView";
 import { RetentionRechargeView } from "./RetentionRechargeView";
 import { TriggerGiftController } from "../TriggerGiftController";
+import { HERO_PRAYER_PRODUCT } from "../data/CommerceData";
 import { PROMOTION_TABS, type PromotionGroup, type PromotionPage, type PromotionShellArgs, type PromotionTabData } from "../data/PromotionData";
 import { CommerceEvent } from "../utils/CommerceEvent";
 import { TriggerGiftEvent } from "../utils/TriggerGiftEvent";
@@ -441,7 +442,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
     private readonly openSandbox = (): void => {
         const { catalog, sandboxOrder } = CommerceModel.instance.snapshot;
         const ui = GlobalUI.instance;
-        if (catalog?.sandboxEnabled && sandboxOrder && !ui.isOpen(CommerceSandboxView)) {
+        if (catalog?.sandboxEnabled && sandboxOrder && sandboxOrder.productId !== HERO_PRAYER_PRODUCT && !ui.isOpen(CommerceSandboxView)) {
             void ui.openChild(this, CommerceSandboxView, { order: sandboxOrder }).catch(() => {});
         }
     };

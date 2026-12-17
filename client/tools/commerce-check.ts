@@ -1,7 +1,7 @@
 /** 验证商城商品展示、报价与回执，以及战令的周期和任务入口。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { Label, Node, ProgressBar, Sprite, SpriteFrame, sys, UITransform } from "cc";
+import { Button, Label, Node, ProgressBar, Sprite, SpriteFrame, sys, UITransform } from "cc";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { CommerceController } from "../assets/scripts/features/commerce/CommerceController";
 import { CommercePacksController } from "../assets/scripts/features/commerce/CommercePacksController";
@@ -158,6 +158,7 @@ function verifyPackSession(): void {
         assert.equal(sent?.name, name);
         return sent!;
     };
+    GlobalClock.instance.synchronize(Date.now());
     const end = Date.now() + 90_000;
     const daily: DailyPurchaseState = { roleId: "packs", unlocked: true, unlockLevel: 10, periodKey: "today", turnIndex: 1,
         periodEndsAtMs: end, currency: "CNY", accruedMinor: 600, completed: false, hasClaimable: true,
@@ -210,6 +211,7 @@ function verifyPackSession(): void {
         assert.equal(controller.model.nextTransitionMs, Infinity);
     } finally {
         controller.dispose();
+        GlobalClock.instance.invalidate();
     }
 }
 
@@ -257,6 +259,182 @@ function verifyPackReceiptRecovery(): void {
     } finally {
         controller.dispose();
         Object.assign(sys, { localStorage: previousStorage });
+    }
+}
+
+/** 祈愿只用原参恢复未付款订单；取消释放预占，补发与主动确认都只提示一次权益。 */
+async function verifyPrayerCheckout(): Promise<void> {
+    const controller = CommerceController.instance;
+    const account = new AccountModel();
+    const orders: Delivery[] = [];
+    const toasts: string[] = [];
+    const stopToast = GlobalUI.instance.bindNotice(message => toasts.push(message));
+    let changed = 0;
+    const stopChanged = GlobalEvent.instance.on(CommerceEvent.HeroPrayerChanged, () => { changed++; });
+    const storage = new Map<string, string>();
+    const previousStorage = sys.localStorage;
+    Object.assign(sys, { localStorage: {
+        getItem: (key: string) => storage.get(key) ?? null,
+        setItem: (key: string, value: string) => storage.set(key, value),
+        removeItem: (key: string) => storage.delete(key),
+    } });
+    controller.configure({
+        async deliver(name, fields, receive, fail) {
+            orders.push({ name, fields, reply: body => receive({ version: 1, kind: "response", name, body, ok: true }), fail });
+        },
+    }, undefined, account);
+    const take = (protocol: AuthenticatedGameProtocol) => {
+        const request = orders.shift();
+        assert.equal(request?.name, protocol);
+        return request!;
+    };
+    const productId = "hero_prayer_30d";
+    const order: CommerceOrderData = {
+        orderId: "prayer-one", productId, currency: "CNY", priceMinor: 3000, baseDiamonds: 0, status: "PENDING",
+    };
+    const quote = { catalogVersion: "v2", sandboxEnabled: true, totalRecharge: 0, products: [] };
+    const login = (id: string, catalogVersion = "v2") => {
+        controller.resetSession();
+        account.replace({ busy: false, error: "", role: { id, serverId: "test", nickname: "祈愿", gold: 0, diamonds: 0, level: 1 } });
+        controller.sync(4);
+        take(Protocol.COMMERCE_ORDER_SYNC).reply({ orders: [], receipts: [], totalRecharge: 0 });
+        controller.ensureQuote();
+        take(Protocol.COMMERCE_CATALOG).reply({ ...quote, catalogVersion });
+    };
+    const receipt: CommerceReceipt = {
+        roleId: "one", serverId: "test", receiptId: "prayer-receipt", orderId: "prayer-two", productId,
+        actualBaseDiamonds: 0, actualBonusDiamonds: 0, rechargeCredit: 3000, totalRecharge: 3000, assetRevision: 5,
+    };
+    controller.initialize();
+    try {
+        login("one", "v1");
+        assert.equal(controller.buyHeroPrayer(false), true);
+        assert.equal(controller.buyHeroPrayer(false), false);
+        const create = take(Protocol.COMMERCE_ORDER_CREATE);
+        const requestId = (create.fields as { requestId: string }).requestId;
+        assert.ok(requestId);
+        assert.deepEqual(create.fields, { productId, catalogVersion: "v1", requestId });
+        assert.deepEqual(Array.from(storage.values()).map(raw => JSON.parse(raw)), [create.fields]);
+        controller.dismissHeroPrayer();
+        create.reply({ order, sandboxToken: "one-private-token" });
+        assert.equal(changed, 1);
+        assert.deepEqual(Array.from(storage.values()).map(raw => JSON.parse(raw)), [create.fields]);
+        assert.equal(CommerceModel.instance.snapshot.sandboxOrder, null, "祈愿页已关，迟到的凭证不能占用商城");
+        assert.equal(controller.create("recharge_gem_1"), true);
+        const gem = { ...order, orderId: "gem", productId: "recharge_gem_1", baseDiamonds: 60, priceMinor: 600 };
+        take(Protocol.COMMERCE_ORDER_CREATE).reply({ order: gem, sandboxToken: "gem-private-token" });
+        controller.dismissHeroPrayer();
+        assert.equal(CommerceModel.instance.snapshot.sandboxOrder, gem, "祈愿关窗不撤销普通充值");
+        controller.dismissSandbox();
+        assert.equal(controller.buyHeroPrayer(true), true);
+        const reopen = take(Protocol.COMMERCE_ORDER_CREATE);
+        assert.deepEqual(reopen.fields, create.fields);
+        reopen.reply({ order, sandboxToken: "reopen-private-token" });
+        controller.dismissHeroPrayer();
+        assert.equal(CommerceModel.instance.snapshot.sandboxOrder, null);
+        assert.equal(controller.confirm("SUCCESS"), false);
+
+        const savedOrder = Array.from(storage.entries())[0];
+        storage.clear();
+        login("one");
+        assert.equal(controller.buyHeroPrayer(true), false, "异地登录无原参不创建新单");
+        assert.match(toasts.pop()!, /刷新.*同步/);
+        take(Protocol.COMMERCE_ORDER_SYNC).reply({ orders: [order], receipts: [], totalRecharge: 0 });
+        storage.set(savedOrder[0], savedOrder[1]);
+
+        login("two");
+        assert.equal(controller.buyHeroPrayer(true), false, "另一角色不能借用原单，也不能新建订单");
+        assert.match(toasts.pop()!, /刷新.*同步/);
+        take(Protocol.COMMERCE_ORDER_SYNC).reply({ orders: [], receipts: [], totalRecharge: 0 });
+        login("one");
+        assert.equal(controller.buyHeroPrayer(true), true);
+        const busy = take(Protocol.COMMERCE_ORDER_CREATE);
+        assert.deepEqual(busy.fields, create.fields);
+        busy.fail(new SocketFailure("BUSY"));
+        assert.equal(storage.get(savedOrder[0]), savedOrder[1], "续付遇到 BUSY 仍须保留原参");
+        assert.equal(controller.buyHeroPrayer(true), true);
+        const resumed = take(Protocol.COMMERCE_ORDER_CREATE);
+        assert.deepEqual(resumed.fields, create.fields, "目录升级和 BUSY 重试不改原请求");
+        busy.reply({ order: { ...order, status: "CANCELLED" } });
+        assert.equal(storage.get(savedOrder[0]), savedOrder[1], "迟到的旧回包不能清除重试原参");
+        resumed.reply({ order, sandboxToken: "renewed-private-token" });
+        const sandbox = new Node("PrayerSandbox").addComponent(CommerceSandboxView);
+        const diamondsText = new Node("Product").addComponent(Label);
+        Object.assign(sandbox, {
+            panel: new Node("Panel").addComponent(UITransform), diamondsText,
+            priceText: new Node("Price").addComponent(Label), orderText: new Node("Order").addComponent(Label),
+            closeButton: new Node("Close").addComponent(Button), successButton: new Node("Success").addComponent(Button),
+            failureButton: new Node("Fail").addComponent(Button), cancelButton: new Node("Cancel").addComponent(Button),
+        });
+        try {
+            sandbox.runOpen({ order });
+            assert.match(diamondsText.string, /祈愿.*30/);
+            assert.doesNotMatch(diamondsText.string, /钻/);
+        } finally {
+            sandbox.runDispose();
+        }
+        const beforeCancel = changed;
+        assert.equal(controller.confirm("CANCELLED"), true);
+        const cancel = take(Protocol.COMMERCE_SANDBOX_CONFIRM);
+        assert.deepEqual(cancel.fields, { orderId: order.orderId, sandboxToken: "renewed-private-token", outcome: "CANCELLED" });
+        cancel.reply({ order: { ...order, status: "CANCELLED" } });
+        assert.equal(changed, beforeCancel + 1);
+        assert.equal(storage.size, 0);
+        assert.equal(controller.buyHeroPrayer(false), true);
+        const second = take(Protocol.COMMERCE_ORDER_CREATE);
+        assert.notEqual((second.fields as { requestId: string }).requestId, requestId);
+        const secondOrder = { ...order, orderId: receipt.orderId };
+        second.reply({ order: secondOrder, sandboxToken: "second-private-token" });
+        const beforePaid = changed;
+        toasts.length = 0;
+        assert.equal(controller.confirm("SUCCESS"), true);
+        const paid = take(Protocol.COMMERCE_SANDBOX_CONFIRM);
+        controller.onNotify(Protocol.COMMERCE_ORDER_FULFILLED, receipt);
+        paid.reply({ order: { ...secondOrder, status: "FULFILLED" }, receipt });
+        take(Protocol.COMMERCE_CATALOG).reply(quote);
+        assert.equal(CommerceModel.instance.snapshot.totalRecharge, 3000);
+        assert.equal(storage.size, 0);
+        assert.equal(changed, beforePaid + 1);
+        assert.equal(toasts.length, 1);
+        assert.match(toasts[0], /祈愿.*激活.*30/);
+        assert.doesNotMatch(toasts[0], /钻/);
+
+        await installUiLocale("ja");
+        login("three");
+        assert.equal(controller.buyHeroPrayer(false), true);
+        take(Protocol.COMMERCE_ORDER_CREATE).fail(new SocketFailure("HERO_PRAYER_ORDER_PENDING"));
+        assert.match(toasts.pop()!, /更新.*同期/);
+        assert.equal(storage.size, 0);
+        take(Protocol.COMMERCE_ORDER_SYNC).reply({ orders: [{ ...order, status: "PAID" }], receipts: [], totalRecharge: 0 });
+        assert.equal(controller.buyHeroPrayer(false), false, "已验付时仅续办发货");
+        take(Protocol.COMMERCE_ORDER_SYNC).reply({ orders: [{ ...order, status: "FULFILLED" }],
+            receipts: [{ ...receipt, roleId: "three", orderId: order.orderId, category: "HERO_PRAYER" }], totalRecharge: 3000 });
+        assert.equal(toasts.pop(), "祈願特典を解放（30日間）");
+        take(Protocol.COMMERCE_CATALOG).reply(quote);
+
+        login("four");
+        assert.equal(controller.buyHeroPrayer(false), true);
+        const interrupted = take(Protocol.COMMERCE_ORDER_CREATE);
+        interrupted.fail(new SocketFailure("DISCONNECTED"));
+        controller.sync(4);
+        const retry = take(Protocol.COMMERCE_ORDER_CREATE);
+        assert.deepEqual(retry.fields, interrupted.fields);
+        retry.reply({ order: { ...order, status: "PAID" }, sandboxToken: "already-paid" });
+        assert.equal(CommerceModel.instance.snapshot.sandboxOrder, null, "验付订单重放不能重新展示确认窗");
+        assert.equal(storage.size, 0);
+        take(Protocol.COMMERCE_ORDER_SYNC).fail(new SocketFailure("BUSY"));
+        take(Protocol.COMMERCE_CATALOG).reply(quote);
+        assert.equal(controller.buyHeroPrayer(false), false, "补单失败仍记住已验付状态");
+        take(Protocol.COMMERCE_ORDER_SYNC).reply({ orders: [{ ...order, status: "FULFILLED" }],
+            receipts: [{ ...receipt, roleId: "four", orderId: order.orderId, category: "HERO_PRAYER" }], totalRecharge: 3000 });
+        take(Protocol.COMMERCE_CATALOG).reply(quote);
+        assert.equal(orders.length, 0);
+    } finally {
+        controller.dispose();
+        stopToast();
+        stopChanged();
+        Object.assign(sys, { localStorage: previousStorage });
+        await installUiLocale();
     }
 }
 
@@ -390,6 +568,7 @@ async function run(): Promise<void> {
     await ConfigFixtureUtils.installReal();
     verifyPackSession();
     verifyPackReceiptRecovery();
+    await verifyPrayerCheckout();
     verifyHeroPassExpiry();
     verifyHeroPassNavigation();
     assert.equal(CommerceDisplayUtils.formatPrice("CNY", 600, "zh-Hans").normalize("NFKC"), "¥6");
@@ -528,7 +707,7 @@ async function run(): Promise<void> {
         });
         assert.equal(toasts.at(-1), "充值到账：60 钻石");
         take(Protocol.COMMERCE_CATALOG).reply(quote);
-        console.log("PASS commerce artwork, quote, checkout, receipts, role reset, and hero pass rollover and task gates");
+        console.log("PASS commerce artwork, quote, checkout, prayer resume, receipts, role reset, and hero pass rollover and task gates");
     } finally {
         controller.dispose();
         stopToast();

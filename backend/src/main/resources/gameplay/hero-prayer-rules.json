@@ -1,0 +1,157 @@
+{
+  "cost": 30,
+  "durationDays": 30,
+  "pools": [
+    {
+      "element": 1,
+      "groupId": 1051,
+      "totalWeight": 355,
+      "entries": [
+        {
+          "itemId": 20105006,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20105009,
+          "quantity": 50,
+          "weight": 35
+        },
+        {
+          "itemId": 20105010,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20105013,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20105014,
+          "quantity": 50,
+          "weight": 35
+        },
+        {
+          "itemId": 20105015,
+          "quantity": 50,
+          "weight": 35
+        },
+        {
+          "itemId": 20105018,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20105019,
+          "quantity": 50,
+          "weight": 50
+        }
+      ]
+    },
+    {
+      "element": 2,
+      "groupId": 1052,
+      "totalWeight": 321,
+      "entries": [
+        {
+          "itemId": 20205006,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20205007,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20205008,
+          "quantity": 50,
+          "weight": 35
+        },
+        {
+          "itemId": 20205009,
+          "quantity": 50,
+          "weight": 35
+        },
+        {
+          "itemId": 20205010,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20205010,
+          "quantity": 50,
+          "weight": 1
+        },
+        {
+          "itemId": 20204013,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20205014,
+          "quantity": 50,
+          "weight": 0
+        },
+        {
+          "itemId": 20205018,
+          "quantity": 50,
+          "weight": 50
+        }
+      ]
+    },
+    {
+      "element": 3,
+      "groupId": 1053,
+      "totalWeight": 375,
+      "entries": [
+        {
+          "itemId": 20305006,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20305009,
+          "quantity": 50,
+          "weight": 35
+        },
+        {
+          "itemId": 20305010,
+          "quantity": 50,
+          "weight": 35
+        },
+        {
+          "itemId": 20305011,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20305013,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20305015,
+          "quantity": 50,
+          "weight": 5
+        },
+        {
+          "itemId": 20305018,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20305019,
+          "quantity": 50,
+          "weight": 50
+        },
+        {
+          "itemId": 20305021,
+          "quantity": 50,
+          "weight": 50
+        }
+      ]
+    }
+  ]
+}

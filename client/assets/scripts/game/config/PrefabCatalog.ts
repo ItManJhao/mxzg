@@ -192,6 +192,7 @@ export const PREFAB_UUID: Readonly<Record<string, string>> = {
   "bundles/module/hero/prefabs/HeroIllustrationView": "45ed9a28-21a4-4d62-992b-8377c60256e8",
   "bundles/module/hero/prefabs/HeroInfoView": "fa5d3f0c-1441-479b-a182-48d374c7dc6c",
   "bundles/module/hero/prefabs/HeroListView": "95a097b8-9964-4ac3-8b3d-b4f568b1eb53",
+  "bundles/module/hero/prefabs/HeroPrayerView": "eb261a6c-1d28-42e0-95c7-047b7480aadc",
   "bundles/module/hero/prefabs/HeroSkillView": "65ad86c3-aeb9-4df2-9bc5-cff830b678b0",
   "bundles/module/hero/prefabs/SummonInfoRow": "cfcd7da6-8dd9-56ac-b26c-49ea0cb36101",
   "bundles/module/hero/prefabs/SummonInfoView": "09c59146-52cd-50cf-b43c-f2e7247a039a",

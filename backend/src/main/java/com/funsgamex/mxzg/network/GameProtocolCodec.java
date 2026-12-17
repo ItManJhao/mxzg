@@ -30,6 +30,7 @@ public final class GameProtocolCodec {
         "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus",
         "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus",
         "heroAdviceStatusState",
+        "heroPrayerStatusState", "heroPrayerDrawRequest", "heroPrayerDrawReceipt",
         "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus",
         "heroStageAdvanceRequest", "heroStageAdvanceStatusRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus",
         "heroLockSetRequest", "heroLockSetReceipt",
@@ -208,6 +209,8 @@ public final class GameProtocolCodec {
                 case "chapter.quick-battle.claim" -> "chapterQuickBattleClaim";
                 case "chapter.milestone.claim", "chapter.milestone.claim.status" -> "chapterMilestoneClaim";
                 case "hero.summon" -> "heroSummonRequest";
+                case "hero.prayer.status" -> "empty";
+                case "hero.prayer.draw" -> "heroPrayerDrawRequest";
                 case "hero.summon.normal", "hero.summon.first", "hero.summon.first.status" -> "heroFirstSummonRequest";
                 case "chapter.firstreward.claim", "chapter.firstreward.claim.status" -> "chapterFirstRewardRequest";
                 case "bag.fragment.combine" -> "heroFragmentCombineRequest";
@@ -373,6 +376,8 @@ public final class GameProtocolCodec {
             case "chapter.milestone.claim" -> "chapterMilestoneReceipt";
             case "chapter.milestone.claim.status" -> "chapterMilestoneStatus";
             case "hero.summon" -> "heroSummonReceipt";
+            case "hero.prayer.status" -> "heroPrayerStatusState";
+            case "hero.prayer.draw" -> "heroPrayerDrawReceipt";
             case "hero.summon.normal", "hero.summon.first" -> "heroFirstSummonReceipt";
             case "hero.summon.first.status" -> "heroFirstSummonStatus";
             case "chapter.firstreward.claim" -> "chapterFirstRewardReceipt";

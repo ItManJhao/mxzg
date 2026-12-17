@@ -16,6 +16,7 @@ import com.funsgamex.mxzg.commerce.heropass.HeroPassService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
 import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftService;
+import com.funsgamex.mxzg.hero.HeroPrayerEntitlement;
 import com.funsgamex.mxzg.time.GameClock;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.network.GameSocketContext;
@@ -91,6 +92,7 @@ class CommerceOrdersTest {
     @Autowired private CommercePacksService packs;
     @Autowired private TriggerGiftService triggerGifts;
     @Autowired private HeroPassService heroPass;
+    @Autowired private HeroPrayerEntitlement heroPrayer;
     @Autowired private GameClock clock;
     @Autowired private RewardFeedbackService feedback;
     @Autowired private RewardReceiptPayloads payloads;
@@ -98,6 +100,86 @@ class CommerceOrdersTest {
     private record Player(String serverId, String roleId) {}
     private record Assets(long diamonds, long totalRecharge, int goddessVip, long revision) {}
     private record VerifiedProof(PaymentOutcome outcome, String reference) implements PaymentProof {}
+
+    /** 两渠道 Lv.1 可购。失败、取消只释放本单，成功只给祈愿与实付联动，不附赠钻石或神职经验。 */
+    @Test
+    void prayerReservationAndActivationUseOneCashOrder() {
+        var player = player("local-1");
+        var roleId = player.roleId();
+        var before = assets(player);
+        long clergy = inventoryQuantity(player, 900007);
+        String product = "hero_prayer_30d";
+        String version = catalogVersion(player);
+        for (boolean sandboxEnabled : List.of(false, true)) {
+            var products = orders.catalog(player.serverId(), roleId, sandboxEnabled).products();
+            assertEquals(List.of(new CommerceOrders.ProductData(product, "HERO_PRAYER", "CNY",
+                    3000, 0, 0, false, 3000, 1)), products.stream()
+                    .filter(p -> p.category().equals(CommerceCatalog.HERO_PRAYER)).toList());
+        }
+        var standard = orders.createOrder(player.serverId(), roleId, product, version, id(), false);
+        assertEquals("standard", standard.channelScope());
+        assertEquals(product, standard.channelSku());
+        assertNull(standard.sandboxToken());
+        assertEquals(OrderStatus.FAILED, verify(player, standard, CommerceOrdersTest::verified,
+                new VerifiedProof(PaymentOutcome.FAILED, null)).status());
+        assertFalse(heroPrayer.orderPending(roleId));
+
+        var cancelled = create(player, product);
+        assertTrue(heroPrayer.orderPending(roleId));
+        rejected("COMMERCE_PAYMENT_INVALID", () -> confirm(player, cancelled, "CANCELLED", "invalid_sandbox_token"));
+        privilegeRejected("HERO_PRAYER_ORDER_PENDING", () -> create(player, product));
+        confirm(player, cancelled, "CANCELLED", cancelled.sandboxToken());
+        assertFalse(heroPrayer.orderPending(roleId));
+        assertEquals(before, assets(player));
+
+        var request = id();
+        var order = create(player, product, version, request);
+        assertEquals(product, order.channelSku());
+        assertEquals(order, create(player, product, version, request));
+        confirm(player, cancelled, "CANCELLED", cancelled.sandboxToken());
+        assertTrue(heroPrayer.orderPending(roleId));
+        var result = confirm(player, order, "SUCCESS", order.sandboxToken());
+        var fulfilled = sync(player, order);
+        assertReceipt(fulfilled, 0, 0, before.totalRecharge() + 3000, before.revision() + 1);
+        assertEquals(CommerceCatalog.HERO_PRAYER, fulfilled.receipt().category());
+        assertFalse(heroPrayer.orderPending(roleId));
+        long end = fulfilled.fulfilledAt() / 1000 + 30 * 86400L;
+        assertEquals(end, heroPrayer.activeUntil(roleId, end));
+        assertEquals(0, heroPrayer.activeUntil(roleId, end + 1));
+        assertEquals(order.orderId(), jdbc.queryForObject(
+                "SELECT source_order_id FROM game_hero_prayer WHERE role_id=?", String.class, roleId));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_privilege_gift WHERE role_id=?", Integer.class, roleId));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM first_recharge_tier_progress WHERE qualified_order_id=?",
+                Integer.class, order.orderId()));
+        assertTrue(monthCards.getStatus(player.serverId(), roleId).cards().getFirst().active());
+        privilegeRejected("HERO_PRAYER_ALREADY_ACTIVE", () -> create(player, product));
+        assertEquals(result, confirm(player, order, "SUCCESS", order.sandboxToken()));
+        assertEquals(fulfilled, create(player, product, version, request));
+        assertEquals(end, heroPrayer.activeUntil(roleId, end));
+        assertEquals(clergy, inventoryQuantity(player, 900007));
+        assertEquals(new Assets(before.diamonds(), before.totalRecharge() + 3000, before.goddessVip(),
+                before.revision() + 1), assets(player));
+    }
+
+    /** 预占后履约前已有有效权益时拒绝延长。只有当旧权益过期才可从 PAID 恢复一次。 */
+    @Test
+    void paidPrayerCannotExtendAnExistingEntitlement() {
+        var player = player("local-1");
+        var order = create(player, "hero_prayer_30d");
+        var before = assets(player);
+        long end = clock.epochSeconds() + 60;
+        jdbc.update("UPDATE game_hero_prayer SET ends_at_seconds=? WHERE role_id=?", end, player.roleId());
+        privilegeRejected("HERO_PRAYER_ALREADY_ACTIVE", () -> pay(player, order));
+        assertEquals(end, heroPrayer.activeUntil(player.roleId(), end));
+        assertEquals(before, assets(player));
+        assertFalse(heroPrayer.orderPending(player.roleId()));
+        jdbc.update("UPDATE game_hero_prayer SET ends_at_seconds=? WHERE role_id=?", clock.epochSeconds() - 1, player.roleId());
+        privilegeRejected("HERO_PRAYER_ORDER_PENDING", () -> create(player, "hero_prayer_30d"));
+        var recovered = sync(player, order);
+        assertReceipt(recovered, 0, 0, before.totalRecharge() + 3000, before.revision() + 1);
+        assertEquals(recovered, sync(player, order));
+        assertEquals(recovered.fulfilledAt() / 1000 + 30 * 86400L, heroPrayer.activeUntil(player.roleId(), end));
+    }
 
     /** 各价格档使用最小货币单位，Lv.1 即可购买，同档首购只赠一次。 */
     @Test
@@ -543,7 +625,8 @@ class CommerceOrdersTest {
     private CommerceOrders newOrders(CommerceCatalog priceTable) {
         return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc, payloads), roles, assetSync, transactions,
                 events, firstRecharge, mock(MonthCardService.class), privilegeShop, mock(FundService.class),
-                packs, triggerGifts, heroPass, mock(AdventureDiaryService.class), mock(RetentionService.class), feedback, clock);
+                packs, triggerGifts, heroPass, heroPrayer, mock(AdventureDiaryService.class), mock(RetentionService.class),
+                feedback, clock);
     }
 
     private OrderData create(Player player, String product) {

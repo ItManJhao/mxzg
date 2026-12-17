@@ -79,6 +79,22 @@
     "zh-Hans": "您还有未领取的月卡双倍在线奖励，已随信补发，请查收。",
     "ja": "月間パスで追加獲得できるオンライン報酬の未受取分をお届けします。"
   },
+  "socket.failure.HERO_PRAYER_ALREADY_ACTIVE": {
+    "zh-Hans": "召唤祈愿仍在有效期内，暂时无法重复购买",
+    "ja": "召喚祈願の有効期間中は再購入できません"
+  },
+  "socket.failure.HERO_PRAYER_ORDER_PENDING": {
+    "zh-Hans": "召唤祈愿订单处理中，请勿重复购买",
+    "ja": "召喚祈願の注文を処理中です。しばらくお待ちください"
+  },
+  "socket.failure.HERO_PRAYER_INACTIVE": {
+    "zh-Hans": "请先购买召唤祈愿礼包",
+    "ja": "先に召喚祈願パックを購入してください"
+  },
+  "socket.failure.HERO_PRAYER_POINTS_NOT_ENOUGH": {
+    "zh-Hans": "祈愿点数不足，请通过高级召唤积累",
+    "ja": "祈願ポイントが足りません。高級召喚で獲得できます"
+  },
   "socket.failure.ONLINE_REWARD_ALREADY_CLAIMED": {
     "zh-Hans": "这份在线奖励已领取",
     "ja": "このオンライン報酬は受け取り済みです"
@@ -9049,6 +9065,70 @@
     "en": "Wishes",
     "ja": "祈願"
   },
+  "commerce.heroPrayer.title": {
+    "zh-Hans": "召唤祈愿（30 天）",
+    "ja": "召喚祈願（30日間）"
+  },
+  "commerce.feedback.heroPrayerActivated": {
+    "zh-Hans": "祈愿权益已激活（30 天）",
+    "ja": "祈願特典を解放（30日間）"
+  },
+  "commerce.feedback.heroPrayerPending": {
+    "zh-Hans": "有待处理的祈愿订单，请刷新后同步订单状态。",
+    "ja": "処理中の祈願注文があります。画面を更新して注文状況を同期してください。"
+  },
+  "heroPrayer.title": {
+    "zh-Hans": "召唤祈愿",
+    "ja": "召喚祈願"
+  },
+  "heroPrayer.description": {
+    "zh-Hans": "每高级召唤 30 次，可指定火、水、木一系\n免费获得随机 5★ 英雄碎片 ×50",
+    "ja": "高級召喚30回ごとに火・水・木から属性を選択\nランダムな★5英雄の欠片50個を無料で獲得"
+  },
+  "heroPrayer.draw": {
+    "zh-Hans": "祈愿兑换",
+    "ja": "祈願"
+  },
+  "heroPrayer.buy": {
+    "zh-Hans": "[1] 开启",
+    "ja": "[1] で解放"
+  },
+  "heroPrayer.resume": {
+    "zh-Hans": "继续支付 [1]",
+    "ja": "[1] の支払いを再開"
+  },
+  "heroPrayer.remaining": {
+    "zh-Hans": "剩余 [1] 天 [2]",
+    "ja": "残り[1]日 [2]"
+  },
+  "heroPrayer.missing": {
+    "zh-Hans": "还差 [1] 点，请进行高级召唤",
+    "ja": "あと[1]ポイントで祈願可能"
+  },
+  "heroPrayer.limits": {
+    "zh-Hans": "单抽积 1 点，十连积 10 点。未激活时最多积 30 点，激活期间无上限。到期保留全部点数，重新激活后可继续兑换。",
+    "ja": "高級召喚1回で1ポイント、10連で10ポイント獲得。未解放時の上限は30ポイントです。解放中は上限がなく、期限後もポイントは残ります。再解放すると交換できます。"
+  },
+  "heroPrayer.combine": {
+    "zh-Hans": "选择火、水或木，每次消耗 30 点，随机获得该系一种 5★ 英雄碎片 50 片。前往背包即可合成英雄。",
+    "ja": "火・水・木から属性を選び、30ポイントでその属性の★5英雄1人分の欠片50個をランダムで獲得します。バッグで英雄を合成できます。"
+  },
+  "heroPrayer.pool": {
+    "zh-Hans": "【[1]系】每次获得 50 片",
+    "ja": "【[1]属性】欠片50個の提供割合"
+  },
+  "heroPrayer.fire": {
+    "zh-Hans": "火",
+    "ja": "火"
+  },
+  "heroPrayer.water": {
+    "zh-Hans": "水",
+    "ja": "水"
+  },
+  "heroPrayer.wood": {
+    "zh-Hans": "木",
+    "ja": "木"
+  },
   "heroSummon.prayerPoints": {
     "zh-Hans": "祈愿点数  [1]/[2]",
     "zh-Hant": "祈願點數  [1]/[2]",
@@ -9056,22 +9136,22 @@
     "ja": "祈願ポイント [1]/[2]"
   },
   "heroSummon.prayerEarn": {
-    "zh-Hans": "高级召唤累积祈愿点数",
+    "zh-Hans": "高级召唤 30 次可积累 30 点，兑换一次祈愿",
     "zh-Hant": "高級召喚累積祈願點數",
     "en": "Earn Wish Points from Advanced Summons",
-    "ja": "高級召喚で祈願ポイントを獲得します"
+    "ja": "高級召喚30回で30ポイント獲得。祈願1回分に相当します"
   },
   "heroSummon.prayerUnlock": {
-    "zh-Hans": "购买祈愿礼包后解锁，资格有效期 [1] 天",
+    "zh-Hans": "购买祈愿礼包后可兑换，有效期 [1] 天",
     "zh-Hant": "購買祈願禮包後解鎖，資格有效期 [1] 天",
     "en": "Buy a Wish Pack to unlock access for [1] days",
     "ja": "祈願パックを購入すると [1] 日間利用できます"
   },
   "heroSummon.prayerElements": {
-    "zh-Hans": "祈愿开放后可选择火、水、木元素",
+    "zh-Hans": "可选火、水、木一系，随机获得 50 片英雄碎片",
     "zh-Hant": "祈願開放後可選擇火、水、木元素",
     "en": "Unlocked Wishes can target Fire, Water, or Nature",
-    "ja": "祈願の解放後は火・水・木の属性を選べます"
+    "ja": "火・水・木から1属性を選ぶと、ランダムな英雄の欠片を50個獲得"
   },
   "heroSummon.prayerCurrent": {
     "zh-Hans": "当前账号有祈愿资格",
@@ -9080,10 +9160,10 @@
     "ja": "このアカウントでは祈願を利用できます"
   },
   "heroSummon.prayerPayment": {
-    "zh-Hans": "本服支付尚未开放",
+    "zh-Hans": "未激活时最多积累 30 点，已获点数保留",
     "zh-Hant": "本服付費尚未開放",
     "en": "Payments are unavailable on this server",
-    "ja": "このサーバーでは決済が未開放です"
+    "ja": "未開放時は30ポイントまで貯まり、獲得済みのポイントは残ります"
   },
   "heroSummon.firstNormal": {
     "zh-Hans": "首次基础单抽固定获得",

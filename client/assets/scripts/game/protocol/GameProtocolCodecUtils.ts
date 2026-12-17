@@ -41,6 +41,8 @@ const exchanges = new Map<string, readonly [request: string, response: string]>(
     [Protocol.FORMATION_SAVE, ["formationSave", "formationSaved"]],
     [Protocol.FORMATION_POWER, ["formationPowerRequest", "formationPower"]],
     [Protocol.HERO_SUMMON, ["heroSummonRequest", "heroSummonReceipt"]],
+    [Protocol.HERO_PRAYER_STATUS, ["empty", "heroPrayerStatusState"]],
+    [Protocol.HERO_PRAYER_DRAW, ["heroPrayerDrawRequest", "heroPrayerDrawReceipt"]],
     [Protocol.HERO_NORMAL_SUMMON, ["heroFirstSummonRequest", "heroFirstSummonReceipt"]],
     [Protocol.HERO_FIRST_SUMMON, ["heroFirstSummonRequest", "heroFirstSummonReceipt"]],
     [Protocol.HERO_FIRST_SUMMON_STATUS, ["heroFirstSummonRequest", "heroFirstSummonStatus"]],

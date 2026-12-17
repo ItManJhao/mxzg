@@ -40,6 +40,7 @@ import { FirstRechargeController } from "../../features/commerce/FirstRechargeCo
 import { MonthCardController } from "../../features/commerce/MonthCardController";
 import { MonthCardModel } from "../../features/commerce/MonthCardModel";
 import { CommerceEvent } from "../../features/commerce/utils/CommerceEvent";
+import { HeroPrayerController } from "../../features/hero/HeroPrayerController";
 import { OnlineRewardController } from "../../features/onlinereward/OnlineRewardController";
 import { FundController } from "../../features/commerce/FundController";
 import { PrivilegeShopController } from "../../features/commerce/PrivilegeShopController";
@@ -139,8 +140,12 @@ export class ApplicationModules {
             frame => ProtocolRouter.instance.dispatch(QuestController.instance, frame),
             frame => this.acceptSocialChange(frame),
             frame => this.acceptCommerceChange(frame),
-            () => OnlineRewardController.instance.pause(),
+            () => {
+                OnlineRewardController.instance.pause();
+                HeroPrayerController.instance.pause();
+            },
         );
+        GlobalEvent.instance.on(CommerceEvent.HeroPrayerChanged, this, () => HeroPrayerController.instance.status());
         this.watchMonthCardExpiry();
     }
 
@@ -275,6 +280,7 @@ export class ApplicationModules {
             SevenDayTargetController.instance.sync();
             MonthCardController.instance.sync();
             OnlineRewardController.instance.sync();
+            HeroPrayerController.instance.sync();
             FundController.instance.sync();
             PrivilegeShopController.instance.sync();
             this.commerceSyncPending = true;

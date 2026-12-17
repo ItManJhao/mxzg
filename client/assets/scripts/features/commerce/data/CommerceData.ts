@@ -1,5 +1,15 @@
 /** 充值商城接收的强类型报价、订单及真实到账回执。金额单位见游戏协议。 */
 import type { RewardNotice } from "../../reward/data/RewardNoticeData";
+
+export const HERO_PRAYER_PRODUCT = "hero_prayer_30d";
+
+/** 续付仅复用首次下单的非敏感参数，沙盒凭证始终由服务端重发。 */
+export interface HeroPrayerOrderArgs {
+    readonly productId: typeof HERO_PRAYER_PRODUCT;
+    readonly catalogVersion: string;
+    readonly requestId: string;
+}
+
 export interface CommerceProductData {
     readonly productId: string;
     readonly category: string;
@@ -67,6 +77,7 @@ export interface CommerceState {
     readonly totalRecharge: number;
     readonly sandboxOrder: CommerceOrderData | null;
     readonly hasPaidOrder: boolean;
+    readonly paidPrayerOrderId?: string;
 }
 
 export interface CommerceProgressData {

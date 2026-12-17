@@ -22,6 +22,8 @@ import { HeroRosterModel } from "../HeroRosterModel";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 import { FirstSummonUtils } from "../utils/FirstSummonUtils";
 import type { SummonCount, SummonPool } from "../data/FirstSummonData";
+import { HeroPrayerController } from "../HeroPrayerController";
+import { HeroPrayerEvent } from "../utils/HeroPrayerEvent";
 import { SummonInfoView } from "./SummonInfoView";
 import { RewardEvent } from "../../reward/utils/RewardEvent";
 
@@ -41,7 +43,7 @@ const actions: readonly { pool: SummonPool; count: SummonCount }[] = [
     allowMultiple: false,
 })
 @ccclass("FirstSummonView")
-export class FirstSummonView extends BaseView<{ openAdvice: (owner: BaseView) => void }> {
+export class FirstSummonView extends BaseView<{ openAdvice: (owner: BaseView) => void; openPrayer: (owner: BaseView) => void }> {
     /** 预制体面板尺寸，用于统一等比适配。 */
     @property(UITransform) panel: UITransform | null = null;
     /** 返回主城地图，已发出的请求仍由账号层接收结果。 */
@@ -97,9 +99,9 @@ export class FirstSummonView extends BaseView<{ openAdvice: (owner: BaseView) =>
             throw new Error("召唤预制体按钮、价格或余额绑定不完整");
         }
         this.bindOptionalClick(this.closeButton, () => this.close());
-        this.bindOptionalClick(this.infoButton, () => SummonInfoView.openFor(this, "rates", this.roster.snapshot.summonDetails));
+        this.bindOptionalClick(this.infoButton, () => SummonInfoView.openFor(this));
         this.bindOptionalClick(this.recommendButton, () => this.args!.openAdvice(this));
-        this.bindOptionalClick(this.prayerButton, () => SummonInfoView.openFor(this, "prayer", this.roster.snapshot.summonDetails));
+        this.bindOptionalClick(this.prayerButton, () => this.args!.openPrayer(this));
         this.bindOptionalClick(this.pointsButton, () => this.openPointExchange());
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitSummonLayout()));
         if (this.portraitHost) {
@@ -113,6 +115,22 @@ export class FirstSummonView extends BaseView<{ openAdvice: (owner: BaseView) =>
         this.onEvent(HeroRosterEvent.Updated, this.render);
         this.onEvent(HeroRosterEvent.SummonProgress, this.render);
         this.onEvent(BagEvent.BagUpdate, this.render);
+        if (this.prayerButton) {
+            const prayer = HeroPrayerController.instance;
+            const dot = new RedDotBinding(this.prayerButton.node);
+            const refresh = () => dot.setVisible(prayer.model.ready);
+            this.onEvent(HeroPrayerEvent.Changed, refresh);
+            this.onEvent(BagEvent.BagUpdate, () => {
+                if (this.bag.quantity(900303) !== prayer.model.state?.points) {
+                    prayer.status();
+                }
+            });
+            prayer.enter();
+            this.ownListener(() => {
+                dot.dispose();
+                prayer.leave();
+            });
+        }
         if (this.pointsDotAnchor) {
             const binding = RedDotBinding.atAnchor(this.pointsDotAnchor, GameRedDotKey.SUMMON_POINTS);
             this.ownListener(() => binding.dispose());
@@ -159,6 +177,7 @@ export class FirstSummonView extends BaseView<{ openAdvice: (owner: BaseView) =>
 
     /** 按可用券和免费资格更新消耗、积分、余额及六个按钮。 */
     private render(): void {
+        HeroPrayerController.instance.tick();
         const { normalFreeAtSeconds, summonDetails: details } = this.roster.snapshot;
         const busy = this.controller.summoning;
         const i18n = GlobalI18n.instance;

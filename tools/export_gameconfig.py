@@ -292,6 +292,12 @@ def export_current(src: Path, out: Path) -> int:
             write_json(target, build_display(build_projection(src)))
             ensure_meta(Path(str(target) + ".meta"))
             continue
+        if name == "heroprayer":
+            from export_hero_prayer_rules import NOTE, project as project_prayer
+
+            _, previews = project_prayer(src)
+            write_table(out, name, NOTE, previews)
+            continue
         if name == "hero-summon-pools":
             # 公示和实际抽取共用同一投影，避免分别维护英雄和概率。
             from export_normal_summon import project_full

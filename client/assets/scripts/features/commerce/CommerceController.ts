@@ -8,19 +8,23 @@ import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import { SocketFailure } from "../../kernel/network/GlobalSocket";
+import type { AccountModel } from "../account/AccountModel";
 import type { AccountOperations } from "../account/AccountOperations";
 import type { RewardBinding } from "../reward/RewardBinding";
 import { CommerceModel } from "./CommerceModel";
-import type {
-    CommerceCatalogData,
-    CommerceConfirmedData,
-    CommerceCreatedData,
-    CommerceReceipt,
-    CommerceSandboxOutcome,
-    CommerceSyncData,
+import {
+    HERO_PRAYER_PRODUCT,
+    type CommerceCatalogData,
+    type CommerceConfirmedData,
+    type CommerceCreatedData,
+    type CommerceReceipt,
+    type CommerceSandboxOutcome,
+    type CommerceSyncData,
+    type HeroPrayerOrderArgs,
 } from "./data/CommerceData";
 import { FUND_PRODUCT_NAMES } from "./data/FundData";
 import { CommerceEvent } from "./utils/CommerceEvent";
+import { HeroPrayerOrderUtils } from "./utils/HeroPrayerOrderUtils";
 import { PrivilegeShopDisplayUtils } from "./utils/PrivilegeShopDisplayUtils";
 import { PrivilegeShopEvent } from "./utils/PrivilegeShopEvent";
 
@@ -39,16 +43,20 @@ export class CommerceController extends BaseController {
     private readonly request = new SerialRequestGate<CommerceCommand>();
     private operations: Pick<AccountOperations, "deliver"> | null = null;
     private rewards?: Pick<RewardBinding, "restore">;
+    private account?: Pick<AccountModel, "snapshot">;
     private sandboxToken: string | null = null;
+    private prayerSandboxRequested = false;
     private openingRevision: number | null = null;
     private syncRequested = false;
     private catalogRequested = false;
     private quoteReady = false;
 
     /** 注入统一认证交付，角色切换后旧响应无法到达本模块。 */
-    public configure(operations: Pick<AccountOperations, "deliver">, rewards?: Pick<RewardBinding, "restore">): void {
+    public configure(operations: Pick<AccountOperations, "deliver">, rewards?: Pick<RewardBinding, "restore">,
+        account?: Pick<AccountModel, "snapshot">): void {
         this.operations = operations;
         this.rewards = rewards;
+        this.account = account;
     }
 
     public get canUseQuote(): boolean {
@@ -62,6 +70,7 @@ export class CommerceController extends BaseController {
             && (this.quoteReady || !!FUND_PRODUCT_NAMES[sandboxOrder.productId]
                 || sandboxOrder.productId.startsWith("limited_pack_") || sandboxOrder.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX)
                 || sandboxOrder.productId === HERO_PASS_PREMIUM_PRODUCT
+                || sandboxOrder.productId === HERO_PRAYER_PRODUCT
                 || !!PrivilegeShopDisplayUtils.cashGiftId(sandboxOrder.productId));
     }
 
@@ -107,6 +116,9 @@ export class CommerceController extends BaseController {
 
     /** 生成单个下单幂等键；无线上支付能力时不创建无效订单。 */
     public create(productId: string, offerId?: string, expectedCatalogVersion?: string): boolean {
+        if (productId === HERO_PRAYER_PRODUCT) {
+            return this.buyHeroPrayer(false);
+        }
         const { catalog, sandboxOrder } = CommerceModel.instance.snapshot;
         if (!catalog || sandboxOrder || !this.canUseQuote) {
             return false;
@@ -124,6 +136,48 @@ export class CommerceController extends BaseController {
             name: Protocol.COMMERCE_ORDER_CREATE,
             body: { productId, catalogVersion: catalog.catalogVersion, requestId: RequestIdUtils.create(), offerId },
         });
+    }
+
+    /** 未付订单用原参重取凭证；已付款只同步发货，缺少原参时不另建订单。 */
+    public buyHeroPrayer(orderPending: boolean): boolean {
+        const role = this.account?.snapshot.role;
+        const state = CommerceModel.instance.snapshot;
+        if (!role || !state.catalog || !this.canUseQuote) {
+            this.ensureQuote();
+            return false;
+        }
+        if (state.paidPrayerOrderId) {
+            this.syncRequested = true;
+            this.drain();
+            return false;
+        }
+        if (state.sandboxOrder?.productId === HERO_PRAYER_PRODUCT) {
+            this.emit(CommerceEvent.SandboxReady, undefined);
+            return true;
+        }
+        if (state.sandboxOrder || !state.catalog.sandboxEnabled) {
+            this.toast(state.sandboxOrder ? "requestFailed" : "channelUnavailable");
+            return false;
+        }
+        const saved = HeroPrayerOrderUtils.read(role);
+        if (orderPending && !saved) {
+            this.syncPrayerOrder();
+            return false;
+        }
+        const body: HeroPrayerOrderArgs = saved ?? {
+            productId: HERO_PRAYER_PRODUCT, catalogVersion: state.catalog.catalogVersion, requestId: RequestIdUtils.create(),
+        };
+        this.prayerSandboxRequested = true;
+        HeroPrayerOrderUtils.write(role, body);
+        return this.start({ name: Protocol.COMMERCE_ORDER_CREATE, body });
+    }
+
+    /** 祈愿父窗关闭后不挂载迟到的子窗，也不占用其他商品的确认入口。 */
+    public dismissHeroPrayer(): void {
+        this.prayerSandboxRequested = false;
+        if (CommerceModel.instance.snapshot.sandboxOrder?.productId === HERO_PRAYER_PRODUCT) {
+            this.dismissSandbox();
+        }
     }
 
     /** 原订单与原凭证被队列保留到明确结果，重连只重放同一个意图。 */
@@ -194,6 +248,7 @@ export class CommerceController extends BaseController {
     protected onResetSession(): void {
         this.request.reset();
         this.sandboxToken = null;
+        this.prayerSandboxRequested = false;
         this.openingRevision = null;
         this.syncRequested = false;
         this.catalogRequested = false;
@@ -205,9 +260,21 @@ export class CommerceController extends BaseController {
     protected onDispose(): void {
         this.operations = null;
         this.rewards = undefined;
+        this.account = undefined;
     }
 
+    /** 原参重查可能已经终结，只有待付单才能再次显示沙盒。 */
     private showSandbox(created: CommerceCreatedData): void {
+        if (created.order.productId === HERO_PRAYER_PRODUCT) {
+            if (created.order.status !== "PENDING") {
+                this.finishSandbox(created);
+                return;
+            }
+            this.emit(CommerceEvent.HeroPrayerChanged, undefined);
+            if (!this.prayerSandboxRequested) {
+                return;
+            }
+        }
         if (CommerceModel.instance.snapshot.catalog?.sandboxEnabled && created.sandboxToken) {
             this.sandboxToken = created.sandboxToken;
             CommerceModel.instance.showSandboxOrder(created.order);
@@ -222,26 +289,57 @@ export class CommerceController extends BaseController {
         CommerceModel.instance.showSandboxOrder(null);
     }
 
+    /** 已验付订单只能补发，取消或失败则释放预占并刷新对应的玩法。 */
     private finishSandbox(confirmed: CommerceConfirmedData): void {
         this.closeSandboxOrder();
         if (confirmed.receipt) {
             this.acceptReceipt(confirmed.receipt, true);
-        } else if (confirmed.order.status === "FAILED" || confirmed.order.status === "CANCELLED") {
-            this.toast(confirmed.order.status === "FAILED" ? "failed" : "cancelled");
-            if (PrivilegeShopDisplayUtils.cashGiftId(confirmed.order.productId)) {
+            return;
+        }
+        const order = confirmed.order;
+        if (order.productId === HERO_PRAYER_PRODUCT && order.status !== "PENDING") {
+            if (order.status === "PAID") {
+                CommerceModel.instance.markPrayerPaid(order.orderId);
+            }
+            this.finishPrayerOrder();
+        }
+        if (order.status === "FAILED" || order.status === "CANCELLED") {
+            this.toast(order.status === "FAILED" ? "failed" : "cancelled");
+            if (PrivilegeShopDisplayUtils.cashGiftId(order.productId)) {
                 this.emit(PrivilegeShopEvent.CashChanged, undefined);
             }
-        } else if (confirmed.order.status === "PAID") {
+        } else if (order.status === "PAID" || (order.productId === HERO_PRAYER_PRODUCT && order.status === "FULFILLED")) {
             this.syncRequested = true;
         }
     }
 
+    /** 支付凭证只存在于当前会话；原参保留到订单明确结束或已验付。 */
+    private finishPrayerOrder(): void {
+        const role = this.account?.snapshot.role;
+        if (role) {
+            HeroPrayerOrderUtils.write(role);
+        }
+        this.emit(CommerceEvent.HeroPrayerChanged, undefined);
+    }
+
+    /** 服务端已有预占但本机没有对应原参，只补查账单与权益。 */
+    private syncPrayerOrder(): void {
+        this.toast("heroPrayerPending");
+        this.syncRequested = true;
+        this.finishPrayerOrder();
+        this.drain();
+    }
+
+    /** 用同步结果收起已终结的确认窗，并区分本次到账与历史记录。 */
     private acceptSync(sync: CommerceSyncData): void {
         const model = CommerceModel.instance;
         model.replaceOrderSummary(sync);
         const sandboxOrder = model.snapshot.sandboxOrder;
         if (sandboxOrder && sync.orders.some(order => order.orderId === sandboxOrder.orderId && order.status !== "PENDING")) {
             this.closeSandboxOrder();
+            if (sandboxOrder.productId === HERO_PRAYER_PRODUCT && !sync.receipts.some(receipt => receipt.orderId === sandboxOrder.orderId)) {
+                this.finishPrayerOrder();
+            }
         }
         for (const receipt of sync.receipts) {
             this.acceptReceipt(receipt, receipt.assetRevision > (this.openingRevision ?? -1));
@@ -261,6 +359,14 @@ export class CommerceController extends BaseController {
         }
         if (notify) {
             this.catalogRequested = true;
+            if (receipt.productId === HERO_PRAYER_PRODUCT) {
+                if (CommerceModel.instance.snapshot.sandboxOrder?.orderId === receipt.orderId) {
+                    this.closeSandboxOrder();
+                }
+                this.finishPrayerOrder();
+                this.toast("heroPrayerActivated");
+                return;
+            }
             if (receipt.category === "PRIVILEGE_GIFT") {
                 this.emit(PrivilegeShopEvent.CashChanged, undefined);
                 GlobalUI.instance.toast(GlobalI18n.instance.t("commerce.privilege.cashFulfilled"));
@@ -334,6 +440,16 @@ export class CommerceController extends BaseController {
         }
         if (failure?.unauthorized) {
             return;
+        }
+        if (command.name === Protocol.COMMERCE_ORDER_CREATE && command.body.productId === HERO_PRAYER_PRODUCT) {
+            if (failure?.code === "HERO_PRAYER_ORDER_PENDING") {
+                this.syncPrayerOrder();
+                return;
+            }
+            // BUSY 发生在服务端取得角色锁之前，原订单仍可按同一组参数续付。
+            if (failure?.code !== "BUSY") {
+                this.finishPrayerOrder();
+            }
         }
         if (command.name !== Protocol.COMMERCE_ORDER_SYNC) {
             GlobalUI.instance.toast(error instanceof Error ? error.message : GlobalI18n.instance.t("commerce.feedback.requestFailed"));

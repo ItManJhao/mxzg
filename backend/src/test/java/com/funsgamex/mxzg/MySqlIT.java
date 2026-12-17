@@ -29,6 +29,7 @@ import com.funsgamex.mxzg.guild.GuildHistoryService;
 import com.funsgamex.mxzg.guild.GuildService;
 import com.funsgamex.mxzg.hero.HeroAdviceBenchmark;
 import com.funsgamex.mxzg.hero.HeroAdviceService;
+import com.funsgamex.mxzg.hero.HeroPrayerService;
 import com.funsgamex.mxzg.hero.HeroQueries;
 import com.funsgamex.mxzg.hero.GodEquipmentRepository;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService;
@@ -400,7 +401,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V117，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V118，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -412,7 +413,9 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("117", appliedMigrations().getLast());
+        assertEquals("118", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_prayer"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_prayer_receipt"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_online_reward"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_advice_benchmark"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_prophet_state"));
@@ -430,7 +433,7 @@ class MySqlIT {
                 """, Integer.class, legacy));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_self_report"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_lowest_report"));
-        System.out.println("[MYSQL-IT] V117 retained legacy role, hero, inventory and stall limits; no fabricated replays");
+        System.out.println("[MYSQL-IT] V118 retained legacy role, hero, inventory and stall limits; no fabricated replays");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -508,7 +511,7 @@ class MySqlIT {
     /** 末档与月卡二领竞争同一权益，双重启验证补信、原回执和另一个角色的崩溃残段。 */
     @Test @Order(47)
     void onlineRewardConcurrencyAndRestart() throws Exception {
-        assertEquals("117", appliedMigrations().getLast());
+        assertTrue(appliedMigrations().contains("117"));
         var p = player();
         var ongoing = player();
         var commerce = app.getBean(CommerceOrders.class);
@@ -579,6 +582,66 @@ class MySqlIT {
             assertEquals(diamonds + direct, number("SELECT diamonds FROM game_role WHERE id=?", p.id()));
         }
         System.out.println("[MYSQL-IT] V117 two DB + app restarts; elapsed 70/101s, one mail, unchanged receipt");
+    }
+
+    /** 真订单激活，两个不同编号竞争仅够一次的点数。双重启后恢复原回执而不再扣点。 */
+    @Test @Order(48)
+    void heroPrayerConcurrencyAndRestart() throws Exception {
+        assertEquals("118", appliedMigrations().getLast());
+        var p = player();
+        var commerce = app.getBean(CommerceOrders.class);
+        var clock = app.getBean(GameClock.class);
+        var prayer = app.getBean(HeroPrayerService.class);
+        var state = prayer.status(p.token(), p.id());
+        assertFalse(state.active());
+        var order = commerce.createOrder("local-1", p.id(), state.productId(),
+                commerce.catalog("local-1", p.id(), false).catalogVersion(), UUID.randomUUID().toString(), false);
+        assertTrue(prayer.status(p.token(), p.id()).orderPending());
+        var paid = commerce.applyVerifiedPayment("local-1", p.id(), order.orderId(),
+                (quote, proof) -> new PaymentVerifier.VerifiedPayment(quote.orderId(), quote.channelScope(),
+                        quote.channelSku(), quote.currency(), quote.priceMinor(), PaymentVerifier.PaymentOutcome.PAID,
+                        ((CommerceProof) proof).reference(), clock.millis()), new CommerceProof(UUID.randomUUID().toString()));
+        assertEquals(CommerceOrders.OrderStatus.FULFILLED, paid.status());
+        var active = prayer.status(p.token(), p.id());
+        assertTrue(active.active());
+        assertFalse(active.orderPending());
+        assertEquals(active.endsAtSeconds(), snapshots.snapshot(p.token()).heroSummon().prayerEndsAtSeconds());
+        jdbc.update("INSERT INTO game_inventory(role_id,item_id,instance_id,quantity) VALUES (?,900303,?,30)",
+                p.id(), UUID.randomUUID().toString());
+        long revision = number("SELECT state_revision FROM game_role WHERE id=?", p.id());
+        Callable<HeroPrayerService.Receipt> draw = () -> {
+            try {
+                return prayer.draw(p.token(), p.id(), UUID.randomUUID().toString(), 2);
+            } catch (ResponseStatusException error) {
+                assertEquals("HERO_PRAYER_POINTS_NOT_ENOUGH", error.getReason());
+                return null;
+            }
+        };
+        var results = overlap("V118 two draws for 30 points", List.of(draw, draw));
+        var success = results.stream().filter(java.util.Objects::nonNull).toList();
+        assertEquals(1, success.size());
+        var receipt = success.getFirst();
+        assertEquals(revision + 1, receipt.assetRevision());
+        int item = receipt.actual().items().getFirst().itemId();
+        assertNotEquals(20205014, item);
+        for (int pass = 1; pass <= 2; pass++) {
+            app.close();
+            app = null;
+            mysql.restart();
+            boot();
+            var restored = app.getBean(HeroPrayerService.class);
+            var current = restored.status(p.token(), p.id());
+            assertEquals(active.endsAtSeconds(), current.endsAtSeconds());
+            assertEquals(0, current.points());
+            assertEquals(receipt, restored.draw(p.token(), p.id(), receipt.requestId(), 2));
+            assertEquals("IDEMPOTENCY_CONFLICT", assertThrows(ResponseStatusException.class,
+                    () -> restored.draw(p.token(), p.id(), receipt.requestId(), 3)).getReason());
+            assertEquals(50, number("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=?", p.id(), item));
+            assertEquals(revision + 1, number("SELECT state_revision FROM game_role WHERE id=?", p.id()));
+            assertEquals(1, number("SELECT COUNT(*) FROM game_hero_prayer_receipt WHERE role_id=?", p.id()));
+            assertEquals(3000, number("SELECT total_recharge FROM game_role WHERE id=?", p.id()));
+        }
+        System.out.println("[MYSQL-IT] V118 two DB + app restarts; one draw, 50 fragments, same receipt and expiry");
     }
 
     /** 用专用表锁观察至少两个真实数据库请求同时等待，再释放执行竞争。 */

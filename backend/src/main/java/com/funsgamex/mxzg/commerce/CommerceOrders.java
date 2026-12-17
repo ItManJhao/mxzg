@@ -4,6 +4,7 @@ package com.funsgamex.mxzg.commerce;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.MAX_WIRE_INTEGER;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.FUND;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.HERO_PASS;
+import static com.funsgamex.mxzg.commerce.CommerceCatalog.HERO_PRAYER;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.LIMITED_PACK;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.PRIVILEGE_GIFT;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.TRIGGER_GIFT;
@@ -25,6 +26,7 @@ import com.funsgamex.mxzg.commerce.heropass.HeroPassService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
 import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftService;
+import com.funsgamex.mxzg.hero.HeroPrayerEntitlement;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.network.SocketRejection;
 import com.funsgamex.mxzg.privilege.PrivilegeShopService;
@@ -123,6 +125,7 @@ public class CommerceOrders {
     private final CommercePacksService packs;
     private final TriggerGiftService triggerGifts;
     private final HeroPassService heroPass;
+    private final HeroPrayerEntitlement heroPrayer;
     private final AdventureDiaryService adventureDiary;
     private final RetentionService retention;
     private final RewardFeedbackService feedback;
@@ -137,7 +140,7 @@ public class CommerceOrders {
                           ApplicationEventPublisher events, FirstRechargeService firstRecharge,
                           MonthCardService monthCards, PrivilegeShopService privilegeShop, FundService funds,
                           CommercePacksService packs, TriggerGiftService triggerGifts, HeroPassService heroPass,
-                          AdventureDiaryService adventureDiary, RetentionService retention,
+                          HeroPrayerEntitlement heroPrayer, AdventureDiaryService adventureDiary, RetentionService retention,
                           RewardFeedbackService feedback, GameClock clock) {
         this.catalog = catalog;
         this.repository = repository;
@@ -151,6 +154,7 @@ public class CommerceOrders {
         this.packs = packs;
         this.triggerGifts = triggerGifts;
         this.heroPass = heroPass;
+        this.heroPrayer = heroPrayer;
         this.adventureDiary = adventureDiary;
         this.retention = retention;
         this.feedback = feedback;
@@ -239,6 +243,8 @@ public class CommerceOrders {
                 } catch (DuplicateKeyException failure) {
                     throw rejected("COMMERCE_HERO_PASS_LIMIT", "该赛季已有待付款或已购买的进阶订单");
                 }
+            } else if (HERO_PRAYER.equals(order.category())) {
+                heroPrayer.reserveCash(roleId, order.orderId(), createdAt);
             }
             return order;
         });
@@ -351,6 +357,8 @@ public class CommerceOrders {
                     triggerGifts.releaseCash(serverId, roleId, order.productId(), order.orderId());
                 } else if (result != OrderStatus.PAID && HERO_PASS.equals(order.category())) {
                     repository.releaseHeroPass(order.orderId(), now);
+                } else if (result != OrderStatus.PAID && HERO_PRAYER.equals(order.category())) {
+                    heroPrayer.releaseCash(roleId, order.orderId(), now);
                 }
                 return requireOrder(serverId, roleId, verified.orderId(), false).data();
             });
@@ -394,6 +402,8 @@ public class CommerceOrders {
                 } else if (HERO_PASS.equals(order.category())) {
                     var offer = repository.requireHeroPassPurchase(serverId, roleId, orderId);
                     notice = heroPass.fulfillCash(serverId, roleId, receiptId, offer, order.paidAt(), now);
+                } else if (HERO_PRAYER.equals(order.category())) {
+                    heroPrayer.fulfillCash(roleId, orderId, now);
                 }
                 if (order.rechargeCredit() > 0) {
                     repository.updateRecharge(serverId, roleId, totalRecharge);

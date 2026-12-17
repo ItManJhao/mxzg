@@ -62,6 +62,10 @@ export class Protocol {
     public static readonly FORMATION_POWER = "formation.power";
     /** 基础、友情、高级和积分召唤，回包提供真实获得的英雄实例。 */
     public static readonly HERO_SUMMON = "hero.summon";
+    /** 查询祈愿有效期、积点和商品信息。 */
+    public static readonly HERO_PRAYER_STATUS = "hero.prayer.status";
+    /** 消耗高级召唤积点，从指定属性池抽取碎片。 */
+    public static readonly HERO_PRAYER_DRAW = "hero.prayer.draw";
     /** 普通单抽由服务端优先使用免费次数，其余消耗一张普通召唤券。 */
     public static readonly HERO_NORMAL_SUMMON = "hero.summon.normal";
     /** 历史免费首抽请求，按原操作编号返回该次结果。 */
@@ -531,9 +535,11 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_DAILY_PURCHASE_STATUS | typeof Protocol.COMMERCE_PACKS_STATUS
     | typeof Protocol.COMMERCE_TRIGGER_GIFT_STATUS | typeof Protocol.COMMERCE_HERO_PASS_STATUS
     | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS | typeof Protocol.RETENTION_STATUS
-    | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS;
+    | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS
+    | typeof Protocol.HERO_PRAYER_STATUS;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
 export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protocol.HERO_NORMAL_SUMMON
+    | typeof Protocol.HERO_PRAYER_DRAW
     | typeof Protocol.HERO_FIRST_SUMMON | typeof Protocol.HERO_FIRST_SUMMON_STATUS
     | typeof Protocol.HERO_FRAGMENT_COMBINE | typeof Protocol.HERO_FRAGMENT_COMBINE_STATUS
     | typeof Protocol.HERO_LEVEL_UPGRADE | typeof Protocol.HERO_LEVEL_UPGRADE_STATUS
@@ -1651,6 +1657,8 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.FORMATION_SAVE, module: "阵容", description: "主线阵容保存回执" },
     { name: Protocol.FORMATION_POWER, module: "阵容", description: "草稿队员战力预览" },
     { name: Protocol.HERO_SUMMON, module: "召唤", description: "召唤及积分兑换回执" },
+    { name: Protocol.HERO_PRAYER_STATUS, module: "召唤", description: "查询祈愿权益、积点与商品信息" },
+    { name: Protocol.HERO_PRAYER_DRAW, module: "召唤", description: "祈愿积点兑换指定属性英雄碎片" },
     { name: Protocol.HERO_NORMAL_SUMMON, module: "召唤", description: "普通单抽" },
     { name: Protocol.HERO_FIRST_SUMMON, module: "召唤", description: "普通免费首抽" },
     { name: Protocol.HERO_FIRST_SUMMON_STATUS, module: "召唤", description: "恢复普通首抽回执" },

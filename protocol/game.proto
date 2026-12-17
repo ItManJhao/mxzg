@@ -329,6 +329,9 @@ message Frame {
     OnlineRewardStatusState online_reward_status_state = 319;
     OnlineRewardClaimRequest online_reward_claim_request = 320;
     OnlineRewardClaimReceipt online_reward_claim_receipt = 321;
+    HeroPrayerDrawRequest hero_prayer_draw_request = 322;
+    HeroPrayerDrawReceipt hero_prayer_draw_receipt = 323;
+    HeroPrayerStatusState hero_prayer_status_state = 324;
   }
 }
 
@@ -2715,6 +2718,36 @@ message VipClaimReceipt {
   required uint32 task_id = 4;
   // 与通用奖励推送共用回执标识，历史回包不会再次发放。
   required RewardNotice notice = 5;
+}
+
+// 高级召唤祈愿。element 1 火、2 水、3 木。实际奖励为英雄碎片。
+message HeroPrayerDrawRequest {
+  required string request_id = 1;
+  required uint32 element = 2;
+}
+
+message HeroPrayerDrawReceipt {
+  required string request_id = 1;
+  required string receipt_id = 2;
+  required string role_id = 3;
+  required uint32 element = 4;
+  required int64 asset_revision = 5;
+  required RewardGrantResult actual = 6;
+  required HeroSummonState state = 7;
+}
+
+message HeroPrayerStatusState {
+  required string role_id = 1;
+  required int64 server_time_seconds = 2;
+  required bool active = 3;
+  required int64 ends_at_seconds = 4;
+  required int64 points = 5;
+  required uint32 cost = 6;
+  required uint32 duration_days = 7;
+  required string product_id = 8;
+  required int64 price_minor = 9;
+  required string currency = 10;
+  required bool order_pending = 11;
 }
 
 message HeroSummonState {

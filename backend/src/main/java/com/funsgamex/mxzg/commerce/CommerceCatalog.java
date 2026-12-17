@@ -29,6 +29,8 @@ public class CommerceCatalog {
     static final String TRIGGER_GIFT = "TRIGGER_GIFT";
     static final String TRIGGER_GIFT_PREFIX = "trigger_gift_";
     static final String HERO_PASS = "HERO_PASS";
+    static final String HERO_PRAYER = "HERO_PRAYER";
+    private static final String HERO_PRAYER_PRODUCT = "hero_prayer_30d";
     private static final String HERO_PASS_PRODUCT = "hero_pass_premium";
     static final long MAX_WIRE_INTEGER = 9_007_199_254_740_991L;
 
@@ -66,6 +68,8 @@ public class CommerceCatalog {
 
     /** 特权状态复用当前部署已上架的现金报价。 */
     public record PrivilegeQuote(String productId, String currency, long priceMinor, int minLevel) {}
+
+    public record HeroPrayerQuote(String productId, String currency, long priceMinor) {}
 
     private final String version;
     private final List<Product> products;
@@ -148,6 +152,15 @@ public class CommerceCatalog {
         return byId.get(productId);
     }
 
+    /** 祈愿查询与真实下单使用同一报价，不复用特权商城的 giftId。 */
+    public HeroPrayerQuote heroPrayerQuote() {
+        var product = byId.get(HERO_PRAYER_PRODUCT);
+        if (product == null) {
+            throw new IllegalStateException("当前目录没有召唤祈愿商品");
+        }
+        return new HeroPrayerQuote(product.productId(), product.currency(), product.priceMinor());
+    }
+
     /** 基金状态直接使用当前发行区价表。 */
     public long priceMinor(String productId) {
         var product = byId.get(productId);
@@ -197,12 +210,14 @@ public class CommerceCatalog {
         }
         boolean cashGift = PRIVILEGE_GIFT.equals(entry.category());
         boolean fund = FUND.equals(entry.category());
+        boolean prayer = HERO_PRAYER.equals(entry.category());
         if (!isProductId(entry.productId()) || !isIdentifier(entry.category()) || entry.category().length() > 48
                 || LIMITED_PACK.equals(entry.category()) || entry.productId().startsWith(LIMITED_PACK_PREFIX)
                 || TRIGGER_GIFT.equals(entry.category()) || entry.productId().startsWith(TRIGGER_GIFT_PREFIX)
                 || HERO_PASS.equals(entry.category()) || HERO_PASS_PRODUCT.equals(entry.productId())
                 || !isCurrency(entry.currency()) || !inRange(entry.priceMinor(), 1, MAX_PRICE_MINOR)
-                || !inRange(entry.baseDiamonds(), cashGift || fund ? 0 : 1, MAX_WIRE_INTEGER)
+                || prayer != HERO_PRAYER_PRODUCT.equals(entry.productId())
+                || !inRange(entry.baseDiamonds(), cashGift || fund || prayer ? 0 : 1, MAX_WIRE_INTEGER)
                 || !inRange(entry.firstBonusDiamonds(), 0, MAX_WIRE_INTEGER - entry.baseDiamonds())
                 || !inRange(entry.rechargeCredit(), 0, MAX_WIRE_INTEGER)
                 || entry.minLevel() == null || entry.minLevel() < 1
@@ -219,6 +234,11 @@ public class CommerceCatalog {
                     || channels.putIfAbsent(channel.channelScope(), channel.channelSku()) != null) {
                 throw new IllegalStateException("商业化目录商品渠道配置无效：" + entry.productId());
             }
+        }
+        if (prayer && (!"CNY".equals(entry.currency()) || entry.priceMinor() != 3000 || entry.minLevel() != 1
+                || entry.rechargeCredit() != 3000 || entry.baseDiamonds() != 0 || entry.firstBonusDiamonds() != 0
+                || !channels.equals(Map.of(STANDARD_CHANNEL, HERO_PRAYER_PRODUCT, SANDBOX_CHANNEL, HERO_PRAYER_PRODUCT)))) {
+            throw new IllegalStateException("召唤祈愿商品报价或渠道配置无效");
         }
         return new Product(entry.productId(), entry.category(), entry.currency(), entry.priceMinor(),
                 entry.baseDiamonds(), entry.firstBonusDiamonds(), entry.rechargeCredit(), entry.minLevel(),

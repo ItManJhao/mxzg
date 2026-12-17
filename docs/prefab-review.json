@@ -11485,6 +11485,51 @@
     "sha256": "1b4037e27ae4c55a25de2afb7bbb7fd3e1eeac54babc89b0b5085f029927c349"
   },
   {
+    "path": "client/assets/bundles/module/hero/prefabs/HeroPrayerView.prefab",
+    "classes": [
+      "HeroPrayerView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 1
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "ca226be5805148ccd00d6a883430625152115be4aa2af12652ef6599a33e1e3f"
+  },
+  {
     "path": "client/assets/bundles/module/hero/prefabs/HeroSkillView.prefab",
     "classes": [
       "HeroSkillView"
