@@ -7467,6 +7467,59 @@
     "sha256": "bf924ad10a0b6e307b1c6f219c8fd4842746ff3b35d1b4458f7269df50529047"
   },
   {
+    "path": "client/assets/bundles/module/goddess/prefabs/GoddessResetView.prefab",
+    "classes": [
+      "GoddessResetView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 1,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 1
+    },
+    "specialAnchors": [
+      {
+        "node": "Content",
+        "anchor": [
+          0.5,
+          1
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "2ad14b87afd76dd2c711a95196e7fc40f1ddccd194f5ba510028bbbfa7f51438"
+  },
+  {
     "path": "client/assets/bundles/module/goddess/prefabs/GoddessSelectCell.prefab",
     "classes": [
       "GoddessSelectCell",
@@ -7567,6 +7620,51 @@
     "sha256": "f1e36d85a549299cb6e8ed9853013f75970b9c5cbb2f29d775db6edadac47b16"
   },
   {
+    "path": "client/assets/bundles/module/goddess/prefabs/GoddessSoulView.prefab",
+    "classes": [
+      "GoddessSoulView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 1
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "2458a35c3127fd72a3ff02e8217058495effafaacaa8b18d616ebeb60708f5df"
+  },
+  {
     "path": "client/assets/bundles/module/goddess/prefabs/GoddessView.prefab",
     "classes": [
       "GoddessView",
@@ -7611,7 +7709,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "be26bd4e8dc3bcc263df018c0888cf0b054ab3d316e0999de2f19fd31ed55ed4"
+    "sha256": "a43dab3c55c772512eaaa5a36740d6fc2596b1c8dec1c7fc7c11876e6a119984"
   },
   {
     "path": "client/assets/bundles/module/guild/prefabs/GuildApprovalCell.prefab",

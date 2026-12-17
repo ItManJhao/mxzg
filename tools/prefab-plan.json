@@ -251,8 +251,10 @@
       ],
       "reason": "羁绊女神培养、公会战选将及可复用列表格",
       "names": [
+        "GoddessResetView",
         "GoddessSelectCell",
         "GoddessSelectView",
+        "GoddessSoulView",
         "GoddessView"
       ]
     },

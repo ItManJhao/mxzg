@@ -268,7 +268,7 @@ public class GuildWarLineupService {
         return finish(access, requestId, commandHash);
     }
 
-    /** 在围绕报名的角色锁内合并女神被动，重新计算真实入场生命和攻击。 */
+    /** 在报名角色锁内替换默认女神被动，重新计算真实入场生命和攻击。 */
     private static HeroBattleInputService.Input withTeamAttributes(HeroBattleInputService.Input input,
                                                                     Map<Integer, Long> attributes) {
         if (attributes.isEmpty()) {
@@ -283,10 +283,20 @@ public class GuildWarLineupService {
                 units, input.pending());
     }
 
-    /** 按原属性编号加总，不修改英雄本人面板或当前名册。 */
-    private static Map<Integer, Long> withAttributes(Map<Integer, Long> source, Map<Integer, Long> added) {
+    /** 面板评分和战斗共用被动差额，恰好抵消时移除该项，扣减超过已有值时拒绝冻结。 */
+    private static Map<Integer, Long> withAttributes(Map<Integer, Long> source, Map<Integer, Long> delta) {
         var combined = new HashMap<>(source);
-        added.forEach((id, value) -> combined.merge(id, value, Math::addExact));
+        delta.forEach((id, value) -> {
+            long amount = Math.addExact(combined.getOrDefault(id, 0L), value);
+            if (amount < 0) {
+                throw new IllegalStateException("公会战女神被动替换后属性为负：" + id);
+            }
+            if (amount == 0) {
+                combined.remove(id);
+            } else {
+                combined.put(id, amount);
+            }
+        });
         return combined;
     }
 

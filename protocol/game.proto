@@ -385,6 +385,17 @@ message ProphetReceipt {
 }
 
 // 女神 VIP 决定持有资格，所有女神共用本角色的一份培养进度。
+message GoddessAttribute {
+  required int32 attr_id = 1;
+  required int64 value = 2;
+}
+
+message GoddessResetQuote {
+  required string blocked = 1;
+  repeated GoddessTrainingCost costs = 2;
+  repeated GoddessTrainingCost refunds = 3;
+}
+
 message GoddessState {
   required int64 version = 1;
   required int32 vip_level = 2;
@@ -398,6 +409,16 @@ message GoddessState {
   repeated GoddessTraining training = 10;
   required int64 max_hp = 11;
   required int64 attack = 12;
+  required int32 soul_count = 13;
+  required int32 soul_limit = 14;
+  required int64 soul_hp_per_point = 15;
+  required int64 soul_attack_per_point = 16;
+  required int32 wash_level = 17;
+  required int32 wash_max_level = 18;
+  required int32 reset_count = 19;
+  repeated GoddessAttribute wash_attributes = 20;
+  repeated GoddessAttribute next_wash_add_attributes = 21;
+  optional GoddessResetQuote reset = 22;
 }
 
 message GoddessUnlock {
@@ -427,6 +448,7 @@ message GoddessTrainingCommand {
   required int64 expected_version = 2;
   required int32 type = 3;
   required string operation = 4;
+  optional int32 quantity = 5;
 }
 
 message GoddessTrainingReceipt {
@@ -434,6 +456,7 @@ message GoddessTrainingReceipt {
   required string role_id = 2;
   required int64 asset_revision = 3;
   required GoddessState state = 4;
+  optional RewardGrantResult actual = 5;
 }
 
 // 每日任务、活跃奖励与成就均由当前角色的服务端任务状态提供。

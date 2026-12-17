@@ -18,14 +18,7 @@ export class GoddessModel extends BaseModel {
         if (this.value && (this.value.version > value.version || this.value.vipLevel > value.vipLevel)) {
             return;
         }
-        this.value = Object.freeze({
-            ...value,
-            goddesses: Object.freeze(value.goddesses.map(row => Object.freeze({ ...row }))),
-            training: Object.freeze(value.training.map(quote => Object.freeze({
-                ...quote,
-                costs: Object.freeze(quote.costs.map(cost => Object.freeze({ ...cost }))),
-            }))),
-        });
+        this.value = value;
         this.incrementVersion();
     }
 

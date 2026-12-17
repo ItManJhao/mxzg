@@ -1,4 +1,4 @@
-"""从仓库同源表导出女神持有、共享养成报价及公会战属性。
+"""从仓库同源表导出女神持有、共享养成报价、重置成本和全英雄属性。
 
 直接使用服务端能读取的 Excel 档位，默认检查导出漂移，--write 更新后端 JSON。
 """
@@ -12,9 +12,9 @@ from export_gameconfig import DEFAULT_SRC, ROOT, json_content, loose_rows
 TARGET = ROOT / "backend/src/main/resources/gameplay/goddess-rules.json"
 
 
-def rows(table):
-    """读取单个女神同源表的业务行。"""
-    return list(loose_rows(DEFAULT_SRC / f"{table}.xlsx", table))
+def rows(table, sheet=None):
+    """铸魂、洗炼和重置表沿用旧工作表名，其余默认和文件名一致。"""
+    return list(loose_rows(DEFAULT_SRC / f"{table}.xlsx", sheet or table))
 
 
 def index(records, key):
@@ -25,25 +25,25 @@ def index(records, key):
     return indexed
 
 
-def costs(row):
+def costs(row, field="cost_res"):
     """使用原件数和编号投影扣费列表，空表行表示最高等级。"""
     costs = [
         {"itemId": entry["item_type"], "quantity": entry["item_num"]}
-        for entry in json.loads(row["cost_res"])
+        for entry in json.loads(row[field])
     ]
-    if any(entry["itemId"] <= 0 or entry["quantity"] <= 0 for entry in costs):
-        raise ValueError("女神成本条目必须为正数")
+    if any(type(value) is not int or value <= 0 for entry in costs for value in entry.values()):
+        raise ValueError("女神成本条目必须为正整数")
     index(costs, lambda entry: entry["itemId"])
     return costs
 
 
-def ability(row):
+def ability(row, field="ability"):
     """将原配置中的属性编号和数值转成可检验的整数索引。"""
     values = [
-        (int(code), value) for group in json.loads(row["ability"]) for code, value in group.items()
+        (int(code), value) for group in json.loads(row[field]) for code, value in group.items()
     ]
     result = dict(values)
-    if len(result) != len(values) or any(code <= 0 or not isinstance(value, int) for code, value in values):
+    if len(result) != len(values) or any(code <= 0 or type(value) is not int for code, value in values):
         raise ValueError("女神属性配置无效")
     return result
 
@@ -59,12 +59,73 @@ def ordered_levels(records, field, start):
 
 def goddess_levels():
     """保留旧版基础生命、攻击、每十点成长及本次培养报价。"""
+    levels = ordered_levels(rows("goddesslevel"), "lv", 1)
+    if len(levels) != 50 or any(row["point_add"] <= 0 or row["need_point"] <= 0
+                                or row["need_point"] % row["point_add"] for row in levels):
+        raise ValueError("女神基础等级须齐全且每级经验可整除返还")
     return [
         {"level": row["lv"], "hpBase": row["hp_base"], "attackBase": row["atk_base"],
          "hpProgress": row["hp_progress"], "attackProgress": row["atk_progress"],
          "points": row["point_add"], "targetPoints": row["need_point"], "costs": costs(row)}
-        for row in ordered_levels(rows("goddesslevel"), "lv", 1)
+        for row in levels
     ]
+
+
+def goddess_souls():
+    """各等级的每魂消耗和属性必须相同，重置才能按当前等级准确返还。"""
+    records = sorted(rows("goddessmakesoul", "goddesslevel"), key=lambda row: row["lv"])
+    if len(records) != 50:
+        raise ValueError("女神铸魂表应覆盖 1 至 50 级")
+    output = []
+    for level, row in enumerate(records, 1):
+        price = costs(row, "cost_item")
+        attrs = ability(row)
+        if (row["lv"] != level or row["limit"] != 30 + 100 * (level - 1)
+                or price != [{"itemId": 901811, "quantity": 1}] or attrs != {223: 500, 220: 50}):
+            raise ValueError(f"女神铸魂档位无效：{level}")
+        output.append({"level": level, "limit": row["limit"], "costs": price, "attributes": attrs})
+    return output
+
+
+def goddess_washes():
+    """直接取原表累计值，逐档核对本次到达该级的增量，不把增量重复计入。"""
+    records = ordered_levels(rows("goddesswashattr", "goddessskillrefine"), "wash_level", 0)
+    if len(records) != 201:
+        raise ValueError("女神洗炼表应覆盖 0 至 200 级")
+    maximum = {201: 2000, 102: 2000, 219: 2000, 212: 2000, 207: 2000,
+               208: 2000, 226: 2000, 227: 2000, 222: 4000, 101: 160}
+    previous = dict.fromkeys(maximum, 0)
+    output = []
+    for level, row in enumerate(records):
+        attrs = ability(row)
+        added = ability(row, "add_ability")
+        expected = {key: value - previous[key] for key, value in attrs.items()
+                    if key in previous and value != previous[key]}
+        if (attrs.keys() != maximum.keys() or added != expected or any(value <= 0 for value in added.values())
+                or bool(added) != (level > 0) or (level < 200 and not 1 <= row["level"] <= 50)
+                or (level == 0 and row["level"] != 2) or (level == 200 and attrs != maximum)):
+            raise ValueError(f"女神洗炼档位或累计属性无效：{level}")
+        output.append({"washLevel": level, "requiredLevel": row["level"], "costs": costs(row),
+                       "addAttributes": added, "attributes": attrs})
+        previous = attrs
+    return output
+
+
+def goddess_resets():
+    """保留原表七段区间，并核对每个区间没有跨越价格分界或留下空档。"""
+    next_low = 1
+    output = []
+    for row in sorted(rows("goddessreset", "goddesslevel"), key=lambda row: row["times_low"]):
+        low, up = row["times_low"], row["times_up"]
+        end, amount = (5, 100) if low <= 5 else (10, 200) if low <= 10 else (99999, 500)
+        price = costs(row, "need")
+        if low != next_low or not low <= up <= end or price != [{"itemId": 900002, "quantity": amount}]:
+            raise ValueError(f"女神重置区间或费用无效：{low} 至 {up}")
+        output.append({"timesLow": low, "timesUp": up, "costs": price})
+        next_low = up + 1
+    if next_low != 100000:
+        raise ValueError("女神重置区间未覆盖至 99999 次")
+    return output
 
 
 def goddess_breaks():
@@ -113,7 +174,8 @@ def project():
             "skills": [{"level": row["level"], "requiredLevel": row["need_base_level"], "costs": costs(row)}
                        for row in skill_costs],
             "breaks": goddess_breaks(),
-            "refines": [{"level": row["level"], "costs": costs(row)} for row in refine_costs]}
+            "refines": [{"level": row["level"], "costs": costs(row)} for row in refine_costs],
+            "souls": goddess_souls(), "washes": goddess_washes(), "resets": goddess_resets()}
 
 
 def main():

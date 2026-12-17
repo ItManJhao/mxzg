@@ -236,7 +236,7 @@ function checkGuildWarWire(): void {
     }
 }
 
-/** 验证女神持有、四项真实报价和独立培养回执的二进制互通。 */
+/** 验证女神六项培养报价、重置返还及回执归属。 */
 function checkGoddessWire(): void {
     const id = "d2775714-1086-4271-aa41-2178d5b2e14e";
     const request = { version: 1, kind: "request", id, name: Protocol.GODDESS_INFO, body: {} } as const;
@@ -244,10 +244,15 @@ function checkGoddessWire(): void {
     const state: GoddessState = {
         version: 0, vipLevel: 13, requiredTrainingVip: 13, maxHp: 1800, attack: 200,
         level: 1, experience: 0, skillLevel: 1, breakLevel: 0, refineLevel: 0,
+        soulCount: 3, soulLimit: 30, soulHpPerPoint: 500, soulAttackPerPoint: 50,
+        washLevel: 1, washMaxLevel: 200, resetCount: 0, washAttributes: [{ attrId: 201, value: 100 }],
+        nextWashAddAttributes: [{ attrId: 102, value: 100 }],
+        reset: { blocked: "", costs: [{ itemId: 900002, quantity: 100 }],
+            refunds: [{ itemId: 900001, quantity: 11_166_086_860 }, { itemId: 901811, quantity: 3 }] },
         goddesses: [1, 6, 8, 10, 13].map((requiredVip, index) => ({
             type: 10101 + index * 100, requiredVip, unlocked: true, skillId: 200010001 + index * 10000, skin: 1,
         })),
-        training: (["LEVEL", "SKILL", "BREAK", "REFINE"] as const).map(operation => ({
+        training: (["LEVEL", "SKILL", "BREAK", "REFINE", "SOUL", "WASH"] as const).map(operation => ({
             operation, costs: [{ itemId: 901501, quantity: 1 }, { itemId: 900001, quantity: 50 }],
             requiredLevel: 1, points: 0, targetPoints: 0, blocked: "",
         })),
@@ -258,6 +263,21 @@ function checkGoddessWire(): void {
         body: { requestId: id, expectedVersion: 0, type: 10101, operation: "LEVEL" } });
     roundTrip({ ...response, name: Protocol.GODDESS_TRAIN,
         body: { requestId: id, roleId: id, assetRevision: 1, state: { ...state, version: 1, experience: 10 } } });
+    for (const operation of ["SOUL", "WASH", "RESET"]) {
+        roundTrip({ ...request, name: Protocol.GODDESS_TRAIN, body: { requestId: id, expectedVersion: 0,
+            type: 10101, operation, quantity: operation === "SOUL" ? 27 : 1 } });
+    }
+    const actual = { roleId: id, items: [{ itemId: 901811, requested: 3, credited: 3, ignored: 0, reason: "NONE" }],
+        wallet: { goldBefore: 0, goldAfter: 0, diamondsBefore: 100, diamondsAfter: 0 },
+        stacks: [{ itemId: 901811, instanceId: "9007199254740993", beforeQuantity: 0, quantity: 3, afterQuantity: 3 }],
+        experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [] }, heroes: [] };
+    const body = { requestId: id, roleId: id, assetRevision: 1, state, actual };
+    const frame = { ...response, name: Protocol.GODDESS_TRAIN, body };
+    roundTrip(frame);
+    MainSocketOptionsUtils.validateResponse(frame, id);
+    assert.throws(() => MainSocketOptionsUtils.validateResponse({ ...frame, body: { ...body, roleId: "other" } }, id));
+    assert.throws(() => MainSocketOptionsUtils.validateResponse({ ...frame,
+        body: { ...body, actual: { ...actual, roleId: "other" } } }, id));
 }
 
 /** 覆盖独立布阵、购买报价、榜单和跨语言的持久战报读取。 */

@@ -7,8 +7,15 @@ import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import type { GoddessAttribute } from "../../../game/protocol/Protocol";
+import { HeroGodEquipmentUtils } from "../../hero/utils/HeroGodEquipmentUtils";
 
 export class GoddessPresentationUtils {
+    /** 洗炼与神装共用属性名及数值模板，速度为整数，百分比按万分比换算。 */
+    public static washText(attribute: GoddessAttribute): string {
+        return HeroGodEquipmentUtils.attributeText({ attributes: [{ type: attribute.attrId, value: attribute.value }] });
+    }
+
     /** 每位女神的原版突破外观编号只有三个连续档。 */
     public static readonly appearanceCount = 3;
 

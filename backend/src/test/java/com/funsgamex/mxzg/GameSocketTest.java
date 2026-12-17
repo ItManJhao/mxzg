@@ -169,6 +169,15 @@ class GameSocketTest {
             var body = response.path("body");
             assertEquals(0, body.path("vipLevel").asInt());
             assertEquals(13, body.path("requiredTrainingVip").asInt());
+            assertEquals(6, body.path("training").size());
+            assertEquals(30, body.path("soulLimit").asInt());
+            assertEquals(200, body.path("washMaxLevel").asInt());
+            assertEquals("VIP", body.at("/reset/blocked").asString());
+            for (int quantity : List.of(0, -1)) {
+                var invalid = peer.request("goddess.train", Map.of("requestId", UUID.randomUUID().toString(),
+                        "expectedVersion", 0, "type", 10101, "operation", "SOUL", "quantity", quantity));
+                assertEquals("GODDESS_REQUEST_INVALID", invalid.at("/error/code").asString());
+            }
             var entries = body.path("goddesses");
             assertEquals(5, entries.size());
             var requirements = List.of(1, 6, 8, 10, 13);

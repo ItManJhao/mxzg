@@ -256,6 +256,7 @@ public final class GameProtocolCodec {
                 case "guild.war.member.detail" -> "guildWarMemberQuery";
                 case "guild.war.replay" -> "guildWarReplayQuery";
                 case "guild.war.reward.claim" -> "guildWarChestCommand";
+                case "goddess.info" -> "empty";
                 case "goddess.train" -> "goddessTrainingCommand";
                 case "guild.shop.buy" -> "guildShopBuyRequest";
                 case "guild.donation.donate", "guild.donation.claim" -> "guildDonationRequest";

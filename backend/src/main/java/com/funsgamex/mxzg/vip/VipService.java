@@ -9,6 +9,7 @@ import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.campaign.MainChapterRules;
 import com.funsgamex.mxzg.campaign.MainChapterQuickBattleRepository;
 import com.funsgamex.mxzg.dungeon.DailyDungeonRepository;
+import com.funsgamex.mxzg.hero.HeroMainPowerService;
 import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.prophet.ProphetRepository;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
@@ -58,6 +59,8 @@ public class VipService {
     private final DailyDungeonRepository dungeon;
     /** 读取角色累计获得的五星英雄记录，英雄被消耗后仍有效。 */
     private final HeroRepository heroes;
+    /** 升档解锁女神的事务中刷新主阵容战力及推荐。 */
+    private final HeroMainPowerService mainPower;
     /** 读取历次成功快速战斗的持久总数，跨日不重置。 */
     private final MainChapterQuickBattleRepository quickBattles;
     /** 先知抽数归先知之树持有，升档前已完成的召唤同样有效。 */
@@ -85,7 +88,7 @@ public class VipService {
             MainChapterRules chapters, RewardGrantService grants, RewardFeedbackService feedback,
             RewardReceiptPayloads payloads, GameClock clock, ArenaRepository arena, TowerRepository tower,
             DailyDungeonRepository dungeon, HeroRepository heroes, MainChapterQuickBattleRepository quickBattles,
-            ProphetRepository prophet, ApplicationEventPublisher events) {
+            ProphetRepository prophet, ApplicationEventPublisher events, HeroMainPowerService mainPower) {
         this.sessions = sessions;
         this.roles = roles;
         this.rules = rules;
@@ -99,6 +102,7 @@ public class VipService {
         this.tower = tower;
         this.dungeon = dungeon;
         this.heroes = heroes;
+        this.mainPower = mainPower;
         this.quickBattles = quickBattles;
         this.prophet = prophet;
         this.events = events;
@@ -152,6 +156,7 @@ public class VipService {
         var actual = grants.grant(roleId, entry.rewards(), context, ThreadLocalRandom.current());
         if (entries.stream().allMatch(row -> row.id() == taskId || claimed.contains(row.id()))) {
             jdbc.update("UPDATE game_role SET goddess_vip=? WHERE id=?", progress.vipLevel() + 1, roleId);
+            mainPower.observeTraining(roleId);
             events.publishEvent(new TierRaised(roleId, progress.vipLevel(), progress.vipLevel() + 1));
         }
         long revision = roles.revision(roleId);

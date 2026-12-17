@@ -11,11 +11,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
+import com.funsgamex.mxzg.goddess.GoddessService;
 import com.funsgamex.mxzg.guild.GuildWarLineupService.RoadMember;
+import com.funsgamex.mxzg.hero.HeroBattleAttributeUtils;
+import com.funsgamex.mxzg.hero.HeroPowerRules;
+import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.lineup.Lineup.Slot;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -47,6 +53,9 @@ class GuildWarLineupTest {
     @Autowired private GuildWarService wars;
     /** 被测的布阵保存及调整事务。 */
     @Autowired private GuildWarLineupService lineups;
+    @Autowired private GoddessService goddesses;
+    @Autowired private HeroRepository heroes;
+    @Autowired private HeroPowerRules powers;
     /** 生成真实本地测试角色。 */
     @Autowired private DevelopmentLoginService login;
     /** 仅负责夹具和直接核对冻结存档。 */
@@ -102,6 +111,7 @@ class GuildWarLineupTest {
                     .map(RoadMember::roleId).toList());
             assertEquals(10105008, wars.info(deputy).lineup().members().getFirst().templateId());
             assertTrue(wars.info(opponent).lineup().members().isEmpty());
+            verifyGoddessReplacement(opponent, rival);
 
             assertFailure("GUILD_WAR_ADJUST_FORBIDDEN", () -> adjust(leader, guild, 2, deputy, 1, 1));
             assertEquals(3, adjust(deputy, guild, 2, deputy, 1, 1));
@@ -141,6 +151,61 @@ class GuildWarLineupTest {
         } finally {
             clock.reset();
         }
+    }
+
+    /** 在另一方独立的布阵版本上，核对三种女神选择的实际战斗存档、报名战力与冻结边界。 */
+    private void verifyGoddessReplacement(String role, String guild) {
+        Slot slot = hero(role, 80);
+        var basePanel = heroes.find(role, slot.heroId()).orElseThrow().panelStats().rawAttributes();
+        long revision = save(role, id(), guild, 0, 1, slot);
+        var original = readBattle(role);
+        var baseBattle = original.units().getFirst().attributes();
+        jdbc.update("UPDATE game_role SET goddess_vip=13 WHERE id=?", role);
+        jdbc.update("""
+                INSERT INTO game_goddess_training(role_id,version,goddess_level,goddess_experience,
+                    skill_level,break_level,refine_level,soul_count,wash_level)
+                VALUES (?,1,24,30,12,1,0,3,2)
+                """, role);
+        assertEquals(original, readBattle(role));
+        // 24 级经验 30、突破 15% 为 164832 / 19515，铸魂另加 1500 / 150。
+        // 洗炼二级提供攻血各 100，技能十二级两位女神共有的速度 40 仅计一次。
+        var shared = Map.of(223, 166332L, 220, 19665L, 201, 100L, 102, 100L, 101, 40L);
+        for (int type : List.of(0, 10101, 10201)) {
+            var delta = type == 10201 ? Map.of(201, -1000L, 226, -1000L, 202, 1000L, 291, 1000L)
+                    : Map.<Integer, Long>of();
+            assertEquals(delta, goddesses.battleEntry(role, type).attributes());
+            var bonus = new HashMap<>(shared);
+            if (type == 10201) {
+                bonus.put(202, 1000L);
+                bonus.put(291, 1000L);
+            } else {
+                bonus.put(201, 1100L);
+                bonus.put(226, 1000L);
+            }
+            revision = lineups.saveFormation(role, id(), guild, ROUND, revision, 1, 1, List.of(slot), type);
+            var frozen = readBattle(role);
+            assertEquals(type, frozen.goddess() == null ? 0 : frozen.goddess().type());
+            var unit = frozen.units().getFirst();
+            var battle = new HashMap<>(baseBattle);
+            var panel = new HashMap<>(basePanel);
+            bonus.forEach((key, amount) -> {
+                battle.merge(key, amount, Long::sum);
+                panel.merge(key, amount, Long::sum);
+            });
+            assertEquals(battle, unit.attributes());
+            assertEquals(HeroBattleAttributeUtils.opening(battle), unit.opening());
+            assertEquals(powers.score(panel), wars.info(role).lineup().members().getFirst().power());
+        }
+        var committed = readBattle(role);
+        jdbc.update("UPDATE game_goddess_training SET skill_level=1,soul_count=0,wash_level=0 WHERE role_id=?", role);
+        assertEquals(committed, readBattle(role));
+    }
+
+    /** 通过实际战斗入口验签并读取保存时的快照。 */
+    private GuildWarLineupService.BattleFormation readBattle(String role) {
+        return jdbc.queryForObject("""
+                SELECT battle_json,battle_hash FROM game_guild_war_lineup WHERE role_id=? AND start_at=?
+                """, (row, index) -> lineups.battleFormation(row.getString(1), row.getString(2)), role, ROUND);
     }
 
     /** 为同一事务同时提交的结果保留服务端版本或实际业务拒绝原因。 */

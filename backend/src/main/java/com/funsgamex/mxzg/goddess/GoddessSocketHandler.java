@@ -28,7 +28,7 @@ public final class GoddessSocketHandler implements GameMessageHandler {
         return Set.of("goddess.info", "goddess.train");
     }
 
-    /** 读取认证角色女神状态，培养只接受动作、当前版本和幂等请求编号。 */
+    /** 读取认证角色女神状态，铸魂支持批量，旧请求默认执行一次。 */
     @Override
     public Object handle(GameSocketContext context, String protocol, JsonNode body) {
         if (protocol.equals("goddess.info")) {
@@ -36,9 +36,9 @@ public final class GoddessSocketHandler implements GameMessageHandler {
             return goddess.current(context.roleId());
         }
         String invalid = "GODDESS_REQUEST_INVALID";
-        fields(body, Set.of("requestId", "expectedVersion", "type", "operation"));
+        fields(body, Set.of("requestId", "expectedVersion", "type", "operation", "quantity"));
         return goddess.train(context.roleId(), text(body, "requestId", UUID_PATTERN),
                 operationAmount(body, "expectedVersion", invalid), operationIndex(body, "type", invalid),
-                body.path("operation").asString(""));
+                body.path("operation").asString(""), body.has("quantity") ? operationIndex(body, "quantity", invalid) : 1);
     }
 }

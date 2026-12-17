@@ -24,6 +24,7 @@ import com.funsgamex.mxzg.commerce.retention.RetentionMySqlIT;
 import com.funsgamex.mxzg.commerce.seventarget.SevenDayTargetMySqlIT;
 import com.funsgamex.mxzg.dungeon.DailyDungeonService;
 import com.funsgamex.mxzg.dungeon.DailyDungeonType;
+import com.funsgamex.mxzg.goddess.GoddessService;
 import com.funsgamex.mxzg.guild.GuildDonationService;
 import com.funsgamex.mxzg.guild.GuildHistoryService;
 import com.funsgamex.mxzg.guild.GuildService;
@@ -47,6 +48,8 @@ import com.funsgamex.mxzg.lineup.LineupService;
 import com.funsgamex.mxzg.lineup.MainFormationCommandService;
 import com.funsgamex.mxzg.prophet.ProphetService;
 import com.funsgamex.mxzg.rank.RankService;
+import com.funsgamex.mxzg.reward.RewardFeedbackService;
+import com.funsgamex.mxzg.reward.RewardGrantResult;
 import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.role.RoleService;
 import com.funsgamex.mxzg.role.RoleRepository;
@@ -66,7 +69,10 @@ import java.util.stream.LongStream;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.WebApplicationType;
+import org.springframework.context.ApplicationEvent;
+import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.PayloadApplicationEvent;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -150,6 +156,18 @@ class MySqlIT {
                 statement.executeUpdate("""
                         INSERT INTO game_black_market_purchase(role_id,product_id,reset_at,purchased)
                         VALUES ('00000000-0000-4000-8000-000000000001',1,1800000000,2)
+                        """);
+                // V94 旧表已有一次基础培养，V119 迁移必须保留原经验和回执。
+                statement.executeUpdate("""
+                        INSERT INTO game_goddess_training(role_id,version,goddess_level,goddess_experience,
+                            skill_level,break_level,refine_level)
+                        VALUES ('00000000-0000-4000-8000-000000000001',1,1,10,1,0,0)
+                        """);
+                statement.executeUpdate("""
+                        INSERT INTO game_goddess_training_receipt(role_id,request_id,goddess_type,action_type,
+                            previous_version,asset_revision)
+                        VALUES ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000094',
+                            10101,'LEVEL',0,1)
                         """);
             }
             if (mysql.fastFixtureMigrations) {
@@ -401,7 +419,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V118，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V119，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -413,7 +431,7 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("118", appliedMigrations().getLast());
+        assertEquals("119", appliedMigrations().getLast());
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_prayer"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_prayer_receipt"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_online_reward"));
@@ -422,6 +440,21 @@ class MySqlIT {
         assertEquals(0, number("SELECT COUNT(*) FROM game_prophet_swap_pending"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_prophet_request"));
         String legacy = "00000000-0000-4000-8000-000000000001";
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM game_goddess_training g
+                JOIN game_goddess_training_receipt r ON r.role_id=g.role_id
+                WHERE g.role_id=? AND g.version=1 AND g.goddess_experience=10
+                  AND g.soul_count=0 AND g.wash_level=0 AND g.reset_count=0
+                  AND r.action_type='LEVEL' AND r.action_quantity=1 AND r.reward_payload IS NULL
+                """, legacy));
+        for (String sql : List.of(
+                "UPDATE game_goddess_training SET soul_count=-1 WHERE role_id=?",
+                "UPDATE game_goddess_training SET wash_level=-1 WHERE role_id=?",
+                "UPDATE game_goddess_training SET reset_count=-1 WHERE role_id=?",
+                "UPDATE game_goddess_training_receipt SET action_quantity=0 WHERE role_id=?")) {
+            var error = assertThrows(DataAccessException.class, () -> jdbc.update(sql, legacy));
+            assertEquals(3819, assertInstanceOf(SQLException.class, error.getMostSpecificCause()).getErrorCode(), sql);
+        }
         jdbc.update("""
                 INSERT INTO game_black_market_purchase(role_id,shop_type,product_id,reset_at,purchased)
                 VALUES (?,101000,1,1800000000,3)
@@ -433,7 +466,7 @@ class MySqlIT {
                 """, Integer.class, legacy));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_self_report"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_lowest_report"));
-        System.out.println("[MYSQL-IT] V118 retained legacy role, hero, inventory and stall limits; no fabricated replays");
+        System.out.println("[MYSQL-IT] V119 retained legacy role, hero, inventory and stall limits; no fabricated replays");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -587,7 +620,7 @@ class MySqlIT {
     /** 真订单激活，两个不同编号竞争仅够一次的点数。双重启后恢复原回执而不再扣点。 */
     @Test @Order(48)
     void heroPrayerConcurrencyAndRestart() throws Exception {
-        assertEquals("118", appliedMigrations().getLast());
+        assertTrue(appliedMigrations().contains("118"));
         var p = player();
         var commerce = app.getBean(CommerceOrders.class);
         var clock = app.getBean(GameClock.class);
@@ -642,6 +675,115 @@ class MySqlIT {
             assertEquals(3000, number("SELECT total_recharge FROM game_role WHERE id=?", p.id()));
         }
         System.out.println("[MYSQL-IT] V118 two DB + app restarts; one draw, 50 fragments, same receipt and expiry");
+    }
+
+    /** 双请求争用最后一批铸魂额度，同号和异号重置各只结算一次，重启后仍还原首笔返还。 */
+    @Test @Order(49)
+    void goddessSoulResetConcurrencyAndRestart() throws Exception {
+        assertEquals("119", appliedMigrations().getLast());
+        var service = app.getBean(GoddessService.class);
+        String role = player().id();
+        String stack = UUID.randomUUID().toString();
+        jdbc.update("UPDATE game_role SET goddess_vip=13,diamonds=500 WHERE id=?", role);
+        jdbc.update("INSERT INTO game_inventory(role_id,item_id,instance_id,quantity) VALUES (?,901811,?,60)",
+                role, stack);
+        long revision = number("SELECT state_revision FROM game_role WHERE id=?", role);
+        String stock = "SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=901811";
+        String diamonds = "SELECT diamonds FROM game_role WHERE id=?";
+        var notices = new CopyOnWriteArrayList<RewardFeedbackService.Notice>();
+        ApplicationListener<ApplicationEvent> listener = event -> {
+            if (event instanceof PayloadApplicationEvent<?> payload
+                    && payload.getPayload() instanceof RewardFeedbackService.Committed committed
+                    && role.equals(committed.notice().roleId())) {
+                notices.add(committed.notice());
+            }
+        };
+        app.addApplicationListener(listener);
+        try {
+            // 余额足够两次，只有基础等级对应的 30 魂上限和版本锁能拦住第二次。
+            var soul = raceGoddessTraining(service, role, 0, "SOUL", 30);
+            assertEquals(30, soul.state().soulCount());
+            assertEquals(revision + 1, soul.assetRevision());
+            assertEquals(30, number(stock, role));
+            assertEquals("GODDESS_TRAINING_MAX", assertThrows(ResponseStatusException.class,
+                    () -> service.train(role, UUID.randomUUID().toString(), 1, 10101, "SOUL", 1)).getReason());
+            assertEquals("GODDESS_REQUEST_CONFLICT", assertThrows(ResponseStatusException.class,
+                    () -> service.train(role, soul.requestId(), 0, 10101, "SOUL", 29)).getReason());
+            assertTrue(notices.isEmpty());
+
+            String request = UUID.randomUUID().toString();
+            Callable<GoddessService.Receipt> reset = () -> service.train(role, request, 1, 10101, "RESET", 1);
+            var duplicates = overlap("V119 same RESET request", List.of(reset, reset));
+            var first = duplicates.getFirst();
+            assertEquals(first, duplicates.getLast());
+            assertEquals(revision + 2, first.assetRevision());
+            assertEquals(0, first.state().soulCount());
+            assertEquals(1, first.state().resetCount());
+            assertEquals(List.of(new RewardGrantResult.Outcome(901811, 30, 30, 0, RewardGrantResult.Reduction.NONE)),
+                    first.actual().items());
+            assertEquals(List.of(new InventoryService.Credit(901811, stack, 30, 30, 60)), first.actual().stacks());
+            assertEquals(400, number(diamonds, role));
+            assertEquals(60, number(stock, role));
+            assertEquals(1, notices.size());
+            assertEquals(RewardFeedbackService.Mode.POPUP, notices.getFirst().mode());
+            assertEquals(request, notices.getFirst().receiptId());
+            assertEquals(List.of(new RewardFeedbackService.Item(901811, 30)), notices.getFirst().items());
+
+            // 第二轮改用不同请求号和返还量，使首笔回放无法拿最新余额或末笔回执冒充。
+            service.train(role, UUID.randomUUID().toString(), 2, 10101, "SOUL", 7);
+            var second = raceGoddessTraining(service, role, 3, "RESET", 1);
+            assertEquals(2, second.state().resetCount());
+            assertEquals(7, second.actual().items().getFirst().credited());
+            assertEquals(300, number(diamonds, role));
+            assertEquals(60, number(stock, role));
+            assertEquals(2, notices.size());
+
+            app.close();
+            app = null;
+            mysql.restart();
+            boot();
+            app.addApplicationListener(listener);
+            var restored = app.getBean(GoddessService.class);
+            var replay = restored.train(role, request, 1, 10101, "RESET", 1);
+            assertEquals(first.actual(), replay.actual());
+            assertEquals(first.assetRevision(), replay.assetRevision());
+            assertEquals(second.state(), replay.state());
+            assertEquals("GODDESS_REQUEST_CONFLICT", assertThrows(ResponseStatusException.class,
+                    () -> restored.train(role, request, 1, 10201, "RESET", 1)).getReason());
+            assertEquals(2, notices.size());
+            assertEquals(300, number(diamonds, role));
+            assertEquals(60, number(stock, role));
+            assertEquals(revision + 4, number("SELECT state_revision FROM game_role WHERE id=?", role));
+            assertEquals(List.of(30, 1, 7, 1), jdbc.queryForList("""
+                    SELECT action_quantity FROM game_goddess_training_receipt
+                    WHERE role_id=? ORDER BY previous_version
+                    """, Integer.class, role));
+            assertEquals(List.of("RESET", "RESET"), jdbc.queryForList("""
+                    SELECT action_type FROM game_goddess_training_receipt
+                    WHERE role_id=? AND reward_payload IS NOT NULL
+                    """, String.class, role));
+        } finally {
+            if (app != null) {
+                app.removeApplicationListener(listener);
+            }
+        }
+    }
+
+    /** 两个独立请求竞争同一培养版本，仅接受一个成功和一个过期版本拒绝。 */
+    private GoddessService.Receipt raceGoddessTraining(GoddessService service, String role, long version,
+            String action, int quantity) throws Exception {
+        Callable<GoddessService.Receipt> train = () -> {
+            try {
+                return service.train(role, UUID.randomUUID().toString(), version, 10101, action, quantity);
+            } catch (ResponseStatusException rejection) {
+                assertEquals("GODDESS_VERSION_CHANGED", rejection.getReason());
+                return null;
+            }
+        };
+        var results = overlap("V119 competing " + action, List.of(train, train));
+        var success = results.stream().filter(Objects::nonNull).toList();
+        assertEquals(1, success.size());
+        return success.getFirst();
     }
 
     /** 用专用表锁观察至少两个真实数据库请求同时等待，再释放执行竞争。 */

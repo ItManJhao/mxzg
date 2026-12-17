@@ -4,19 +4,23 @@
  */
 package com.funsgamex.mxzg.goddess;
 
-import com.funsgamex.mxzg.hero.HeroAdviceService;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.goddess.GoddessRepository.Progress;
 import com.funsgamex.mxzg.goddess.GoddessRepository.Stored;
 import com.funsgamex.mxzg.goddess.GoddessRules.Definition;
+import com.funsgamex.mxzg.hero.HeroMainPowerService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.AssetSyncService;
+import com.funsgamex.mxzg.reward.RewardFeedbackService;
+import com.funsgamex.mxzg.reward.RewardGrantResult;
+import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import com.funsgamex.mxzg.role.RoleRepository;
-import java.util.HashMap;
+import com.funsgamex.mxzg.time.GameClock;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -26,17 +30,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class GoddessService {
-    /** 本次接入的原版确定性培养操作。 */
-    private enum Action { LEVEL, SKILL, BREAK, REFINE }
+    private enum Action { LEVEL, SKILL, BREAK, REFINE, SOUL, WASH, RESET }
 
-    /** 旧物品表的金币编号，钱包通过角色仓库扣除。 */
-    private static final int GOLD_ITEM = 900001;
-
-    /** 旧属性编号，提供给已有的英雄基础属性折算入口。 */
-    private static final int MAX_HP_ATTRIBUTE = 223;
-
-    /** 女神基础与突破折算后的攻击按绝对值加入英雄属性。 */
-    private static final int ATTACK_ATTRIBUTE = 220;
+    private static final List<Action> TRAINING = List.of(Action.LEVEL, Action.SKILL, Action.BREAK,
+            Action.REFINE, Action.SOUL, Action.WASH);
 
     /** 女神持有及养成档位的唯一规则。 */
     private final GoddessRules rules;
@@ -54,6 +51,11 @@ public class GoddessService {
     private final AssetSyncService assets;
 
     private final ApplicationEventPublisher events;
+    private final GoddessAttributes attributes;
+    private final HeroMainPowerService power;
+    private final RewardGrantService rewards;
+    private final RewardFeedbackService feedback;
+    private final GameClock clock;
 
     /** 列表中的女神外观、技能及真实持有状态。 */
     public record Goddess(int type, int requiredVip, boolean unlocked, int skillId, int skin) {}
@@ -61,33 +63,47 @@ public class GoddessService {
     /** 单件扣费的原表物品编号与数量，金币也使用原表编号。 */
     public record Cost(int itemId, long quantity) {}
 
-    /** 当前一次报价。仅基础培养有经验增量，blocked 为空表示可以按报价请求。 */
+    /** 铸魂按单魂报价，进度为已铸数量；基础培养展示单次经验增量。 */
     public record Training(String operation, List<Cost> costs, int requiredLevel, int points,
                            int targetPoints, String blocked) {}
+
+    public record Attribute(int attrId, long value) {}
+
+    public record ResetQuote(String blocked, List<Cost> costs, List<Cost> refunds) {}
 
     /** 可交付角色当前女神状态，生命、攻击为共享基础与突破已生效的绝对值。 */
     public record State(long version, int vipLevel, int requiredTrainingVip, int level, int experience,
                         int skillLevel, int breakLevel, int refineLevel, List<Goddess> goddesses,
-                        List<Training> training, long maxHp, long attack) {}
+                        List<Training> training, long maxHp, long attack, int soulCount, int soulLimit,
+                        long soulHpPerPoint, long soulAttackPerPoint, int washLevel, int washMaxLevel,
+                        int resetCount, List<Attribute> washAttributes, List<Attribute> nextWashAddAttributes,
+                        ResetQuote reset) {}
 
     /** 资产版本使用原成功请求版本，state 使用当前已经提交的女神进度。 */
-    public record Receipt(String requestId, String roleId, long assetRevision, State state) {}
+    public record Receipt(String requestId, String roleId, long assetRevision, State state, RewardGrantResult actual) {}
 
     /** 已选女神经合法性检查后的冻结出战数据，attack 是主动技能而非英雄面板攻击。 */
     public record BattleGoddess(int type, int level, int skillId, int skillLevel, int breakLevel, int skin, long attack) {}
 
-    /** 从同一持久进度生成的战队被动及可选主动女神，未选择时 goddess 为空。 */
+    /** 普通英雄面板已包含共享属性与默认被动，这里只交付被动净差额和主动女神。 */
     public record BattleEntry(BattleGoddess goddess, Map<Integer, Long> attributes) {}
 
     /** 装配当前角色事务、材料、同源规则和持久状态。 */
     GoddessService(GoddessRules rules, GoddessRepository repository, RoleRepository roles,
-                   InventoryService inventory, AssetSyncService assets, ApplicationEventPublisher events) {
+                   InventoryService inventory, AssetSyncService assets, ApplicationEventPublisher events,
+                   GoddessAttributes attributes, HeroMainPowerService power, RewardGrantService rewards,
+                   RewardFeedbackService feedback, GameClock clock) {
         this.rules = rules;
         this.repository = repository;
         this.roles = roles;
         this.inventory = inventory;
         this.assets = assets;
         this.events = events;
+        this.attributes = attributes;
+        this.power = power;
+        this.rewards = rewards;
+        this.feedback = feedback;
+        this.clock = clock;
     }
 
     /** 英雄推荐只采共享等级，未解锁时不计入初始等级。沿用采样事务的一次进度查询。 */
@@ -103,11 +119,18 @@ public class GoddessService {
         return state(repository.progress(roleId));
     }
 
-    /** 同一角色锁先验证版本及持有，再扣费保存。成功请求重试返回原资产版本。 */
+    /** 未指定数量的旧版培养每次执行一次。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Receipt train(String roleId, String requestId, long expectedVersion, int type, String operation) {
+        return train(roleId, requestId, expectedVersion, type, operation, 1);
+    }
+
+    /** 持角色锁先查成功回执，再校验版本。重放只读取当次发奖，不重复通知。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Receipt train(String roleId, String requestId, long expectedVersion, int type, String operation, int quantity) {
         var action = action(operation);
-        if (!RewardReceiptPayloads.validId(requestId) || expectedVersion < 0 || rules.definition(type) == null) {
+        if (!RewardReceiptPayloads.validId(requestId) || expectedVersion < 0 || rules.definition(type) == null
+                || quantity < 1 || (action != Action.SOUL && quantity != 1)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "GODDESS_REQUEST_INVALID");
         }
         roles.lock(roleId);
@@ -115,36 +138,70 @@ public class GoddessService {
         var previous = repository.receipt(roleId, requestId);
         if (previous != null) {
             if (previous.type() != type || !previous.operation().equals(operation)
-                    || previous.previousVersion() != expectedVersion) {
+                    || previous.previousVersion() != expectedVersion || previous.quantity() != quantity) {
                 throw reject("GODDESS_REQUEST_CONFLICT");
             }
-            return new Receipt(requestId, roleId, previous.assetRevision(), state(progress));
+            return new Receipt(requestId, roleId, previous.assetRevision(), state(progress), previous.actual());
         }
         if (progress.version() != expectedVersion) {
             throw reject("GODDESS_VERSION_CHANGED");
         }
         requireOwned(rules.definition(type), progress);
-        var training = quote(progress, action);
-        if (!training.blocked().isEmpty()) {
-            throw reject("GODDESS_TRAINING_" + training.blocked());
+        ResetQuote reset = null;
+        Progress updated;
+        if (action == Action.RESET) {
+            reset = resetQuote(progress);
+            pay(roleId, reset.blocked(), reset.costs(), 1);
+            updated = new Progress(progress.vip(), Math.incrementExact(progress.version()), 1, 0, 1, 0, 0,
+                    0, progress.washLevel(), Math.incrementExact(progress.resetCount()));
+        } else {
+            var training = quote(progress, action);
+            if (action == Action.SOUL && training.blocked().isEmpty()
+                    && quantity > training.targetPoints() - training.points()) {
+                throw reject("GODDESS_TRAINING_MAX");
+            }
+            pay(roleId, training.blocked(), training.costs(), quantity);
+            updated = advance(progress, action, training, quantity);
         }
-        for (Cost cost : training.costs()) {
-            boolean paid = cost.itemId() == GOLD_ITEM ? roles.debitGold(roleId, cost.quantity())
-                    : inventory.debit(roleId, cost.itemId(), cost.quantity());
+        repository.saveProgress(roleId, updated);
+        var actual = reset == null ? null : refund(roleId, reset.refunds());
+        power.observeTraining(roleId);
+        assets.changed(roleId);
+        long assetRevision = roles.revision(roleId);
+        repository.saveReceipt(roleId, requestId, new Stored(type, operation, expectedVersion, assetRevision, quantity, actual));
+        if (actual != null) {
+            feedback.publish(requestId, roleId, assetRevision,
+                    RewardFeedbackService.Mode.POPUP, actual, requestId);
+        }
+        if (action == Action.LEVEL) {
+            events.publishEvent(new HeroPassFact(roleId, Kind.GODDESS_LEVEL_UP, 1));
+        }
+        return new Receipt(requestId, roleId, assetRevision, state(updated), actual);
+    }
+
+    /** 所有材料按同一报价在外层角色事务内扣除，任一不足则整体回滚。 */
+    private void pay(String roleId, String blocked, List<Cost> costs, int quantity) {
+        if (!blocked.isEmpty()) {
+            throw reject("GODDESS_TRAINING_" + blocked);
+        }
+        for (Cost cost : costs) {
+            long amount = Math.multiplyExact(cost.quantity(), quantity);
+            boolean paid = switch (cost.itemId()) {
+                case 900001 -> roles.debitGold(roleId, amount);
+                case 900002 -> roles.debitDiamonds(roleId, amount);
+                default -> inventory.debit(roleId, cost.itemId(), amount);
+            };
             if (!paid) {
                 throw reject("GODDESS_COST_INSUFFICIENT");
             }
         }
-        var updated = advance(progress, action, training);
-        repository.saveProgress(roleId, updated);
-        assets.changed(roleId);
-        long assetRevision = roles.revision(roleId);
-        repository.saveReceipt(roleId, requestId, new Stored(type, operation, expectedVersion, assetRevision));
-        if (action == Action.LEVEL) {
-            events.publishEvent(new HeroAdviceService.Changed(roleId));
-            events.publishEvent(new HeroPassFact(roleId, Kind.GODDESS_LEVEL_UP, 1));
-        }
-        return new Receipt(requestId, roleId, assetRevision, state(updated));
+    }
+
+    /** 按重置前的同一份合并清单发放，回执冻结钱包与背包的实际变动。 */
+    private RewardGrantResult refund(String roleId, List<Cost> refunds) {
+        var items = refunds.stream().map(cost -> new RewardGrantService.Reward(cost.itemId(), cost.quantity())).toList();
+        return rewards.grant(roleId, items, new RewardGrantService.Context(clock.epochSeconds(), 0),
+                ThreadLocalRandom.current());
     }
 
     /** 阵容保存时冻结当前女神和队伍属性；0 仅应用默认被动，未持有任何女神时无属性。 */
@@ -156,14 +213,10 @@ public class GoddessService {
             return new BattleEntry(null, Map.of());
         }
         requireOwned(definition, progress);
-        var bonus = rules.bonus(progress);
-        var attrs = new HashMap<>(rules.active(definition, progress).passives());
-        attrs.merge(MAX_HP_ATTRIBUTE, bonus.maxHp(), Math::addExact);
-        attrs.merge(ATTACK_ATTRIBUTE, bonus.attack(), Math::addExact);
         BattleGoddess goddess = type == 0 ? null : new BattleGoddess(type, progress.level(), definition.skillId(),
                 progress.skillLevel(), progress.breakLevel(), rules.breakthrough(progress).skin(),
                 rules.attack(definition, progress));
-        return new BattleEntry(goddess, Map.copyOf(attrs));
+        return new BattleEntry(goddess, attributes.passiveDelta(progress, type));
     }
 
     /** 拒绝不存在的资源类型及尚未从女神 VIP 获得的有效类型。 */
@@ -183,36 +236,68 @@ public class GoddessService {
                 definition.requiredVip(), progress.vip() >= definition.requiredVip(), definition.skillId(), skin)).toList();
         var bonus = progress.vip() >= rules.definition(GoddessRules.DEFAULT_GODDESS).requiredVip()
                 ? rules.bonus(progress) : new GoddessRules.Bonus(0, 0);
-        var training = List.of(Action.values()).stream().map(action -> quote(progress, action)).toList();
+        var training = TRAINING.stream().map(action -> quote(progress, action)).toList();
+        var soul = rules.soul(progress.level());
+        var wash = rules.wash(progress.washLevel());
+        var nextWash = progress.washLevel() == rules.washMaxLevel() ? List.<Attribute>of()
+                : ordered(rules.wash(progress.washLevel() + 1).addAttributes());
         return new State(progress.version(), progress.vip(), rules.requiredTrainingVip(), progress.level(),
                 progress.experience(), progress.skillLevel(), progress.breakLevel(), progress.refineLevel(),
-                goddesses, training, bonus.maxHp(), bonus.attack());
+                goddesses, training, bonus.maxHp(), bonus.attack(), progress.soulCount(), soul.limit(),
+                soul.attributes().get(223), soul.attributes().get(220), progress.washLevel(), rules.washMaxLevel(),
+                progress.resetCount(), ordered(wash.attributes()), nextWash, resetQuote(progress));
+    }
+
+    private List<Attribute> ordered(Map<Integer, Long> values) {
+        return values.entrySet().stream().filter(entry -> entry.getValue() != 0).sorted(Map.Entry.comparingByKey())
+                .map(entry -> new Attribute(entry.getKey(), entry.getValue())).toList();
+    }
+
+    /** 洗炼不参与初态判定，也不返还其消耗。 */
+    private ResetQuote resetQuote(Progress progress) {
+        boolean initial = progress.level() == 1 && progress.experience() == 0 && progress.skillLevel() == 1
+                && progress.breakLevel() == 0 && progress.refineLevel() == 0 && progress.soulCount() == 0;
+        String blocked = progress.vip() < rules.requiredTrainingVip() ? "VIP" : initial ? "INITIAL" : "";
+        return new ResetQuote(blocked, rules.resetCosts(Math.incrementExact(progress.resetCount())), rules.refunds(progress));
     }
 
     /** 旧版各类型按当前档报价，空消耗表示最高档，培养仍受满女神 VIP 约束。 */
     private Training quote(Progress progress, Action action) {
         var level = rules.level(progress);
         var skill = rules.skill(progress);
+        var soul = rules.soul(progress.level());
+        var wash = rules.wash(progress.washLevel());
         var costs = switch (action) {
             case LEVEL -> level.costs();
             case SKILL -> skill.costs();
             case BREAK -> rules.breakthrough(progress).costs();
             case REFINE -> rules.refine(progress).costs();
+            case SOUL -> soul.costs();
+            case WASH -> wash.costs();
+            case RESET -> throw new IllegalArgumentException("重置使用独立返还报价");
         };
-        int requirement = action == Action.SKILL ? skill.requiredLevel() : 0;
+        int requirement = switch (action) {
+            case SKILL -> skill.requiredLevel();
+            case WASH -> wash.requiredLevel();
+            default -> 0;
+        };
+        boolean full = action == Action.SOUL ? progress.soulCount() >= soul.limit() : costs.isEmpty();
         String blocked = progress.vip() < rules.requiredTrainingVip() ? "VIP"
-                : costs.isEmpty() ? "MAX" : progress.level() < requirement ? "LEVEL" : "";
-        return new Training(action.name(), List.copyOf(costs), requirement, action == Action.LEVEL ? level.points() : 0,
-                action == Action.LEVEL ? level.targetPoints() : 0, blocked);
+                : full ? "MAX" : progress.level() < requirement ? "LEVEL" : "";
+        int points = action == Action.SOUL ? progress.soulCount() : action == Action.LEVEL ? level.points() : 0;
+        int target = action == Action.SOUL ? soul.limit() : action == Action.LEVEL ? level.targetPoints() : 0;
+        return new Training(action.name(), costs, requirement, points, target, blocked);
     }
 
     /** 按原规则升级一档，基础经验达到本档阈值时扣除阈值并保留溢出部分。 */
-    private Progress advance(Progress progress, Action action, Training training) {
+    private Progress advance(Progress progress, Action action, Training training, int quantity) {
         int level = progress.level();
         int experience = progress.experience();
         int skill = progress.skillLevel();
         int breakthrough = progress.breakLevel();
         int refine = progress.refineLevel();
+        int soul = progress.soulCount();
+        int wash = progress.washLevel();
         switch (action) {
             case LEVEL -> {
                 experience += training.points();
@@ -224,9 +309,12 @@ public class GoddessService {
             case SKILL -> skill++;
             case BREAK -> breakthrough++;
             case REFINE -> refine++;
+            case SOUL -> soul = Math.addExact(soul, quantity);
+            case WASH -> wash++;
+            case RESET -> throw new IllegalArgumentException("重置不执行培养升级");
         }
         return new Progress(progress.vip(), Math.incrementExact(progress.version()), level, experience,
-                skill, breakthrough, refine);
+                skill, breakthrough, refine, soul, wash, progress.resetCount());
     }
 
     /** 从白名单读取原操作名，其他请求内容不能映射成有效培养。 */

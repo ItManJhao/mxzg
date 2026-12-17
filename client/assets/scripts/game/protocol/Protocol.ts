@@ -1025,9 +1025,33 @@ export interface GuildWarGoddess {
 }
 
 /** 与服务端同源培养表对应的动作。 */
-export type GoddessOperation = "LEVEL" | "SKILL" | "BREAK" | "REFINE";
+export type GoddessOperation = "LEVEL" | "SKILL" | "BREAK" | "REFINE" | "SOUL" | "WASH" | "RESET";
 
-/** 角色的女神持有、共享进度和四种当前消耗报价。 */
+export interface GoddessTrainingCommand {
+    readonly requestId: string;
+    readonly expectedVersion: number;
+    readonly type: number;
+    readonly operation: GoddessOperation;
+    readonly quantity?: number;
+}
+
+export interface GoddessAttribute {
+    readonly attrId: number;
+    readonly value: number;
+}
+
+export interface GoddessTrainingCost {
+    readonly itemId: number;
+    readonly quantity: number;
+}
+
+export interface GoddessResetQuote {
+    readonly blocked: "VIP" | "INITIAL" | "";
+    readonly costs: readonly GoddessTrainingCost[];
+    readonly refunds: readonly GoddessTrainingCost[];
+}
+
+/** 共享培养报价。基础攻血不含铸魂与洗炼，重置返还由服务端结算。 */
 export interface GoddessState {
     readonly version: number;
     readonly vipLevel: number;
@@ -1047,13 +1071,23 @@ export interface GoddessState {
         readonly skin: number;
     }[];
     readonly training: readonly {
-        readonly operation: GoddessOperation;
-        readonly costs: readonly { readonly itemId: number; readonly quantity: number }[];
+        readonly operation: Exclude<GoddessOperation, "RESET">;
+        readonly costs: readonly GoddessTrainingCost[];
         readonly requiredLevel: number;
         readonly points: number;
         readonly targetPoints: number;
         readonly blocked: "VIP" | "LEVEL" | "MAX" | "";
     }[];
+    readonly soulCount: number;
+    readonly soulLimit: number;
+    readonly soulHpPerPoint: number;
+    readonly soulAttackPerPoint: number;
+    readonly washLevel: number;
+    readonly washMaxLevel: number;
+    readonly resetCount: number;
+    readonly washAttributes: readonly GoddessAttribute[];
+    readonly nextWashAddAttributes: readonly GoddessAttribute[];
+    readonly reset?: GoddessResetQuote;
 }
 
 /** 经统一账号通道核实角色的正式培养回执。 */
@@ -1062,6 +1096,7 @@ export interface GoddessTrainingReceipt {
     readonly roleId: string;
     readonly assetRevision: number;
     readonly state: GoddessState;
+    readonly actual?: unknown;
 }
 
 /** 派遣队伍合计需要满足的一组条件；零表示该维度不限。 */

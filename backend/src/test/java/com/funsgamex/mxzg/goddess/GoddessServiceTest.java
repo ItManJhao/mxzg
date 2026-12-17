@@ -7,7 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
+import com.funsgamex.mxzg.goddess.GoddessService.Cost;
 import com.funsgamex.mxzg.inventory.InventoryService;
+import com.funsgamex.mxzg.reward.RewardFeedbackService;
 import com.funsgamex.mxzg.role.RoleRepository;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +19,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,7 +31,9 @@ import org.springframework.web.server.ResponseStatusException;
         "mxzg.gm.enabled=false"
 })
 @ActiveProfiles("local")
+@RecordApplicationEvents
 class GoddessServiceTest {
+    @Autowired private ApplicationEvents events;
     /** 正常开发登录为每个测试生成独立的持久角色。 */
     @Autowired private DevelopmentLoginService login;
     /** 测试角色 VIP 前置和金币余额的夹具。 */
@@ -57,7 +63,7 @@ class GoddessServiceTest {
         assertEquals(56, service.current(role).attack());
         var inactive = service.battleEntry(role, 0);
         assertNull(inactive.goddess());
-        assertEquals(Map.of(223, 476L, 220, 56L), inactive.attributes());
+        assertEquals(Map.of(), inactive.attributes());
         var active = service.battleEntry(role, 10101);
         assertEquals(200010001, active.goddess().skillId());
         assertEquals(4000, active.goddess().attack());
@@ -92,7 +98,7 @@ class GoddessServiceTest {
         assertEquals(List.of(1, 6, 8, 10, 13),
                 state.goddesses().stream().map(GoddessService.Goddess::requiredVip).toList());
         assertEquals(List.of(), unlocked(role));
-        assertEquals(List.of("VIP", "VIP", "VIP", "VIP"),
+        assertEquals(List.of("VIP", "VIP", "VIP", "VIP", "VIP", "VIP"),
                 state.training().stream().map(GoddessService.Training::blocked).toList());
 
         for (var entry : state.goddesses()) {
@@ -170,6 +176,190 @@ class GoddessServiceTest {
         var retry = service.train(role, request, 0, 10101, "LEVEL");
         assertEquals(first.assetRevision(), retry.assetRevision());
         assertEquals(45, retry.state().version());
+    }
+
+    /** 仅可整批提交；超限、冲突或库存不足都不改变版本和资产。 */
+    @Test
+    void validatesSoulQuantityAndCapacityUnderRoleLock() {
+        String role = player();
+        prepareWallet(role, 12, 0);
+        for (String operation : List.of("SOUL", "WASH", "RESET")) {
+            rejected("GODDESS_TRAINING_VIP", () -> service.train(role, id(), 0, 10101, operation));
+        }
+        prepareWallet(role, 13, 0);
+        for (int quantity : List.of(-1, 0)) {
+            invalid(() -> service.train(role, id(), 0, 10101, "SOUL", quantity));
+        }
+        for (String operation : List.of("LEVEL", "BREAK", "REFINE", "SKILL", "RESET", "WASH")) {
+            invalid(() -> service.train(role, id(), 0, 10101, operation, 2));
+        }
+        var initial = service.current(role);
+        assertEquals(List.of("LEVEL", "SKILL", "BREAK", "REFINE", "SOUL", "WASH"),
+                initial.training().stream().map(GoddessService.Training::operation).toList());
+        assertEquals(500, initial.soulHpPerPoint());
+        assertEquals(50, initial.soulAttackPerPoint());
+        assertEquals(30, initial.soulLimit());
+        assertEquals("INITIAL", initial.reset().blocked());
+        rejected("GODDESS_TRAINING_INITIAL", () -> service.train(role, id(), 0, 10101, "RESET"));
+        rejected("GODDESS_TRAINING_LEVEL", () -> service.train(role, id(), 0, 10101, "WASH"));
+        long before = roles.revision(role);
+        rejected("GODDESS_COST_INSUFFICIENT", () -> service.train(role, id(), 0, 10101, "SOUL"));
+        assertEquals(before, roles.revision(role));
+
+        credit(role, 901811, 4930);
+        long stocked = roles.revision(role);
+        assertEquals(before + 1, stocked);
+        String request = id();
+        var first = service.train(role, request, 0, 10101, "SOUL");
+        assertNull(first.actual());
+        assertEquals(first, service.train(role, request, 0, 10101, "SOUL", 1));
+        rejected("GODDESS_REQUEST_CONFLICT", () -> service.train(role, request, 0, 10101, "SOUL", 2));
+        rejected("GODDESS_TRAINING_MAX", () -> service.train(role, id(), 1, 10101, "SOUL", Integer.MAX_VALUE));
+        rejected("GODDESS_TRAINING_MAX", () -> service.train(role, id(), 1, 10101, "SOUL", 30));
+        assertEquals(4929, quantity(role, 901811));
+        var full = service.train(role, id(), 1, 10101, "SOUL", 29).state();
+        assertEquals(30, full.soulCount());
+        assertEquals("MAX", full.training().get(4).blocked());
+        rejected("GODDESS_TRAINING_MAX", () -> service.train(role, id(), 2, 10101, "SOUL"));
+        for (int level : List.of(2, 50)) {
+            jdbc.update("UPDATE game_goddess_training SET goddess_level=? WHERE role_id=?", level, role);
+            var current = service.current(role);
+            int limit = level == 2 ? 130 : 4930;
+            assertEquals(limit, current.soulLimit());
+            var filled = service.train(role, id(), current.version(), 10101, "SOUL", limit - current.soulCount());
+            assertEquals(limit, filled.state().soulCount());
+            rejected("GODDESS_TRAINING_MAX", () -> service.train(role, id(), filled.state().version(), 10101, "SOUL"));
+        }
+        assertEquals(0, quantity(role, 901811));
+        assertEquals(stocked + 4, roles.revision(role));
+    }
+
+    /** 真实逐级洗炼直至末档，首笔第二种材料不足时不能吞掉第一种。 */
+    @Test
+    void washesThroughEveryStepAndKeepsCumulativeAttributesAfterReset() {
+        String role = player();
+        prepareWallet(role, 13, 0);
+        jdbc.update("UPDATE game_role SET diamonds=100 WHERE id=?", role);
+        jdbc.update("INSERT INTO game_goddess_training(role_id,version,goddess_level,goddess_experience,"
+                + "skill_level,break_level,refine_level) VALUES (?,1,21,0,1,0,0)", role);
+        var quote = service.current(role);
+        assertEquals(2, quote.training().get(5).requiredLevel());
+        assertEquals(List.of(new GoddessService.Attribute(201, 100)), quote.nextWashAddAttributes());
+        credit(role, 901506, 5980);
+        rejected("GODDESS_COST_INSUFFICIENT", () -> service.train(role, id(), 1, 10101, "WASH"));
+        assertEquals(5980, quantity(role, 901506));
+        credit(role, 901505, 17980);
+        var state = service.train(role, id(), 1, 10101, "WASH").state();
+        assertEquals(5979, quantity(role, 901506));
+        assertEquals(17976, quantity(role, 901505));
+        assertEquals(quote.nextWashAddAttributes(), state.washAttributes());
+        for (int level = 2; level <= 200; level++) {
+            state = service.train(role, id(), level, 10101, "WASH").state();
+            assertEquals(level, state.washLevel());
+        }
+        assertEquals(0, quantity(role, 901505));
+        assertEquals(0, quantity(role, 901506));
+        assertEquals("MAX", state.training().get(5).blocked());
+        assertEquals(List.of(), state.nextWashAddAttributes());
+        assertEquals(List.of(160L, 2000L, 2000L, 2000L, 2000L, 2000L, 2000L, 4000L, 2000L, 2000L),
+                state.washAttributes().stream().map(GoddessService.Attribute::value).toList());
+        rejected("GODDESS_TRAINING_MAX", () -> service.train(role, id(), 201, 10101, "WASH"));
+        var reset = service.train(role, id(), 201, 10101, "RESET").state();
+        assertEquals(state.washAttributes(), reset.washAttributes());
+        assertEquals(200, reset.washLevel());
+        assertEquals("INITIAL", reset.reset().blocked());
+        rejected("GODDESS_TRAINING_INITIAL", () -> service.train(role, id(), 202, 10101, "RESET"));
+    }
+
+    /** 累计付费档跨界，失败不前移次数；仅铸魂仍能返还。 */
+    @Test
+    void resetsSoulAloneAtEveryPriceBoundary() {
+        String role = player();
+        prepareWallet(role, 13, 0);
+        credit(role, 901811, 1);
+        for (int count : List.of(0, 4, 5, 9, 10, 99999)) {
+            long version = service.current(role).version();
+            service.train(role, id(), version, 10101, "SOUL");
+            int cost = count < 5 ? 100 : count < 10 ? 200 : 500;
+            jdbc.update("UPDATE game_goddess_training SET reset_count=? WHERE role_id=?", count, role);
+            jdbc.update("UPDATE game_role SET diamonds=? WHERE id=?", cost - 1, role);
+            assertEquals(List.of(new Cost(900002, cost)), service.current(role).reset().costs());
+            String request = id();
+            rejected("GODDESS_COST_INSUFFICIENT", () -> service.train(role, request, version + 1, 10101, "RESET"));
+            assertEquals(count, service.current(role).resetCount());
+            assertEquals(0, quantity(role, 901811));
+            jdbc.update("UPDATE game_role SET diamonds=? WHERE id=?", cost, role);
+            var receipt = service.train(role, request, version + 1, 10101, "RESET");
+            assertEquals(count + 1, receipt.state().resetCount());
+            assertEquals(0, receipt.actual().wallet().diamondsAfter());
+            assertEquals(1, quantity(role, 901811));
+        }
+    }
+
+    /** 满级返还金币超过 int32，按实际物品与钱包变化逐项比对；回执不重发。 */
+    @Test
+    void refundsAllPaidInputsAndFreezesTheReceipt() {
+        String role = player();
+        prepareWallet(role, 13, 0);
+        jdbc.update("UPDATE game_role SET diamonds=100 WHERE id=?", role);
+        jdbc.update("""
+                INSERT INTO game_goddess_training(role_id,version,goddess_level,goddess_experience,
+                    skill_level,break_level,refine_level,soul_count,wash_level)
+                VALUES (?,1,50,0,12,60,25,4930,1)
+                """, role);
+        long before = roles.revision(role);
+        rejected("GODDESS_TRAINING_MAX", () -> service.train(role, id(), 1, 10101, "SKILL"));
+        assertEquals(before, roles.revision(role));
+        assertEquals(12, service.current(role).skillLevel());
+        var quote = service.current(role).reset();
+        String request = id();
+        var receipt = service.train(role, request, 1, 10101, "RESET");
+        var state = receipt.state();
+        assertEquals(List.of(1, 0, 1, 0, 0, 0, 1, 1), List.of(state.level(), state.experience(), state.skillLevel(),
+                state.breakLevel(), state.refineLevel(), state.soulCount(), state.washLevel(), state.resetCount()));
+        assertEquals(quote.refunds(), receipt.actual().items().stream().map(i -> new Cost(i.itemId(), i.credited())).toList());
+        assertEquals(11_166_086_860L, gold(role));
+        assertEquals(4930, quantity(role, 901811));
+        assertEquals(receipt, service.train(role, request, 1, 10101, "RESET"));
+        rejected("GODDESS_REQUEST_CONFLICT", () -> service.train(role, request, 1, 10101, "LEVEL"));
+        rejected("GODDESS_REQUEST_CONFLICT", () -> service.train(role, request, 2, 10101, "RESET"));
+        assertEquals(receipt.assetRevision(), roles.revision(role));
+        var notices = events.stream(RewardFeedbackService.Committed.class).map(RewardFeedbackService.Committed::notice)
+                .filter(n -> request.equals(n.requestId())).toList();
+        assertEquals(1, notices.size());
+        assertEquals(request, notices.getFirst().receiptId());
+        assertEquals(RewardFeedbackService.Mode.POPUP, notices.getFirst().mode());
+    }
+
+    /** 持久明细缺失或错绑角色时拒绝重放，不能重新发放弥补坏数据。 */
+    @Test
+    void rejectsMissingOrForeignResetPayloadWithoutRegranting() {
+        String role = player();
+        prepareWallet(role, 13, 0);
+        credit(role, 901811, 1);
+        jdbc.update("UPDATE game_role SET diamonds=500 WHERE id=?", role);
+        service.train(role, id(), 0, 10101, "SOUL");
+        String request = id();
+        var reset = service.train(role, request, 1, 10101, "RESET");
+        String update = "UPDATE game_goddess_training_receipt SET reward_payload=? WHERE role_id=? AND request_id=?";
+        String payload = jdbc.queryForObject("SELECT reward_payload FROM game_goddess_training_receipt "
+                + "WHERE role_id=? AND request_id=?", String.class, role, request);
+        jdbc.update(update, payload.replace(role, id()), role, request);
+        assertThrows(IllegalStateException.class, () -> service.train(role, request, 1, 10101, "RESET"));
+        jdbc.update(update, null, role, request);
+        assertThrows(IllegalStateException.class, () -> service.train(role, request, 1, 10101, "RESET"));
+        assertEquals(1, quantity(role, 901811));
+        assertEquals(reset.assetRevision(), roles.revision(role));
+    }
+
+    private void credit(String role, int itemId, long quantity) {
+        new TransactionTemplate(transactions).executeWithoutResult(tx -> inventory.credit(role, itemId, quantity));
+    }
+
+    private void invalid(Runnable action) {
+        var failure = assertThrows(ResponseStatusException.class, action::run);
+        assertEquals(400, failure.getStatusCode().value());
+        assertEquals("GODDESS_REQUEST_INVALID", failure.getReason());
     }
 
     /** 返回该角色已经实际持有的女神类型。 */

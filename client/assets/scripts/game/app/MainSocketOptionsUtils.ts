@@ -128,7 +128,8 @@ export class MainSocketOptionsUtils {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         const receipt = body.receipt ?? body;
-        if ((frame.name === Protocol.COMMERCE_TRIGGER_GIFT_STATUS || receipt.roleId !== undefined)
+        if ((frame.name === Protocol.GODDESS_TRAIN || frame.name === Protocol.COMMERCE_TRIGGER_GIFT_STATUS
+            || receipt.roleId !== undefined)
             && receipt.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }

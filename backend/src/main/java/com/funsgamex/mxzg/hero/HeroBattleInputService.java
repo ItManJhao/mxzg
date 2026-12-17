@@ -111,10 +111,10 @@ public class HeroBattleInputService {
         return assemble(role, formation, version, formationId, formationId, slots, borrowed);
     }
 
-    /** 使用派遣时已冻结的属性重建评分，保留当时科技和神位，不重复叠加当前拥有者的状态。 */
+    /** 派遣时已冻结科技、神位和女神属性，重建评分时不叠加任何一方的当前加成。 */
     public HeroProfile dreamlandAssistPanel(HeroProfile frozen) {
         return frozen.withLoadout(frozen.equipment(), null, frozen.growthAttributes(), Map.of(), Map.of(),
-                panels, skills, evolution, frozen.loadoutSkills());
+                Map.of(), panels, skills, evolution, frozen.loadoutSkills());
     }
 
     /** 主线使用所选阵型，挂机使用起源阵型的站位属性。 */

@@ -4785,6 +4785,146 @@
     "en": "Shop",
     "ja": "ショップ"
   },
+  "goddess.wash": {
+    "zh-Hans": "洗炼",
+    "ja": "洗練"
+  },
+  "goddess.openSoul": {
+    "zh-Hans": "铸魂",
+    "ja": "鋳魂"
+  },
+  "goddess.openReset": {
+    "zh-Hans": "重置",
+    "ja": "リセット"
+  },
+  "goddess.summary": {
+    "zh-Hans": "铸魂 [1]/[2]　攻击 +[3]　生命 +[4]　洗炼 Lv.[5]",
+    "ja": "鋳魂 [1]/[2]　攻撃 +[3]　HP +[4]　洗練 Lv.[5]"
+  },
+  "goddess.washTotal": {
+    "zh-Hans": "累计洗炼加成",
+    "ja": "洗練効果の合計"
+  },
+  "goddess.washEmpty": {
+    "zh-Hans": "暂无洗炼加成",
+    "ja": "洗練効果はまだありません"
+  },
+  "goddess.washNext": {
+    "zh-Hans": "下级提升　[1]",
+    "ja": "次のレベルで上昇　[1]"
+  },
+  "goddess.initial": {
+    "zh-Hans": "当前无需重置，洗炼会保留",
+    "ja": "リセット対象がありません。洗練は維持されます"
+  },
+  "goddess.errorConflict": {
+    "zh-Hans": "请求冲突，请重试",
+    "ja": "操作が競合しました。もう一度お試しください"
+  },
+  "goddess.errorInvalid": {
+    "zh-Hans": "培养请求无效",
+    "ja": "無効な育成リクエストです"
+  },
+  "goddess.soulSuccess": {
+    "zh-Hans": "铸魂成功",
+    "ja": "鋳魂しました"
+  },
+  "goddess.washSuccess": {
+    "zh-Hans": "洗炼成功",
+    "ja": "洗練しました"
+  },
+  "goddess.resetSuccess": {
+    "zh-Hans": "重置完成，洗炼已保留",
+    "ja": "リセット完了。洗練は維持されます"
+  },
+  "goddess.soul.title": {
+    "zh-Hans": "羁绊铸魂",
+    "ja": "絆鋳魂"
+  },
+  "goddess.soul.bonus": {
+    "zh-Hans": "铸魂加成",
+    "ja": "鋳魂効果"
+  },
+  "goddess.soul.hp": {
+    "zh-Hans": "生命",
+    "ja": "HP"
+  },
+  "goddess.soul.attack": {
+    "zh-Hans": "攻击",
+    "ja": "攻撃"
+  },
+  "goddess.soul.perPoint": {
+    "zh-Hans": "每次铸魂",
+    "ja": "1回あたり"
+  },
+  "goddess.soul.total": {
+    "zh-Hans": "当前累计",
+    "ja": "現在の合計"
+  },
+  "goddess.soul.material": {
+    "zh-Hans": "铸魂神石",
+    "ja": "鋳魂神石"
+  },
+  "goddess.soul.owned": {
+    "zh-Hans": "持有",
+    "ja": "所持数"
+  },
+  "goddess.soul.cost": {
+    "zh-Hans": "本次消耗",
+    "ja": "消費数"
+  },
+  "goddess.soul.available": {
+    "zh-Hans": "本次最多可铸魂 [1] 次",
+    "ja": "一度に[1]回まで鋳魂できます"
+  },
+  "goddess.soul.full": {
+    "zh-Hans": "已达当前等级的铸魂上限",
+    "ja": "現在のレベルの鋳魂上限に達しました"
+  },
+  "goddess.soul.insufficient": {
+    "zh-Hans": "铸魂神石不足",
+    "ja": "鋳魂神石が足りません"
+  },
+  "goddess.soul.max": {
+    "zh-Hans": "MAX",
+    "ja": "MAX"
+  },
+  "goddess.soul.confirm": {
+    "zh-Hans": "确认铸魂",
+    "ja": "鋳魂する"
+  },
+  "goddess.reset.title": {
+    "zh-Hans": "羁绊重置",
+    "ja": "絆リセット"
+  },
+  "goddess.reset.description": {
+    "zh-Hans": "女神等级与技能等级将恢复至 1 级。\n经验、突破、精炼与铸魂将清零。\n已消耗的材料将全部返还，包括铸魂神石。",
+    "ja": "女神とスキルのレベルは1に戻ります。\n経験値・突破・精錬・鋳魂は0になります。\n鋳魂神石を含む消費素材をすべて返還します。"
+  },
+  "goddess.reset.keepWash": {
+    "zh-Hans": "洗炼等级与洗炼属性将完整保留",
+    "ja": "洗練レベルと洗練による能力上昇はすべて残ります"
+  },
+  "goddess.reset.refunds": {
+    "zh-Hans": "返还预览",
+    "ja": "返還される素材"
+  },
+  "goddess.reset.cost": {
+    "zh-Hans": "重置消耗",
+    "ja": "消費ダイヤ"
+  },
+  "goddess.reset.balance": {
+    "zh-Hans": "当前持有",
+    "ja": "所持ダイヤ"
+  },
+  "goddess.reset.confirm": {
+    "zh-Hans": "确认重置",
+    "ja": "リセットする"
+  },
+  "goddess.reset.insufficient": {
+    "zh-Hans": "钻石不足",
+    "ja": "ダイヤが不足しています"
+  },
   "goddess.trainSuccess": {
     "zh-Hans": "女神培养成功",
     "zh-Hant": "女神培養成功",
@@ -4804,10 +4944,10 @@
     "ja": "女神VIP 13で育成が解放されます"
   },
   "goddess.errorLevel": {
-    "zh-Hans": "女神等级未达到技能升级要求",
+    "zh-Hans": "女神等级不足",
     "zh-Hant": "女神等級未達到技能升級要求",
     "en": "The goddess level is too low to upgrade this skill",
-    "ja": "スキル強化に必要な女神レベルに達していません"
+    "ja": "女神のレベルが足りません"
   },
   "goddess.errorMax": {
     "zh-Hans": "已达到培养上限",
@@ -4816,10 +4956,10 @@
     "ja": "育成上限に到達しました"
   },
   "goddess.errorCost": {
-    "zh-Hans": "金币或培养材料不足",
+    "zh-Hans": "培养材料或货币不足",
     "zh-Hant": "金幣或培養素材不足",
     "en": "Not enough gold or training materials",
-    "ja": "ゴールドまたは育成素材が足りません"
+    "ja": "育成素材または通貨が足りません"
   },
   "goddess.errorVersion": {
     "zh-Hans": "培养状态已更新，请核对消耗后重试",

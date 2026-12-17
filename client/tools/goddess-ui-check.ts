@@ -1,8 +1,16 @@
-/** 女神布阵本地化回归，检验复用横幅、四语面板状态和选择回调的生命周期。 */
+/** 女神培养与布阵回归。核对五签、批量命令、重置反馈和复用格的监听周期。 */
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
-import { Button, Label, Node } from "cc";
+import { Button, Label, Node, Sprite } from "cc";
 import type { GoddessListEntry } from "../assets/scripts/features/goddess/data/GoddessViewData";
+import { BagModel } from "../assets/scripts/features/bag/BagModel";
+import { GoddessSoulView } from "../assets/scripts/features/goddess/ui/GoddessSoulView";
+import { GoddessResetView } from "../assets/scripts/features/goddess/ui/GoddessResetView";
+import { GoddessController } from "../assets/scripts/features/goddess/GoddessController";
+import { GoddessEvent } from "../assets/scripts/features/goddess/utils/GoddessEvent";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { Protocol, type GoddessState } from "../assets/scripts/game/protocol/Protocol";
 import { GoddessModel } from "../assets/scripts/features/goddess/GoddessModel";
 import { GoddessView } from "../assets/scripts/features/goddess/ui/GoddessView";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
@@ -71,6 +79,8 @@ async function checkVipZeroOverview(): Promise<void> {
         GoddessModel.instance.update({
             version: 1, vipLevel: 0, requiredTrainingVip: 13, level: 0, experience: 0,
             skillLevel: 0, breakLevel: 0, refineLevel: 0, maxHp: 0, attack: 0, training: [],
+            soulCount: 0, soulLimit: 30, soulAttackPerPoint: 50, soulHpPerPoint: 500,
+            washLevel: 0, washMaxLevel: 200, resetCount: 0, washAttributes: [], nextWashAddAttributes: [],
             goddesses: levels.map((requiredVip, index) => ({ ...entry(10101 + 100 * index, false), requiredVip })),
         });
         Reflect.get(page, "render").call(page);
@@ -95,6 +105,7 @@ async function checkVipZeroOverview(): Promise<void> {
 /** 切换语言并复用同一格子，旧女神、选择回调和语图请求随之撤回。 */
 async function main(): Promise<void> {
     await checkVipZeroOverview();
+    checkTraining();
     const ids = [10101, 10201, 10301, 10401, 10501];
     for (const id of ids) {
         for (const path of [GoddessPresentationUtils.banner(id), GoddessPresentationUtils.nameplate(id)]) {
@@ -180,6 +191,132 @@ async function main(): Promise<void> {
         GlobalRes.setSprite = originalSprite;
     }
     console.log("女神四语回归通过：五组共享名牌和横幅、复用格锁定与出阵、技能与选择各触发一次、回收后撤销动作。");
+}
+
+/** 同一报价只受理一笔命令，只有铸魂携带批量数，重置仅通知确认窗退出。 */
+function checkTraining(): void {
+    const controller = new GoddessController();
+    const model = GoddessModel.instance;
+    const sent: object[] = [];
+    const feedback: string[] = [];
+    let resets = 0;
+    const unsubscribe = GlobalEvent.instance.on(GoddessEvent.ResetCompleted, () => { resets++; });
+    const toast = GlobalUI.instance.toast;
+    GlobalUI.instance.toast = text => { feedback.push(text); };
+    controller.configure({
+        send(_receiver: unknown, name: string, fields: object) {
+            assert.equal(name, Protocol.GODDESS_TRAIN);
+            sent.push(fields);
+        },
+    } as Parameters<GoddessController["configure"]>[0]);
+    try {
+        const state: GoddessState = {
+            version: 1, vipLevel: 13, requiredTrainingVip: 13, level: 1, experience: 0,
+            skillLevel: 1, breakLevel: 0, refineLevel: 0, maxHp: 500, attack: 80, training: [],
+            soulCount: 0, soulLimit: 30, soulAttackPerPoint: 50, soulHpPerPoint: 500,
+            washLevel: 0, washMaxLevel: 200, resetCount: 0, washAttributes: [], nextWashAddAttributes: [],
+            goddesses: [entry(10101, true)],
+        };
+        checkSoulAndReset(state);
+        model.update(state);
+        for (const operation of ["SOUL", "WASH", "LEVEL", "RESET"] as const) {
+            const expectedVersion = model.snapshot!.version;
+            controller.train(10101, operation, 29);
+            controller.train(10101, "SOUL");
+            assert.equal(sent.length, expectedVersion);
+            assert.deepEqual(sent.at(-1), {
+                type: 10101, operation, expectedVersion, ...(operation === "SOUL" ? { quantity: 29 } : {}),
+            });
+            controller.onNotify(Protocol.GODDESS_TRAIN, { state: { ...state, version: expectedVersion + 1 } });
+            assert.equal(controller.busy, false);
+        }
+        assert.equal(resets, 1);
+        assert.equal(new Set(feedback).size, 4);
+        model.update(state);
+        assert.equal(model.snapshot!.version, 5);
+        controller.resetSession();
+        assert.equal(model.snapshot, null);
+        const washHeading = new Node().addComponent(Label);
+        const washEmpty = new Node().addComponent(I18nText);
+        const washColumns = Array.from({ length: 2 }, () => new Node().addComponent(Label));
+        const page = Object.assign(new GoddessView(), { washHeading, washEmpty, washColumns });
+        const render = Reflect.get(page, "renderWash").bind(page);
+        render(state);
+        assert(washEmpty.node.active && washColumns.every(column => !column.node.active));
+        render({ ...state, washLevel: 200 });
+        assert(!washEmpty.node.active && washColumns.every(column => column.node.active));
+        assert.equal(washHeading.string, GlobalI18n.instance.t("goddess.washTotal"));
+    } finally {
+        controller.resetSession();
+        unsubscribe();
+        GlobalUI.instance.toast = toast;
+    }
+}
+
+/** 单实例重入只切换契约，不重复注册按钮；关窗后不能继续扣材或被迟到通知重画。 */
+function checkSoulAndReset(state: GoddessState): void {
+    const model = GoddessModel.instance;
+    const bag = BagModel.instance;
+    const original = bag.quantity;
+    const baseline = GlobalEvent.instance.snapshot();
+    const view = new GoddessSoulView();
+    const buttons = Array.from({ length: 4 }, () => {
+        const node = new Node();
+        node.addComponent(Button);
+        const button = node.addComponent(ButtonFixture);
+        button.grayTargets = [node.addComponent(Sprite)];
+        button.throttleMs = 0;
+        button.mount();
+        return button;
+    });
+    const [minusButton, plusButton, maxButton, confirmButton] = buttons;
+    const quantityLabel = new Label();
+    const click = (button: UIButton) => button.node.emit(Button.EventType.CLICK);
+    const quote = { ...state, goddesses: [entry(10101, true), entry(10201, true)],
+        training: [{ operation: "SOUL", costs: [], blocked: "", requiredLevel: 1, points: 0, targetPoints: 30 }] } as const;
+    Object.assign(view, {
+        closeButton: new Node().addComponent(Button), progressFill: new Sprite(), bindPanelScale() {},
+        minusButton, plusButton, maxButton, confirmButton, quantityLabel, hpPerPoint: new Label(),
+        attackPerPoint: new Label(), totalHp: new Label(), totalAttack: new Label(), progressLabel: new Label(),
+        ownedLabel: new Label(), costLabel: new Label(), status: new Label(),
+    });
+    try {
+        let owned = 40;
+        bag.quantity = () => owned;
+        model.update(quote);
+        view.runOpen(10101);
+        view.runOpen(10201);
+        click(plusButton);
+        assert.equal(quantityLabel.string, "2");
+        click(maxButton);
+        assert.equal(quantityLabel.string, "30");
+        owned = 0;
+        GlobalEvent.instance.emit(GoddessEvent.Updated, undefined);
+        assert.equal(quantityLabel.string, "1");
+        assert.equal(confirmButton.node.getComponent(Button)!.interactable, false);
+        view.runClose();
+        owned = 40;
+        GlobalEvent.instance.emit(GoddessEvent.Updated, undefined);
+        click(plusButton);
+        assert.equal(quantityLabel.string, "1");
+        assert.deepEqual(GlobalEvent.instance.snapshot(), baseline);
+        const reset = new GoddessResetView();
+        const close = { count: 0 };
+        Object.assign(reset, { preview: { roleId: "self", version: 1 }, close: () => { close.count++; },
+            args: { account: { snapshot: { role: { id: "self" } } }, type: 10101 } });
+        const current = Reflect.get(reset, "currentQuote").bind(reset);
+        const refunds = [{ itemId: 901811, quantity: 9 }];
+        model.update({ ...quote, reset: { blocked: "", costs: [{ itemId: 900002, quantity: 200 }], refunds } });
+        assert.deepEqual(current().refunds, refunds);
+        model.update({ ...quote, version: 2, reset: { blocked: "INITIAL", costs: [], refunds: [] } });
+        assert.equal(current(), undefined);
+        assert.equal(close.count, 1);
+    } finally {
+        view.runDispose();
+        buttons.forEach(button => button.release());
+        bag.quantity = original;
+        model.reset();
+    }
 }
 
 void main().catch(error => {

@@ -9,6 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.blackmarket.BlackMarketService;
 import com.funsgamex.mxzg.goddess.GoddessService;
+import com.funsgamex.mxzg.hero.HeroAdviceBenchmark;
+import com.funsgamex.mxzg.hero.HeroAdviceService;
+import com.funsgamex.mxzg.hero.HeroMainPowerService;
+import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.hero.HeroSummonRules.Pool;
 import com.funsgamex.mxzg.hero.HeroSummonService;
 import com.funsgamex.mxzg.inventory.InventoryService;
@@ -24,6 +28,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -33,6 +39,7 @@ import org.springframework.web.server.ResponseStatusException;
     "spring.datasource.username=sa", "spring.datasource.password=", "mxzg.gm.enabled=false"
 })
 @ActiveProfiles("local")
+@RecordApplicationEvents
 class VipServiceTest {
     /** 真实创建角色和持久会话，数据仅用于隔离测试。 */
     @Autowired private DevelopmentLoginService login;
@@ -40,6 +47,9 @@ class VipServiceTest {
     @Autowired private VipService vip;
     /** 确认原契约领奖升档后即能取得第一位真实女神。 */
     @Autowired private GoddessService goddesses;
+    @Autowired private HeroRepository heroes;
+    @Autowired private HeroMainPowerService powers;
+    @Autowired private ApplicationEvents events;
     /** 实际高级召唤累计写入生产领域。 */
     @Autowired private HeroSummonService summons;
     @Autowired private ProphetService prophet;
@@ -76,7 +86,9 @@ class VipServiceTest {
 
         jdbc.update("UPDATE game_role SET role_level=5,diamonds=3000 WHERE id=?", role);
         jdbc.update("INSERT INTO game_main_chapter(role_id,max_cleared) VALUES (?,3)", role);
-        jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star) VALUES (?,?,10304012,19,4)", id(), role);
+        String deployed = id();
+        jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star) VALUES (?,?,10304012,19,4)", deployed, role);
+        jdbc.update("INSERT INTO game_lineup_slot(role_id,position,hero_id) VALUES (?,2,?)", role, deployed);
         assertEquals(0, task(player, 100300).progress());
         jdbc.update("UPDATE game_hero SET hero_level=20 WHERE role_id=?", role);
         summons.summon(player.token(), id());
@@ -98,9 +110,26 @@ class VipServiceTest {
         assertTrue(task(player, 100300).claimed());
         assertFalse(task(player, 100100).claimed());
 
+        var locked = heroes.list(role);
+        assertTrue(locked.stream().noneMatch(hero -> hero.panelStats().includedSources().contains("goddess")));
+        int before = powers.readCurrentForRole(role);
+        events.clear();
         String finalRequest = id();
         var last = vip.claim(player.token(), finalRequest, 100100);
         assertEquals(1, vip.current(role).level());
+        var unlocked = heroes.list(role);
+        assertEquals(locked.size(), unlocked.size());
+        for (int i = 0; i < locked.size(); i++) {
+            var panel = unlocked.get(i).panelStats();
+            var original = locked.get(i).panelStats().rawAttributes();
+            assertTrue(panel.includedSources().contains("goddess"));
+            assertEquals(original.getOrDefault(223, 0L) + 476, panel.rawAttributes().get(223));
+            assertEquals(original.getOrDefault(220, 0L) + 56, panel.rawAttributes().get(220));
+        }
+        int after = powers.readCurrentForRole(role);
+        assertTrue(after > before);
+        assertEquals(after, jdbc.queryForObject("SELECT current_main_power FROM game_role WHERE id=?", Integer.class, role));
+        assertEquals(after, jdbc.queryForObject("SELECT max_main_power FROM game_role WHERE id=?", Integer.class, role));
         assertEquals(10101, goddesses.battleEntry(role, 10101).goddess().type());
         assertEquals(originalBalance + 80, balance(player));
         assertEquals(originalRevision + 4, last.assetRevision());
@@ -108,6 +137,9 @@ class VipServiceTest {
         assertEquals(finalRequest, last.notice().requestId());
         assertEquals(List.of(new RewardFeedbackService.Item(900002, 20)), last.notice().items());
         assertEquals(last, vip.claim(player.token(), finalRequest, 100100));
+        assertEquals(1, events.stream(VipService.TierRaised.class).count());
+        assertEquals(1, events.stream(HeroAdviceService.Changed.class).count());
+        assertEquals(1, events.stream(HeroAdviceBenchmark.Candidates.class).count());
         rejected("VIP_REQUEST_CONFLICT", player, finalRequest, 100500);
         rejected("VIP_TASK_CLAIMED", player, id(), 100100);
         rejected("VIP_TASK_NOT_REACHED", player(), finalRequest, 100100);

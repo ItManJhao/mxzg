@@ -23,12 +23,15 @@ export class GoddessController extends BaseController {
         GODDESS_TRAINING_LEVEL: "goddess.errorLevel",
         GODDESS_TRAINING_MAX: "goddess.errorMax",
         GODDESS_COST_INSUFFICIENT: "goddess.errorCost",
+        GODDESS_TRAINING_INITIAL: "goddess.initial",
+        GODDESS_REQUEST_CONFLICT: "goddess.errorConflict",
+        GODDESS_REQUEST_INVALID: "goddess.errorInvalid",
         GODDESS_VERSION_CHANGED: "goddess.errorVersion",
     };
     /** 应用注入的认证通道，退出应用时解除。 */
     private operations: AccountOperations | null = null;
     /** 读与培养使用同一通道，培养期间到达的查询延后处理。 */
-    private readonly requests = new SerialRequestGate<"train">();
+    private readonly requests = new SerialRequestGate<GoddessOperation>();
     /** 本角色是否打开过女神；重连后恢复已使用的模块，换号清零。 */
     private opened = false;
     /** 前一笔操作在途时合并的刷新意图，操作结束后只执行一次。 */
@@ -63,18 +66,15 @@ export class GoddessController extends BaseController {
     }
 
     /** 使用玩家已看到的版本提交一次培养，余额和持有由服务器事务再次核验。 */
-    public train(type: number, operation: GoddessOperation): void {
+    public train(type: number, operation: GoddessOperation, quantity = 1): void {
         const state = GoddessModel.instance.snapshot;
-        if (!this.operations || !state || !this.requests.begin("train")) {
+        if (!this.operations || !state || !this.requests.begin(operation)) {
             return;
         }
         this.emit(GoddessEvent.Updated, undefined);
-        this.operations.send(this, Protocol.GODDESS_TRAIN, { type, operation, expectedVersion: state.version },
-            error => this.fail(error), receipt => {
-                if ((receipt as GoddessTrainingReceipt).state.version <= state.version) {
-                    throw new Error("女神培养回执版本无效");
-                }
-            });
+        const command = { type, operation, expectedVersion: state.version };
+        this.operations.send(this, Protocol.GODDESS_TRAIN, operation === "SOUL" ? { ...command, quantity } : command,
+            error => this.fail(error));
     }
 
     /** 回包更新唯一 Model；已打开模块在重连或 VIP 变动后补读。 */
@@ -85,7 +85,13 @@ export class GoddessController extends BaseController {
                 GoddessModel.instance.update(name === Protocol.GODDESS_INFO
                     ? payload as GoddessState : (payload as GoddessTrainingReceipt).state);
                 if (name === Protocol.GODDESS_TRAIN) {
-                    GlobalUI.instance.toast(GlobalI18n.instance.t("goddess.trainSuccess"));
+                    const action = this.requests.pending;
+                    if (action === "RESET") {
+                        this.emit(GoddessEvent.ResetCompleted, undefined);
+                    }
+                    const key = action === "SOUL" ? "goddess.soulSuccess" : action === "WASH" ? "goddess.washSuccess"
+                        : action === "RESET" ? "goddess.resetSuccess" : "goddess.trainSuccess";
+                    GlobalUI.instance.toast(GlobalI18n.instance.t(key));
                 }
                 this.finish();
                 break;

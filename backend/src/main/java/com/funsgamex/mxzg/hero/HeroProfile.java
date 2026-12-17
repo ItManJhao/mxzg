@@ -1,4 +1,4 @@
-/** 持久英雄只读投影。面板合入生效的穿戴、神位、科技，未折算属性和套装技能供战斗使用。 */
+/** 持久英雄只读投影。面板合入生效的穿戴、神位、科技和女神属性，未折算属性和套装技能供战斗使用。 */
 package com.funsgamex.mxzg.hero;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -20,14 +20,16 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
         this(id, templateId, level, star, locked, deployed, stage, baseStats, null, null, null, null, Map.of(), List.of());
     }
 
-    /** 按相同属性编号合并装备、神位和职业科技，个人评分与开战读取同一份未折算结果。 */
+    /** 按相同属性编号合并穿戴与角色加成，个人评分与开战读取同一份未折算结果。 */
     public HeroProfile withLoadout(HeroEquipmentRepository.State value, Gems gemSlots, Map<Integer, Long> attributes,
                                   Map<Integer, Long> shrineAttributes, Map<Integer, Long> technologyAttributes,
+                                  Map<Integer, Long> goddessAttributes,
                                   HeroPanelRules rules, HeroSkillPanelRules skillRules,
                                   HeroEvolutionRules evolutionRules, List<HeroEvolutionRules.Skill> loadoutSkills) {
         var bonuses = new HashMap<>(attributes);
         shrineAttributes.forEach((type, amount) -> bonuses.merge(type, amount, Math::addExact));
         technologyAttributes.forEach((type, amount) -> bonuses.merge(type, amount, Math::addExact));
+        goddessAttributes.forEach((type, amount) -> bonuses.merge(type, amount, Math::addExact));
         var definition = evolutionRules.resolve(templateId, evolution.type(), evolution.level());
         var panel = rules.calculate(baseStats, value, add -> {
             skillRules.contribute(templateId, star, stage, add);
@@ -44,6 +46,9 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
         }
         if (!technologyAttributes.isEmpty()) {
             included.add("guild_technology");
+        }
+        if (!goddessAttributes.isEmpty()) {
+            included.add("goddess");
         }
         panel = new HeroPanelRules.State(panel.values(), List.copyOf(included), panel.pendingSources(),
                 panel.complete(), panel.power(), panel.rawAttributes());

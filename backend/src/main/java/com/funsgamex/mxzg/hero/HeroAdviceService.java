@@ -3,7 +3,6 @@ package com.funsgamex.mxzg.hero;
 
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.hero.HeroAdviceScoreRules.Score;
-import com.funsgamex.mxzg.vip.VipService;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,13 +59,7 @@ public class HeroAdviceService {
         return jdbc.queryForObject("SELECT server_id FROM game_role WHERE id=?", String.class, roleId);
     }
 
-    /** 契约首次解锁女神后，共享初始等级也计入评分。 */
-    @EventListener
-    public void tierRaised(VipService.TierRaised raised) {
-        sample(new Changed(raised.roleId()));
-    }
-
-    /** 主事务内只读采样。评分故障不影响养成，事务回滚时框架丢弃候选。 */
+    /** 升档和养成都由主战力变更入口触发一次采样。评分故障不影响养成，回滚时丢弃候选。 */
     @EventListener
     public void sample(Changed change) {
         try {

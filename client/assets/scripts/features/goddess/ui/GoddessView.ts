@@ -1,5 +1,5 @@
 /**
- * 女神契约培养页。沿用原版殿堂、五名女神、技能及四种培养页签。
+ * 女神契约培养页。沿用原版殿堂、五名女神与技能，展示共享培养和重置报价。
  * 拥有状态、属性和培养报价由女神模块同步，余额来自统一角色和背包快照。
  */
 import type { GoddessViewArgs } from "../data/GoddessViewData";
@@ -8,6 +8,8 @@ import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
@@ -23,15 +25,18 @@ import { GoddessController } from "../GoddessController";
 import { GoddessModel } from "../GoddessModel";
 import { GoddessPresentationUtils } from "../utils/GoddessPresentationUtils";
 import { GoddessEvent } from "../utils/GoddessEvent";
+import { GoddessResetView } from "./GoddessResetView";
+import { GoddessSoulView } from "./GoddessSoulView";
 
 const { ccclass, property } = _decorator;
 
 /** 培养报价由服务器交付，标签编号只决定布局顺序。 */
-const trainingTabs = ["LEVEL", "SKILL", "BREAK", "REFINE"] as const;
+const trainingTabs = ["LEVEL", "SKILL", "BREAK", "REFINE", "WASH"] as const;
 
 /** 页签名与当前培养确认动作共享文字。 */
 const actionKeys = {
     LEVEL: "goddess.raiseLevel", SKILL: "goddess.raiseSkill", BREAK: "goddess.break", REFINE: "goddess.refine",
+    WASH: "goddess.wash",
 } as const;
 
 /** 统一物品编号中的金币与钻石余额仍由角色快照负责。 */
@@ -78,7 +83,13 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
     @property(Label) private ownership: Label | null = null;
     /** 等级、当前攻击与最大生命，可在拥有后展示。 */
     @property(Label) private attributes: Label | null = null;
-    /** 等级、技能、突破、精炼四个静态页签。 */
+    @property(Label) private soulSummary!: Label;
+    @property(UIButton) private soulButton!: UIButton;
+    @property(UIButton) private resetButton!: UIButton;
+    @property(Node) private washDetails!: Node;
+    @property(Label) private washHeading!: Label;
+    @property([Label]) private washColumns: Label[] = [];
+    @property(I18nText) private washEmpty!: I18nText;
     @property(UITabGroup) private tabs: UITabGroup | null = null;
     /** 静态培养进度滑轨填充，最大值或等待时不推算。 */
     @property(Sprite) private progressFill: Sprite | null = null;
@@ -114,12 +125,18 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
             || this.costNumbers.length !== 2 || !this.trainButton || !this.trainingState) {
             throw new Error("女神培养页的角色参数或静态预制体绑定不完整");
         }
+        if (this.opened) {
+            this.render();
+            return;
+        }
         this.opened = true;
         this.portraitIndex = 0;
         this.tabIndex = 0;
         this.onClick(this.closeButton, () => this.close());
         this.onClick(this.previousButton, () => this.move(-1));
         this.onClick(this.nextButton, () => this.move(1));
+        this.ownListener(this.soulButton.onClick(() => this.openTraining("SOUL")));
+        this.ownListener(this.resetButton.onClick(() => this.openTraining("RESET")));
         this.tabs.select(trainingTabs[this.tabIndex], false);
         this.ownListener(this.tabs.onChange(key => {
             this.tabIndex = trainingTabs.findIndex(tab => tab === key);
@@ -184,6 +201,7 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
             this.previousButton!.node.active = this.nextButton!.node.active = false;
             this.ownership!.string = GlobalI18n.instance.t("goddess.loading");
             this.attributes!.node.active = false;
+            this.soulSummary.node.active = false;
         }
         this.renderTraining(state);
     }
@@ -210,6 +228,9 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
         this.ownership!.string = entry.unlocked ? i18n.t("goddess.unlocked", state.vipLevel) : i18n.t("goddess.vipRequirement", entry.requiredVip);
         this.attributes!.node.active = entry.unlocked;
         this.attributes!.string = i18n.t("goddess.attributes", state.level, state.attack, state.maxHp);
+        this.soulSummary.node.active = entry.unlocked;
+        this.soulSummary.string = i18n.t("goddess.summary", state.soulCount, state.soulLimit,
+            state.soulCount * state.soulAttackPerPoint, state.soulCount * state.soulHpPerPoint, state.washLevel);
     }
 
     /** 展示实际报价与材料余额，过期或受限的报价只供查看。 */
@@ -219,10 +240,23 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
         const entry = state?.goddesses[this.portraitIndex];
         const unlocked = !!entry?.unlocked;
         const available = !!offer && unlocked && !offer.blocked;
-        const level = state ? { LEVEL: state.level, SKILL: state.skillLevel, BREAK: state.breakLevel, REFINE: state.refineLevel }[operation] : 0;
-        this.progressLabel!.string = state ? offer?.targetPoints
-            ? `Lv.${level}　${offer.points} / ${offer.targetPoints}` : `Lv.${level}` : "";
-        this.progressFill!.fillRange = offer?.targetPoints ? Math.min(1, offer.points / offer.targetPoints) : 0;
+        const wash = operation === "WASH";
+        this.washDetails.active = wash && unlocked;
+        for (const skill of [this.skillIcon!, this.skillName!, this.skillDescription!]) {
+            skill.node.active = !this.washDetails.active;
+        }
+        if (state && this.washDetails.active) {
+            this.renderWash(state);
+        }
+        const level = state ? {
+            LEVEL: state.level, SKILL: state.skillLevel, BREAK: state.breakLevel,
+            REFINE: state.refineLevel, WASH: state.washLevel,
+        }[operation] : 0;
+        const target = wash ? state?.washMaxLevel : offer?.targetPoints;
+        const current = wash ? state?.washLevel : state?.experience;
+        const progress = wash ? `Lv.${level} / ${target}` : target ? `Lv.${level}　${current} / ${target}` : `Lv.${level}`;
+        this.progressLabel!.string = state ? progress : "";
+        this.progressFill!.fillRange = target ? (current ?? 0) / target : 0;
         this.trainingStatus!.string = this.trainingMessage(state, offer, unlocked);
         this.trainButton!.configure({
             kind: "free", textKey: actionKeys[operation], disabled: !available || GoddessController.instance.busy,
@@ -238,6 +272,41 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
             GlobalRes.setSprite(icon.node, GameAssetPathUtils.item(cost.itemId), () => this.opened && trainingTabs[this.tabIndex] === operation);
             amount.string = `${quantity} / ${cost.quantity}`;
             amount.color = quantity >= cost.quantity ? new Color(255, 247, 219) : new Color(242, 118, 87);
+        }
+    }
+
+    /** 技能纸面切换为累计属性。满级不显示下一级预览。 */
+    private renderWash(state: GoddessState): void {
+        const i18n = GlobalI18n.instance;
+        const title = i18n.t("goddess.washTotal");
+        const next = state.nextWashAddAttributes.map(GoddessPresentationUtils.washText);
+        this.washHeading.string = state.washLevel === state.washMaxLevel ? title
+            : title + "　·　" + i18n.t("goddess.washNext", next.join("、"));
+        this.washEmpty.node.active = !state.washLevel;
+        this.washColumns.forEach((column, index) => {
+            column.node.active = !this.washEmpty.node.active;
+            column.string = state.washAttributes.slice(index * 5, index * 5 + 5)
+                .map(GoddessPresentationUtils.washText).join("\n");
+        });
+    }
+
+    /** 只在当前契约可用时打开子窗。洗炼保留，不单独构成可重置进度。 */
+    private openTraining(action: "SOUL" | "RESET"): void {
+        const state = GoddessModel.instance.snapshot;
+        const entry = state?.goddesses[this.portraitIndex];
+        if (!state || !entry?.unlocked || GoddessController.instance.busy) {
+            return;
+        }
+        const ui = GlobalUI.instance;
+        const i18n = GlobalI18n.instance;
+        if (state.vipLevel < state.requiredTrainingVip || state.reset?.blocked === "VIP") {
+            ui.toast(i18n.t("goddess.trainingVip", state.requiredTrainingVip));
+        } else if (action === "SOUL") {
+            void ui.openChild(this, GoddessSoulView, entry.type).catch(() => {});
+        } else if (state.reset?.blocked === "INITIAL") {
+            ui.toast(i18n.t("goddess.initial"));
+        } else if (state.reset) {
+            void ui.openChild(this, GoddessResetView, { type: entry.type, account: this.args!.account }).catch(() => {});
         }
     }
 

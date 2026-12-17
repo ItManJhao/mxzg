@@ -316,7 +316,7 @@ function checkBatch2Tabs(): void {
     const prefabs = {
         "blackmarket/BlackMarketView": ["0 1 2 3 4 5"],
         "blessingpool/BlessingPoolView": ["normal advanced"],
-        "goddess/GoddessView": ["LEVEL SKILL BREAK REFINE"],
+        "goddess/GoddessView": ["LEVEL SKILL BREAK REFINE WASH"],
         "smith/SmithView": ["equipment spirit jewel god", "1 2 3 4", "1 2 3"],
         "smith/SmithSpiritSkillView": ["1 2 3 4"],
         "trial/TrialSupportView": ["friend dispatch"],
