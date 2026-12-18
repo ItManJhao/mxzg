@@ -17,6 +17,7 @@ import com.funsgamex.mxzg.commerce.PaymentVerifier;
 import com.funsgamex.mxzg.commerce.adventurediary.AdventureDiaryService;
 import com.funsgamex.mxzg.commerce.firstrecharge.FirstRechargeService;
 import com.funsgamex.mxzg.commerce.fund.FundService;
+import com.funsgamex.mxzg.commerce.growthgift.GrowthGiftService;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassService;
 import com.funsgamex.mxzg.commerce.monthcard.MonthCardService;
 import com.funsgamex.mxzg.commerce.packs.CommercePacksService;
@@ -420,7 +421,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V120，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V121，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -432,7 +433,10 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("120", appliedMigrations().getLast());
+        assertEquals("121", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_growth_gift_purchase"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_growth_gift_daily_claim"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_growth_gift_receipt"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_secret_shop_receipt"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_prayer"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_prayer_receipt"));
@@ -468,7 +472,7 @@ class MySqlIT {
                 """, Integer.class, legacy));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_self_report"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_lowest_report"));
-        System.out.println("[MYSQL-IT] V120 retained legacy role, hero, inventory and stall limits; no fabricated replays");
+        System.out.println("[MYSQL-IT] V121 retained legacy role, hero, inventory and stall limits; no fabricated replays");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -785,7 +789,7 @@ class MySqlIT {
     /** 两个请求争用最后 70 枚彩虹灵石。数据库和应用一起重启，重放也只能收到原回执。 */
     @Test @Order(50)
     void secretShopConcurrencyAndRestart() throws Exception {
-        assertEquals("120", appliedMigrations().getLast());
+        assertTrue(appliedMigrations().contains("120"));
         var p = player();
         var shop = app.getBean(SecretShopService.class);
         var offer = shop.list(p.token()).offers().stream().filter(row -> row.costQuantity() == 35)
@@ -841,6 +845,97 @@ class MySqlIT {
                 app.removeApplicationListener(listener);
             }
         }
+    }
+
+    /** 同档永久购买和同日额外奖分别做两笔真实竞争，跨库重启及月卡到期后核对幂等回放。 */
+    @Test @Order(51)
+    void growthGiftConcurrencyAndRestart() throws Exception {
+        assertEquals("121", appliedMigrations().getLast());
+        var p = player();
+        var service = app.getBean(GrowthGiftService.class);
+        var clock = app.getBean(GameClock.class);
+        var date = clock.localDate();
+        var notices = new CopyOnWriteArrayList<RewardFeedbackService.Notice>();
+        var listener = rewardListener(p.id(), notices);
+        app.addApplicationListener(listener);
+        try {
+            clock.setEpochSeconds(date.atTime(12, 0).atZone(clock.zone()).toEpochSecond());
+            jdbc.update("UPDATE game_role SET total_recharge=99, diamonds=238 WHERE id=?", p.id());
+            jdbc.update("""
+                    INSERT INTO commerce_month_card_cycle
+                        (server_id, role_id, card_type, cycle_no, threshold_credit, cycle_credit, starts_on,
+                         ends_on_exclusive, duration_days, daily_diamonds, activated_order_id, created_at, updated_at)
+                    VALUES ('local-1', ?, 2, 1, 9800, 9800, ?, ?, 30, 380, ?, ?, ?)
+                    """, p.id(), date.minusDays(29), date.plusDays(1), UUID.randomUUID().toString(),
+                    clock.millis(), clock.millis());
+            long before = number("SELECT state_revision FROM game_role WHERE id=?", p.id());
+            String stock = "SELECT COALESCE(SUM(quantity),0) FROM game_inventory WHERE role_id=? AND item_id=900701";
+            long original = number(stock, p.id());
+            var buy = growthGiftRace("BUY", "GROWTH_GIFT_ALREADY_BOUGHT",
+                    () -> service.buy(p.token(), UUID.randomUUID().toString(), 1));
+            assertEquals(before + 1, buy.assetRevision());
+            assertEquals(0, number("SELECT diamonds FROM game_role WHERE id=?", p.id()));
+            assertEquals(original + 3, number(stock, p.id()));
+            var daily = growthGiftRace("DAILY_CLAIM", "GROWTH_GIFT_DAILY_CLAIMED",
+                    () -> service.dailyClaim(p.token(), UUID.randomUUID().toString()));
+            assertEquals(before + 2, daily.assetRevision());
+            assertEquals(date.toString(), daily.claimDate());
+            assertEquals(List.of(buy.receiptId(), daily.receiptId()),
+                    notices.stream().map(RewardFeedbackService.Notice::receiptId).toList());
+            assertTrue(notices.stream().allMatch(n -> n.mode() == RewardFeedbackService.Mode.POPUP));
+            assertMysqlCheck("ck_growth_gift_purchase_tier", () -> jdbc.update(
+                    "UPDATE game_growth_gift_purchase SET tier_id=0 WHERE role_id=?", p.id()));
+            assertMysqlCheck("ck_growth_gift_purchase_cost", () -> jdbc.update(
+                    "UPDATE game_growth_gift_purchase SET cost_diamonds=0 WHERE role_id=?", p.id()));
+            assertMysqlCheck("ck_growth_gift_daily_tier", () -> jdbc.update(
+                    "UPDATE game_growth_gift_daily_claim SET tier_id=20 WHERE role_id=?", p.id()));
+            assertMysqlCheck("ck_growth_gift_receipt_action", () -> jdbc.update(
+                    "UPDATE game_growth_gift_receipt SET action_type='UNKNOWN' WHERE role_id=?", p.id()));
+
+            app.close();
+            app = null;
+            mysql.restart();
+            boot();
+            app.addApplicationListener(listener);
+            var restored = app.getBean(GrowthGiftService.class);
+            var newClock = app.getBean(GameClock.class);
+            newClock.setEpochSeconds(date.plusDays(1).atTime(12, 0).atZone(newClock.zone()).toEpochSecond());
+            var state = restored.status(p.token());
+            assertFalse(state.supremeCardActive());
+            assertFalse(state.dailyClaimed());
+            assertTrue(state.tiers().getFirst().purchased());
+            assertEquals(buy, restored.buy(p.token(), buy.requestId(), 1));
+            assertEquals(daily, restored.dailyClaim(p.token(), daily.requestId()));
+            assertEquals(2, notices.size());
+            assertEquals(1, number("SELECT COUNT(*) FROM game_growth_gift_purchase WHERE role_id=?", p.id()));
+            assertEquals(1, number("SELECT COUNT(*) FROM game_growth_gift_daily_claim WHERE role_id=?", p.id()));
+            assertEquals(2, number("SELECT COUNT(*) FROM game_growth_gift_receipt WHERE role_id=?", p.id()));
+            assertEquals(before + 2, number("SELECT state_revision FROM game_role WHERE id=?", p.id()));
+            assertEquals(20, number("SELECT diamonds FROM game_role WHERE id=?", p.id()));
+            assertEquals(original + 4, number(stock, p.id()));
+            System.out.println("[MYSQL-IT] V121 buy + daily races, DB and app restart, 2 frozen receipts, 2 popups");
+        } finally {
+            if (app != null) {
+                app.getBean(GameClock.class).reset();
+                app.removeApplicationListener(listener);
+            }
+        }
+    }
+
+    /** 两笔不同请求号争同一权益，失败方必须命中指定业务拒绝，不能泄漏唯一键冲突。 */
+    private <T> T growthGiftRace(String action, String reason, Callable<T> write) throws Exception {
+        Callable<T> attempt = () -> {
+            try {
+                return write.call();
+            } catch (ResponseStatusException error) {
+                assertEquals(reason, error.getReason());
+                return null;
+            }
+        };
+        var results = overlap("V121 " + action, List.of(attempt, attempt));
+        var successes = results.stream().filter(Objects::nonNull).toList();
+        assertEquals(1, successes.size());
+        return successes.getFirst();
     }
 
     /** 仅收集当前测试角色的提交后通知，重启时将原监听器挂到新上下文。 */

@@ -28,7 +28,7 @@ class ConfigCancelledDialog extends DialogFixture { }
 class ConfirmationLayerView extends DialogFixture { }
 class GuideLayerView extends DialogFixture { }
 class SystemLayerView extends DialogFixture { }
-/** 内容尚未准备好时也允许共享模态取消。 */
+/** 准备期遮罩只拦截输入，仍允许显式取消窗口。 */
 class WaitingDialog extends DialogFixture {
     /** 建立未兑现的ready，故意不在onClose中完成，检查框架自己的取消。 */
     public onOpen(): void { this.beginOpen(); }
@@ -231,6 +231,8 @@ async function main(): Promise<void> {
     const cancelledResult = assert.rejects(cancelled, GlobalUI.isOpenCancelled);
     await flush();
     assert.equal(ui.snapshot().pendingResident, 1);
+    shade.emit(Button.EventType.CLICK);
+    assert.equal(ui.snapshot().pendingResident, 1, "前窗残留点击不能取消尚未就绪的弹窗");
     ui.closeById("shared-waiting");
     const replacement = ui.open(WaitingDialog);
     await flush();
@@ -239,7 +241,8 @@ async function main(): Promise<void> {
     const waiting = mounted[mounted.length - 1] as WaitingDialog;
     waiting.complete();
     await replacement;
-    ui.close(waiting);
+    shade.emit(Button.EventType.CLICK);
+    assert.equal(ui.snapshot().residents, 0, "就绪后仍可点遮罩收起");
 
     let finishLoad!: (prefab: Prefab) => void;
     register(DelayedDialog, "shared-delayed", { mask: true, closeOnOutside: true }, false,

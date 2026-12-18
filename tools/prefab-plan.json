@@ -109,6 +109,8 @@
         "FirstRechargeView",
         "GrowthFundTierCell",
         "GrowthFundView",
+        "GrowthGiftCell",
+        "GrowthGiftPage",
         "MonthCardView",
         "MonthFundPreviewCell",
         "MonthFundPreviewView",

@@ -128,7 +128,7 @@ public class BagChoiceService {
             throw new Rejected("BAG_CHOICE_LEVEL_REQUIRED", "角色需达到" + box.requiredLevel() + "级才能使用");
         }
         try {
-            grants.requireSupportedPlan(option.rewards());
+            grants.requireBoxPlan(option.rewards());
         } catch (IllegalArgumentException unavailable) {
             throw new Rejected("BAG_CHOICE_UNSUPPORTED", "该选项的奖励暂不可领取");
         }

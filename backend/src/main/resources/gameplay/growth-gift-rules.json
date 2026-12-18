@@ -1,0 +1,659 @@
+{
+  "tiers": [
+    {
+      "tierId": 0,
+      "needRecharge": 0,
+      "showNeedRecharge": 0,
+      "packCost": 0,
+      "gemPack": [],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 20
+        },
+        {
+          "itemId": 900701,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "tierId": 1,
+      "needRecharge": 99,
+      "showNeedRecharge": 0,
+      "packCost": 238,
+      "gemPack": [
+        {
+          "itemId": 900701,
+          "quantity": 3
+        },
+        {
+          "itemId": 900102,
+          "quantity": 300
+        },
+        {
+          "itemId": 900001,
+          "quantity": 2000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 20
+        },
+        {
+          "itemId": 900701,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "tierId": 2,
+      "needRecharge": 499,
+      "showNeedRecharge": 0,
+      "packCost": 588,
+      "gemPack": [
+        {
+          "itemId": 900202,
+          "quantity": 3
+        },
+        {
+          "itemId": 900701,
+          "quantity": 3
+        },
+        {
+          "itemId": 900101,
+          "quantity": 2000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 40
+        },
+        {
+          "itemId": 900701,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "tierId": 3,
+      "needRecharge": 1500,
+      "showNeedRecharge": 0,
+      "packCost": 888,
+      "gemPack": [
+        {
+          "itemId": 900202,
+          "quantity": 3
+        },
+        {
+          "itemId": 20404000,
+          "quantity": 30
+        },
+        {
+          "itemId": 20504000,
+          "quantity": 30
+        },
+        {
+          "itemId": 900001,
+          "quantity": 2000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 60
+        },
+        {
+          "itemId": 900701,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "tierId": 4,
+      "needRecharge": 3000,
+      "showNeedRecharge": 0,
+      "packCost": 1588,
+      "gemPack": [
+        {
+          "itemId": 1005001,
+          "quantity": 1
+        },
+        {
+          "itemId": 900601,
+          "quantity": 1
+        },
+        {
+          "itemId": 900702,
+          "quantity": 1
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 80
+        },
+        {
+          "itemId": 900701,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "tierId": 5,
+      "needRecharge": 5000,
+      "showNeedRecharge": 0,
+      "packCost": 2088,
+      "gemPack": [
+        {
+          "itemId": 1001010,
+          "quantity": 1
+        },
+        {
+          "itemId": 1002010,
+          "quantity": 1
+        },
+        {
+          "itemId": 1003010,
+          "quantity": 1
+        },
+        {
+          "itemId": 1004010,
+          "quantity": 1
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 90
+        },
+        {
+          "itemId": 900701,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "tierId": 6,
+      "needRecharge": 7800,
+      "showNeedRecharge": 0,
+      "packCost": 2288,
+      "gemPack": [
+        {
+          "itemId": 20105020,
+          "quantity": 50
+        },
+        {
+          "itemId": 900601,
+          "quantity": 1
+        },
+        {
+          "itemId": 900601,
+          "quantity": 1
+        },
+        {
+          "itemId": 900101,
+          "quantity": 4000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 100
+        },
+        {
+          "itemId": 900701,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "tierId": 7,
+      "needRecharge": 11000,
+      "showNeedRecharge": 0,
+      "packCost": 3188,
+      "gemPack": [
+        {
+          "itemId": 20105008,
+          "quantity": 50
+        },
+        {
+          "itemId": 900601,
+          "quantity": 1
+        },
+        {
+          "itemId": 900601,
+          "quantity": 1
+        },
+        {
+          "itemId": 900001,
+          "quantity": 6000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 100
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "tierId": 8,
+      "needRecharge": 15000,
+      "showNeedRecharge": 0,
+      "packCost": 3888,
+      "gemPack": [
+        {
+          "itemId": 20105008,
+          "quantity": 50
+        },
+        {
+          "itemId": 900601,
+          "quantity": 2
+        },
+        {
+          "itemId": 2000004,
+          "quantity": 1
+        },
+        {
+          "itemId": 900101,
+          "quantity": 6000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 110
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "tierId": 9,
+      "needRecharge": 25000,
+      "showNeedRecharge": 0,
+      "packCost": 4188,
+      "gemPack": [
+        {
+          "itemId": 905301,
+          "quantity": 1
+        },
+        {
+          "itemId": 900601,
+          "quantity": 3
+        },
+        {
+          "itemId": 2000004,
+          "quantity": 1
+        },
+        {
+          "itemId": 900001,
+          "quantity": 8000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 120
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "tierId": 10,
+      "needRecharge": 30000,
+      "showNeedRecharge": 0,
+      "packCost": 4688,
+      "gemPack": [
+        {
+          "itemId": 20505005,
+          "quantity": 50
+        },
+        {
+          "itemId": 900601,
+          "quantity": 5
+        },
+        {
+          "itemId": 1001012,
+          "quantity": 1
+        },
+        {
+          "itemId": 900101,
+          "quantity": 8000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 130
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "tierId": 11,
+      "needRecharge": 45000,
+      "showNeedRecharge": 0,
+      "packCost": 5388,
+      "gemPack": [
+        {
+          "itemId": 20405006,
+          "quantity": 50
+        },
+        {
+          "itemId": 900601,
+          "quantity": 5
+        },
+        {
+          "itemId": 1004012,
+          "quantity": 1
+        },
+        {
+          "itemId": 900001,
+          "quantity": 10000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 140
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "tierId": 12,
+      "needRecharge": 78000,
+      "showNeedRecharge": 0,
+      "packCost": 6888,
+      "gemPack": [
+        {
+          "itemId": 20505005,
+          "quantity": 50
+        },
+        {
+          "itemId": 2000005,
+          "quantity": 1
+        },
+        {
+          "itemId": 1002012,
+          "quantity": 1
+        },
+        {
+          "itemId": 900101,
+          "quantity": 10000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 150
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "tierId": 13,
+      "needRecharge": 110000,
+      "showNeedRecharge": 0,
+      "packCost": 8888,
+      "gemPack": [
+        {
+          "itemId": 20405006,
+          "quantity": 50
+        },
+        {
+          "itemId": 2000005,
+          "quantity": 1
+        },
+        {
+          "itemId": 1003012,
+          "quantity": 1
+        },
+        {
+          "itemId": 900101,
+          "quantity": 15000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 155
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "tierId": 14,
+      "needRecharge": 150000,
+      "showNeedRecharge": 0,
+      "packCost": 12880,
+      "gemPack": [
+        {
+          "itemId": 20505010,
+          "quantity": 50
+        },
+        {
+          "itemId": 2000006,
+          "quantity": 1
+        },
+        {
+          "itemId": 1001015,
+          "quantity": 1
+        },
+        {
+          "itemId": 900102,
+          "quantity": 5000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 160
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "tierId": 15,
+      "needRecharge": 250000,
+      "showNeedRecharge": 150000,
+      "packCost": 15880,
+      "gemPack": [
+        {
+          "itemId": 20505010,
+          "quantity": 50
+        },
+        {
+          "itemId": 2000006,
+          "quantity": 1
+        },
+        {
+          "itemId": 1002015,
+          "quantity": 1
+        },
+        {
+          "itemId": 900101,
+          "quantity": 15000000
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 170
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "tierId": 16,
+      "needRecharge": 500000,
+      "showNeedRecharge": 150000,
+      "packCost": 18880,
+      "gemPack": [
+        {
+          "itemId": 20405014,
+          "quantity": 50
+        },
+        {
+          "itemId": 2000006,
+          "quantity": 1
+        },
+        {
+          "itemId": 1003015,
+          "quantity": 1
+        },
+        {
+          "itemId": 1004015,
+          "quantity": 1
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 180
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "tierId": 17,
+      "needRecharge": 780000,
+      "showNeedRecharge": 500000,
+      "packCost": 20880,
+      "gemPack": [
+        {
+          "itemId": 2000006,
+          "quantity": 1
+        },
+        {
+          "itemId": 901401,
+          "quantity": 20000
+        },
+        {
+          "itemId": 1031005,
+          "quantity": 1
+        },
+        {
+          "itemId": 1031005,
+          "quantity": 1
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 190
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "tierId": 18,
+      "needRecharge": 1150000,
+      "showNeedRecharge": 500000,
+      "packCost": 22880,
+      "gemPack": [
+        {
+          "itemId": 1052111,
+          "quantity": 1
+        },
+        {
+          "itemId": 1052211,
+          "quantity": 1
+        },
+        {
+          "itemId": 1052311,
+          "quantity": 1
+        },
+        {
+          "itemId": 1052411,
+          "quantity": 1
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 200
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "tierId": 19,
+      "needRecharge": 1500000,
+      "showNeedRecharge": 500000,
+      "packCost": 23880,
+      "gemPack": [
+        {
+          "itemId": 1001016,
+          "quantity": 1
+        },
+        {
+          "itemId": 1002016,
+          "quantity": 1
+        },
+        {
+          "itemId": 1003016,
+          "quantity": 1
+        },
+        {
+          "itemId": 1004016,
+          "quantity": 1
+        }
+      ],
+      "dailyRewards": [
+        {
+          "itemId": 900002,
+          "quantity": 210
+        },
+        {
+          "itemId": 20005000,
+          "quantity": 3
+        }
+      ]
+    }
+  ]
+}

@@ -103,9 +103,15 @@ public class GodEquipmentRepository {
                 definition.star(), definition.quality());
     }
 
-    /** 获得一个 910200 时直接生成可穿戴实例，调用者持角色锁并登记统一资产版本。 */
-    public int grantRandomDrop(String roleId, RandomGenerator random) {
-        var definition = rules.randomEquipmentDrop(random);
+    /** 固定神装奖励只接受能还原部位和词条的正式模板。 */
+    public boolean supportsTemplate(int itemId) {
+        return rules.find(itemId) != null;
+    }
+
+    /** 仅 910200 抽取模板，固定神装只随机词条。调用者持角色锁并登记资产版本。 */
+    public int grantDrop(String roleId, int itemId, RandomGenerator random) {
+        var definition = itemId == GodEquipmentRules.RANDOM_EQUIPMENT_ITEM_ID
+                ? rules.randomEquipmentDrop(random) : rules.require(itemId);
         create(roleId, definition, rules.rollModifiers(definition, random));
         return definition.templateId();
     }

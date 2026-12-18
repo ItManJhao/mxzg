@@ -4,6 +4,10 @@ import { readFileSync } from "node:fs";
 import { Button, Label, Node, Sprite, UITransform } from "cc";
 import { BagModel } from "../assets/scripts/features/bag/BagModel";
 import { PROMOTION_TABS } from "../assets/scripts/features/commerce/data/PromotionData";
+import { SecretShopSourceView } from "../assets/scripts/features/commerce/ui/SecretShopSourceView";
+import { RetentionModel } from "../assets/scripts/features/commerce/RetentionModel";
+import { RetentionEvent } from "../assets/scripts/features/commerce/utils/RetentionEvent";
+import { I18nText } from "../assets/scripts/kernel/framework/ui/I18nText";
 import { SecretShopBuyView } from "../assets/scripts/features/commerce/ui/SecretShopBuyView";
 import { SecretShopCell } from "../assets/scripts/features/commerce/ui/SecretShopCell";
 import { SecretShopPage } from "../assets/scripts/features/commerce/ui/SecretShopPage";
@@ -280,12 +284,67 @@ function checkPurchase(): void {
     }
 }
 
+/** 901817 两条途径各自受服务端轨道控制，另一条可见时也不允许替代跳转。 */
+function checkSources(): void {
+    const view = new Node("Sources").addComponent(SecretShopSourceView);
+    const button = () => new Node().addComponent(Button);
+    const hint = () => new Node().addComponent(I18nText);
+    const low = button(), high = button(), lowHint = hint(), highHint = hint();
+    Object.assign(view, {
+        closeButton: button(), goButton: low, highButton: high, unlockHint: lowHint, highHint,
+        bindPanelScale: () => {}, close: () => view.runClose(),
+    });
+    const targets: string[] = [];
+    const open = () => view.runOpen({ goToRetention: track => targets.push(track) });
+    const click = (button: Button) => button.node.emit(Button.EventType.CLICK);
+    const retention = RetentionModel.instance;
+    let revision = 0;
+    const change = (lowOpen: boolean, highOpen: boolean) => {
+        const row = (visible: boolean, requiredLevel: number) => ({
+            visible, requiredLevel, periodKey: "1", completed: false, redDot: false, progress: 0, tiers: [],
+        });
+        retention.replace({ roleId: "fixture", serverDate: "2026-12-17", revision: ++revision,
+            nextResetAtSeconds: 0, paidMinor: 0, sevenDayLogin: row(false, 7), monthlySignIn: row(false, 6),
+            rechargeDaysLow: row(lowOpen, 6), rechargeDaysHigh: row(highOpen, 13) });
+        GlobalEvent.instance.emit(RetentionEvent.Changed, undefined);
+        assert.deepEqual([low.node.active, high.node.active, lowHint.node.active, highHint.node.active],
+            [lowOpen, highOpen, !lowOpen, !highOpen]);
+    };
+    try {
+        open();
+        change(false, false);
+        assert.equal(lowHint.langKey, "commerce.secretShop.source.unlock");
+        assert.equal(highHint.langKey, lowHint.langKey);
+        click(high);
+        click(low);
+        assert.deepEqual(targets, []);
+        change(true, false);
+        click(high);
+        click(low);
+        assert.deepEqual(targets, ["rechargeDaysLow"]);
+        open();
+        change(false, true);
+        click(low);
+        click(high);
+        open();
+        change(true, true);
+        click(high);
+        open();
+        click(low);
+        assert.deepEqual(targets, ["rechargeDaysLow", "rechargeDaysHigh", "rechargeDaysHigh", "rechargeDaysLow"]);
+    } finally {
+        view.runDispose();
+        retention.reset();
+    }
+}
+
 installUiLocale().then(async () => {
     const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
     ProjectConfigStore.instance.initialize(async path => JSON.parse(readFileSync(resolveBundleFile(path + ".json"), "utf8")));
     await ProjectConfigStore.instance.prepare([GlobalConfig.Item, GlobalConfig.Language]);
     checkSession();
     checkShelf();
+    checkSources();
     checkPurchase();
     console.log("PASS secret shop: 30 slots, 0/1/999, one binding, purchase, retry, stale delivery and reset");
 }).catch(error => {

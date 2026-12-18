@@ -159,6 +159,86 @@
     "zh-Hans": "请求无效，请重试",
     "ja": "リクエストが無効です。もう一度お試しください"
   },
+  "commerce.growthGift.tab": {
+    "zh-Hans": "成长礼包",
+    "ja": "累計ギフト"
+  },
+  "commerce.growthGift.title": {
+    "zh-Hans": "成长礼包",
+    "ja": "累計チャージギフト"
+  },
+  "commerce.growthGift.total": {
+    "zh-Hans": "累计充值 [1]",
+    "ja": "累計チャージ [1]"
+  },
+  "commerce.growthGift.rank": {
+    "zh-Hans": "当前第 [1] 档",
+    "ja": "現在のランク [1]"
+  },
+  "commerce.growthGift.next": {
+    "zh-Hans": "再充 [1] 升档",
+    "ja": "あと[1]でランクアップ"
+  },
+  "commerce.growthGift.max": {
+    "zh-Hans": "已达最高档",
+    "ja": "最高ランクに到達"
+  },
+  "commerce.growthGift.rule": {
+    "zh-Hans": "开通至尊月卡，每日额外领取奖励",
+    "ja": "至尊月間パスで毎日追加報酬を獲得！"
+  },
+  "commerce.growthGift.tomorrow": {
+    "zh-Hans": "今日已领取，明日按最新档领取",
+    "ja": "本日分は受取済み。明日は最新ランクで受取"
+  },
+  "commerce.growthGift.activate": {
+    "zh-Hans": "前往开通",
+    "ja": "購入"
+  },
+  "commerce.growthGift.claim": {
+    "zh-Hans": "领取",
+    "ja": "受取"
+  },
+  "commerce.growthGift.claimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済"
+  },
+  "commerce.growthGift.progress": {
+    "zh-Hans": "（[1] / [2]）",
+    "ja": "（[1] / [2]）"
+  },
+  "commerce.growthGift.recharge": {
+    "zh-Hans": "前往充值",
+    "ja": "チャージへ"
+  },
+  "commerce.growthGift.buy": {
+    "zh-Hans": "购买",
+    "ja": "購入"
+  },
+  "commerce.growthGift.purchased": {
+    "zh-Hans": "已购买",
+    "ja": "購入済み"
+  },
+  "commerce.growthGift.confirmCard": {
+    "zh-Hans": "开通至尊月卡后，每天可额外领取一份成长礼包奖励。是否前往开通？",
+    "ja": "至尊月間パスを購入すると、毎日追加報酬を受け取れます。購入画面に移動しますか？"
+  },
+  "commerce.growthGift.confirmBuy": {
+    "zh-Hans": "花费 [1] 钻石购买第 [2] 档成长礼包？",
+    "ja": "ダイヤ[1]個でランク[2]のギフトを購入しますか？"
+  },
+  "commerce.growthGift.insufficient": {
+    "zh-Hans": "还差 [1] 钻石，是否前往充值？",
+    "ja": "ダイヤがあと[1]個必要です。チャージ画面に移動しますか？"
+  },
+  "commerce.growthGift.loading": {
+    "zh-Hans": "正在加载成长礼包…",
+    "ja": "ギフトを読み込み中…"
+  },
+  "commerce.growthGift.retry": {
+    "zh-Hans": "点击重新加载成长礼包",
+    "ja": "タップしてギフトを再読み込み"
+  },
   "commerce.secretShop.title": {
     "zh-Hans": "秘境商城",
     "ja": "秘境ショップ"
@@ -248,12 +328,8 @@
     "ja": "累計課金特典"
   },
   "commerce.secretShop.source.event": {
-    "zh-Hans": "活动期间累计充值达标即可领取。",
-    "ja": "期間中の累計チャージ額に応じて獲得できます。"
-  },
-  "commerce.secretShop.source.closed": {
-    "zh-Hans": "暂未开放",
-    "ja": "未開催"
+    "zh-Hans": "每日充值达到高档要求，累计指定天数可领取。",
+    "ja": "上位のチャージ条件を達成した日数に応じて獲得できます。"
   },
   "commerce.retention.signIn": {
     "zh-Hans": "签到",
@@ -4352,6 +4428,34 @@
     "zh-Hant": "黑市請求失敗",
     "en": "Black Market request failed",
     "ja": "闇市へのリクエストに失敗しました"
+  },
+  "shop.failure.GROWTH_GIFT_REQUEST_INVALID": {
+    "zh-Hans": "成长礼包请求无效，请重新打开页面",
+    "ja": "累計チャージギフトのリクエストが無効です。画面を開き直してください"
+  },
+  "shop.failure.GROWTH_GIFT_RECHARGE_LOW": {
+    "zh-Hans": "累计充值尚未达到该档要求",
+    "ja": "累計チャージ額がこのランクの条件に達していません"
+  },
+  "shop.failure.GROWTH_GIFT_ALREADY_BOUGHT": {
+    "zh-Hans": "该档成长礼包已购买",
+    "ja": "このランクのギフトは購入済みです"
+  },
+  "shop.failure.GROWTH_GIFT_COST_INSUFFICIENT": {
+    "zh-Hans": "钻石不足，无法购买该礼包",
+    "ja": "ダイヤが不足しているため、ギフトを購入できません"
+  },
+  "shop.failure.GROWTH_GIFT_SUPREME_CARD_REQUIRED": {
+    "zh-Hans": "请先开通至尊月卡，再领取成长礼包每日奖励",
+    "ja": "デイリー報酬を受け取るには至尊月間パスが必要です"
+  },
+  "shop.failure.GROWTH_GIFT_DAILY_CLAIMED": {
+    "zh-Hans": "今日已领取，明日按最新档领取",
+    "ja": "本日分は受取済み。明日は最新ランクで受取"
+  },
+  "shop.failure.GROWTH_GIFT_REQUEST_CONFLICT": {
+    "zh-Hans": "成长礼包请求与原操作不一致，请刷新后重试",
+    "ja": "前回と操作内容が異なります。画面を更新して再度お試しください"
   },
   "shop.failure.SECRET_SHOP_REQUEST_INVALID": {
     "zh-Hans": "购买请求无效，请重新选择",

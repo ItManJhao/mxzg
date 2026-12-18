@@ -27,6 +27,7 @@ import { FundEvent } from "../utils/FundEvent";
 import { PromotionLayoutUtils as Layout } from "../utils/PromotionLayoutUtils";
 import { CommerceSandboxView } from "./CommerceSandboxView";
 import { CommercePacksPage } from "./CommercePacksPage";
+import { GrowthGiftPage } from "./GrowthGiftPage";
 import { GrowthFundView } from "./GrowthFundView";
 import { MonthCardView } from "./MonthCardView";
 import { MonthFundView } from "./MonthFundView";
@@ -44,6 +45,7 @@ const PREFABS: Readonly<Record<PromotionPage, string>> = {
     "retention-sign-in": "bundles/module/commerce/prefabs/RetentionSignInView",
     "retention-recharge": "bundles/module/commerce/prefabs/RetentionRechargeView",
     "secret-shop": "bundles/module/commerce/prefabs/SecretShopPage",
+    "growth-gift": "bundles/module/commerce/prefabs/GrowthGiftPage",
     "growth-fund": "bundles/module/commerce/prefabs/GrowthFundView",
     "month-fund": "bundles/module/commerce/prefabs/MonthFundView",
     "packs-daily": "bundles/module/commerce/prefabs/CommercePacksPage",
@@ -53,7 +55,7 @@ const PREFABS: Readonly<Record<PromotionPage, string>> = {
 };
 
 type EmbeddedPage = RechargeShopView | MonthCardView | PrivilegeShopView | GrowthFundView | MonthFundView | CommercePacksPage
-    | SecretShopPage | TriggerGiftPanel | RetentionSignInView | RetentionRechargeView;
+    | GrowthGiftPage | SecretShopPage | TriggerGiftPanel | RetentionSignInView | RetentionRechargeView;
 
 @UIRegistry.view({
     id: "promotion-shell",
@@ -79,6 +81,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
     @property(SpriteFrame) private honorIcon!: SpriteFrame;
     @property(SpriteFrame) private supremeIcon!: SpriteFrame;
     @property(SpriteFrame) private secretShopIcon!: SpriteFrame;
+    @property(SpriteFrame) private growthGiftIcon!: SpriteFrame;
     @property(SpriteFrame) private growthFundIcon!: SpriteFrame;
     @property(SpriteFrame) private monthFundStandardIcon!: SpriteFrame;
     @property(SpriteFrame) private monthFundPremiumIcon!: SpriteFrame;
@@ -242,6 +245,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             "recharge-shop": this.rechargeIcon, "privilege-shop": this.privilegeIcon,
             "month-card-honor": this.honorIcon, "month-card-supreme": this.supremeIcon,
             "secret-shop": this.secretShopIcon,
+            "growth-gift": this.growthGiftIcon,
             "growth-fund": this.growthFundIcon,
             "month-fund-standard": this.monthFundStandardIcon,
             "month-fund-premium": this.monthFundPremiumIcon,
@@ -372,12 +376,21 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             const page = node.getComponent(SecretShopPage)!;
             page.runOpen({
                 openItemInfo,
-                goToRetention: () => {
-                    const target = this.tabs.find(item => item.page === "retention-recharge");
+                goToRetention: track => {
+                    const target = this.tabs.find(item => item.retention === track);
                     if (target) {
                         this.select(target);
                     }
                 },
+            });
+            return page;
+        }
+        if (tab.page === "growth-gift") {
+            const page = node.getComponent(GrowthGiftPage)!;
+            page.runOpen({
+                account: this.args!.account, openItemInfo,
+                openRechargeShop: () => this.navigate("recharge", "recharge-shop"),
+                openSupremeMonthCard: () => this.navigate("welfare", "month-card-supreme"),
             });
             return page;
         }
@@ -427,7 +440,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
         if (page instanceof GrowthFundView || page instanceof CommercePacksPage) {
             page.onSelected();
         }
-        if (tab.page !== "month-card" && tab.page !== "secret-shop" && !tab.retention) {
+        if (tab.page !== "month-card" && tab.page !== "secret-shop" && tab.page !== "growth-gift" && !tab.retention) {
             CommerceController.instance.ensureQuote();
         }
     }

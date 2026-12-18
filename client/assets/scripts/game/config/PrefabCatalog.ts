@@ -74,6 +74,8 @@ export const PREFAB_UUID: Readonly<Record<string, string>> = {
   "bundles/module/commerce/prefabs/FirstRechargeView": "bd93e111-50df-4407-9bf7-1de04d1957b1",
   "bundles/module/commerce/prefabs/GrowthFundTierCell": "0ab5397d-b19e-463f-b73d-7002d6bfda13",
   "bundles/module/commerce/prefabs/GrowthFundView": "d32b6560-6254-4334-847a-64cb614d90d8",
+  "bundles/module/commerce/prefabs/GrowthGiftCell": "3d9340fd-a303-55ac-887a-ea5edcc6670e",
+  "bundles/module/commerce/prefabs/GrowthGiftPage": "bd620414-7cb4-574c-866d-d61666fad1e3",
   "bundles/module/commerce/prefabs/HeroPassBuyLevelsView": "60ddb620-062d-4c1d-85f1-3719ea4bfd58",
   "bundles/module/commerce/prefabs/HeroPassPremiumView": "7b96a47e-1fb4-4bd8-90fa-34b2bf93a10a",
   "bundles/module/commerce/prefabs/HeroPassRewardCell": "5287dc48-37cb-4ca4-be7b-eee7b7c26d21",

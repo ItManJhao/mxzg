@@ -35,8 +35,10 @@ export interface SecretShopBuyArgs {
     readonly openItemInfo: PromotionShellArgs["openItemInfo"];
 }
 
+export type SecretShopTrack = "rechargeDaysLow" | "rechargeDaysHigh";
+
 export interface SecretShopSourceArgs {
-    readonly goToRetention: () => void;
+    readonly goToRetention: (track: SecretShopTrack) => void;
 }
 
 export interface SecretShopPageArgs extends SecretShopSourceArgs {

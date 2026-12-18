@@ -96,7 +96,7 @@ function createShell() {
             return node;
         }),
         tabScroll: track, tabPrefab, rechargeIcon: iconFrame(), privilegeIcon: iconFrame(),
-        secretShopIcon: iconFrame(), honorIcon: iconFrame(), supremeIcon: iconFrame(), contentHost: branch("ContentHost"),
+        secretShopIcon: iconFrame(), growthGiftIcon: iconFrame(), honorIcon: iconFrame(), supremeIcon: iconFrame(), contentHost: branch("ContentHost"),
         growthFundIcon: iconFrame(), monthFundStandardIcon: iconFrame(), monthFundPremiumIcon: iconFrame(),
         dailyPackIcon: iconFrame(), weeklyPackIcon: iconFrame(), monthlyPackIcon: iconFrame(),
         signInIcon: iconFrame(), rechargeLowIcon: iconFrame(), rechargeHighIcon: iconFrame(),
@@ -113,7 +113,7 @@ async function verifyRetentionTabs(): Promise<void> {
     const tracks: string[] = [];
     let mounts = 0;
     let revision = 0;
-    let goToRetention!: () => void;
+    let goToRetention!: SecretShopPageArgs["goToRetention"];
     let goToShop!: () => void;
     let signIn!: Node;
     let shop!: Node;
@@ -173,7 +173,9 @@ async function verifyRetentionTabs(): Promise<void> {
         click(3);
         await atFrameEnd();
         assert(!dotNodes.at(-5)!.active, "秘境商城不接红点");
-        goToRetention();
+        goToRetention("rechargeDaysHigh");
+        assert.equal(tracks.length, 0, "隐藏的高档来源不可误跳低档");
+        goToRetention("rechargeDaysLow");
         await atFrameEnd();
         assert.equal(tracks.at(-1), "RECHARGE_DAYS_LOW");
         publish(12);
@@ -192,9 +194,10 @@ async function verifyRetentionTabs(): Promise<void> {
             assert(!dot.active && !dots.isVisible(GameRedDotKey.MONTH_CARD));
         }
         click(3);
-        goToRetention();
-        assert.equal(tracks.at(-1), "RECHARGE_DAYS_LOW", "双轨同时可见时优先低档");
-        click(8);
+        goToRetention("rechargeDaysLow");
+        assert.equal(tracks.at(-1), "RECHARGE_DAYS_LOW", "来源 65 直切低档");
+        click(3);
+        goToRetention("rechargeDaysHigh");
         await atFrameEnd();
         assert.equal(tracks.at(-1), "RECHARGE_DAYS_HIGH");
         assert.equal(mounts, 1, "切换双轨复用已挂载的积天页");
@@ -307,7 +310,7 @@ function verifyPendingRechargeOnClose(): void {
 }
 
 async function run(): Promise<void> {
-    assert.deepEqual(PROMOTION_TABS.recharge.map(tab => [tab.order, tab.id]), [[101, "privilege-shop"], [103, "recharge-shop"], [105, "packs-daily"]]);
+    assert.deepEqual(PROMOTION_TABS.recharge.map(tab => [tab.order, tab.id]), [[101, "privilege-shop"], [102, "growth-gift"], [103, "recharge-shop"], [105, "packs-daily"]]);
     assert.deepEqual(PROMOTION_TABS.welfare.map(tab => [tab.order, tab.id]),
         [[1, "retention-sign-in"], [2, "month-card-honor"], [3, "month-card-supreme"], [4, "secret-shop"],
             [5, "packs-weekly"], [6, "packs-monthly"], [7, "growth-fund"], [8, "retention-recharge-low"], [9, "retention-recharge-high"]]);
@@ -501,7 +504,12 @@ async function run(): Promise<void> {
         shell.navigate("recharge", "recharge-shop");
         GlobalRedDot.instance.set(GameRedDotKey.PRIVILEGE_SHOP, false);
         assert(oldDot.active, "离开分组后旧红点不再有订阅");
-        const activeDot = dotNodes.at(-3)!;
+        const activeDot = dotNodes.at(-4)!;
+        const giftDot = dotNodes.at(-3)!;
+        GlobalRedDot.instance.set(GameRedDotKey.GROWTH_GIFT, true);
+        assert(giftDot.active && !activeDot.active);
+        GlobalRedDot.instance.set(GameRedDotKey.GROWTH_GIFT, false);
+        assert(!giftDot.active);
         const dailyDot = dotNodes.at(-1)!;
         GlobalRedDot.instance.set(GameRedDotKey.DAILY_PACK, true);
         assert(dailyDot.active);
@@ -517,7 +525,7 @@ async function run(): Promise<void> {
         assert.deepEqual(packPeriods, ["DAILY", "WEEKLY", "MONTHLY"]);
         assert.equal(packSelected, 4, "复用已挂载的每日礼包页");
         shell.navigate("recharge", "recharge-shop");
-        const remountedDot = dotNodes.at(-3)!;
+        const remountedDot = dotNodes.at(-4)!;
         GlobalRedDot.instance.set(GameRedDotKey.PRIVILEGE_SHOP, true);
         assert(remountedDot.active);
         assert(!activeDot.active, "切组后旧分组退订");

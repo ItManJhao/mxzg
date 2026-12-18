@@ -10,6 +10,7 @@ import com.funsgamex.mxzg.inventory.BagChoiceRules;
 import com.funsgamex.mxzg.inventory.BagChoiceService;
 import com.funsgamex.mxzg.inventory.BagChoiceService.Receipt;
 import com.funsgamex.mxzg.inventory.BagChoiceService.Request;
+import com.funsgamex.mxzg.inventory.BagRandomBoxService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.network.GameSocketContext;
@@ -54,6 +55,7 @@ class BagChoiceServiceTest {
 
     @Autowired private BagChoiceService choices;
     @Autowired private BagChoiceRules rules;
+    @Autowired private BagRandomBoxService randomBoxes;
     @Autowired private DevelopmentLoginService login;
     @Autowired private RoleRepository roles;
     @Autowired private InventoryService inventory;
@@ -100,6 +102,38 @@ class BagChoiceServiceTest {
         assertRejected(player, "BAG_CHOICE_REQUEST_CONFLICT",
                 new Request(ELEMENTAL_BOOK, 1, 2, elemental.requestId()));
         assertEquals(restoredRevision, roles.revision(player.roleId()));
+        assertTrue(notices().isEmpty());
+        assertEquals(0, events.stream(AssetSyncService.Changed.class).count());
+    }
+
+    /** 成长礼包可直发固定神装，不解锁旧自选箱的 48 个选项和两只随机箱。 */
+    @Test
+    void fixedGodEquipmentRewardsDoNotUnlockLegacyBoxes() {
+        var player = player();
+        var choiceBoxes = Map.of(905306, 73, 905307, 89, 905308, 107);
+        var boxes = List.of(905306, 905307, 905308, 905214, 905305);
+        boxes.forEach(box -> seed(player, box, 1));
+        long before = roles.revision(player.roleId());
+        events.clear();
+
+        choiceBoxes.forEach((box, firstOption) -> {
+            for (int index = firstOption; index < firstOption + 16; index++) {
+                assertRejected(player, "BAG_CHOICE_UNSUPPORTED", request(box, index));
+            }
+        });
+        for (int box : List.of(905214, 905305)) {
+            var request = new BagRandomBoxService.Request(box, null, 1, id());
+            assertEquals("BAG_RANDOM_BOX_UNSUPPORTED", assertThrows(BagRandomBoxService.Rejected.class,
+                    () -> randomBoxes.use(player.token(), request)).code());
+        }
+
+        boxes.forEach(box -> assertEquals(1, quantity(player, box)));
+        assertEquals(before, roles.revision(player.roleId()));
+        assertEquals(0, receiptCount(player));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_bag_random_box_receipt WHERE role_id=?",
+                Integer.class, player.roleId()));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_god_equipment WHERE role_id=?",
+                Integer.class, player.roleId()));
         assertTrue(notices().isEmpty());
         assertEquals(0, events.stream(AssetSyncService.Changed.class).count());
     }

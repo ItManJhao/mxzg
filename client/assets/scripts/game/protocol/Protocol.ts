@@ -107,6 +107,10 @@ export class Protocol {
     /** 福利大厅的秘境商城，按服务端报价兑换英雄碎片。 */
     public static readonly SECRET_SHOP_LIST = "secretShop.list";
     public static readonly SECRET_SHOP_BUY = "secretShop.buy";
+    /** 成长礼包按累充解锁永久限购档位，至尊月卡额外奖励按区服自然日领取。 */
+    public static readonly GROWTH_GIFT_STATUS = "growthGift.status";
+    public static readonly GROWTH_GIFT_BUY = "growthGift.buy";
+    public static readonly GROWTH_GIFT_DAILY_CLAIM = "growthGift.dailyClaim";
     /** 角色祭坛的遣散、重生和独立货架。 */
     public static readonly ALTAR_SACRIFICE = "altar.sacrifice";
     public static readonly ALTAR_REBORN = "altar.reborn";
@@ -509,7 +513,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.ROLE_NAME_RANDOM | typeof Protocol.ROLE_TITLES_LIST | typeof Protocol.ROLE_IMAGES_LIST
     | typeof Protocol.ROLE_DECORATIONS_LIST
     | typeof Protocol.MARKET_LIST | typeof Protocol.BLACK_MARKET_LIST | typeof Protocol.SMITH_PREVIEW
-    | typeof Protocol.SECRET_SHOP_LIST | typeof Protocol.ALTAR_SHOP_LIST
+    | typeof Protocol.SECRET_SHOP_LIST | typeof Protocol.GROWTH_GIFT_STATUS | typeof Protocol.ALTAR_SHOP_LIST
     | typeof Protocol.BLESSING_STATE | typeof Protocol.BLESSING_SHOP_LIST
     | typeof Protocol.TAVERN_DISPATCH_LIST
     | DailyDungeonRoutes["list"]
@@ -557,6 +561,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.HERO_EQUIPMENT_CHANGE | typeof Protocol.MARKET_BUY | typeof Protocol.MARKET_REFRESH
     | typeof Protocol.PROPHET_DRAW | typeof Protocol.PROPHET_SWAP_BEGIN | typeof Protocol.PROPHET_SWAP_RESOLVE
     | typeof Protocol.ALTAR_SACRIFICE | typeof Protocol.ALTAR_REBORN
+    | typeof Protocol.GROWTH_GIFT_BUY | typeof Protocol.GROWTH_GIFT_DAILY_CLAIM
     | typeof Protocol.SECRET_SHOP_BUY | typeof Protocol.ALTAR_SHOP_BUY | typeof Protocol.ALTAR_SHOP_REFRESH
     | typeof Protocol.BLESSING_REFRESH | typeof Protocol.BLESSING_DRAW | typeof Protocol.BLESSING_LUCKY_CLAIM
     | typeof Protocol.BLESSING_SHOP_BUY | typeof Protocol.BLESSING_SHOP_REFRESH
@@ -1901,6 +1906,9 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.COMMERCE_FIRST_RECHARGE_STATUS, module: "充值", description: "查询超值首充状态" },
     { name: Protocol.COMMERCE_FIRST_RECHARGE_CLAIM, module: "充值", description: "批量领取同档已解锁日奖励" },
     { name: Protocol.COMMERCE_FIRST_RECHARGE_CHANGED, module: "充值", description: "提交后的超值首充变更" },
+    { name: Protocol.GROWTH_GIFT_STATUS, module: "充值", description: "查询成长礼包与每日额外奖励" },
+    { name: Protocol.GROWTH_GIFT_BUY, module: "充值", description: "消耗钻石购买成长礼包" },
+    { name: Protocol.GROWTH_GIFT_DAILY_CLAIM, module: "充值", description: "领取至尊月卡成长礼包每日额外奖励" },
     { name: Protocol.COMMERCE_MONTH_CARD_STATUS, module: "充值", description: "查询双月卡进度与可领奖励" },
     { name: Protocol.COMMERCE_MONTH_CARD_CLAIM, module: "充值", description: "领取指定月卡累计未领奖励" },
     { name: Protocol.COMMERCE_MONTH_CARD_CHANGED, module: "充值", description: "提交后的月卡变更" },

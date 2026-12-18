@@ -5,11 +5,14 @@
  */
 package com.funsgamex.mxzg;
 
+import com.funsgamex.mxzg.hero.GodEquipmentRepository;
+import com.funsgamex.mxzg.hero.GodEquipmentRules;
 import com.funsgamex.mxzg.hero.HeroCapacityService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.inventory.TimedInventoryService;
 import com.funsgamex.mxzg.inventory.TimedItemRules;
 import com.funsgamex.mxzg.network.AssetSyncService;
+import com.funsgamex.mxzg.reward.RewardFeedbackService;
 import com.funsgamex.mxzg.reward.RewardGrantResult;
 import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.reward.RewardGrantService.Context;
@@ -74,6 +77,7 @@ class RewardGrantServiceTest {
     private TavernPointService tavernPoints;
     /** 带生产MANDATORY事务代理的精灵领域，读取不会重新抽样。 */
     private SpiritInventoryService spirits;
+    private GodEquipmentRepository godEquipment;
     /** 带生产MANDATORY事务代理的共享发奖入口。 */
     private RewardGrantService service;
     /** 实际结果和测试回执共用的JSON编解码器，不写入玩家协议。 */
@@ -132,8 +136,9 @@ class RewardGrantServiceTest {
         var timed = new TimedInventoryService(jdbc, sync, timedRules, new com.funsgamex.mxzg.time.GameClock("Asia/Shanghai"));
         spirits = transactional(new SpiritInventoryService(jdbc, roles, new SpiritRules(json), sync, json, inventory),
                 SpiritInventoryService.class);
+        godEquipment = new GodEquipmentRepository(jdbc, new GodEquipmentRules(json));
         service = transactional(new RewardGrantService(roles, experience, inventory, timedRules, timed,
-                spirits, tavernPoints, sync, json), RewardGrantService.class);
+                spirits, tavernPoints, sync, json, null, godEquipment, ignored -> {}), RewardGrantService.class);
         jdbc.execute("CREATE TABLE reward_test_receipt (role_id VARCHAR(36) NOT NULL, "
                 + "request_id VARCHAR(64) NOT NULL, fingerprint TEXT NOT NULL, result_json TEXT NOT NULL, "
                 + "PRIMARY KEY(role_id,request_id))");
@@ -358,16 +363,70 @@ class RewardGrantServiceTest {
         assertEquals(List.of(new AssetSyncService.Changed(role)), notifications);
     }
 
+    /** 固定神装按模板入库，词条和实例独立，反馈在提交后才可见。 */
+    @Test
+    void fixedGodEquipmentGrantsInstancesWithModifiersAndOneFeedback() {
+        String role = role(1, 0, 0, 0);
+        var templates = List.of(1052111, 1052211, 1052311, 1052411);
+        var rewards = templates.stream().map(id -> new Reward(id, 1)).toList();
+        service.requireSupported(templates);
+        var notices = new java.util.ArrayList<RewardFeedbackService.Notice>();
+        var feedback = new RewardFeedbackService(event -> notices.add(((RewardFeedbackService.Committed) event).notice()));
+        var random = new java.util.Random(121);
+        new TransactionTemplate(transactions).executeWithoutResult(status -> {
+            var actual = service.grant(role, rewards, CONTEXT, random);
+            assertTrue(actual.stacks().isEmpty());
+            feedback.publish(UUID.randomUUID().toString(), role, roles.revision(role),
+                    RewardFeedbackService.Mode.POPUP, actual);
+            assertTrue(notices.isEmpty());
+            assertTrue(notifications.isEmpty());
+        });
+        var items = godEquipment.list(role);
+        assertEquals(templates, items.stream().map(GodEquipmentRepository.Item::templateId).sorted().toList());
+        assertEquals(4, items.stream().map(GodEquipmentRepository.Item::instanceId).distinct().count());
+        for (var item : items) {
+            assertNull(item.heroId());
+            assertEquals(2, item.star());
+            assertEquals(2, item.modifiers().size());
+            assertEquals(2, item.modifiers().stream().map(GodEquipmentRepository.Modifier::type).distinct().count());
+            assertTrue(item.modifiers().stream().allMatch(modifier -> modifier.level() == 1));
+        }
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_inventory WHERE role_id=?", Integer.class, role));
+        assertEquals(1, roles.revision(role));
+        assertEquals(List.of(new AssetSyncService.Changed(role)), notifications);
+        assertEquals(1, notices.size());
+        assertEquals(templates.stream().map(id -> new RewardFeedbackService.Item(id, 1)).toList(),
+                notices.getFirst().items());
+    }
+
+    /** 混合神装不可拆行绕过实例上限，外层失败时实例、词条、版本同步回滚。 */
+    @Test
+    void fixedAndRandomGodEquipmentShareTheGrantLimitAndTransaction() {
+        String role = role(1, 0, 0, 0);
+        assertThrows(IllegalArgumentException.class, () -> service.requireSupportedPlan(List.of(
+                new Reward(1052111, 1024), new Reward(1052211, 1024), new Reward(910200, 1))));
+        new TransactionTemplate(transactions).executeWithoutResult(status -> {
+            service.grant(role, List.of(new Reward(1052111, 2), new Reward(910200, 1)), CONTEXT,
+                    new java.util.Random(121));
+            assertEquals(3, godEquipment.list(role).size());
+            status.setRollbackOnly();
+        });
+        assertTrue(godEquipment.list(role).isEmpty());
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_god_equipment_modifier", Integer.class));
+        assertEquals(0, roles.revision(role));
+        assertTrue(notifications.isEmpty());
+    }
+
     /** 未开放直发的精灵即使可在铁匠铺合成，也在抽样和任何资产写入前拒绝。 */
     @Test
     void candidateSupportAndWholePlanValidationRejectUnknownRoutesBeforeDrawing() {
         service.requireSupported(List.of(900001, 900002, 900003, 900101, 900102, 900401, 900502,
                 901701, 901702, 1001001, 1002001, 1003001, 1004001, SPIRIT, 20003000, 902025));
         assertThrows(IllegalArgumentException.class, () -> service.requireSupported(List.of(900001, Integer.MAX_VALUE)));
-        for (int itemId : List.of(2_000_001, 2_000_005, 2_000_006)) {
-            assertThrows(IllegalArgumentException.class, () -> service.requireSupported(List.of(itemId)));
-            assertThrows(IllegalArgumentException.class, () -> service.requireSupportedPlan(List.of(new Reward(itemId, 1))));
-        }
+        service.requireSupported(List.of(2_000_005, 2_000_006));
+        service.requireSupportedPlan(List.of(new Reward(2_000_005, 1), new Reward(2_000_006, 1)));
+        assertThrows(IllegalArgumentException.class, () -> service.requireSupported(List.of(2_000_001)));
+        assertThrows(IllegalArgumentException.class, () -> service.requireSupportedPlan(List.of(new Reward(2_000_001, 1))));
         assertThrows(IllegalArgumentException.class, () -> service.requireSupported(Arrays.asList(900001, null)));
         String role = role(1, 0, 0, 0);
         var random = new LowestDraws();

@@ -51,7 +51,11 @@ public class RewardPlanValidator {
         if (rewards == null || rewards.isEmpty()) {
             throw new IllegalStateException("发奖计划不能为空");
         }
-        grants.requireSupportedPlan(rewards);
+        if (ancestors.isEmpty()) {
+            grants.requireSupportedPlan(rewards);
+        } else {
+            grants.requireBoxPlan(rewards);
+        }
         for (var reward : rewards) {
             int id = reward.itemId();
             Integer use = itemUses.get(id);

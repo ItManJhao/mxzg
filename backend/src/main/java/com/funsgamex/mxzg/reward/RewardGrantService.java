@@ -64,7 +64,7 @@ public class RewardGrantService {
     private final AssetSyncService sync;
     /** 奖励英雄真实入库领域；旧无英雄专项可不装配，但不得据此创建假堆叠。 */
     private final HeroGrantService heroes;
-    /** 随机神装直接生成独立实例，使用既有神装库存和真实词条。 */
+    /** 固定与随机神装直接生成独立实例，使用既有神装库存和真实词条。 */
     private final GodEquipmentRepository godEquipment;
     /** 可信新获得装备按品质计入成就，和本次奖励一并提交。 */
     private final ApplicationEventPublisher events;
@@ -187,6 +187,17 @@ public class RewardGrantService {
         prepare(rewards, null);
     }
 
+    /** 成长礼包的固定神装和高阶精灵仅开放直发，不扩大存量随机箱和自选箱的可兑换范围。 */
+    public void requireBoxPlan(List<Reward> rewards) {
+        requireSupportedPlan(rewards);
+        for (var reward : rewards) {
+            int id = reward.itemId();
+            if (types.get(id) == 12 || id == 2_000_005 || id == 2_000_006) {
+                throw new IllegalArgumentException("未开放的开箱奖励：" + id);
+            }
+        }
+    }
+
     /**
      * 发放可信最终计划并返回事务内真实结果；重复调用会再次发放，外层必须先查业务回执。
      * 计划在发放前完成类型、数量及期限预检，装备获得进度和奖励由外层整体提交。
@@ -219,8 +230,8 @@ public class RewardGrantService {
             int id = reward.itemId();
             long requested = reward.quantity();
             int type = requireType(id);
-            if (type == 14) {
-                grantGodEquipment(roleId, requested, random, outcomes);
+            if (type == 12 || type == 14) {
+                grantGodEquipment(roleId, id, requested, random, outcomes);
                 continue;
             }
             long credited = requested;
@@ -285,12 +296,12 @@ public class RewardGrantService {
                 new SpiritInventoryService.State(SpiritInventoryService.SCHEMA_VERSION, spiritItems), heroItems);
     }
 
-    /** 910200 获得即兑换，实际到账按抽中的神装模板汇总，且独立发放也递增资产版本。 */
-    private void grantGodEquipment(String roleId, long quantity, RandomGenerator random,
+    /** 每件单独生成未穿戴实例，按真实模板汇总反馈，不进入堆叠库存。 */
+    private void grantGodEquipment(String roleId, int itemId, long quantity, RandomGenerator random,
             List<RewardGrantResult.Outcome> outcomes) {
         var templates = new LinkedHashMap<Integer, Long>();
         for (long unit = 0; unit < quantity; unit++) {
-            templates.merge(godEquipment.grantRandomDrop(roleId, random), 1L, Math::addExact);
+            templates.merge(godEquipment.grantDrop(roleId, itemId, random), 1L, Math::addExact);
         }
         sync.changed(roleId);
         templates.forEach((id, amount) -> outcomes.add(
@@ -312,6 +323,7 @@ public class RewardGrantService {
         }
         var result = new ArrayList<Reward>();
         long timedQuantity = 0;
+        long godEquipmentQuantity = 0;
         long heroQuantity = 0;
         boolean hasFixedHeroCard = false;
         for (var entry : merged.entrySet()) {
@@ -324,8 +336,11 @@ public class RewardGrantService {
                 if (heroQuantity > HeroGrantService.MAX_GRANT_QUANTITY) {
                     throw new IllegalArgumentException("英雄奖励合计技术批量超限");
                 }
-            } else if (type == 14 && entry.getValue() > MAX_GOD_EQUIPMENT_DROP_QUANTITY) {
-                throw new IllegalArgumentException("随机神装单次技术批量超限：" + entry.getKey());
+            } else if (type == 12 || type == 14) {
+                godEquipmentQuantity = Math.addExact(godEquipmentQuantity, entry.getValue());
+                if (godEquipmentQuantity > MAX_GOD_EQUIPMENT_DROP_QUANTITY) {
+                    throw new IllegalArgumentException("神装合计技术批量超限：" + entry.getKey());
+                }
             } else if (type == 16) {
                 timedQuantity = Math.addExact(timedQuantity, entry.getValue());
                 if (timedQuantity > MAX_TIMED_GRANT_QUANTITY) {
@@ -362,6 +377,7 @@ public class RewardGrantService {
                 yield true;
             }
             case 11 -> itemId == 900401;
+            case 12 -> godEquipment != null && godEquipment.supportsTemplate(itemId);
             case 14 -> itemId == GodEquipmentRules.RANDOM_EQUIPMENT_ITEM_ID && godEquipment != null;
             case 8 -> {
                 SpiritInventoryService.requireSupportedGrant(itemId, 1);

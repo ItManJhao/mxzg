@@ -146,7 +146,7 @@ public class BagRandomBoxService {
     private void requireSupported(int itemId, int count) {
         try {
             for (var option : rules.rewardOptions(itemId)) {
-                grants.requireSupportedPlan(option.stream()
+                grants.requireBoxPlan(option.stream()
                         .map(reward -> new Reward(reward.itemId(), Math.multiplyExact(reward.quantity(), count)))
                         .toList());
             }

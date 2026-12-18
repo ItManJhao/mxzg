@@ -66,6 +66,8 @@ const paths = new Set<string>([
     "bundles/module/commerce/prefabs/FirstRechargeView",
     "bundles/module/commerce/prefabs/GrowthFundTierCell",
     "bundles/module/commerce/prefabs/GrowthFundView",
+    "bundles/module/commerce/prefabs/GrowthGiftCell",
+    "bundles/module/commerce/prefabs/GrowthGiftPage",
     "bundles/module/commerce/prefabs/HeroPassBuyLevelsView",
     "bundles/module/commerce/prefabs/HeroPassPremiumView",
     "bundles/module/commerce/prefabs/HeroPassRewardCell",

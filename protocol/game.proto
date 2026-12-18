@@ -335,6 +335,11 @@ message Frame {
     SecretShopState secret_shop_state = 325;
     SecretShopBuyRequest secret_shop_buy_request = 326;
     SecretShopBuyReceipt secret_shop_buy_receipt = 327;
+    GrowthGiftState growth_gift_state = 328;
+    GrowthGiftBuyRequest growth_gift_buy_request = 329;
+    GrowthGiftBuyReceipt growth_gift_buy_receipt = 330;
+    GrowthGiftDailyClaimRequest growth_gift_daily_claim_request = 331;
+    GrowthGiftDailyClaimReceipt growth_gift_daily_claim_receipt = 332;
   }
 }
 
@@ -2777,6 +2782,64 @@ message SecretShopBuyReceipt {
   required int64 asset_revision = 6;
   required RewardGrantResult actual = 7;
   required SecretShopState state = 8;
+}
+
+// 成长礼包按累计充值分档，充值门槛单位为分。0 档仅有至尊月卡每日额外奖。
+message GrowthGiftItem {
+  required int32 item_id = 1;
+  required int64 quantity = 2;
+}
+
+message GrowthGiftTierState {
+  required int32 tier_id = 1;
+  required int64 need_recharge = 2;
+  required int64 show_need_recharge = 3;
+  required bool visible = 4;
+  required bool unlocked = 5;
+  required bool purchased = 6;
+  required int64 cost_diamonds = 7;
+  repeated GrowthGiftItem rewards = 8;
+}
+
+message GrowthGiftState {
+  required string role_id = 1;
+  required int64 total_recharge = 2;
+  required int32 current_tier_id = 3;
+  required int64 next_tier_need_recharge = 4;
+  required bool supreme_card_active = 5;
+  required bool daily_claimed = 6;
+  repeated GrowthGiftItem daily_rewards = 7;
+  repeated GrowthGiftTierState tiers = 8;
+}
+
+message GrowthGiftBuyRequest {
+  required string request_id = 1;
+  required int32 tier_id = 2;
+}
+
+message GrowthGiftBuyReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required string receipt_id = 3;
+  required int32 tier_id = 4;
+  required int64 asset_revision = 5;
+  required RewardGrantResult actual = 6;
+  required GrowthGiftState state = 7;
+}
+
+message GrowthGiftDailyClaimRequest {
+  required string request_id = 1;
+}
+
+message GrowthGiftDailyClaimReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required string receipt_id = 3;
+  required int32 tier_id = 4;
+  required string claim_date = 5;
+  required int64 asset_revision = 6;
+  required RewardGrantResult actual = 7;
+  required GrowthGiftState state = 8;
 }
 
 // 高级召唤祈愿。element 1 火、2 水、3 木。实际奖励为英雄碎片。

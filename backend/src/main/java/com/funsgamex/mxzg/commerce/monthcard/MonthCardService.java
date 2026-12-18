@@ -174,7 +174,12 @@ public class MonthCardService {
 
     /** 当前卡的只读权益，无补信和写入副作用。未知卡种返回未激活。 */
     public boolean isActive(String serverId, String roleId, int cardType) {
-        return rules.card(cardType) != null && repository.hasActiveCard(serverId, roleId, cardType, clock.localDate());
+        return isActive(serverId, roleId, cardType, clock.localDate());
+    }
+
+    /** 联动玩法与领取记录共用一次读时确定的区服日期，避免跨午夜改变资格。 */
+    public boolean isActive(String serverId, String roleId, int cardType, LocalDate serverDate) {
+        return rules.card(cardType) != null && repository.hasActiveCard(serverId, roleId, cardType, serverDate);
     }
 
     /** 当前角色任一卡在区服自然日有效即有权益。 */

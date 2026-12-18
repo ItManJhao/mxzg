@@ -858,7 +858,12 @@ export class GlobalUI {
         candidates.sort((left, right) => this.compareResidentOrder(left, right));
         const owner = candidates[candidates.length - 1];
         if (owner) {
-            this.modalLayer.showBefore(owner.host, owner.spec.modal!, () => this.close(owner.view));
+            this.modalLayer.showBefore(owner.host, owner.spec.modal!, () => {
+                // 开窗准备期只拦截输入，避免前窗的连点取消尚未展示的内容。
+                if (this.residents.has(owner.host)) {
+                    this.close(owner.view);
+                }
+            });
         }
         else {
             this.modalLayer.hide();

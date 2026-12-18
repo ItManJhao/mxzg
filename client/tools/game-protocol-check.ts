@@ -1251,6 +1251,43 @@ function checkSecretShopWire(): void {
     ]);
 }
 
+/** 成长礼包保留充值分、永久购买状态与日奖归属，回执冻结跨日领取日期。 */
+function checkGrowthGiftWire(): void {
+    const roleId = "growth-gift-role";
+    const query = { version: 1, kind: "request", id: "70000000-3333-4333-8333-333333333328",
+        name: Protocol.GROWTH_GIFT_STATUS, body: {} } as const;
+    const tier = { tierId: 1, needRecharge: 99, showNeedRecharge: 0, visible: true, unlocked: true, purchased: false,
+        costDiamonds: 238, rewards: [{ itemId: 900701, quantity: 1 }] };
+    const state = { roleId, totalRecharge: 99, currentTierId: 1, nextTierNeedRecharge: 499, supremeCardActive: true,
+        dailyClaimed: false, dailyRewards: [{ itemId: 900002, quantity: 20 }], tiers: [tier] };
+    const status = { ...query, kind: "response", ok: true, body: state } as const;
+    const buy = { ...query, id: "70000000-3333-4333-8333-333333333329", name: Protocol.GROWTH_GIFT_BUY,
+        body: { requestId: "70000000-3333-4333-8333-333333333330", tierId: tier.tierId } };
+    const claim = { ...query, id: "70000000-3333-4333-8333-333333333331", name: Protocol.GROWTH_GIFT_DAILY_CLAIM,
+        body: { requestId: "70000000-3333-4333-8333-333333333332" } };
+    const actual = { roleId, items: [], wallet: { goldBefore: 0, goldAfter: 0, diamondsBefore: 400, diamondsAfter: 162 },
+        stacks: [], experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [] }, heroes: [] };
+    const purchased = { ...state, tiers: [{ ...tier, purchased: true }] };
+    const bought = { ...buy, kind: "response", ok: true, body: { ...buy.body, roleId,
+        receiptId: "70000000-3333-4333-8333-333333330001", assetRevision: 4_294_967_298, actual, state: purchased } } as const;
+    const claimed = { ...claim, kind: "response", ok: true, body: { ...claim.body, roleId, tierId: 1,
+        claimDate: "2026-12-17", receiptId: "70000000-3333-4333-8333-333333330002", assetRevision: 4_294_967_299,
+        actual: { ...actual, wallet: { ...actual.wallet, diamondsBefore: 162, diamondsAfter: 182 } },
+        state: { ...purchased, dailyClaimed: true } } } as const;
+    for (const frame of [query, status, buy, bought, claim, claimed]) {
+        roundTrip(frame);
+    }
+    checkResponseIdentity(status, roleId, [{ ...state, roleId: "other" }]);
+    for (const frame of [bought, claimed]) {
+        const receipt = frame.body;
+        checkResponseIdentity(frame, roleId, [
+            { ...receipt, roleId: "other" },
+            { ...receipt, state: { ...receipt.state, roleId: "other" } },
+            { ...receipt, actual: { ...receipt.actual, roleId: "other" } },
+        ]);
+    }
+}
+
 /** 祈愿兑换只提交属性，碎片到账、召唤资格和资产版本由 Java 回帧给出。 */
 function checkHeroPrayerWire(): void {
     const roleId = "hero-prayer-role";
@@ -2388,6 +2425,7 @@ checkRetentionWire();
 checkHeroAdviceWire();
 checkOnlineRewardWire();
 checkSecretShopWire();
+checkGrowthGiftWire();
 checkHeroPrayerWire();
 checkSevenDayTargetWire();
 checkFirstRechargeWire();

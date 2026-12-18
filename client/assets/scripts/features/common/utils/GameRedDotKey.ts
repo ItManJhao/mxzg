@@ -39,9 +39,10 @@ export class GameRedDotKey {
     public static readonly ADVENTURE_DIARY = "adventureDiary";
     public static readonly MONTH_FUND_STANDARD = "monthFund.standard";
     public static readonly MONTH_FUND_PREMIUM = "monthFund.premium";
-    /** 充值入口同时汇总特权与每日礼包。 */
+    /** 充值入口汇总特权、成长礼包日奖与每日礼包。 */
     public static readonly RECHARGE = "recharge";
     public static readonly PRIVILEGE_SHOP = "recharge.privilege";
+    public static readonly GROWTH_GIFT = "recharge.growthGift";
     public static readonly DAILY_PACK = "recharge.dailyPack";
     public static readonly DAILY_PURCHASE = "dailyPurchase";
     /** 收到未读邮件或尚未领取的附件。 */

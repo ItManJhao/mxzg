@@ -26,6 +26,8 @@ import { FundModel } from "../../features/commerce/FundModel";
 import { FundEvent } from "../../features/commerce/utils/FundEvent";
 import { PrivilegeShopModel } from "../../features/commerce/PrivilegeShopModel";
 import { PrivilegeShopEvent } from "../../features/commerce/utils/PrivilegeShopEvent";
+import { GrowthGiftModel } from "../../features/commerce/GrowthGiftModel";
+import { GrowthGiftEvent } from "../../features/commerce/utils/GrowthGiftEvent";
 import { CommerceEvent } from "../../features/commerce/utils/CommerceEvent";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
 import { DailyDungeonModel } from "../../features/dungeon/DailyDungeonModel";
@@ -96,6 +98,7 @@ export class ApplicationRedDots {
             GlobalEvent.instance.on(RetentionEvent.Changed, this, this.refreshRetention),
             GlobalEvent.instance.on(SevenDayTargetEvent.Changed, this, this.refreshSevenDayTarget),
             GlobalEvent.instance.on(PrivilegeShopEvent.Updated, this, this.refreshPrivilegeShop),
+            GlobalEvent.instance.on(GrowthGiftEvent.Updated, this, this.refreshGrowthGift),
         ];
         this.unbindSocial = [
             GlobalEvent.instance.on(FriendEvent.Updated, this, this.refreshSocial),
@@ -119,6 +122,7 @@ export class ApplicationRedDots {
         this.refreshRetention();
         this.refreshSevenDayTarget();
         this.refreshPrivilegeShop();
+        this.refreshGrowthGift();
         if (ready) {
             this.refreshSnapshot();
             this.refreshChapter();
@@ -285,6 +289,11 @@ export class ApplicationRedDots {
     /** 特权页签由自己的服务端状态驱动。 */
     private refreshPrivilegeShop(): void {
         GlobalRedDot.instance.set(GameRedDotKey.PRIVILEGE_SHOP, this.ready && PrivilegeShopModel.instance.hasClaimableReward);
+    }
+
+    /** 成长礼包只提示可领的至尊月卡日奖。 */
+    private refreshGrowthGift(): void {
+        GlobalRedDot.instance.set(GameRedDotKey.GROWTH_GIFT, this.ready && GrowthGiftModel.instance.canClaimDaily);
     }
 
     /** 主线独立回包更新奖励红点，也支持登录快照的同批通知。 */

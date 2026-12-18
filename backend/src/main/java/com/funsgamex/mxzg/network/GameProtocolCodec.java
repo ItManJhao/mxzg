@@ -32,6 +32,8 @@ public final class GameProtocolCodec {
         "heroAdviceStatusState",
         "heroPrayerStatusState", "heroPrayerDrawRequest", "heroPrayerDrawReceipt",
         "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt",
+        "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt",
+        "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt",
         "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus",
         "heroStageAdvanceRequest", "heroStageAdvanceStatusRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus",
         "heroLockSetRequest", "heroLockSetReceipt",
@@ -210,8 +212,10 @@ public final class GameProtocolCodec {
                 case "chapter.quick-battle.claim" -> "chapterQuickBattleClaim";
                 case "chapter.milestone.claim", "chapter.milestone.claim.status" -> "chapterMilestoneClaim";
                 case "hero.summon" -> "heroSummonRequest";
-                case "hero.prayer.status", "secretShop.list" -> "empty";
+                case "hero.prayer.status", "secretShop.list", "growthGift.status" -> "empty";
                 case "secretShop.buy" -> "secretShopBuyRequest";
+                case "growthGift.buy" -> "growthGiftBuyRequest";
+                case "growthGift.dailyClaim" -> "growthGiftDailyClaimRequest";
                 case "hero.prayer.draw" -> "heroPrayerDrawRequest";
                 case "hero.summon.normal", "hero.summon.first", "hero.summon.first.status" -> "heroFirstSummonRequest";
                 case "chapter.firstreward.claim", "chapter.firstreward.claim.status" -> "chapterFirstRewardRequest";
@@ -382,6 +386,9 @@ public final class GameProtocolCodec {
             case "hero.prayer.status" -> "heroPrayerStatusState";
             case "secretShop.list" -> "secretShopState";
             case "secretShop.buy" -> "secretShopBuyReceipt";
+            case "growthGift.status" -> "growthGiftState";
+            case "growthGift.buy" -> "growthGiftBuyReceipt";
+            case "growthGift.dailyClaim" -> "growthGiftDailyClaimReceipt";
             case "hero.prayer.draw" -> "heroPrayerDrawReceipt";
             case "hero.summon.normal", "hero.summon.first" -> "heroFirstSummonReceipt";
             case "hero.summon.first.status" -> "heroFirstSummonStatus";

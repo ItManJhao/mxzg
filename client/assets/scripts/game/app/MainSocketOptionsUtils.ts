@@ -113,7 +113,9 @@ export class MainSocketOptionsUtils {
     /** 在回执交付前核对当前连接角色，包括历史回执、到账明细、个人排行和本人聊天消息。 */
     public static validateResponse(frame: GameFrame, roleId: string): void {
         const body = frame.body as ReceiptOwner;
+        const growthGiftWrite = frame.name === Protocol.GROWTH_GIFT_BUY || frame.name === Protocol.GROWTH_GIFT_DAILY_CLAIM;
         if (((frame.name === Protocol.HERO_ADVICE_STATUS
+                || frame.name === Protocol.GROWTH_GIFT_STATUS || growthGiftWrite
                 || frame.name === Protocol.SECRET_SHOP_LIST
                 || frame.name === Protocol.SECRET_SHOP_BUY
                 || frame.name === Protocol.HERO_PRAYER_STATUS
@@ -139,7 +141,7 @@ export class MainSocketOptionsUtils {
             entry.roleId !== roleId || (entry.notice && entry.notice.roleId !== roleId))) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
-        if ((frame.name === Protocol.HERO_PRAYER_DRAW || frame.name === Protocol.SECRET_SHOP_BUY
+        if ((growthGiftWrite || frame.name === Protocol.HERO_PRAYER_DRAW || frame.name === Protocol.SECRET_SHOP_BUY
             || receipt.actual !== undefined) && receipt.actual?.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameAwardOwner"));
         }
@@ -177,7 +179,7 @@ export class MainSocketOptionsUtils {
         }
         const prophet = frame.name === Protocol.PROPHET_DRAW || frame.name === Protocol.PROPHET_SWAP_BEGIN
             || frame.name === Protocol.PROPHET_SWAP_RESOLVE;
-        if ((fundClaim || prophet || frame.name === Protocol.SECRET_SHOP_BUY
+        if ((fundClaim || prophet || growthGiftWrite || frame.name === Protocol.SECRET_SHOP_BUY
             || frame.name === Protocol.ONLINE_REWARD_CLAIM) && body.state?.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }

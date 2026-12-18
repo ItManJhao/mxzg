@@ -45,6 +45,7 @@ import { OnlineRewardController } from "../../features/onlinereward/OnlineReward
 import { FundController } from "../../features/commerce/FundController";
 import { PrivilegeShopController } from "../../features/commerce/PrivilegeShopController";
 import { SecretShopController } from "../../features/commerce/SecretShopController";
+import { GrowthGiftController } from "../../features/commerce/GrowthGiftController";
 import { MailController } from "../../features/mail/MailController";
 import { FormationController } from "../../features/hero/FormationController";
 import { HeroRosterController } from "../../features/hero/HeroRosterController";
@@ -145,6 +146,7 @@ export class ApplicationModules {
                 OnlineRewardController.instance.pause();
                 HeroPrayerController.instance.pause();
                 SecretShopController.instance.pause();
+                GrowthGiftController.instance.pause();
             },
         );
         GlobalEvent.instance.on(CommerceEvent.HeroPrayerChanged, this, () => HeroPrayerController.instance.status());
@@ -284,6 +286,7 @@ export class ApplicationModules {
             OnlineRewardController.instance.sync();
             HeroPrayerController.instance.sync();
             SecretShopController.instance.sync();
+            GrowthGiftController.instance.sync();
             FundController.instance.sync();
             PrivilegeShopController.instance.sync();
             this.commerceSyncPending = true;

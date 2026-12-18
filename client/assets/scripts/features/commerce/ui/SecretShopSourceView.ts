@@ -1,10 +1,11 @@
-/** 秘境商城彩虹灵石来源窗。积天入口随留存快照显隐，前往时由福利壳选择可见页签。 */
+/** 秘境商城彩虹灵石来源窗。两条积天入口随各自的留存快照独立开关。 */
 import { _decorator, Button, UITransform } from "cc";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
-import type { SecretShopSourceArgs } from "../data/SecretShopData";
+import type { RetentionModuleState } from "../data/RetentionData";
+import type { SecretShopSourceArgs, SecretShopTrack } from "../data/SecretShopData";
 import { RetentionModel } from "../RetentionModel";
 import { RetentionEvent } from "../utils/RetentionEvent";
 
@@ -25,6 +26,8 @@ export class SecretShopSourceView extends BaseView<SecretShopSourceArgs> {
     @property(Button) private closeButton!: Button;
     @property(Button) private goButton!: Button;
     @property(I18nText) private unlockHint!: I18nText;
+    @property(Button) private highButton!: Button;
+    @property(I18nText) private highHint!: I18nText;
 
     private opened = false;
 
@@ -35,7 +38,8 @@ export class SecretShopSourceView extends BaseView<SecretShopSourceArgs> {
             this.opened = true;
             this.bindPanelScale(this.panel, 0.97, 0.91);
             this.onClick(this.closeButton, this.close);
-            this.onClick(this.goButton, this.go);
+            this.onClick(this.goButton, () => this.go("rechargeDaysLow"));
+            this.onClick(this.highButton, () => this.go("rechargeDaysHigh"));
             this.onEvent(RetentionEvent.Changed, this.createRefreshListener(this.render));
         }
         this.render();
@@ -48,20 +52,23 @@ export class SecretShopSourceView extends BaseView<SecretShopSourceArgs> {
 
     private render(): void {
         const state = RetentionModel.instance.state;
-        const canGo = !!(state?.rechargeDaysLow.visible || state?.rechargeDaysHigh.visible);
-        this.goButton.node.active = canGo;
-        this.unlockHint.node.active = !canGo;
-        if (!canGo) {
-            this.unlockHint.setKey("commerce.secretShop.source.unlock", state?.rechargeDaysLow.requiredLevel ?? 6);
+        this.showSource(this.goButton, this.unlockHint, state?.rechargeDaysLow, 6);
+        this.showSource(this.highButton, this.highHint, state?.rechargeDaysHigh, 13);
+    }
+
+    private showSource(button: Button, hint: I18nText, track: RetentionModuleState | undefined, level: number): void {
+        button.node.active = !!track?.visible;
+        hint.node.active = !track?.visible;
+        if (hint.node.active) {
+            hint.setKey("commerce.secretShop.source.unlock", track?.requiredLevel ?? level);
         }
     }
 
-    /** 先关来源窗，再由福利壳按当前可见性切换低档或高档。 */
-    private go(): void {
-        const navigate = this.args!.goToRetention;
-        if (this.opened && this.goButton.node.active) {
+    private go(track: SecretShopTrack): void {
+        if (this.opened && RetentionModel.instance.state?.[track].visible) {
+            const navigate = this.args!.goToRetention;
             this.close();
-            navigate();
+            navigate(track);
         }
     }
 }

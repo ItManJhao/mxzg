@@ -4505,6 +4505,133 @@
     "sha256": "15667e240f802f68cbf6d85af3301a0f7c4afb57a2f1cc5f0078c3701c1ff4f0"
   },
   {
+    "path": "client/assets/bundles/module/commerce/prefabs/GrowthGiftCell.prefab",
+    "classes": [
+      "GrowthGiftCell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 568,
+        "height": 134
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 1,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "TierRewards",
+        "anchor": [
+          0,
+          0.5
+        ]
+      },
+      {
+        "node": "RewardItems",
+        "anchor": [
+          0,
+          0.5
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "依赖所属页面检查的组合资源",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "f1d149ff47302e44596dbeba444ef479ec276c37d8d6bd7257cf03ec46b48405"
+  },
+  {
+    "path": "client/assets/bundles/module/commerce/prefabs/GrowthGiftPage.prefab",
+    "classes": [
+      "GrowthGiftPage"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 750
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 4,
+      "Layout": 1,
+      "Mask": 1,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "DailyRewards",
+        "anchor": [
+          0,
+          0.5
+        ]
+      },
+      {
+        "node": "RewardItems",
+        "anchor": [
+          0,
+          0.5
+        ]
+      },
+      {
+        "node": "content",
+        "anchor": [
+          0,
+          1
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "c972a0e1ba43113c1c29a035b68874c670fe61df49a9ecb9605a1eadb28130b0"
+  },
+  {
     "path": "client/assets/bundles/module/commerce/prefabs/HeroPassBuyLevelsView.prefab",
     "classes": [
       "HeroPassBuyLevelsView"
@@ -5228,7 +5355,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "依赖所属页面检查的组合资源",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "6077b6b2cc1a2490702dd127b8043a7df3254fbe6371a6d90f579d98b8d1e22e"
+    "sha256": "37fa019b84face5f10a88afe76ab584543dc10c508192095be037fa883e1168f"
   },
   {
     "path": "client/assets/bundles/module/commerce/prefabs/PromotionTabCell.prefab",
@@ -5778,7 +5905,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "c88586dc3a4ec31077466d53974f7c7a05c9b383badc0df0e62e820f1042975c"
+    "sha256": "e6390d19497f2c2811da766bd02651a61f1834319367a91b6f9881f2d0a73893"
   },
   {
     "path": "client/assets/bundles/module/commerce/prefabs/SevenDayLoginView.prefab",

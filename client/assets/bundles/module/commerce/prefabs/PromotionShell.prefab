@@ -1360,6 +1360,10 @@
     "rechargeHighIcon": {
       "__uuid__": "8a8fd5ba-bc60-4492-a1eb-108b16d98083@f9941",
       "__expectedType__": "cc.SpriteFrame"
+    },
+    "growthGiftIcon": {
+      "__uuid__": "4b8f96d9-f6d5-46df-9b5a-32641eb9485b@f9941",
+      "__expectedType__": "cc.SpriteFrame"
     }
   }
 ]

@@ -7,7 +7,7 @@ import type { BaseView } from "../../../kernel/framework/ui/BaseView";
 
 export type PromotionGroup = "recharge" | "welfare" | "month-fund" | "activity" | "trigger-gift";
 export type PromotionPage = "recharge" | "privilege" | "month-card" | "growth-fund" | "month-fund"
-    | "secret-shop" | "retention-sign-in" | "retention-recharge"
+    | "growth-gift" | "secret-shop" | "retention-sign-in" | "retention-recharge"
     | "packs-daily" | "packs-weekly" | "packs-monthly" | "trigger-gift";
 
 export interface PromotionTabData {
@@ -35,6 +35,7 @@ export interface PromotionShellArgs {
 export const PROMOTION_TABS: Readonly<Record<PromotionGroup, readonly PromotionTabData[]>> = {
     recharge: [
         { id: "privilege-shop", page: "privilege", order: 101, label: "commerce.privilege.tab", redDot: GameRedDotKey.PRIVILEGE_SHOP },
+        { id: "growth-gift", page: "growth-gift", order: 102, label: "commerce.growthGift.tab", redDot: GameRedDotKey.GROWTH_GIFT },
         { id: "recharge-shop", page: "recharge", order: 103, label: "commerce.title" },
         { id: "packs-daily", page: "packs-daily", order: 105, periodType: "DAILY", label: "commerce.packs.dailyTitle",
             redDot: GameRedDotKey.DAILY_PACK },
