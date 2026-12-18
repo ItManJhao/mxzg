@@ -583,9 +583,15 @@ public final class HeroBattleChapterScenario {
     /** 真人竞技场分别使用两名角色已保存的阵容，保留双方战斗属性、技能和元素光环。 */
     Result runArenaFormation(String scenario, HeroBattleInputService.Input attacker, HeroBattleInputService.Input defender,
                              Map<Integer, Long> attackRates, DoublePredicate decision) {
+        return runArenaFormation(scenario, attacker, defender, attackRates, decision, new Random());
+    }
+
+    /** 独立传入本场随机源，便于复现入场被动抽取和后续随机选人。 */
+    Result runArenaFormation(String scenario, HeroBattleInputService.Input attacker, HeroBattleInputService.Input defender,
+                             Map<Integer, Long> attackRates, DoublePredicate decision, Random random) {
         var units = savedFormationUnits(attacker, 1);
         units.addAll(savedFormationUnits(defender, 2));
-        return runBattle(scenario, applyElementHalo(units), decision, new Random(),
+        return runBattle(scenario, applyElementHalo(units), decision, random,
                 HeroBattleRoundUtils.ARENA_MAX_ROUNDS, attackRates);
     }
 
@@ -799,6 +805,7 @@ public final class HeroBattleChapterScenario {
         for (var unit : initial) {
             for (var skill : unit.skills()) {
                 requireSupportedSkill(skill, guildWar);
+                BattleSkillLinks.requireSwitchSlots(skills.effectPlan(skill.skillId(), skill.level()), unit.skills());
             }
         }
         var states = initial.stream().map(unit -> new HeroBattleHealingExecutor.State(
@@ -850,7 +857,9 @@ public final class HeroBattleChapterScenario {
                 // 先手按回合开始后冻结的顺序优先，之后速度增减只会重排普通候选。
                 var deployed = initial.stream().filter(unit -> engine.state(unit.id()).position() != RESERVE_POSITION).toList();
                 var order = HeroBattleSkillUtils.turnOrder(deployed, round, engine::currentSpeed);
-                var remaining = new ArrayList<>(deployed.stream().map(Unit::id).toList());
+                // 普通行动资格在回合开始时冻结，原已阵亡者复活后可被选中但不插队。
+                var remaining = new ArrayList<>(deployed.stream().map(Unit::id)
+                        .filter(id -> engine.state(id).hp() > 0).toList());
                 remaining.sort(order);
                 while (!remaining.isEmpty()) {
                     int id = remaining.removeFirst();

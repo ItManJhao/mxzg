@@ -19,7 +19,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HeroBattleProphetReplayTest extends HeroBattleProphetFixture {
-    /** 前六行是芭芭拉 162 与卡卡 152。其后是同结构的五名光环被动共十四级，禁止放行赛娜 L3 的额外子链。 */
+    /** 前六行是芭芭拉 162 与卡卡 152。其后是同结构的五名光环被动共十四级，赛娜 L3 混合被动在独立用例验证。 */
     @ParameterizedTest
     @CsvSource({
         "10505016,1,1000,201,2000,207,500", "10505016,2,1500,201,3000,207,1000", "10505016,3,2000,201,4000,207,1500",
@@ -54,11 +54,12 @@ class HeroBattleProphetReplayTest extends HeroBattleProphetFixture {
         assertEquals(opening.maxHp(), result.finalHp().get(1));
     }
 
-    /** 同为 3 类且计面板，赛娜 L3 多出未核对的子动作，必须继续拒绝。 */
+    /** 同为 3 类且计面板，赛娜 L3 必须走混合树，仍不允许按纯静态被动放行。 */
     @Test
     void nestedStaticAttributeIsNotCoveredByThePlainPanelRule() {
         var rare = RULES.battleSchedule(List.of(new Skill(105050182, 3))).getFirst();
-        assertThrows(IllegalArgumentException.class, () -> SCENARIO.requireSupportedSkill(rare));
+        assertThrows(IllegalArgumentException.class, () -> RULES.validateStaticPanelSkill(rare));
+        SCENARIO.requireSupportedSkill(rare);
     }
 
     /** 单敌使随机目标唯一，整队均在 302 候选上限内。逐帧核对实际血量和实例，迁移后使用原来源、原到期轮。 */

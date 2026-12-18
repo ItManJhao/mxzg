@@ -60,7 +60,7 @@ abstract class HeroBattleProphetFixture {
         int rejectRate = -1;
         int rejectDraw = 2;
 
-        /** 走普通战斗预检，开场仅挂非面板被动。 */
+        /** 开场按生产入口区分纯面板、混合被动和未上场替补。 */
         Match(Unit... units) {
             var roster = List.of(units);
             order = roster.stream().map(Unit::id).toList();
@@ -74,7 +74,7 @@ abstract class HeroBattleProphetFixture {
             }
             for (var u : units) {
                 for (var skill : u.skills()) {
-                    if (!skill.countStats() && (skill.activeType() == 0 || skill.activeType() == 3)) {
+                    if (u.position() != HeroBattleChapterScenario.RESERVE_POSITION && RULES.requiresOpening(skill, false)) {
                         battle.initializePassive(u.id(), skill.skillId(), skill.level());
                     }
                 }

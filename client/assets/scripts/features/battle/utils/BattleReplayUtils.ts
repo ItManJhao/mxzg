@@ -1,4 +1,5 @@
 /** 校验配置关卡、竞技场和历史样本的 Protobuf 战报，整理有序播放步骤；服务端负责伤害和奖励。 */
+import { BattleReplayQueue } from "./BattleReplayQueue";
 import type {
     BattleReplayGoddessData,
     BattleReplayStep,
@@ -228,6 +229,7 @@ export class BattleReplayUtils {
             || roster.some(unit => unit.faction === 2 && unit.initialHp !== 1))) {
             throw new Error("挂机战报名册不符");
         }
+        const queue = new BattleReplayQueue(roster, hp, report.scenario);
         const steps: BattleReplayStep[] = [];
         // 记录真实实例施加时点和原期限；一次属性仍有实例，下一回合过期不能凭配置ID猜测。
         const buffs = new Map<string, { configId: number; appliedRound: number; expiresAtRound: number }>();
@@ -241,11 +243,11 @@ export class BattleReplayUtils {
             } else if (!hp.has(phase.sourceId) || positions.get(phase.sourceId) === 9 || phase.round !== round || round === 0) {
                 throw new Error("战报出手阶段无效");
             }
+            queue.beginPhase(phase.sourceId, round);
             let skill: WireEvent | null = null;
             // 回合阶段内每位女神只推进一次，能量归零必须紧随真实技能起止。
             const goddessTicks = new Set<number>();
             let castingGoddess: number | null = null;
-            const hitByPhaseSource = new Set<number>();
             const deathsInPhase = new Set<number>();
             for (const [eventIndex, event] of phase.events.entries()) {
                 const goddessTick = event.kind === "goddess-energy";
@@ -315,14 +317,10 @@ export class BattleReplayUtils {
                         break;
                     }
                     case "skill.begin": {
-                        // 旧受击反击在原技能结束后出队，只能由刚受击的活敌方单位普攻击回阶段行动者。
-                        const counter = event.skillType === 2 && event.targetId === phase.sourceId
-                            && hitByPhaseSource.has(event.sourceId) && faction.get(event.sourceId) !== faction.get(phase.sourceId)
-                            && hp.get(event.sourceId)! > 0 && hp.get(event.targetId)! > 0;
                         const goddessCasting = goddess && phase.sourceId === 0 && castingGoddess === event.sourceId
                             && event.configId === goddess.goddess.skillId && event.skillLevel === goddess.goddess.skillLevel
                             && event.skillType === 1;
-                        if (skill || (!goddessCasting && (!phase.sourceId || (event.sourceId !== phase.sourceId && !counter)))) {
+                        if (skill || (castingGoddess !== null ? !goddessCasting : !queue.consume(event))) {
                             throw new Error("技能开始顺序无效");
                         }
                         castingGoddess = null;
@@ -330,9 +328,12 @@ export class BattleReplayUtils {
                         break;
                     }
                     case "skill.end":
-                        if (!skill || event.configId !== skill.configId || event.sourceId !== skill.sourceId) {
+                        if (!skill || event.configId !== skill.configId || event.sourceId !== skill.sourceId
+                            || event.targetId !== skill.targetId || event.skillType !== skill.skillType
+                            || event.skillLevel !== skill.skillLevel) {
                             throw new Error("技能结束不匹配");
                         }
+                        queue.endCast();
                         skill = null;
                         break;
                     case "presentation":
@@ -349,9 +350,8 @@ export class BattleReplayUtils {
                             throw new Error("战报扣血或死亡状态无效");
                         }
                         hp.set(event.targetId, next);
-                        if (skill?.sourceId === phase.sourceId && event.sourceId === phase.sourceId) {
-                            hitByPhaseSource.add(event.targetId);
-                        }
+                        queue.damage(event.sourceId, event.targetId, event.configId, skill?.sourceId,
+                            this.integer(event.reportedHpChange, true), maximumHp.get(event.targetId)!);
                         if (event.dead) {
                             deathsInPhase.add(event.targetId);
                         }
@@ -405,6 +405,7 @@ export class BattleReplayUtils {
                                 throw new Error("战报复活目标或技能上下文无效");
                             }
                         }
+                        if (reviving) queue.revive(event.configId, event.sourceId, event.targetId, skill?.sourceId);
                         if ((!reviving && before <= 0) || next <= 0 || next > maximum || !Number.isSafeInteger(next)
                             || event.dead || change !== Math.min(reported, maximum - before)) {
                             throw new Error(reviving ? "战报复活血量或溢出量无效" : "战报治疗血量或溢出量无效");
@@ -414,6 +415,8 @@ export class BattleReplayUtils {
                     }
                     case "buff.upsert": {
                         const key = event.targetId + ":" + this.instance(event.buffInstanceId);
+                        queue.install(key, event.configId, event.sourceId, event.targetId, skill !== null,
+                            event.expiresAtRound);
                         buffs.set(key, { configId: event.configId, appliedRound: round, expiresAtRound: event.expiresAtRound });
                         break;
                     }
@@ -426,6 +429,8 @@ export class BattleReplayUtils {
                                 && previous.appliedRound !== event.expiresAtRound)) {
                             throw new Error("Buff移除期限与原实例不一致");
                         }
+                        queue.remove(key, event.configId, event.sourceId, event.targetId, event.removalReason,
+                            event.expiresAtRound, skill !== null);
                         buffs.delete(key);
                         break;
                     }
@@ -451,6 +456,7 @@ export class BattleReplayUtils {
                     }, {} as Record<number, number>)) }));
             }
             if (skill || castingGoddess !== null) throw new Error("战报技能未结束");
+            queue.finishPhase();
             if (phase.sourceId === 0) {
                 // 旧BattleController：回合准备1秒，有回合前Buff再停2秒；控制跳过行动也保留可见状态。
                 steps.push(Object.freeze({

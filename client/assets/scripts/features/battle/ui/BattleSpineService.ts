@@ -206,6 +206,7 @@ export class BattleSpineService {
         });
         let pending: string | null = null;
         let pendingHero: BattleAnimationClip | null = null;
+        let transformed = false;
         let exact: string | null = null;
         const fail = (): void => {
             if (dead) {
@@ -219,11 +220,11 @@ export class BattleSpineService {
             if (!skel || !node.isValid) {
                 return;
             }
-            const chosen = hero ? BattleSpineService.instance.pickClip(skel, name as BattleAnimationClip) : BattleSpineService.instance.pickNamed(skel, name);
+            const chosen = hero ? this.pickClip(skel, name as BattleAnimationClip, transformed) : this.pickNamed(skel, name);
             if (!chosen) {
                 return;
             }
-            const loop = chosen === "stand" || chosen === "idle";
+            const loop = chosen === "stand" || chosen === "stand_l" || chosen === "idle";
             try {
                 skel.setAnimation(0, chosen, loop);
             }
@@ -270,6 +271,7 @@ export class BattleSpineService {
             }
         };
         const play = (clip: BattleAnimationClip): void => {
+            if (clip === "die") transformed = false;
             exact = null;
             pendingHero = clip;
             playNamed(clip, true);
@@ -279,6 +281,11 @@ export class BattleSpineService {
             playNamed(name, false);
         };
         const gesture = (name: string): boolean => {
+            if (transformed && name.startsWith("attack")) {
+                // 欧西里斯默认骨架只有 attack2_l，投射段缺失的 attack_l 回到原攻击轨。
+                if (hasGesture(name + "_l")) name += "_l";
+                else if (!hasGesture(name)) name = "attack";
+            }
             exact = name;
             pendingHero = null;
             if (!skel) {
@@ -290,11 +297,19 @@ export class BattleSpineService {
             }
             return played;
         };
+        /** 按当前形态选后续动作。过渡完成回待机时沿用新形态，重复清理不打断其他动作。 */
+        const setTransformed = (active: boolean, animate = false): boolean => {
+            if (!animate && active === transformed) return true;
+            transformed = active;
+            if (animate) return gesture(active ? "skill" : "skill_l");
+            play("stand");
+            return true;
+        };
         if (!this.runtimeReady()) {
             loading = false;
             dead = true;
             onFail();
-            return { node, stem, play, burst, gesture, hasGesture };
+            return { node, stem, play, burst, gesture, hasGesture, setTransformed };
         }
         try {
             ResourceAssetsUtils.loadForNode(node, "spine/" + stem, "SkeletonData", (err, asset) => {
@@ -381,7 +396,7 @@ export class BattleSpineService {
         catch (err) {
             fail();
         }
-        return { node, stem, play, burst, gesture, hasGesture };
+        return { node, stem, play, burst, gesture, hasGesture, setTransformed };
     }
 
     /** 原wasm缓存按UUID区分3.8副本；显式旧PNG预乘再分开材质模式，最后原拥有者释放时一并销毁。 */
@@ -485,8 +500,8 @@ export class BattleSpineService {
     }
 
     /** 从骨架已存在的动作中选择请求动作及其允许的回退，全部缺失返回null。 */
-    private pickClip(skel: sp.Skeleton, clip: BattleAnimationClip): string | null {
-        const order: BattleAnimationClip[] = [clip];
+    private pickClip(skel: sp.Skeleton, clip: BattleAnimationClip, transformed = false): string | null {
+        const order = transformed ? [clip + "_l", clip] : [clip];
         if (clip === "hit") {
             order.push("stand");
             order.push("idle");

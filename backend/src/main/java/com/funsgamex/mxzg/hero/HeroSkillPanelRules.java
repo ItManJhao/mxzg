@@ -88,7 +88,8 @@ public class HeroSkillPanelRules {
                 }
             }
             int count = row.path("count_stats").asInt();
-            if (count != 0 && count != 1) {
+            // 日服 ConvertUtils 只有数值 1 为 true。3 仅限编译通过的暴击群疗光环。
+            if (count != 0 && count != 1 && !(count == 3 && effectPlan(reference.skillId(), reference.level()) != null)) {
                 throw new IllegalStateException("战斗技能面板标志无效");
             }
             return new HeroBattleSkillUtils.Skill(reference.skillId(), reference.level(),
@@ -515,7 +516,9 @@ public class HeroSkillPanelRules {
     public HeroBattleBuffState.Spec battleBuff(int buffId) {
         var effect = effect(buffId);
         if (effect != null && switch (effect.type()) {
-            case 141, 160, 165, 170, 172, 173, 190, 236, 328, 501, 510, 1005, 1009, 1207 -> true;
+            case 142, 151, 153, 180, 196, 231, 350, 351, 352, 601, 651, 652, 1401 -> true;
+            case 141, 160, 165, 170, 171, 172, 173, 175, 177, 181, 190, 236, 328, 501, 510,
+                    1004, 1005, 1006, 1009, 1013, 1201, 1202, 1205, 1207 -> true;
             default -> false;
         }) {
             return effect.spec();
@@ -602,10 +605,6 @@ public class HeroSkillPanelRules {
 
     /** 完整后置入口可允许反击和旧版分段概率；独立扣血仍禁止绕过动作生命周期。 */
     public int battleOrdinaryDamageRate(int buffId, boolean allowCounterattack) {
-        var effect = effect(buffId);
-        if (allowCounterattack && effect != null && effect.type() == 100) {
-            return effect.value(0);
-        }
         var buff = row("buff", buffId);
         var values = buff.path("value").asString().split("\\|", -1);
         int chance = buff.path("attach_percent").asInt();
@@ -747,7 +746,9 @@ public class HeroSkillPanelRules {
         if (battleExecutionDamage(buffId) != null) {
             return true;
         }
-        return !row("buff", buffId).path("value").asString().split("\\|", -1)[1].equals("1");
+        var effect = effect(buffId);
+        return effect != null ? effect.value(1) != 1
+            : Integer.parseInt(row("buff", buffId).path("value").asString().split("\\|", -1)[1]) != 1;
     }
 
     /** 缚魂者的两段斩杀。伤害倍率、已损生命倍率、血量下限与攻击封顶均为万分比。 */
@@ -1747,6 +1748,10 @@ public class HeroSkillPanelRules {
 
     /** 读取177受击生命阈值，返回万分比；210子动作另按施法者限制生效次数。 */
     public int battleHpThreshold(int buffId) {
+        var planned = effect(buffId);
+        if (planned != null && planned.type() == 177) {
+            return planned.value(0);
+        }
         var buff = row("buff", buffId);
         var values = buff.path("value").asString().split("\\|", -1);
         int rate = Integer.parseInt(values[0]);
@@ -1981,8 +1986,15 @@ public class HeroSkillPanelRules {
         };
     }
 
-    /** 夏亚三档灵魂印记在安装时增加最终免伤和施疗，移除时按同一数值归还。 */
+    /** 灵魂印记在安装和移除时共用同一组免伤、施疗及免控增量。 */
     public List<ControlAttributeDefinition> battleSoulMark(int buffId) {
+        var planned = effect(buffId);
+        if (planned != null && planned.type() == 142) {
+            int duration = planned.spec().duration();
+            return List.of(new ControlAttributeDefinition(buffId, 291, planned.value(0), duration),
+                    new ControlAttributeDefinition(buffId, 205, planned.value(1), duration),
+                    new ControlAttributeDefinition(buffId, 212, planned.value(2), duration));
+        }
         if (!openingLevelVariant(buffId, 4141301)) {
             return List.of();
         }
@@ -2264,7 +2276,8 @@ public class HeroSkillPanelRules {
     /** 查询已核对的固定属性效果，供安装和移除使用同一数值。 */
     public ControlAttributeDefinition controlAttribute(int buffId) {
         var effect = effect(buffId);
-        if (effect != null && (effect.type() == 160 || effect.type() == 141 || effect.type() == 501)) {
+        if (effect != null && (effect.type() == 140 || effect.type() == 141 || effect.type() == 151
+                || effect.type() == 160 || effect.type() == 501)) {
             return new ControlAttributeDefinition(buffId, effect.value(0), effect.value(1), effect.spec().duration());
         }
         if (buffId >= 1113201 && buffId <= 1113203) {
@@ -3161,8 +3174,12 @@ public class HeroSkillPanelRules {
     /** 回合伤害包含类型、万分比、附加概率及抗性属性（0为无专属抗性）；烈火使用施加者最大生命。 */
     public record AttackDamageOverTime(int type, int rate, double chance, int resistance) {}
 
-    /** 读取露希安开场霜寒减速的比例万分值，安装和移除使用同一配置值。 */
+    /** 开场及主动霜寒的安装和移除使用同一万分比。 */
     public int frostSlowAmount(int buffId) {
+        var planned = effect(buffId);
+        if (planned != null && planned.type() == 1202) {
+            return planned.value(0);
+        }
         var buff = row("buff", buffId);
         if (!openingLevelVariant(buffId, 2224101) || buff.path("type").asInt() != 1202 || buff.path("effecttype").asInt() != 2
                 || buff.path("attach_percent").asInt() != 10000 || buff.path("round").asInt() != 2

@@ -88,9 +88,15 @@ public final class HeroBattleTargetUtils {
             if (selectors.contains(23) && (values.isEmpty() || values.stream().anyMatch(value -> value < 1 || value > 2))) {
                 return "前后排选择参数尚未支持或缺失：";
             }
-            if (selectors.contains(25) && (!selectors.equals(List.of(2, 4, 0, 25)) || count != 6
-                    || !values.equals(List.of(4)))) {
-                return "同阵营排除自身的元素选择参数尚未核对：";
+            // OnlyElementSelector 只过滤指定元素，是否排除自身取决于 0 和 2 的执行顺序。
+            if (selectors.contains(25)) {
+                boolean team = selectors.equals(List.of(2, 4, 25)) && count == 6 && values.equals(List.of(1));
+                boolean allies = selectors.equals(List.of(2, 4, 0, 25)) && count == 6 && values.equals(List.of(4));
+                boolean transformed = selectors.equals(List.of(0, 2, 4, 25)) && count == 12 && values.equals(List.of(4));
+                boolean bothSides = selectors.equals(List.of(2, 3, 4, 25)) && count == 12 && values.equals(List.of(5));
+                if (!team && !allies && !transformed && !bothSides) {
+                    return "元素选择参数尚未核对：";
+                }
             }
             if (selectors.contains(22) && (values.isEmpty() || !Set.of(1201, 1206).containsAll(values))) {
                 return "状态顺序选择参数尚未核对：";
@@ -158,7 +164,8 @@ public final class HeroBattleTargetUtils {
                 case 5 -> {
                     var fallen = fallenUnits.stream().filter(unit -> unit.faction() == source.faction()).toList();
                     var candidates = fallen.isEmpty()
-                        ? liveUnits.stream().filter(unit -> unit.faction() == source.faction()).toList() : fallen;
+                        ? liveUnits.stream().filter(unit -> unit.faction() == source.faction()).toList()
+                        : fallen.stream().filter(unit -> unit.hasBuff() == null || !unit.hasBuff().test(328)).toList();
                     replace(targets, candidates.stream().limit(count).toList());
                 }
                 case 6, 7 -> {

@@ -106,12 +106,14 @@ export class BattleReplayPreview {
         const elementPaths = ["hero/ui/hero-icon_elem-1/spriteFrame", "hero/ui/hero-icon_elem-2/spriteFrame",
             "hero/ui/hero-icon_elem-3/spriteFrame", "hero/ui/hero-icon_elem-4/spriteFrame",
             "hero/ui/hero-icon_elem-5/spriteFrame"];
+        // 子动作编号可能与原始逻辑 Buff 同号，预载按行去重，播放分开寻址。
+        const layers = new Map<number, BuffRow>();
         const selected = new Map<number, BuffRow>();
         // 一个旧Buff可展开多个并行表现，索引仅供本页资源缓存使用，不修改权威事件。
         const expanded = new Map<number, readonly BuffRow[]>();
         const attackPlans = new Map<number, BattleAttackPlan>();
         // 每个技能和相邻的技能外事件各有一个起点，群攻的所有命中共用同一道准备条件。
-        const actionGroups = new Map<number, Set<number>>();
+        const actionGroups = new Map<number, Set<BuffRow>>();
         const healthChanges = new Set<number>();
         const namedStatuses = new Set<number>();
         let groupStart = 0;
@@ -142,20 +144,20 @@ export class BattleReplayPreview {
                     throw new Error("战报复活表现与旧技能类型不符：" + step.configId);
                 }
                 if (step.kind === "presentation") {
-                    const actions = BattleAttackUtils.legacyActions(row);
+                    const actions = expanded.get(row.idx) ?? BattleAttackUtils.legacyActions(row);
                     for (const action of actions) {
                         if (!attackPlans.has(action.idx)) {
                             attackPlans.set(action.idx, BattleAttackUtils.plan(action));
+                            layers.set(action.idx, action);
                         }
-                        selected.set(action.idx, action);
-                        group.add(action.idx);
+                        group.add(layers.get(action.idx)!);
                     }
                     if (actions[0].idx !== row.idx) {
                         expanded.set(row.idx, actions);
                     }
                 } else {
                     selected.set(row.idx, row);
-                    group.add(row.idx);
+                    group.add(row);
                 }
             }
         }
@@ -284,6 +286,7 @@ export class BattleReplayPreview {
             if (stopped) return;
             stopped = true;
             for (const actor of actors.values()) {
+                actor.setTransformed(false);
                 const opacity = actor.node.getComponent(UIOpacity);
                 if (opacity) Tween.stopAllByTarget(opacity);
             }
@@ -607,7 +610,7 @@ export class BattleReplayPreview {
             let numberFonts: Promise<void> | undefined;
             let buffTip: Promise<void> | undefined;
             const statusResources = new Map<number, Promise<void>>();
-            const actionResources = new Map<number, Promise<void>>();
+            const actionResources = new Map<BuffRow, Promise<void>>();
             /** 同类型的持续特效和材质共用一份；加载器只在该状态首次进入预取范围时启动。 */
             const loadStatusResources = async (type: number): Promise<void> => {
                 if (type === 1004 || type === 1006) {
@@ -621,10 +624,10 @@ export class BattleReplayPreview {
                 }
             };
             /** 读取一行实际动作的全部素材；共享飘字与持续效果在同一场中只装配一次。 */
-            const prepareAction = (id: number): Promise<void> => {
-                let ready = actionResources.get(id);
+            const prepareAction = (row: BuffRow): Promise<void> => {
+                let ready = actionResources.get(row);
                 if (!ready) {
-                    const row = selected.get(id)!;
+                    const id = row.idx;
                     const tasks = [loadActionAssets(row)];
                     if (healthChanges.has(id)) {
                         numberFonts ??= BattleNumberPaintUtils.preload(shell.root).then(fonts => {
@@ -648,7 +651,7 @@ export class BattleReplayPreview {
                         tasks.push(status);
                     }
                     ready = Promise.all(tasks).then(() => {});
-                    actionResources.set(id, ready);
+                    actionResources.set(row, ready);
                 }
                 return ready;
             };
@@ -777,7 +780,8 @@ export class BattleReplayPreview {
             const [[rightFrames, leftFrames], helperFrames] = await whileOpen(Promise.all([
                 entry, helperEffect, unitsReady, openingProgress,
                 Promise.all(Array.from(goddessStems, stem => assets.loadPath(`spine/${stem}`, "SkeletonData"))),
-                formalOpening ? undefined : Promise.all(Array.from(selected.keys(), prepareAction)),
+                formalOpening ? undefined : Promise.all(Array.from(layers.values(), prepareAction)
+                    .concat(Array.from(selected.values(), prepareAction))),
             ]));
             if (closed || isCancelled() || !shell.root.isValid) {
                 throw new Error("战斗进场已取消");
@@ -900,6 +904,9 @@ export class BattleReplayPreview {
                 syncHpRows();
                 return activeSlot;
             };
+            /** 1451 先于变身施法安装，到期先移除。相同 type 13 动作据此决定正播或恢复。 */
+            const inForm = (id: number) => Array.from(activeBuffs.get(id)!.values())
+                .some(configId => rows.get(configId)!.type === 1451);
             /** 跳过动画时恢复所选技能前已记录的站位、生命上限和状态。 */
             const restore = (step: typeof steps[number]) => {
                 if (step.maxHpAfter !== undefined) {
@@ -918,6 +925,9 @@ export class BattleReplayPreview {
                     if (step.kind === "buff.upsert") active.set(step.buffInstanceId!, step.configId);
                     else active.delete(step.buffInstanceId!);
                     paintBuffs(step.targetId);
+                    if (rows.get(step.configId)!.type === 1451) {
+                        actors.get(step.targetId)!.setTransformed(inForm(step.targetId));
+                    }
                 }
             };
             const process: string[] = [];
@@ -1029,7 +1039,7 @@ export class BattleReplayPreview {
                             if (action.sourceId !== step.sourceId || action.targetId !== step.targetId || pairedFoxShots.has(action)) {
                                 continue;
                             }
-                            for (const row of expanded.get(action.configId) ?? [selected.get(action.configId)!]) {
+                            for (const row of expanded.get(action.configId) ?? [layers.get(action.configId)!]) {
                                 const plan = attackPlans.get(row.idx)!;
                                 const offset = BattleAttackUtils.impactSeconds(plan);
                                 if (offset === null) {
@@ -1091,7 +1101,7 @@ export class BattleReplayPreview {
                     if (cancelled()) return;
                     const skillImpacts = impacts;
                     const skillDamageEffects = sharedDamageEffects;
-                    const effectRow = selected.get(step.configId);
+                    const effectRow = (step.kind === "presentation" ? layers : selected).get(step.configId);
                     const empty = step.kind === "presentation" && effectRow?.type === 1;
                     let playSharedEffect = true;
                     if (effectRow && step.kind !== "buff.remove") {
@@ -1205,7 +1215,9 @@ export class BattleReplayPreview {
                         let clipSeconds = 0;
                         if (!plan.effectOnly) {
                             const actor = actors.get(step.sourceId)!;
-                            if (!actor.gesture(plan.action)) throw new Error("缺少英雄动作：" + plan.action);
+                            const played = effectRow!.type === 13
+                                ? actor.setTransformed(inForm(step.sourceId), true) : actor.gesture(plan.action);
+                            if (!played) throw new Error("缺少英雄动作：" + plan.action);
                             const track = actor.node.getComponent(sp.Skeleton)?.getCurrent?.(0);
                             const duration = track ? track.animationEnd - track.animationStart : 0;
                             if (Number.isFinite(duration) && duration > 0) {

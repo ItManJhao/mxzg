@@ -24,23 +24,27 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
 
     /** 单个动作按原选人计划执行全部效果，空选择器由父动作传递目标。 */
     record Art(HeroBattleTargetUtils.Plan targets, int sourceType, List<Effect> effects) {
-        private boolean matches(List<Integer> selectors, int count, Integer... types) {
+        boolean matches(List<Integer> selectors, int count, Integer... types) {
             return matches(selectors, count, List.of(), types);
         }
 
         /** 严格比对选人和全部有序效果，避免只校验首个节点就漏掉后续。 */
-        private boolean matches(List<Integer> selectors, int count, List<Integer> values, Integer... types) {
+        boolean matches(List<Integer> selectors, int count, List<Integer> values, Integer... types) {
             return targets.selectors().equals(selectors) && targets.count() == count && targets.values().equals(values)
                 && effects.stream().map(Effect::type).toList().equals(List.of(types));
         }
 
-        private Effect first() {
+        private boolean valid() {
+            return effects.stream().allMatch(Effect::valid);
+        }
+
+        Effect first() {
             return effects.getFirst();
         }
     }
 
-    /** 保留原效果实例规格和四个整数参数。241 的候选来自 value，其余子动作来自 art_list。 */
-    record Effect(HeroBattleBuffState.Spec spec, List<Integer> values, int percent, List<Art> children) {
+    /** 保留原效果参数与顺序。143、145 和 241 引用的是动作，111 第五项和 199 第三项直接指向效果。 */
+    record Effect(HeroBattleBuffState.Spec spec, List<Integer> values, int percent, int copyTarget, int life, List<Art> children) {
         int buffId() { return spec.id(); }
         int type() { return spec.type(); }
         int value(int index) { return values.get(index); }
@@ -55,7 +59,10 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
         }
 
         /** 周期、概率、复制标志与子链同时约束。其他技能中的同型效果仍走原有预检。 */
-        private boolean valid(int copyTarget) {
+        private boolean valid() {
+            if (life != 0 || values.size() != 4 || children.stream().anyMatch(art -> !art.valid())) {
+                return false;
+            }
             int type = type();
             int rounds = spec.duration();
             int effect = spec.effect();
@@ -233,35 +240,80 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
             var arts = new HashMap<Integer, Art>();
             var effects = new HashMap<Integer, Effect>();
             for (var entry : skills.entrySet()) {
-                var plan = parse(entry.getValue());
+                var plan = parse(entry.getValue(), effects);
                 if (plan != null) {
                     plans.put(entry.getKey(), plan);
-                    Index.collect(plan.arts(), arts, effects);
                 }
+            }
+            // 按整张表校验指定技能和变身引用，消除配置行顺序的影响。链接目标本身不能继续跳转。
+            plans.entrySet().removeIf(entry -> !BattleSkillLinks.resolved(entry.getValue(), plans, skills)
+                || !BattleSkillLinks.resolvedReplacement(entry.getValue(), skills.get(entry.getKey()), plans, skills));
+            for (var plan : plans.values()) {
+                Index.collect(plan.arts(), arts, effects);
             }
             return new Index(Map.copyOf(plans), Map.copyOf(arts), Map.copyOf(effects));
         }
 
-        private BattleEffectPlan parse(JsonNode skill) {
+        private BattleEffectPlan parse(JsonNode skill, Map<Integer, Effect> effects) {
+            if (!integer(skill, "active_type") || !integer(skill, "count_stats")
+                    || !integer(skill, "initial_round") || skill.get("initial_round").asInt() < 0
+                    || !integer(skill, "cool_round") || skill.get("cool_round").asInt() < 0) {
+                return null;
+            }
             int active = skill.path("active_type").asInt();
-            if (skill.path("count_stats").asInt() != 0 || (active != 0 && active != 1 && active != 3)) {
+            int count = skill.path("count_stats").asInt();
+            if (active < 0 || active > 3 || (count != 0 && (active != 3 || (count != 1 && count != 3)))) {
                 return null;
             }
             var roots = ids(skill, "art_list");
-            if (roots.size() > 2 || roots.stream().noneMatch(this::candidate)) {
+            if (roots.size() > 3 || roots.stream().noneMatch(this::candidate)) {
                 return null;
             }
             var arts = new ArrayList<Art>();
             for (int id : roots) {
-                var art = parseArt(id, 0);
+                var art = parseArt(id, 0, new HashSet<>());
                 if (art == null) {
                     return null;
                 }
                 arts.add(art);
             }
-            var plan = new BattleEffectPlan(active != 1, List.copyOf(arts));
-            boolean accepted = plan.opening() ? plan.validOpening(active) : plan.validActive();
-            return accepted ? plan : null;
+            if (count != 0) {
+                return BattleExtendedEffects.counted(count, arts);
+            }
+            var plan = new BattleEffectPlan(active == 0 || active == 3, List.copyOf(arts));
+            if (active == 1 && BattleSkillLinks.sharedDamage(arts)) {
+                // AverageDamageBuffHandler 对整组选定单位附加第五项指定的眩晕，不再经过选人。
+                int id = arts.getFirst().effects().getLast().value(4);
+                var stun = parseEffect(id, 0, new HashSet<>());
+                if (stun == null || !BattleSkillLinks.sharedStun(stun)) {
+                    return null;
+                }
+                effects.put(id, stun);
+                return plan;
+            }
+            if (BattleExtendedEffects.supports(active, arts) || BattleSkillLinks.supports(active, arts)
+                    || BattleOpeningEffects.supports(active, arts)) {
+                return plan;
+            }
+            if (BattleCastEffects.supports(active, arts)) {
+                var last = arts.getLast().first();
+                if (last.type() == 199 && last.value(2) != 0) {
+                    var reverse = parseEffect(last.value(2), 0, new HashSet<>());
+                    if (reverse == null || !BattleCastEffects.reverseContract(reverse)) {
+                        return null;
+                    }
+                    effects.put(reverse.buffId(), reverse);
+                }
+                return plan;
+            }
+            if (active == 2 || arts.size() > 2) {
+                return null;
+            }
+            if (arts.size() == 1 && BattleCommonEffects.supports(active, arts.getFirst())) {
+                return plan;
+            }
+            return arts.stream().allMatch(Art::valid)
+                && (plan.opening() ? plan.validOpening(active) : plan.validActive()) ? plan : null;
         }
 
         /** 只让含已核对入口的技能递归解析。缺失的旁支引用仍交给原预检独立报告。 */
@@ -273,8 +325,11 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
             for (int key : ids(row, "buff_list")) {
                 var effect = buffRows.get(key);
                 if (effect != null && switch (effect.path("type").asInt()) {
-                    case 3, 100 -> !ids(effect, "art_list").isEmpty();
-                    case 160 -> effect.path("round").asInt() == 100 && effect.path("dispelled").asInt() == 0;
+                    case 2, 3, 5, 100, 104, 154, 162, 180, 187, 188, 196, 218, 219, 328, 350, 352, 650 -> true;
+                    case 10, 13, 112, 113, 143, 164, 174, 201, 212, 231, 1102 -> true;
+                    case 130, 171, 175, 177, 181, 1202, 1205 -> true;
+                    case 160 -> !ids(effect, "art_list").isEmpty()
+                        || (effect.path("round").asInt() == 100 && effect.path("dispelled").asInt() == 0);
                     case 111, 165, 170, 172, 241, 501, 510, 1207 -> true;
                     default -> false;
                 }) {
@@ -284,49 +339,80 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
             return false;
         }
 
-        /** 已核对动作最多两级后继。更深的链和环引用均不能进入执行器。 */
-        private Art parseArt(int id, int depth) {
+        /** 最长是五段连击。只检查当前路径，允许不同监听复用同一组后继。 */
+        private Art parseArt(int id, int parent, Set<Integer> path) {
             var row = artRows.get(id);
-            if (depth > 2 || row == null || row.path("source_type").asInt() != 0) {
+            if (row == null || !integer(row, "source_type") || path.size() >= 5 || !path.add(id)) {
                 return null;
             }
+            int source = row.path("source_type").asInt();
             var buffs = ids(row, "buff_list");
-            if (buffs.isEmpty()) {
+            if (buffs.isEmpty() || buffs.size() > 8 || source != (parent == 174 ? 1 : 0)) {
                 return null;
             }
             var effects = new ArrayList<Effect>();
             for (int buff : buffs) {
-                var effect = parseEffect(buff, depth);
+                var effect = parseEffect(buff, parent, path);
                 if (effect == null) {
                     return null;
                 }
                 effects.add(effect);
             }
+            path.remove(id);
             var plan = targets.apply(id);
-            return plan == null ? null : new Art(plan, 0, List.copyOf(effects));
+            return plan == null ? null : new Art(plan, source, List.copyOf(effects));
         }
 
-        private Effect parseEffect(int id, int depth) {
+        private static final List<String> EFFECT_FIELDS = List.of("type", "round", "dispelled", "effecttype",
+            "conflict_type", "stacking_max", "attach_percent", "life");
+
+        private static boolean integer(JsonNode row, String key) {
+            var value = row.path(key);
+            return value.isIntegralNumber() && value.canConvertToInt();
+        }
+
+        /** 拒绝缺字段、越界或隐式转零的效果，未收录的配置仍由原技能预检诊断。 */
+        private Effect parseEffect(int id, int parent, Set<Integer> path) {
             var row = buffRows.get(id);
-            if (row == null || row.path("life").asInt() != 0) {
+            if (row == null || EFFECT_FIELDS.stream().anyMatch(key -> !integer(row, key))
+                    || row.path("type").asInt() <= 0 || row.path("dispelled").asInt() < 0
+                    || row.path("dispelled").asInt() > 1) {
                 return null;
             }
             int type = row.path("type").asInt();
+            if (type == 10 && !emptyProjectile(row)) {
+                return null;
+            }
+            // 双仓 112 的眩晕子项 copy_target 为空，日服按继承集合执行；其余缺字段仍拒绝。
+            boolean blankCopy = parent == 112 && type == 1005 && !row.has("copy_target");
+            if ((!blankCopy && !integer(row, "copy_target")) || !row.path("value").isString()) {
+                return null;
+            }
             var parts = row.path("value").asString().split("\\|", -1);
-            if (parts.length != 4) {
+            if (parts.length != 4 && !(type == 111 && parts.length == 5)) {
                 return null;
             }
             var values = Arrays.stream(parts).map(Integer::parseInt).toList();
             var childIds = ids(row, "art_list");
-            if (type == 241) {
-                if (!childIds.isEmpty()) {
-                    return null;
-                }
-                childIds = values.subList(1, 4);
+            if (!childIds.isEmpty() && (type == 143 || type == 145 || type == 241 || type == 244
+                    || type == 154 || type == 205)) {
+                return null;
+            }
+            childIds = switch (type) {
+                case 143 -> List.of(values.getFirst());
+                case 145 -> List.of(values.getFirst(), values.get(2));
+                case 241 -> values.subList(1, 4);
+                case 154 -> values.get(1) == 0 ? List.of() : List.of(values.get(1));
+                case 205 -> values.subList(1, 3);
+                case 244 -> values.subList(0, 2);
+                default -> childIds;
+            };
+            if (childIds.size() > 4) {
+                return null;
             }
             var children = new ArrayList<Art>();
             for (int child : childIds) {
-                var art = parseArt(child, depth + 1);
+                var art = parseArt(child, type, path);
                 if (art == null) {
                     return null;
                 }
@@ -336,8 +422,15 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
                 row.path("dispelled").asInt() == 1, row.path("effecttype").asInt(),
                 row.path("conflict_type").asInt(), row.path("stacking_max").asInt(),
                 type == 160 || type == 165 || type == 167 || type == 501);
-            var result = new Effect(spec, values, row.path("attach_percent").asInt(), List.copyOf(children));
-            return result.valid(row.path("copy_target").asInt()) ? result : null;
+            return new Effect(spec, values, row.path("attach_percent").asInt(), blankCopy ? 0 : row.path("copy_target").asInt(),
+                row.path("life").asInt(), List.copyOf(children));
+        }
+
+        /** 10 号组合投掷在此只支持原动作表提供资源的空声明，带坐标的投掷走原独立校验。 */
+        private boolean emptyProjectile(JsonNode row) {
+            return "{}".equals(row.path("ani_base").asString(""))
+                && "[]".equals(row.path("file").asString("")) && "[]".equals(row.path("sound").asString(""))
+                && List.of("delay", "shake", "dimly").stream().allMatch(key -> integer(row, key) && row.get(key).asInt() == 0);
         }
 
         private List<Integer> ids(JsonNode row, String name) {

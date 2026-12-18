@@ -8,9 +8,9 @@ import java.util.*;
 
 public final class HeroBattleEventProcessor {
     /** 本批明确支持的旧事件编号；其他类型不得当作已执行。 */
-    private static final Set<Integer> SUPPORTED = Set.of(197, 172, 173, 170, 171, 186, 206, 199, 200, 311, 174,
-        143, 175, 176, 177, 178, 179, 181, 182, 184, 187, 190, 194, 201, 185, 207, 208, 209, 1004, 1014, 1204,
-        231, 232, 234, 235, 236, 240, 180, 195);
+    private static final Set<Integer> SUPPORTED = Set.of(197, 172, 173, 170, 171, 186, 206, 199, 200, 205, 311, 174,
+        143, 146, 175, 176, 177, 178, 179, 181, 182, 184, 187, 188, 190, 194, 201, 185, 207, 208, 209, 1004, 1014, 1204,
+        231, 232, 234, 235, 236, 240, 180, 195, 196, 350, 352, 601, 652);
     /** 战斗是否已结束，触发处理器在每个监听前读取。 */
     private boolean ended;
     /** 当前事件所属回合，行动调度或战场回合入口显式设置。 */
@@ -74,7 +74,9 @@ public final class HeroBattleEventProcessor {
         private final Set<Integer> closedDamageTargets = new HashSet<>();
         /** 当前选中的是队列反击动作；控制伤害后置事件资格，不代表已执行反击技能。 */
         private boolean counterattack;
-        /** 175监听各实例累计触发次数；移除实例时删除，动作失败恢复。 */
+        /** 回合清理阶段移除变身后，旧 ActionInfo 的解除技能占用下次个人行动。 */
+        private HeroBattleSkillUtils.Skill pendingTransformation;
+        /** 175/177监听各实例累计触发次数；移除实例时删除，动作失败恢复。 */
         private final Map<Long, Long> triggerCounts = new HashMap<>();
         /** 210按本单位与配置ID累计成功次数，失去监听也不重置，根动作失败恢复。 */
         private final Map<Integer, Integer> effectUses = new HashMap<>();
@@ -102,13 +104,14 @@ public final class HeroBattleEventProcessor {
         record Checkpoint(List<HeroBattleSkillUtils.Skill> skills, Set<Integer> interrupts, List<Listener> listeners, long lastTreatment, boolean dead,
                           Set<Integer> closedDamageTargets, boolean counterattack,
                           Set<Integer> controls, boolean hangUpSeal, HeroBattleSkillUtils.Skill current,
-                          Map<Long, Long> triggerCounts, Map<Integer, Integer> effectUses, long currentEnergy) {}
+                          Map<Long, Long> triggerCounts, Map<Integer, Integer> effectUses, long currentEnergy,
+                          HeroBattleSkillUtils.Skill pendingTransformation) {}
 
         /** 保存本场动作状态，不包含数据库或角色资产。 */
         Checkpoint checkpoint() {
             return new Checkpoint(skills, Set.copyOf(interrupts), List.copyOf(listeners), lastTreatment, dead,
                 Set.copyOf(closedDamageTargets), counterattack, Set.copyOf(controls), hangUpSeal, current,
-                Map.copyOf(triggerCounts), Map.copyOf(effectUses), currentEnergy);
+                Map.copyOf(triggerCounts), Map.copyOf(effectUses), currentEnergy, pendingTransformation);
         }
 
         /** 失败时恢复动作前状态，不把失败的嵌套治疗残留到下一次动作。 */
@@ -128,6 +131,7 @@ public final class HeroBattleEventProcessor {
             hangUpSeal = state.hangUpSeal();
             current = state.current();
             currentEnergy = state.currentEnergy();
+            pendingTransformation = state.pendingTransformation();
             triggerCounts.clear();
             triggerCounts.putAll(state.triggerCounts());
             effectUses.clear();
@@ -169,6 +173,48 @@ public final class HeroBattleEventProcessor {
         public HeroBattleSkillUtils.Skill generalAttack() {
             return skills.stream().filter(skill -> skill.activeType() == 2).reduce((a, b) -> b)
                 .orElseThrow(() -> new IllegalStateException("单位缺少普通攻击技能"));
+        }
+
+        /** 日服 1452 按原等级切换，缺任一原槽时整击回滚，普攻保留原位置。 */
+        void switchSkill(int from, int to, HeroSkillPanelRules rules) {
+            var previous = skills.stream().filter(skill -> skill.skillId() == from)
+                .findFirst().orElseThrow(() -> new IllegalStateException("换技缺少原技能：" + from));
+            var next = rules.battleSchedule(List.of(new HeroEvolutionRules.Skill(to, previous.level()))).getFirst();
+            if (next.activeType() != previous.activeType() || rules.effectPlan(to, previous.level()) == null
+                    || skills.stream().anyMatch(skill -> skill.skillId() == to)) {
+                throw new IllegalStateException("换技目标无效：" + to);
+            }
+            if (previous.activeType() == 2) {
+                replaceOrdinaryAttack(next);
+                return;
+            }
+            // SkillInfo.switchSkill 移除后追加主动，保持同回合的排期先后。
+            var updated = new ArrayList<>(skills);
+            updated.remove(previous);
+            updated.add(next);
+            skills = List.copyOf(updated);
+        }
+
+        /** 解除只查实际携带者。背叛或混乱把 1452 挂到未换技的单位时不逆切。 */
+        void tryRevertSkill(int from, int to, HeroSkillPanelRules rules) {
+            if (skills.stream().anyMatch(skill -> skill.skillId() == from)) {
+                switchSkill(from, to, rules);
+            }
+        }
+
+        /** 旧 executeRoundBuff 和 roundRemoveBuff 取走队列中的单位，角色上的变身或解除动作留到下次选技。 */
+        void deferTransformation(HeroBattleSkillUtils.Skill skill) {
+            if (pendingTransformation != null) {
+                throw new IllegalStateException("已有变身动作待执行");
+            }
+            pendingTransformation = skill;
+        }
+
+        /** 变身和解除与强制队列动作同样绕过控制。 */
+        HeroBattleSkillUtils.Skill takeTransformation() {
+            var skill = pendingTransformation;
+            pendingTransformation = null;
+            return skill;
         }
 
         /** 原 162 只替换本场有效普攻，主动技能的次序、回合和持久名册保持原值。 */
@@ -331,9 +377,12 @@ public final class HeroBattleEventProcessor {
             return;
         }
         var pending = carrier.listeners.stream().filter(row -> row.definition().event() == event
-            || (event == 171 && Set.of(1004, 1014, 1204, 232, 235).contains(row.definition().event()))
+            || (event == 171 && Set.of(146, 1004, 1014, 1204, 232, 235).contains(row.definition().event()))
+            || (event == 185 && row.definition().event() == 196)
+            || (event == 187 && Set.of(352, 601).contains(row.definition().event()))
             || (event == 206 && row.definition().event() == 200)
-            || (event == 189 && Set.of(143, 199, 231, 234, 236, 240).contains(row.definition().event())))
+            || ((event == 180 || event == 189) && row.definition().event() == 205)
+            || (event == 189 && Set.of(143, 199, 231, 234, 236, 240, 350, 652).contains(row.definition().event())))
             .sorted(Comparator.comparing(row -> row.sourceId() == carrier.id)).toList();
         for (var listener : pending) {
             var definition = listener.definition();
@@ -341,7 +390,8 @@ public final class HeroBattleEventProcessor {
                 carrier.restore();
                 continue;
             }
-            if ((event == 185 || event == 207 || event == 208) && !executor.controlMatches(listener, carrier, target)) {
+            if ((definition.event() == 185 || event == 207 || event == 208)
+                    && !executor.controlMatches(listener, carrier, target)) {
                 carrier.restore();
                 continue;
             }
@@ -357,9 +407,12 @@ public final class HeroBattleEventProcessor {
                 carrier.restore();
                 continue;
             }
-            if (Set.of(1004, 1014, 1204, 143, 176, 195, 199, 231, 232, 234, 235, 236, 240, 200, 311).contains(definition.event())) {
-                // 旧专用trigger不经过AbstractArtTrigger的战斗结束检查。
-                executor.special(listener, carrier, target);
+            if (Set.of(1004, 1014, 1204, 143, 146, 176, 195, 196, 199, 205, 231, 232, 234, 235, 236, 240,
+                    200, 311, 350, 352, 601, 652).contains(definition.event())) {
+                // 普通动作按派发快照执行，专用处理器不能再消费已被前序伤害或驱散移除的实例。
+                if (carrier.listeners.contains(listener)) {
+                    executor.special(listener, carrier, target);
+                }
             } else if (!ended && (event != 173 || definition.skillFilter() == 0
                 || (carrier.current != null && carrier.current.skillId() == definition.skillFilter()))) {
                 int targetContext = target;
@@ -369,8 +422,8 @@ public final class HeroBattleEventProcessor {
                     executor.art(new Invocation(definition.buffId(), art.id(), source, targetContext));
                 }
             }
-            if (definition.event() == 175) {
-                // 旧Becritical在super.trigger之后计数，即使战斗结束导致通用动作跳过也会计数。
+            if (definition.event() == 175 || definition.event() == 177 && definition.triggerLimit() > 0) {
+                // 旧 Becritical 和 BedamageHpMaxmum在super.trigger之后计数，即使战斗结束导致通用动作跳过也会计数。
                 long count = Math.addExact(carrier.triggerCounts.getOrDefault(listener.instanceId(), listener.value()), 1);
                 carrier.triggerCounts.put(listener.instanceId(), count);
                 if (definition.triggerLimit() != 0 && count >= definition.triggerLimit()) executor.triggerExpired(carrier, listener);

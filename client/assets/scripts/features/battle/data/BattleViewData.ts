@@ -88,10 +88,12 @@ export interface ISpineActor {
     /** 查询已加载骨架是否含指定动作；未加载或已销毁返回 false，不改变当前动作。 */
     hasGesture(name: string): boolean;
     play(clip: BattleAnimationClip): void;
+    /** 变身方向由战报状态决定；跳播、回收时不播过渡动作。 */
+    setTransformed(active: boolean, animate?: boolean): boolean;
     /** 命名特效。找不到动作时不播，也不当成加载失败。 */
     burst(name: string): void;
     /**
-     * 按动作名播，不落到别的剪辑。没有这个名字就打日志并返回 false。
+     * 按动作名播，变身时按骨架可用轨回退。没有必需动作时打日志并返回 false。
      * 骨架还在加载时先记下，加载完再播。
      */
     gesture(name: string): boolean;

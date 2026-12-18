@@ -213,7 +213,8 @@ public final class HeroBattleReplayUtils {
             if (roundStart) {
                 var deployed = units.stream().filter(unit -> positions.get(unit.id()) != HeroBattleChapterScenario.RESERVE_POSITION)
                         .toList();
-                deployed.forEach(unit -> remaining.add(unit.id()));
+                deployed.stream().map(HeroBattleChapterScenario.Unit::id).filter(id -> hp.get(id) > 0)
+                        .forEach(remaining::add);
                 order = HeroBattleSkillUtils.turnOrder(deployed, lastRound, speed);
             }
             remaining.sort(order);
@@ -258,8 +259,8 @@ public final class HeroBattleReplayUtils {
         positions.put(target, reserve);
     }
 
-    /** 回放内部速度实例的原目标、属性编号及增量，供移除时精确撤回。 */
-    private record SpeedBuff(int targetId, int attribute, long amount) {}
+    /** 记录来源及受术者，确保撤销双端速度时不会归还给其他人。 */
+    private record SpeedBuff(HeroBattleBuffState.Entry entry, int targetId, int attribute, long amount) {}
 
     /** 重放真实速度变化，偷取的增益只登记原应撤回的值，直到移除时才改变速度。 */
     private static void updateSpeed(HeroBattleHealingExecutor.Trace event, List<HeroBattleChapterScenario.Unit> units,
@@ -268,30 +269,41 @@ public final class HeroBattleReplayUtils {
         var applied = entry == null ? null : buffs.get(entry.instanceId());
         long delta = event.speedDelta();
         int attribute = event.speedAttribute();
-        if (attribute == 0 && delta == 0 && applied == null) {
+        boolean steal = entry != null && entry.spec().type() == 159;
+        if (attribute == 0 && delta == 0 && applied == null && !steal) {
             return;
         }
-        if (entry == null || (entry.spec().type() != 160 && entry.spec().type() != 1202)
+        if (entry == null || (!steal && entry.spec().type() != 160 && entry.spec().type() != 1202)
+                || (steal && (attribute != 204 || entry.copiedFromEnemy() || entry.value() <= 0
+                    || (event.kind().equals("buff.upsert") ? -entry.value() : entry.value()) != delta))
                 || (attribute != 101 && attribute != 204) || (entry.spec().type() == 1202 && attribute != 204)
                 || entry.spec().id() != event.configId()
                 || entry.sourceId() != event.sourceId()) {
             throw new IllegalArgumentException("速度增量缺少对应属性Buff");
         }
         if (event.kind().equals("buff.upsert") && delta != 0 && applied == null) {
-            buffs.put(entry.instanceId(), new SpeedBuff(event.targetId(), attribute, delta));
+            buffs.put(entry.instanceId(), new SpeedBuff(entry, event.targetId(), attribute, delta));
             if (entry.copiedFromEnemy()) {
                 return;
             }
         } else if (event.kind().equals("buff.remove") && applied != null
+                && applied.entry().equals(entry)
                 && applied.targetId() == event.targetId() && applied.attribute() == attribute
                 && Math.negateExact(applied.amount()) == delta) {
             buffs.remove(entry.instanceId());
         } else {
             throw new IllegalArgumentException("速度Buff实例重复或移除增量不符");
         }
-        var state = speeds.computeIfAbsent(event.targetId(), id -> new HeroBattleAttributeState(units.stream()
+        speedState(event.targetId(), units, speeds).addBase(attribute, delta);
+        if (steal) {
+            speedState(event.sourceId(), units, speeds).addBase(attribute, -delta);
+        }
+    }
+
+    private static HeroBattleAttributeState speedState(int unitId, List<HeroBattleChapterScenario.Unit> units,
+                                                       Map<Integer, HeroBattleAttributeState> speeds) {
+        return speeds.computeIfAbsent(unitId, id -> new HeroBattleAttributeState(units.stream()
             .filter(unit -> unit.id() == id).findFirst().orElseThrow().attributes()));
-        state.addBase(attribute, delta);
     }
 
     /** 通用生产来源使用正十进制全局uint32索引；历史审计别名另保留原固定准入。 */

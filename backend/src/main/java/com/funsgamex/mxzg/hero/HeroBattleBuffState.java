@@ -126,6 +126,11 @@ public final class HeroBattleBuffState {
         return remove(entries.stream().filter(entry -> entry.instanceId() == instanceId).toList());
     }
 
+    /** 偷速只在受术方挂实例，来源阵亡时精确筛出，不能连带清除其他来源的偷速。 */
+    List<Entry> removeSpeedStealsFrom(int sourceId) {
+        return remove(entries.stream().filter(entry -> entry.spec().type() == 159 && entry.sourceId() == sourceId).toList());
+    }
+
     /** 光环拥有者倒下后，只撤回该来源在本单位上的全部实例。 */
     public List<Entry> removeFromSource(int sourceId) {
         return remove(entries.stream().filter(entry -> entry.sourceId() == sourceId).toList());
@@ -207,9 +212,10 @@ public final class HeroBattleBuffState {
         return new Absorption(damage - remaining, List.copyOf(depleted));
     }
 
-    /** 封魂是死亡态效果，先于死亡清理安装，须保留到复活判定。 */
-    public List<Entry> clearOnDeath() {
-        return remove(entries.stream().filter(entry -> entry.spec().type() != 328).toList());
+    /** 封魂和动作树的永久被动保留到复活，来源光环另外撤销。旧路径的死亡监听仍按原契约清除。 */
+    List<Entry> clearOnDeath(java.util.function.IntPredicate isPlanned) {
+        return remove(entries.stream().filter(entry -> entry.spec().type() != 328
+            && (entry.expiresAt() < 999 || !isPlanned.test(entry.spec().id()))).toList());
     }
 
     /** 返回安装顺序快照，不允许外部改写实例集合。 */

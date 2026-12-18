@@ -86,6 +86,7 @@ class OpeningFixture {
     public readonly models: Node[] = [];
     /** 记录测试期间播放器主动切换的骨骼动作，不模拟骨骼自然完成。 */
     public readonly actorActions: string[] = [];
+    public readonly actorForms: [boolean, boolean][] = [];
     /** 记录ZDKS开始时钟，不伪造动画结束事件。 */
     public readonly zdksStarts: number[] = [];
     /** 记录真实Preview何时调用战报入口；不在此模拟战报逻辑。 */
@@ -198,6 +199,10 @@ class OpeningFixture {
             const actor = {
                 node: actorNode,
                 play: (clip: string) => this.actorActions.push(clip),
+                setTransformed: (active: boolean, animate = false) => {
+                    this.actorForms.push([active, animate]);
+                    return true;
+                },
                 gesture: (clip: string) => {
                     this.actorActions.push(clip);
                     return true;
@@ -873,6 +878,76 @@ async function checkStationaryCast(): Promise<void> {
     }
 }
 
+/** 尼罗公主第二段 12001001 与神器逻辑 Buff 同号，后出现的状态不能顶掉投射命中帧。 */
+async function checkLayerCollision(): Promise<void> {
+    OpeningClockRuntime.reset();
+    const cast = { kind: "presentation", configId: 1200100, sourceId: 1, targetId: 3, round: 1,
+        hpByUnit: { 1: 10, 2: 10, 3: 10, 4: 10 } } as BattleReplayStep;
+    const buff = { ...cast, kind: "buff.upsert", configId: 12001001, buffInstanceId: "field" } as BattleReplayStep;
+    const fixture = new OpeningFixture(false, false, [cast, buff]);
+    let close: (() => void) | undefined;
+    try {
+        const opening = fixture.open();
+        await OpeningClockRuntime.advance(4);
+        close = await opening;
+        assert(fixture.loaded.includes("effects/skill/skill-101050200-2/skill-101050200-2_0/spriteFrame"));
+    } finally {
+        close?.();
+        fixture.dispose();
+        OpeningClockRuntime.reset();
+    }
+}
+
+/** 1451 的生效与撤销决定同一条变身动作的方向；跳播恢复形态，关页打断恢复动画。 */
+async function checkFormPlayback(): Promise<void> {
+    OpeningClockRuntime.reset();
+    const cast = { kind: "presentation", configId: 4186101, sourceId: 1, targetId: 1, round: 1,
+        hpByUnit: { 1: 10, 2: 10, 3: 10, 4: 10 } } as BattleReplayStep;
+    const apply = { ...cast, kind: "buff.upsert", configId: 4183201, buffInstanceId: "dragon" } as BattleReplayStep;
+    const expire = { ...apply, kind: "buff.remove", removalReason: "expire" } as BattleReplayStep;
+    const shot = { ...cast, configId: 4185101, targetId: 3 };
+    const fixture = new OpeningFixture(false, false, [apply, cast, shot, expire, cast]);
+    let close: (() => void) | undefined;
+    try {
+        const opening = fixture.open().then(value => { close = value; });
+        await OpeningClockRuntime.advance(4);
+        await opening;
+        const present = fixture.presentation!;
+        const play = async (step: BattleReplayStep) => {
+            const playing = present.play(step);
+            await OpeningClockRuntime.advance(4);
+            await playing;
+        };
+        await play(apply);
+        await play(cast);
+        assert.deepEqual(fixture.actorForms, [[true, true]]);
+        const start = fixture.actorActions.length;
+        const shotPlaying = present.play(shot);
+        const scale = BattleInfoUtils.defaultTimeScale();
+        await OpeningClockRuntime.advance(39 / 60 / scale);
+        assert.deepEqual(fixture.actorActions.slice(start), ["attack2"]);
+        await OpeningClockRuntime.advance(2 / 60 / scale);
+        assert.deepEqual(fixture.actorActions.slice(start), ["attack2", "attack"]);
+        await OpeningClockRuntime.advance(4);
+        await shotPlaying;
+        await play(expire);
+        await play(cast);
+        assert.deepEqual(fixture.actorForms[1], [false, true]);
+        present.restore(apply);
+        assert.deepEqual(fixture.actorForms[2], [true, false]);
+        const late = present.play(cast);
+        close!();
+        await late;
+        assert(fixture.actorForms.slice(3).every(([active, animate]) => !active && !animate));
+        assert.equal(fixture.actorForms.length, 3 + fixture.models.length);
+        assert.deepEqual(fixture.errors, []);
+    } finally {
+        close?.();
+        fixture.dispose();
+        OpeningClockRuntime.reset();
+    }
+}
+
 /** 创世反弹保留飘字和死亡，非致死时不能用受击或待机打断施法者。 */
 async function checkReflectedDamage(): Promise<void> {
     OpeningClockRuntime.reset();
@@ -1167,6 +1242,8 @@ async function main(): Promise<void> {
     await checkControlLifecycle();
     await checkBattleNumbers();
     await checkStationaryCast();
+    await checkFormPlayback();
+    await checkLayerCollision();
     await checkReflectedDamage();
     await checkActionTiming();
     await checkDreamlandEffects();

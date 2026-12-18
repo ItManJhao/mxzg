@@ -37,7 +37,17 @@ public final class HeroBattleDamageAction {
     }
 
     /** 未扣血的负数伤害；miss 的 -1 仅在旧 111 副目标按伤害结算；暴击抽样与实际暴击分开记录。 */
-    public record Result(long damage, boolean missed, boolean rolledCritical, boolean critical, boolean blocked) {
+    public record Result(long damage, boolean missed, boolean rolledCritical, boolean critical, boolean blocked,
+                         long initialDamage) {
+        /** 附伤只改实际值；均摊主目标另用全组总值作为触发监听的初始量。 */
+        public Result(long damage, boolean missed, boolean rolledCritical, boolean critical, boolean blocked) {
+            this(damage, missed, rolledCritical, critical, blocked, damage);
+        }
+
+        Result withInitialDamage(long initial) {
+            return new Result(damage, missed, rolledCritical, critical, blocked, initial);
+        }
+
         /** 已拍板 2B 偏离旧服 Bug 修正：111 比较带符号的负伤害，单人伤害不得超过攻击的四倍。 */
         Result capped(long maximum) {
             return missed || damage >= -maximum ? this : new Result(-maximum, false, rolledCritical, critical, blocked);
