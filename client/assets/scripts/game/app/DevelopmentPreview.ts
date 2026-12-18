@@ -38,7 +38,7 @@ import {TrackedTimers} from "../../kernel/framework/TrackedTimers";
 const REPLAY_RESOURCE_ROOT = "http://127.0.0.1:19091/";
 const PACKAGED_SKILL_REPLAYS = "./skill-audit/";
 
-/** 静态目录记录构建预检通过的真实出手，PB 在选择演示后按需读取。 */
+/** 本地宿主和构建目录均提供已预检的真实出手，PB 在选择演示后按需读取。 */
 interface SkillReplayCatalog {
     schemaVersion: number;
     replays: Array<{ fixture: string; skills: Array<Omit<SkillAuditEvidenceData, "fixture">> }>;
@@ -238,17 +238,15 @@ export class DevelopmentPreview {
         if (!this.pageHost) {
             return;
         }
-        const packaged = !PREVIEW;
-        const root = packaged ? PACKAGED_SKILL_REPLAYS : REPLAY_RESOURCE_ROOT;
+        const root = PREVIEW ? REPLAY_RESOURCE_ROOT : PACKAGED_SKILL_REPLAYS;
         const epoch = this.replayEpoch;
-        const replays = new Map<string, Uint8Array>();
         const requests = new Set<AbortController>();
         let active = true;
         let replaySerial = 0;
         let ownedCleanup: (() => void) | null = null;
         const current = () => active && epoch === this.replayEpoch && this.valid();
         await GlobalUI.instance.open(SkillAuditView, {
-            load: () => this.loadSkillReplays(root, packaged, current, replays, requests),
+            load: () => this.loadSkillReplays(root, current, requests),
             cancel: () => {
                 active = false;
                 replaySerial++;
@@ -256,7 +254,6 @@ export class DevelopmentPreview {
                     request.abort();
                 }
                 requests.clear();
-                replays.clear();
                 if (ownedCleanup) {
                     if (this.replayCleanup === ownedCleanup) {
                         this.replayCleanup = null;
@@ -265,7 +262,7 @@ export class DevelopmentPreview {
                     ownedCleanup = null;
                 }
             },
-            play: async (skill: SkillAuditEntry, returned: () => void) => {
+            play: async (heroId: number, skill: SkillAuditEntry, returned: () => void) => {
                 const fixture = skill.fixture || "";
                 if (!/^[a-z0-9][a-z0-9-]*\.pb$/.test(fixture)) {
                     throw new Error("技能演示战报文件名无效");
@@ -273,23 +270,22 @@ export class DevelopmentPreview {
                 if (!current()) {
                     throw new OpenCancelled();
                 }
-                let bytes = replays.get(fixture);
-                if (!bytes && packaged) {
-                    const loaded = await this.fetchReplayResource(root, fixture, requests);
-                    if (!current()) {
-                        throw new OpenCancelled();
-                    }
-                    if (!SkillAuditUtils.inspectReplay(fixture, loaded).some(entry =>
-                        entry.skillId === skill.id && entry.level === skill.level)) {
-                        throw new Error("演示战报中没有对应技能出手");
-                    }
-                    replays.set(fixture, loaded);
-                    bytes = loaded;
+                const replayBytes = await this.fetchReplayResource(root, fixture, requests);
+                if (!current()) {
+                    throw new OpenCancelled();
                 }
-                if (!bytes) {
-                    throw new Error("本次检测没有对应战报，请重新打开技能目录");
+                // 本地文件可能在开窗后被替换，必须以此次完整预检的实际出手为准。
+                try {
+                    const evidence = SkillAuditUtils.inspectReplay(fixture, replayBytes);
+                    if (!evidence.some(entry => entry.heroId === heroId
+                        && entry.skillId === skill.id && entry.level === skill.level)) {
+                        throw new Error("没有对应技能出手");
+                    }
+                } catch (error) {
+                    const reason = error instanceof Error ? error.message : String(error);
+                    GlobalLog.shared.classified("DEV", "warn", "SkillAudit", fixture + "：" + reason);
+                    throw new Error("演示战报校验失败，请重试（" + reason + "）");
                 }
-                const replayBytes = bytes;
                 const show = async () => {
                     if (!current() || !this.pageHost?.isValid) {
                         throw new OpenCancelled();
@@ -333,8 +329,8 @@ export class DevelopmentPreview {
         });
     }
 
-    /** 独立 H5 直接读取构建预检目录；Creator 每次重新扫描本机战报并预检动作。 */
-    private async loadSkillReplays(root: string, packaged: boolean, current: () => boolean, replays: Map<string, Uint8Array>,
+    /** 开窗只读取预检目录，不预取战报；保留目录顺序决定同一出手优先播放哪一份。 */
+    private async loadSkillReplays(root: string, current: () => boolean,
         requests: Set<AbortController>): Promise<readonly SkillAuditEvidenceData[]> {
         if (!current()) {
             throw new OpenCancelled();
@@ -353,41 +349,15 @@ export class DevelopmentPreview {
             throw new Error("技能演示目录含非法或重复文件名");
         }
         const evidence: SkillAuditEvidenceData[] = [];
-        if (packaged) {
-            for (const { fixture, skills } of index.replays) {
-                evidence.push(...skills.map(skill => ({ ...skill, fixture })));
+        for (const { fixture, skills } of index.replays) {
+            if (!Array.isArray(skills) || !skills.length) {
+                throw new Error("技能演示目录缺少预检记录：" + fixture);
             }
-            return evidence;
-        }
-        replays.clear();
-        // 每批只读八份，避免积累目录后同时下载大量二进制；不保存第二份配置或玩法状态。
-        for (let offset = 0; offset < files.length; offset += 8) {
-            if (!current()) {
-                throw new OpenCancelled();
+            for (const skill of skills) {
+                evidence.push({ ...skill, fixture });
             }
-            await Promise.all(files.slice(offset, offset + 8).map(async fixture => {
-                try {
-                    const bytes = await this.fetchReplayResource(root, fixture, requests);
-                    const found = SkillAuditUtils.inspectReplay(fixture, bytes);
-                    if (!current()) {
-                        throw new OpenCancelled();
-                    }
-                    replays.set(fixture, bytes);
-                    evidence.push(...found);
-                } catch (error) {
-                    if (GlobalUI.isOpenCancelled(error) || !current()) {
-                        throw new OpenCancelled();
-                    }
-                    const reason = error instanceof Error ? error.message : String(error);
-                    GlobalLog.shared.warnOnce("DEV", "SkillAudit", fixture + ":" + reason,
-                        "跳过不能播放的战报 " + fixture + "：" + reason);
-                }
-            }));
         }
-        if (!current()) {
-            throw new OpenCancelled();
-        }
-        return evidence.sort((a, b) => a.fixture.localeCompare(b.fixture));
+        return evidence;
     }
 
     /** 开发资源读取不携带凭证、不跟随重定向；中止和超时均释放在途记录。 */

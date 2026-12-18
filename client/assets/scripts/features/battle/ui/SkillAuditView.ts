@@ -16,6 +16,9 @@ import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { SkillAuditUtils } from "../utils/SkillAuditUtils";
 import { SkillAuditCellView } from "./SkillAuditCellView";
 const { ccclass, property } = _decorator;
+
+type AuditRow = { caption: string; tap: () => void };
+
 @UIRegistry.view({
     id: "skill-audit",
     prefab: "bundles/module/battle/prefabs/SkillAuditView",
@@ -57,6 +60,8 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
     private closed = true;
     /** 本次打开检测到的精确出手证据；关闭清空，不代表模块开发完成状态。 */
     private evidence: readonly SkillAuditEvidenceData[] = [];
+    /** 同一显示期的英雄行只在目录变化时重建，搜索和退出演示后复用。 */
+    private heroRows: AuditRow[] = [];
     /** true表示目录已经读完；失败时可点击播放按钮重试检测。 */
     private catalogueReady = false;
     /** 目录读取的本窗代次，关闭或重新打开后拒绝迟到展示。 */
@@ -114,6 +119,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
         this.owner!.string = GlobalI18n.instance.t("battle.auditChecking");
         this.selection!.string = GlobalI18n.instance.t("battle.auditSelectHero");
         this.message!.string = GlobalI18n.instance.t("battle.auditSelectionHelp");
+        this.buildHeroRows();
         this.paint();
         void this.loadCatalogue();
     }
@@ -130,7 +136,15 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
             }
             this.evidence = evidence;
             this.catalogueReady = true;
-            this.owner!.string = GlobalI18n.instance.t("battle.auditMatched");
+            this.buildHeroRows();
+            if (this.selected) {
+                const selected = this.selected;
+                const match = SkillAuditUtils.skills(this.heroId, this.evidence)
+                    .find(skill => skill.id === selected.id && skill.level === selected.level);
+                if (match) {
+                    this.selectSkill(match);
+                }
+            }
             this.paint();
         } catch (error) {
             if (!this.closed && epoch === this.catalogueEpoch) {
@@ -151,7 +165,48 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
         this.bindings.add(UIButton.bind(button.node, action));
     }
 
-    /** 从统一配置的只读行筛选完整目录，不复制配置索引；搜索后列表复用格子并回到顶部。 */
+    /** 只列正式英雄。按有真实出手的配置等级计数，尚未读到目录时不显示虚假的零覆盖。 */
+    private buildHeroRows(): void {
+        const heroes = ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType).filter(hero => hero.kind === 1);
+        let covered = 0;
+        this.heroRows = heroes.map(hero => {
+            const name = String(hero.note || hero.type);
+            let caption = name + " [" + hero.type + "]";
+            if (this.catalogueReady) {
+                const skills = SkillAuditUtils.skills(hero.type, this.evidence);
+                const count = skills.filter(skill => skill.fixture).length;
+                if (count > 0) {
+                    covered++;
+                }
+                caption += " " + count + "/" + skills.length;
+            }
+            return {
+                caption,
+                tap: () => {
+                    this.heroId = hero.type;
+                    this.selected = null;
+                    this.heroes = false;
+                    this.search!.string = "";
+                    this.selection!.string = name;
+                    this.message!.string = GlobalI18n.instance.t("battle.auditChooseLevel");
+                    this.paint();
+                },
+            };
+        });
+        if (this.catalogueReady) {
+            this.owner!.string = covered + "/" + heroes.length + " · " + GlobalI18n.instance.t("battle.auditMatched");
+        }
+    }
+
+    /** 点选或目录到达时同步当前技能说明，确保按钮、状态和演示都对应同一等级。 */
+    private selectSkill(skill: SkillAuditEntry): void {
+        this.selected = skill;
+        this.selection!.string = skill.name + " Lv." + skill.level + " · " + skill.status;
+        const description = skill.description.length > 90 ? skill.description.slice(0, 90) + "…" : skill.description;
+        this.message!.string = skill.reason + "\n" + description;
+    }
+
+    /** 按当前页签和搜索词筛选目录，列表复用格子并回到顶部。 */
     private paint(): void {
         this.kindButtons.forEach((button, index) => {
             const sprite = button.getComponent(Sprite);
@@ -160,36 +215,10 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
             }
         });
         const word = this.search!.string.trim().toLowerCase();
-        let rows: Array<{ caption: string; tap: () => void }>;
-        if (this.heroes) {
-            rows = ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType).map(hero => {
-                const skills = SkillAuditUtils.skills(hero.type, this.evidence);
-                const count = skills.filter(skill => skill.fixture).length;
-                return {
-                    caption: String(hero.note || hero.type) + " [" + hero.type + "] " + count + "/" + skills.length,
-                    tap: () => {
-                        this.heroId = hero.type;
-                        this.selected = null;
-                        this.heroes = false;
-                        this.search!.string = "";
-                        this.selection!.string = String(hero.note || hero.type);
-                        this.message!.string = GlobalI18n.instance.t("battle.auditChooseLevel");
-                        this.paint();
-                    },
-                };
-            });
-        } else {
-            rows = SkillAuditUtils.skills(this.heroId, this.evidence).map(skill => ({
-                caption: skill.name + " Lv." + skill.level + " · " + skill.status + " [" + skill.id + "]",
-                tap: () => {
-                    this.selected = skill;
-                    this.selection!.string = skill.name + " Lv." + skill.level + " · " + skill.status;
-                    const description = skill.description.length > 90
-                        ? skill.description.slice(0, 90) + "…" : skill.description;
-                    this.message!.string = skill.reason + "\n" + description;
-                },
-            }));
-        }
+        const rows = this.heroes ? this.heroRows : SkillAuditUtils.skills(this.heroId, this.evidence).map(skill => ({
+            caption: skill.name + " Lv." + skill.level + " · " + skill.status + " [" + skill.id + "]",
+            tap: () => this.selectSkill(skill),
+        }));
         this.options!.list.setData(
             rows.filter(row => row.caption.toLowerCase().includes(word)),
             (node, row) => node.getComponent(SkillAuditCellView)!.show(row.caption, row.tap),
@@ -213,10 +242,6 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
             await this.loadCatalogue();
             return;
         }
-        if (this.selected) {
-            this.selected = SkillAuditUtils.skills(this.heroId, this.evidence)
-                .find(skill => skill.id === this.selected!.id && skill.level === this.selected!.level) || null;
-        }
         if (!this.selected?.fixture) {
             this.showNotice(this.selected ? this.selected.reason : GlobalI18n.instance.t("battle.auditSelectBoth"));
             return;
@@ -224,7 +249,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
         const epoch = this.catalogueEpoch;
         this.playButton!.interactable = false;
         try {
-            await this.args!.play(this.selected, () => {
+            await this.args!.play(this.heroId, this.selected, () => {
                 if (!this.closed && epoch === this.catalogueEpoch && this.node.isValid) {
                     this.node.active = true;
                 }
@@ -252,6 +277,7 @@ export class SkillAuditView extends BaseView<SkillAuditOpenArgs> {
         this.catalogueEpoch++;
         this.bindings.clear();
         this.evidence = [];
+        this.heroRows = [];
         this.selected = null;
         this.cancelSession?.();
         this.cancelSession = null;

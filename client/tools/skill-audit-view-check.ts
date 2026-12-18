@@ -140,6 +140,36 @@ class AuditFixture {
     }
 }
 
+/** 正式英雄与精确等级计数独立于搜索，重复包不累加、Boss 不占名额。 */
+async function checkHeroDirectory(): Promise<void> {
+    const fixture = new AuditFixture();
+    try {
+        fixture.view.runOpen({
+            load: async () => [...evidence(), ...evidence("duplicate.pb")],
+            play: async () => {},
+            cancel: () => {},
+        });
+        assert(!fixture.rows.some(row => row.caption.includes(" 0/")), "读取中不能显示未确认的零覆盖");
+        await flush();
+        assert.equal(fixture.rows.length, 109);
+        assert(!fixture.rows.some(row => row.caption.includes("[10701001]")));
+        assert.match(fixture.view.owner!.string, /1\/109/);
+        fixture.view.search!.string = "独眼梦魇";
+        fixture.searchChanged();
+        assert.equal(fixture.rows.length, 1);
+        assert.match(fixture.rows[0].caption, /\[10101001\] 1\/4$/);
+        fixture.chooseHero();
+        assert.equal(fixture.view.search!.string, "");
+        assert.equal(fixture.rows.length, 4);
+        fixture.view.search!.string = "有演示";
+        fixture.searchChanged();
+        assert.equal(fixture.rows.length, 1);
+        fixture.chooseSkill();
+    } finally {
+        fixture.dispose();
+    }
+}
+
 /** 自动目录成功后使用精确等级播放，禁止等待期重复点击并验证返回恢复窗口。 */
 async function checkCatalogueSuccess(notices: string[]): Promise<void> {
     const fixture = new AuditFixture();
@@ -152,8 +182,9 @@ async function checkCatalogueSuccess(notices: string[]): Promise<void> {
     try {
         fixture.view.runOpen({
             load: () => { loads++; return catalogue.promise; },
-            play: async (skill, back) => {
+            play: async (hero, skill, back) => {
                 plays++;
+                assert.equal(hero, heroId);
                 assert.equal(skill.fixture, "audit-current-replay.pb");
                 assert.equal(skill.level, 1);
                 returned = back;
@@ -310,7 +341,7 @@ async function checkClosedPlayback(notices: string[]): Promise<void> {
         try {
             fixture.view.runOpen({
                 load: async () => evidence(),
-                play: async (_skill, back) => { returned = back; await playback.promise; },
+                play: async (_hero, _skill, back) => { returned = back; await playback.promise; },
                 cancel: () => { cancellations++; },
             });
             await flush();
@@ -349,7 +380,7 @@ async function checkReopenedPlayback(notices: string[]): Promise<void> {
         try {
             fixture.view.runOpen({
                 load: async () => evidence(),
-                play: async (_skill, back) => { oldReturned = back; await oldPlayback.promise; },
+                play: async (_hero, _skill, back) => { oldReturned = back; await oldPlayback.promise; },
                 cancel: () => {},
             });
             await flush();
@@ -358,7 +389,7 @@ async function checkReopenedPlayback(notices: string[]): Promise<void> {
             const oldPlaying = fixture.play();
             fixture.view.runOpen({
                 load: () => newCatalogue.promise,
-                play: async (_skill, back) => { newReturned = back; await newPlayback.promise; },
+                play: async (_hero, _skill, back) => { newReturned = back; await newPlayback.promise; },
                 cancel: () => {},
             });
             fixture.root.active = false;
@@ -435,6 +466,7 @@ async function main(): Promise<void> {
     const initialSubscriptions = EventScope.snapshot();
     const unbindNotice = GlobalUI.instance.bindNotice(text => notices.push(text));
     try {
+        await checkHeroDirectory();
         await checkCatalogueSuccess(notices);
         await checkCatalogueRetry(notices);
         await checkClosedCatalogue(notices);

@@ -1,5 +1,5 @@
 /**
- * 只读技能演示资源专项：用原编解码器检查动态目录、精确出手归属、路径/CORS及编辑器拥有者生命周期。
+ * 只读技能演示资源专项：用版本化战报检查快照回退、目录覆盖、完整动作预检及编辑器拥有者生命周期。
  * 只在自有临时目录和随机本机端口工作，不连接玩家数据库，不启动Creator或占用日常19091。
  */
 const assert = require("node:assert/strict");
@@ -7,31 +7,23 @@ const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
 const vm = require("node:vm");
-const { loadReplayCodec, replaySkills, scanReplayDirectory, startReplayResourceServer } = require("./serve_battle_replay.cjs");
+const { unzipSync } = require("../client/node_modules/fflate");
+const { startReplayResourceServer } = require("./serve_battle_replay.cjs");
 
-/** 项目根目录只用于读取真实编解码器和扩展源码；临时输出限定在client/temp。 */
+/** 项目根目录仅用于读取战报快照、编解码器和扩展源码；临时输出限定在client/temp。 */
 const root = path.resolve(__dirname, "..");
 /** 本专项拥有的临时父目录，结束时验证绝对路径再删除本次唯一子目录。 */
 const tempRoot = path.join(root, "client/temp");
 
-/** 生成协议边界夹具，只测试目录识别，不将它当作真实玩法或可播放场景的验收证据。 */
-function boundaryReplay(codec, changes = {}) {
-    const value = {
-        schemaVersion: 1, scenario: "audit:lineup:10", outcome: "ATTACKER_WIN", rounds: 1,
-        units: [
-            { unitId: 1, templateId: 10101001, position: 2, initialHp: 10, finalHp: 10, faction: 1 },
-            { unitId: 9, templateId: 10104004, position: 2, initialHp: 10, finalHp: 0, faction: 2 },
-        ],
-        phases: [{ round: 1, sourceId: 1, events: [
-            { kind: "skill.begin", sourceId: 1, targetId: 9, configId: 101010010, skillLevel: 0 },
-            { kind: "skill.begin", sourceId: 9, targetId: 1, configId: 101040041, skillLevel: 1 },
-            { kind: "skill.begin", sourceId: 9, targetId: 1, configId: 101040041, skillLevel: 1 },
-            { kind: "buff.apply", sourceId: 9, targetId: 1, configId: 101040043, skillLevel: 3 },
-        ] }],
-        ...changes,
-    };
-    assert.equal(codec.verify(value), null);
-    return Buffer.from(codec.encode(value).finish());
+/** 使用项目真实编解码器给快照注入单一错误，确保服务拒绝可解码但不可播放的文件。 */
+function loadReplayCodec() {
+    const esbuild = require("../client/node_modules/esbuild");
+    const source = fs.readFileSync(path.join(root,
+        "client/assets/scripts/game/protocol/GameProtocol.generated.ts"), "utf8");
+    const compiled = esbuild.transformSync(source, { loader: "ts", format: "cjs" }).code;
+    const loaded = { exports: {} };
+    new Function("module", "exports", "require", compiled)(loaded, loaded.exports, require);
+    return loaded.exports.mxzg.game.BattleReplay;
 }
 
 /** 用真实HTTP请求读取随机本机宿主，返回原响应头和字节，不自动跟随重定向。 */
@@ -107,67 +99,97 @@ async function checkExtensionOwnership() {
         "构建工作进程不启动资源宿主");
 }
 
+/** 通过 HTTP 检查空目录回退、同名优先级和目录变化，不依赖开发机上残留的测试输出。 */
+async function checkReplaySources(port, directory) {
+    const files = unzipSync(fs.readFileSync(path.join(__dirname, "skill-audit-replays.zip")));
+    const expected = JSON.parse(Buffer.from(files["skill-audit.json"]));
+    const catalog = await request(port, "/skill-audit.json", { origin: "http://localhost:7456" });
+    assert.equal(catalog.status, 200);
+    assert.equal(catalog.headers["access-control-allow-origin"], "http://localhost:7456");
+    assert.equal(catalog.headers["access-control-allow-credentials"], undefined);
+    assert.equal(catalog.headers["cache-control"], "no-store");
+    const parsed = JSON.parse(catalog.bytes);
+    assert.equal(parsed.service, "mxzg-skill-replay");
+    assert.equal(parsed.version, 1);
+    assert.equal(parsed.schemaVersion, 1);
+    assert.equal(parsed.replays.length, expected.replays.length, "mvn clean 后仍有完整演示快照");
+    assert.deepEqual(parsed.replays, expected.replays);
+    const first = expected.replays.find(entry => entry.fixture === "chapter-1-1-1-replay.pb");
+    assert.deepEqual(first.skills, [
+        { heroId: 10101001, skillId: 101010010, level: 0 },
+        { heroId: 10101001, skillId: 101010011, level: 1 },
+    ], "精确按出手者模板和等级索引，去重出手且不猜被动");
+    const bytes = Buffer.from(files[first.fixture]);
+    const original = await request(port, "/" + first.fixture, { origin: "http://127.0.0.1:7456" });
+    assert.deepEqual(original.bytes, bytes, "可从版本快照直接读取原始 PB");
+
+    fs.mkdirSync(directory);
+    const readIndex = async () => JSON.parse((await request(port, "/skill-audit.json")).bytes).replays;
+    assert.deepEqual(await readIndex(), expected.replays, "空目录同样回退快照");
+    const codec = loadReplayCodec();
+    const arena = expected.replays.find(entry => entry.fixture === "audit-20-limit.pb");
+    assert.ok(arena, "版本快照保留真实 20 回合竞技场边界战报");
+    const twenty = Buffer.from(files[arena.fixture]);
+    const arenaReplay = codec.decode(twenty);
+    assert.equal(arenaReplay.rounds, 20);
+    assert.deepEqual((await request(port, "/" + arena.fixture)).bytes, twenty);
+    fs.writeFileSync(path.join(directory, "twenty-rounds.pb"), twenty);
+    fs.writeFileSync(path.join(directory, "too-many-rounds.pb"), codec.encode({ ...arenaReplay, rounds: 21 }).finish());
+    const withArena = await readIndex();
+    assert.equal(withArena.length, expected.replays.length + 1);
+    assert.deepEqual(withArena.find(entry => entry.fixture === "twenty-rounds.pb"), { ...arena, fixture: "twenty-rounds.pb" });
+    assert.deepEqual((await request(port, "/twenty-rounds.pb")).bytes, twenty, "合法 20 回合本机战报可下载");
+    assert.equal((await request(port, "/too-many-rounds.pb")).status, 404);
+    fs.unlinkSync(path.join(directory, "twenty-rounds.pb"));
+
+    const replay = codec.decode(bytes);
+    fs.writeFileSync(path.join(directory, "wrong-version.pb"), codec.encode({ ...replay, schemaVersion: 2 }).finish());
+    const action = replay.phases.flatMap(phase => phase.events).find(event => event.kind === "presentation");
+    action.configId = 2147483647;
+    const badAction = codec.encode(replay).finish();
+    fs.writeFileSync(path.join(directory, "missing-action.pb"), badAction);
+    fs.writeFileSync(path.join(directory, "invalid.pb"), Buffer.from([255, 255]));
+    fs.writeFileSync(path.join(directory, "oversized.pb"), Buffer.alloc(2 * 1024 * 1024 + 1));
+    fs.writeFileSync(path.join(directory, "UPPER.pb"), bytes);
+    fs.mkdirSync(path.join(directory, "directory.pb"));
+    assert.deepEqual(await readIndex(), expected.replays, "不可播放、超限或非法文件不能污染目录");
+    const alternate = expected.replays.find(entry => entry.sha256 !== first.sha256);
+    const replacement = Buffer.from(files[alternate.fixture]);
+    assert.equal((await request(port, "/upper.pb")).status, 404, "Windows 下也禁止借用大写文件名");
+    const shadow = path.join(directory, first.fixture.toUpperCase());
+    fs.writeFileSync(shadow, replacement);
+    assert.deepEqual((await request(port, "/" + first.fixture)).bytes, bytes, "目录未收录的大小写别名不能覆盖快照");
+    fs.unlinkSync(shadow);
+    const override = path.join(directory, first.fixture);
+    fs.writeFileSync(override, replacement);
+    fs.writeFileSync(path.join(directory, "new-test-replay.pb"), bytes);
+    const refreshed = await readIndex();
+    assert.equal(refreshed.length, expected.replays.length + 1, "同名合并，新增文件无需白名单");
+    assert.deepEqual(refreshed.find(entry => entry.fixture === first.fixture), { ...alternate, fixture: first.fixture });
+    assert.deepEqual(refreshed.find(entry => entry.fixture === "new-test-replay.pb"), { ...first, fixture: "new-test-replay.pb" });
+    assert.deepEqual((await request(port, "/" + first.fixture)).bytes, replacement, "目录和下载使用同一优先级");
+    fs.writeFileSync(override, badAction);
+    assert.deepEqual((await request(port, "/" + first.fixture)).bytes, bytes, "同名坏包不能覆盖已验证快照");
+    assert.deepEqual((await readIndex()).find(entry => entry.fixture === first.fixture), first);
+    fs.unlinkSync(override);
+    fs.unlinkSync(path.join(directory, "new-test-replay.pb"));
+    assert.deepEqual(await readIndex(), expected.replays, "本机战报删除后恢复完整快照");
+    assert.equal((await request(port, "/new-test-replay.pb")).status, 404, "删除后的字节不再缓存");
+}
+
 /** 执行目录/HTTP完整边界，最终释放自有宿主和临时文件。 */
 async function main() {
-    const codec = loadReplayCodec(root);
     fs.mkdirSync(tempRoot, { recursive: true });
-    const directory = fs.mkdtempSync(path.join(tempRoot, "skill-replay-server-check-"));
+    const work = fs.mkdtempSync(path.join(tempRoot, "skill-replay-server-check-"));
+    const directory = path.join(work, "target");
     let host = null;
     try {
-        const bytes = boundaryReplay(codec);
-        const skills = replaySkills(bytes, codec);
-        assert.deepEqual(skills, [
-            { heroId: 10101001, skillId: 101010010, level: 0 },
-            { heroId: 10104004, skillId: 101040041, level: 1 },
-        ], "精确按出手者模板和等级索引，去重出手且不猜被动");
-        assert.equal(scanReplayDirectory(path.join(directory, "missing"), codec).size, 0);
-        fs.writeFileSync(path.join(directory, "first.pb"), bytes);
-        fs.writeFileSync(path.join(directory, "invalid.pb"), Buffer.from([255, 255]));
-        fs.writeFileSync(path.join(directory, "wrong-version.pb"), boundaryReplay(codec, { schemaVersion: 2 }));
-        fs.writeFileSync(path.join(directory, "oversized.pb"), boundaryReplay(codec, {
-            attackerName: "x".repeat(2 * 1024 * 1024),
-        }));
-        fs.writeFileSync(path.join(directory, "UPPER.pb"), bytes);
-        fs.mkdirSync(path.join(directory, "directory.pb"));
-        const frame = path.join(root, "backend/target/chapter-config-stage-10-frame.pb");
-        if (fs.existsSync(frame)) {
-            fs.copyFileSync(frame, path.join(directory, "frame.pb"));
-        }
-        assert.deepEqual([...scanReplayDirectory(directory, codec).keys()], ["first.pb"], "无效/其他消息/目录不进入资源目录");
-        let decodeCalls = 0;
-        const countedCodec = {
-            decode(value) {
-                decodeCalls++;
-                return codec.decode(value);
-            },
-            verify(value) {
-                return codec.verify(value);
-            },
-        };
-        host = await startReplayResourceServer({ projectRoot: root, directory, codec: countedCodec, port: 0 });
+        host = await startReplayResourceServer({ projectRoot: root, directory, port: 0 });
         const port = host.address.port;
         assert.equal(host.address.address, "127.0.0.1");
-        const catalog = await request(port, "/skill-audit.json", { origin: "http://localhost:7456" });
-        assert.equal(catalog.status, 200);
-        assert.equal(catalog.headers["access-control-allow-origin"], "http://localhost:7456");
-        assert.equal(catalog.headers["access-control-allow-credentials"], undefined);
-        assert.equal(catalog.headers["cache-control"], "no-store");
-        const parsed = JSON.parse(catalog.bytes);
-        assert.equal(parsed.service, "mxzg-skill-replay", "目录必须能够识别自身，避免误读旧宿主");
-        assert.equal(parsed.version, 1);
-        assert.equal(parsed.schemaVersion, 1);
-        assert.deepEqual(parsed.replays[0].skills, skills);
-        assert.match(parsed.replays[0].sha256, /^[a-f0-9]{64}$/);
-        decodeCalls = 0;
-        const original = await request(port, "/first.pb", { origin: "http://127.0.0.1:7456" });
-        assert.deepEqual(original.bytes, bytes, "旧显式PB地址仍返回原二进制");
-        assert.equal(decodeCalls, 1, "单份下载只校验目标战报，其他文件不重复解码");
-        fs.writeFileSync(path.join(directory, "new-test-replay.pb"), bytes);
-        const refreshed = JSON.parse((await request(port, "/skill-audit.json")).bytes);
-        assert.equal(refreshed.replays.length, 2, "新测试战报无需修改宿主或页面白名单");
-        fs.unlinkSync(path.join(directory, "first.pb"));
-        assert.equal((await request(port, "/first.pb")).status, 404, "删除后的字节不再缓存");
-        for (const resource of ["/../game.proto", "/%2e%2e/game.proto", "/new-test-replay.pb?x=1", "/UPPER.pb", "/invalid.pb"]) {
+        await checkReplaySources(port, directory);
+        for (const resource of ["/../game.proto", "/%2e%2e/game.proto", "/chapter-1-1-1-replay.pb?x=1",
+            "/UPPER.pb", "/invalid.pb", "/directory.pb", "/missing-action.pb", "/wrong-version.pb"]) {
             assert.equal((await request(port, resource)).status, 404, resource);
         }
         assert.equal((await request(port, "/skill-audit.json", { origin: "https://example.com" })).status, 403);
@@ -175,7 +197,7 @@ async function main() {
         assert.equal((await request(port, "/skill-audit.json")).status, 200, "无Origin的本机程序仍可读取只读资源");
         assert.equal((await request(port, "/oversized.pb")).status, 404, "超过客户端2MiB上限的PB不发布");
         assert.equal((await request(port, "/skill-audit.json", { method: "POST" })).status, 405);
-        await assert.rejects(startReplayResourceServer({ projectRoot: root, directory, codec, port }),
+        await assert.rejects(startReplayResourceServer({ projectRoot: root, directory, port }),
             error => error.code === "EADDRINUSE");
         assert.equal((await request(port, "/skill-audit.json")).status, 200, "占用失败不影响原宿主");
         const closing = host.close();
@@ -183,11 +205,11 @@ async function main() {
         await closing;
         host = null;
         await checkExtensionOwnership();
-        console.log("PASS 技能演示资源：动态真实出手目录、原PB读取、路径/CORS、占用保护及扩展生命周期");
+        console.log("PASS 技能演示资源：快照回退、同名覆盖、20回合、完整预检、原PB读取、路径/CORS、占用保护及扩展生命周期");
     } finally {
         await host?.close();
-        assert.ok(path.resolve(directory).startsWith(path.resolve(tempRoot) + path.sep + "skill-replay-server-check-"));
-        fs.rmSync(directory, { recursive: true, force: true });
+        assert.ok(path.resolve(work).startsWith(path.resolve(tempRoot) + path.sep + "skill-replay-server-check-"));
+        fs.rmSync(work, { recursive: true, force: true });
     }
 }
 

@@ -71,16 +71,20 @@ function snapshotReplays(source, snapshot = SNAPSHOT) {
     return { replays: replays.length, rejected };
 }
 
-/** 复读每份原始战报并比对目录、摘要和精确出手，再写入构建目录。 */
-function publishSkillReplays(build, snapshot = SNAPSHOT) {
+/** 发布与本机宿主共用同一套快照校验，目录必须与每份真实出手逐字相符。 */
+function readSnapshot(snapshot = SNAPSHOT, inspect = replayInspector()) {
     const files = unzipSync(fs.readFileSync(snapshot));
     const fixtures = Object.keys(files).filter(name => name !== CATALOG).sort();
     assert(fixtures.every(name => REPLAY_NAME.test(name)), "技能演示快照含非法文件名");
-    const inspect = replayInspector();
     const replays = fixtures.map(fixture => catalogEntry(inspect, fixture, files[fixture]));
     const manifest = catalogBytes(replays);
     assert(files[CATALOG] && manifest.equals(Buffer.from(files[CATALOG])), "技能演示快照与战报不符，请重新生成");
+    return { files, replays, manifest };
+}
 
+/** 仅在整个快照校验通过后替换构建目录中的演示文件。 */
+function publishSkillReplays(build, snapshot = SNAPSHOT) {
+    const { files, replays, manifest } = readSnapshot(snapshot);
     const output = path.join(fs.realpathSync(build), "skill-audit");
     fs.mkdirSync(output, { recursive: true });
     assert.equal(fs.realpathSync(output), output, "技能演示目录不能链接到构建目录之外");
@@ -91,12 +95,14 @@ function publishSkillReplays(build, snapshot = SNAPSHOT) {
             fs.unlinkSync(path.join(output, file.name));
         }
     }
-    for (const fixture of fixtures) {
+    for (const { fixture } of replays) {
         fs.writeFileSync(path.join(output, fixture), files[fixture]);
     }
     fs.writeFileSync(path.join(output, CATALOG), manifest);
     return { replays: replays.length, catalogSha256: createHash("sha256").update(manifest).digest("hex") };
 }
+
+module.exports = { replayInspector, catalogEntry, catalogBytes, readSnapshot };
 
 if (require.main === module) {
     const [, , command, directory, snapshot] = process.argv;

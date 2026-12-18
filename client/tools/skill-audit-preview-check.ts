@@ -7,6 +7,7 @@ import type { SkillAuditEntry } from "../assets/scripts/features/battle/data/Bat
 import type { SkillAuditOpenArgs } from "../assets/scripts/features/battle/data/BattleViewData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
+import { unzipSync } from "fflate";
 import { Node } from "cc";
 import { DevelopmentPreview } from "../assets/scripts/game/app/DevelopmentPreview";
 import { MainConfigUtils } from "../assets/scripts/game/app/MainConfigUtils";
@@ -17,6 +18,15 @@ import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { OpenCancelled, GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { setEditorContext } from "./cc-env";
+
+/** 直接使用发布快照中的开场战报，后端 clean 后仍能独立回归。 */
+const fixture = "chapter-1-1-1-replay.pb";
+const heroId = 10101001;
+const snapshot = unzipSync(readFileSync("tools/skill-audit-replays.zip"), {
+    filter: file => file.name === fixture || file.name === "skill-audit.json",
+});
+const catalogue = JSON.parse(new TextDecoder().decode(snapshot["skill-audit.json"]));
+const opening = catalogue.replays.find((entry: { fixture: string }) => entry.fixture === fixture);
 
 /** 只控制外部结果到达顺序，不在测试中复制目录或播放算法。 */
 function deferred<T>() {
@@ -48,9 +58,9 @@ interface OpenAttempt {
 /** 单用例只保存测试边界、观测结果及恢复口，业务状态仍归真实DevelopmentPreview。 */
 class PreviewFixture {
     /** 已由后端专项产生的真实只读PB，不改阵容或技能记录。 */
-    public readonly bytes = new Uint8Array(readFileSync("backend/target/chapter-1-1-1-replay.pb"));
-    /** 测试目录只声明文件名；能否出现“有演示”完全由真实inspectReplay决定。 */
-    public readonly fixtureName = "chapter-1-1-1-replay.pb";
+    public readonly bytes = snapshot[fixture];
+    /** 目录和选中战报均来自版本化快照。 */
+    public readonly fixtureName = fixture;
     /** 应用既有宿主；不运行Creator组件渲染。 */
     public readonly host = new Node("SkillAuditPreviewHost");
     /** 真实应用装配器，被测方法仅通过公开入口调用。 */
@@ -85,7 +95,7 @@ class PreviewFixture {
     };
 
     /** 替换外部请求和开窗边界，保持真实目录检验、闭包代次与清理实现。 */
-    public constructor(private readonly packaged = false) {
+    public constructor(packaged = false) {
         setEditorContext(false, !packaged);
         Object.defineProperty(globalThis, "location", {
             configurable: true,
@@ -130,9 +140,8 @@ class PreviewFixture {
 
     /** 仅返回目录声明或原PB，正文由真实应用fetch读取并交真实解析器。 */
     public response(url: string): Response {
-        const skills = this.packaged ? [{ heroId: 10101001, skillId: 101010011, level: 1 }] : [];
         return new Response(url.endsWith("/skill-audit.json")
-            ? JSON.stringify({ schemaVersion: 1, replays: [{ fixture: this.fixtureName, skills }] })
+            ? JSON.stringify({ ...catalogue, replays: [opening] })
             : this.bytes);
     }
 
@@ -205,7 +214,7 @@ async function checkPackagedCatalogue(): Promise<void> {
         const args = await f.openCatalogue();
         const skill = await f.load(args);
         assert.deepEqual(f.requests.map(({ url }) => url), ["./skill-audit/skill-audit.json"]);
-        const play = args.play(skill, () => {});
+        const play = args.play(heroId, skill, () => {});
         await flush();
         assert.deepEqual(f.requests.map(({ url }) => url),
             ["./skill-audit/skill-audit.json", "./skill-audit/" + f.fixtureName]);
@@ -217,7 +226,7 @@ async function checkPackagedCatalogue(): Promise<void> {
         const next = await f.openCatalogue();
         const nextSkill = await f.load(next);
         f.read = async () => new Response(null, { status: 404 });
-        await assert.rejects(next.play(nextSkill, () => {}), /资源状态 404/);
+        await assert.rejects(next.play(heroId, nextSkill, () => {}), /资源状态 404/);
         assert.equal(f.attempts.length, 1, "缺失 PB 不得开启战报播放器");
     } finally { f.dispose(); }
 }
@@ -228,7 +237,13 @@ async function checkRealCatalogue(): Promise<void> {
     try {
         const args = await f.openCatalogue();
         const skill = await f.load(args);
+        assert.deepEqual(f.requests.map(request => request.url), ["http://127.0.0.1:19091/skill-audit.json"],
+            "Creator 开窗只读取预检目录");
+        let returned = 0;
+        const play = args.play(heroId, skill, () => { returned++; });
+        await flush();
         assert.equal(f.requests.length, 2);
+        assert.equal(f.requests[1].url, "http://127.0.0.1:19091/" + fixture);
         for (const request of f.requests) {
             assert.equal(request.options.credentials, "omit");
             assert.equal(request.options.redirect, "error");
@@ -236,8 +251,6 @@ async function checkRealCatalogue(): Promise<void> {
             assert(request.options.signal instanceof AbortSignal);
         }
         assert.equal(f.pendingTimers(), 0);
-        let returned = 0;
-        const play = args.play(skill, () => { returned++; });
         assert.deepEqual(f.attempts[0].args[1], f.bytes);
         f.resolve(0);
         await play;
@@ -248,19 +261,45 @@ async function checkRealCatalogue(): Promise<void> {
     } finally { f.dispose(); }
 }
 
+/** 点选才检验该份 PB，丢包、损坏、错英雄或错等级均可重新拉取，不缓存失败。 */
+async function checkSingleReplayRetry(): Promise<void> {
+    const f = new PreviewFixture();
+    try {
+        const args = await f.openCatalogue();
+        const skill = await f.load(args);
+        f.read = async () => new Response(null, { status: 404 });
+        await assert.rejects(args.play(heroId, skill, () => {}), /资源状态 404/);
+        f.read = async () => new Response(new Uint8Array([0]));
+        await assert.rejects(args.play(heroId, skill, () => {}), /战报/);
+        f.read = null;
+        await assert.rejects(args.play(10101002, skill, () => {}), /对应技能/);
+        await assert.rejects(args.play(heroId, { ...skill, level: 2 }, () => {}), /对应技能/);
+        assert.equal(f.attempts.length, 0);
+        const retry = args.play(heroId, skill, () => {});
+        await flush();
+        f.resolve(0);
+        await retry;
+        assert.equal(f.pendingTimers(), 0);
+        assert.equal(f.requests.filter(request => request.url.endsWith(fixture)).length, 5);
+    } finally { f.dispose(); }
+}
+
 /** 旧身份保留的重播能力不能先清理新演示，也不能把取消提示发给新身份。 */
 async function checkOldEpochReplay(): Promise<void> {
     const f = new PreviewFixture();
     try {
         const old = await f.openCatalogue();
         const oldSkill = await f.load(old);
-        const first = old.play(oldSkill, () => {});
+        const first = old.play(heroId, oldSkill, () => {});
+        await flush();
         f.resolve(0);
         await first;
         const oldReplay = f.attempts[0].args[4]!.replay;
+        await flush();
         f.preview.cancelReplay();
         const current = await f.openCatalogue();
-        const next = current.play(await f.load(current), () => {});
+        const next = current.play(heroId, await f.load(current), () => {});
+        await flush();
         f.resolve(1);
         await next;
         oldReplay();
@@ -279,11 +318,13 @@ async function checkLateOpenAfterEpoch(): Promise<void> {
     try {
         const old = await f.openCatalogue();
         let oldReturned = 0;
-        const first = old.play(await f.load(old), () => { oldReturned++; })
+        const first = old.play(heroId, await f.load(old), () => { oldReturned++; })
             .then(() => null, error => error);
+        await flush();
         f.preview.cancelReplay();
         const current = await f.openCatalogue();
-        const next = current.play(await f.load(current), () => {});
+        const next = current.play(heroId, await f.load(current), () => {});
+        await flush();
         f.resolve(1);
         await next;
         f.resolve(0);
@@ -303,7 +344,8 @@ async function checkConcurrentReplay(): Promise<void> {
     const f = new PreviewFixture();
     try {
         const args = await f.openCatalogue();
-        const first = args.play(await f.load(args), () => {});
+        const first = args.play(heroId, await f.load(args), () => {});
+        await flush();
         f.resolve(0);
         await first;
         const replay = f.attempts[0].args[4]!.replay;
@@ -329,7 +371,8 @@ async function checkStaleReplayFailure(): Promise<void> {
     try {
         const args = await f.openCatalogue();
         let returned = 0;
-        const first = args.play(await f.load(args), () => { returned++; });
+        const first = args.play(heroId, await f.load(args), () => { returned++; });
+        await flush();
         f.resolve(0);
         await first;
         const replay = f.attempts[0].args[4]!.replay;
@@ -369,8 +412,9 @@ async function checkCloseAbortsBodyAndOpen(): Promise<void> {
         assert.equal(f.pendingTimers(), 0);
         f.read = null;
         const current = await f.openCatalogue();
-        const play = current.play(await f.load(current), () => {})
+        const play = current.play(heroId, await f.load(current), () => {})
             .then(() => null, error => error);
+        await flush();
         current.cancel();
         assert.equal(f.attempts[0].args[9]!(), true);
         f.resolve(0);
@@ -436,6 +480,7 @@ async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
     await checkDedicatedBoot();
     await checkRealCatalogue();
+    await checkSingleReplayRetry();
     await checkPackagedCatalogue();
     await checkOldEpochReplay();
     await checkLateOpenAfterEpoch();
@@ -443,7 +488,7 @@ async function main(): Promise<void> {
     await checkStaleReplayFailure();
     await checkCloseAbortsBodyAndOpen();
     await checkBodyTimeout();
-    console.log("PASS 技能演示应用9组：独立预览语种、真实PB/目录、H5同源按需播放、旧身份重播、迟到open、并发重播、旧普通失败、关页中止、正文超时");
+    console.log("PASS 技能演示应用10组：独立预览语种、真实目录、单包精确复检/重试、H5同源按需播放、旧身份重播、迟到open、并发重播、旧普通失败、关页中止、正文超时");
 }
 
 void main().catch(error => {

@@ -1,126 +1,147 @@
 /**
- * Creator本机只读战报资源宿主：自动扫描后端测试生成的真实Protobuf战报，并按实际出手生成技能目录。
+ * Creator 本机只读战报资源宿主：在版本化技能快照上叠加后端测试产生的真实战报。
  * 编辑器扩展拥有启动/关闭生命周期；直接运行本文件仍可独立使用。不连接游戏数据库，不生成战报或修改资产。
  */
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
-const { createHash } = require("node:crypto");
 
-/** 单个演示资源大小上限，单位字节，拒绝意外巨型文件拖慢编辑器主进程。 */
-const MAX_REPLAY_BYTES = 2 * 1024 * 1024;
+/** 目录和单文件的传输上限，播放预检另按客户端约束检查原始战报。 */
+const MAX_BYTES = 2 * 1024 * 1024;
+const MAX_ENTRIES = 2048;
 /** 仅接收目标目录中的简单小写文件名；路径、查询串和转义字符均不能选择磁盘文件。 */
 const REPLAY_NAME = /^[a-z0-9][a-z0-9-]*\.pb$/;
 /** Creator本机预览的两个明确来源；其他网页不能读取开发资源。 */
 const ALLOWED_ORIGINS = new Set(["http://localhost:7456", "http://127.0.0.1:7456"]);
 
-/** 读取项目自动生成的原Protobuf编解码器，不复制消息定义或按文本猜战报结构。 */
-function loadReplayCodec(projectRoot) {
-    const esbuild = require(path.join(projectRoot, "client/node_modules/esbuild"));
-    const source = fs.readFileSync(path.join(projectRoot,
-        "client/assets/scripts/game/protocol/GameProtocol.generated.ts"), "utf8");
-    const compiled = esbuild.transformSync(source, { loader: "ts", format: "cjs" }).code;
-    const loaded = { exports: {} };
-    new Function("module", "exports", "require", compiled)(loaded, loaded.exports, require);
-    return loaded.exports.mxzg.game.BattleReplay;
-}
-
-/**
- * 解码并核对完整战报的基本边界，排除Frame等其他PB消息；完整播放与配置依赖仍由客户端校验。
- * 返回值只包含该战报真实出现的英雄/技能/等级出手，不从面板、技能名称或未触发被动推断覆盖。
- */
-function replaySkills(bytes, codec) {
-    const replay = codec.decode(bytes);
-    const failure = codec.verify(replay);
-    if (failure || replay.schemaVersion !== 1 || typeof replay.scenario !== "string"
-        || replay.scenario.length < 1 || replay.scenario.length > 160
-        || !["ATTACKER_WIN", "DEFENDER_WIN"].includes(replay.outcome)
-        || !Number.isInteger(replay.rounds) || replay.rounds < 1 || replay.rounds > 15
-        || !Array.isArray(replay.units) || replay.units.length < 2 || replay.units.length > 16
-        || !Array.isArray(replay.phases) || replay.phases.length < 1) {
-        throw new Error("不是受支持的完整战报资源");
-    }
-    const units = new Map();
-    const seats = new Set();
-    for (const unit of replay.units) {
-        const seat = unit.faction + ":" + unit.position;
-        if (!Number.isInteger(unit.unitId) || unit.unitId <= 0 || units.has(unit.unitId)
-            || !Number.isInteger(unit.templateId) || unit.templateId <= 0
-            || ![1, 2].includes(unit.faction) || !Number.isInteger(unit.position)
-            || unit.position < 1 || unit.position > 8 || seats.has(seat)) {
-            throw new Error("战报名册身份无效");
-        }
-        units.set(unit.unitId, unit.templateId);
-        seats.add(seat);
-    }
-    const skills = new Map();
-    for (const phase of replay.phases) {
-        if (!Number.isInteger(phase.round) || phase.round < 1 || phase.round > replay.rounds
-            || !Number.isInteger(phase.sourceId) || (phase.sourceId !== 0 && !units.has(phase.sourceId))) {
-            throw new Error("战报阶段无效");
-        }
-        for (const event of phase.events) {
-            if (event.kind !== "skill.begin") {
-                continue;
-            }
-            if (!units.has(event.sourceId) || !Number.isInteger(event.configId) || event.configId <= 0
-                || !Object.prototype.hasOwnProperty.call(event, "skillLevel")
-                || !Number.isInteger(event.skillLevel) || event.skillLevel < 0) {
-                throw new Error("技能出手缺少真实来源或等级");
-            }
-            const entry = { heroId: units.get(event.sourceId), skillId: event.configId, level: event.skillLevel };
-            skills.set(entry.heroId + ":" + entry.skillId + ":" + entry.level, entry);
-        }
-    }
-    return [...skills.values()].sort((a, b) => a.heroId - b.heroId || a.skillId - b.skillId || a.level - b.level);
-}
-
-/** 读取并校验一个本机战报。文件消失、损坏、超限或并非普通文件时返回null，下次请求仍可重新检测。 */
-function readReplay(directory, fixture, codec) {
-    if (!REPLAY_NAME.test(fixture)) {
-        return null;
-    }
+/** 测试可能正在清理或重建 target，目录不存在时只使用版本化快照。 */
+function replayNames(directory) {
     try {
-        const file = path.join(directory, fixture);
-        const stat = fs.lstatSync(file);
-        if (!stat.isFile() || stat.isSymbolicLink() || stat.size < 1 || stat.size > MAX_REPLAY_BYTES) {
-            return null;
-        }
-        const bytes = fs.readFileSync(file);
-        if (bytes.length < 1 || bytes.length > MAX_REPLAY_BYTES) {
-            return null;
-        }
-        return { bytes, skills: replaySkills(bytes, codec) };
-    } catch {
-        // 测试可能正覆盖文件，这次只跳过该文件，不发布半份战报。
-        return null;
-    }
-}
-
-/** 列举当前目录中的真实战报并计算索引。目录不存在时返回空集合，文件变化在下次目录请求时可见。 */
-function scanReplayDirectory(directory, codec) {
-    const resources = new Map();
-    let names;
-    try {
-        names = fs.readdirSync(directory).filter(name => REPLAY_NAME.test(name)).sort();
+        return fs.readdirSync(directory).filter(name => REPLAY_NAME.test(name)).sort();
     } catch (error) {
         if (error.code === "ENOENT") {
-            return resources;
+            return [];
         }
         throw error;
     }
-    for (const fixture of names) {
-        const resource = readReplay(directory, fixture, codec);
-        if (!resource) {
-            continue;
+}
+
+/** 同名战报可能被覆盖或原子替换，按文件身份、大小和纳秒时间判断目录证据能否复用。 */
+function fileVersion(stat) {
+    return [stat.ino, stat.size, stat.mtimeNs, stat.ctimeNs].join(":");
+}
+
+/**
+ * 同一宿主只编译一次客户端战报预检。竞技场 20 回合及其他玩法的各自上限由 BattleReplayUtils.parse 决定，
+ * 目录和下载均使用发布工具的 inspectReplay 与动作预检，绝不发布仅能解码的文件。
+ */
+function createReplaySource(directory, snapshot) {
+    const { replayInspector, catalogEntry, catalogBytes, readSnapshot } = require("./package_skill_replays.cjs");
+    const inspect = replayInspector();
+    const cache = new Map();
+    let base;
+    let version;
+    let scanning;
+
+    /** 重打快照后下次请求自动复检；目录与字节来自同一次完整校验。 */
+    function snapshotData() {
+        const stat = fs.lstatSync(snapshot, { bigint: true });
+        if (!stat.isFile()) {
+            throw new Error("技能演示快照必须为普通文件");
         }
-        resources.set(fixture, {
-            fixture,
-            sha256: createHash("sha256").update(resource.bytes).digest("hex"),
-            skills: resource.skills,
-        });
+        const current = fileVersion(stat);
+        if (current !== version) {
+            base = readSnapshot(snapshot, inspect);
+            version = current;
+        }
+        return base;
     }
-    return resources;
+
+    /** 目录只缓存预检结果，下载时重新校验当前单个文件，避免发布迟到或半写入的字节。 */
+    function localReplay(fixture, download = false) {
+        const file = path.join(directory, fixture);
+        try {
+            const stat = fs.lstatSync(file, { bigint: true });
+            if (!stat.isFile() || stat.size < 1 || stat.size > MAX_BYTES) {
+                return null;
+            }
+            // Windows 文件名大小写不敏感，直接点播也要遵循目录的小写命名规则。
+            if (download && path.basename(fs.realpathSync.native(file)) !== fixture) {
+                return null;
+            }
+            const current = fileVersion(stat);
+            const cached = cache.get(fixture);
+            if (!download && cached?.version === current) {
+                return cached;
+            }
+            const bytes = fs.readFileSync(file);
+            let entry = null;
+            try {
+                entry = catalogEntry(inspect, fixture, bytes);
+            } catch {
+                // target 也包含信封、旧夹具和测试中的坏包。负结果随文件变化失效。
+            }
+            cache.set(fixture, { version: current, entry });
+            return entry ? { entry, bytes } : null;
+        } catch {
+            // 文件刚被清理或正在覆盖，不让本次失败遮挡可用的版本化样本。
+            return null;
+        }
+    }
+
+    /** 分批预检新增或改变的本机战报，为编辑器主线程让出响应时间。 */
+    async function scan() {
+        const { replays } = snapshotData();
+        const entries = new Map(replays.map(entry => [entry.fixture, entry]));
+        const names = new Set(replayNames(directory));
+        for (const name of cache.keys()) {
+            if (!names.has(name)) {
+                cache.delete(name);
+            }
+        }
+        let deadline = Date.now() + 12;
+        for (const name of names) {
+            const entry = localReplay(name)?.entry;
+            if (entry) {
+                entries.set(name, entry);
+            }
+            if (Date.now() >= deadline) {
+                await new Promise(resolve => setImmediate(resolve));
+                deadline = Date.now() + 12;
+            }
+        }
+        // Map 同名覆盖不改变快照顺序。额外测试产物只占用剩余空间，不挤掉正式演示。
+        const merged = [...entries.values()];
+        const rows = merged.slice(0, replays.length);
+        const manifest = catalogBytes(rows);
+        if (merged.length === rows.length) {
+            return manifest;
+        }
+        let remaining = MAX_BYTES - manifest.length;
+        for (let i = rows.length; i < merged.length && rows.length < MAX_ENTRIES; i++) {
+            const size = Buffer.byteLength(JSON.stringify(merged[i])) + 1;
+            if (size <= remaining) {
+                rows.push(merged[i]);
+                remaining -= size;
+            }
+        }
+        return catalogBytes(rows);
+    }
+
+    return {
+        /** 并发目录请求共享当次扫描，后续请求仍能发现新增、修改和删除。 */
+        catalog() {
+            if (!scanning) {
+                scanning = scan().finally(() => { scanning = null; });
+            }
+            return scanning;
+        },
+
+        /** 单文件请求不扫描目录，优先交付经过复检的本机同名战报。 */
+        replay(fixture) {
+            return localReplay(fixture, true)?.bytes || snapshotData().files[fixture];
+        },
+    };
 }
 
 /**
@@ -130,12 +151,13 @@ function scanReplayDirectory(directory, codec) {
 async function startReplayResourceServer(options = {}) {
     const projectRoot = path.resolve(options.projectRoot || path.join(__dirname, ".."));
     const directory = path.resolve(options.directory || path.join(projectRoot, "backend/target"));
-    const codec = options.codec || loadReplayCodec(projectRoot);
+    const snapshot = path.join(projectRoot, "tools/skill-audit-replays.zip");
     const port = options.port === undefined ? 19091 : options.port;
     if (!Number.isInteger(port) || port < 0 || port > 65535) {
         throw new Error("只读资源端口无效");
     }
-    const server = http.createServer((request, response) => {
+    const source = createReplaySource(directory, snapshot);
+    const server = http.createServer(async (request, response) => {
         const origin = request.headers.origin;
         if (request.method !== "GET") {
             response.writeHead(405, { Allow: "GET" });
@@ -160,21 +182,20 @@ async function startReplayResourceServer(options = {}) {
                 return;
             }
             if (url === "/skill-audit.json") {
-                const resources = scanReplayDirectory(directory, codec);
+                const manifest = await source.catalog();
                 response.writeHead(200, { ...headers, "Content-Type": "application/json; charset=utf-8" });
-                response.end(JSON.stringify({ service: "mxzg-skill-replay", version: 1, schemaVersion: 1,
-                    replays: [...resources.values()] }));
+                response.end(manifest);
                 return;
             }
             // 单份PB校验只依赖该文件，避免浏览器下载每份战报时重新扫描整目录。
-            const resource = readReplay(directory, url.slice(1), codec);
+            const resource = source.replay(url.slice(1));
             if (!resource) {
                 response.writeHead(404, headers);
                 response.end();
                 return;
             }
             response.writeHead(200, { ...headers, "Content-Type": "application/octet-stream" });
-            response.end(resource.bytes);
+            response.end(resource);
         } catch {
             response.writeHead(503, headers);
             response.end();
@@ -187,6 +208,8 @@ async function startReplayResourceServer(options = {}) {
             resolve();
         });
     });
+    // 端口绑定成功后分批预热。即使本地文件暂时不可读，后续请求仍可重试。
+    void source.catalog().catch(error => console.warn("[技能演示资源] 目录预热失败：", error.message));
     /** 同一拥有者重复卸载共用关闭Promise，不关闭同端口上的后继宿主。 */
     let closing = null;
     return {
@@ -204,7 +227,7 @@ async function startReplayResourceServer(options = {}) {
     };
 }
 
-module.exports = { loadReplayCodec, replaySkills, scanReplayDirectory, startReplayResourceServer };
+module.exports = { startReplayResourceServer };
 
 if (require.main === module) {
     startReplayResourceServer().then(host => {

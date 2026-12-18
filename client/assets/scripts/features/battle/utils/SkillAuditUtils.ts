@@ -28,6 +28,9 @@ interface AuditBuffRow {
 }
 
 export class SkillAuditUtils {
+    /** 同一份只读配置在批量预检中共用索引，切换配置后旧表可随引用释放。 */
+    private static readonly buffIndexes = new WeakMap<readonly AuditBuffRow[], Map<number, AuditBuffRow>>();
+
     /** 无状态配置与战报查询工具禁止实例化。 */
     private constructor() {}
 
@@ -40,13 +43,18 @@ export class SkillAuditUtils {
         if (!/^[a-z0-9-]+\.pb$/.test(fixture)) {
             throw new Error("演示战报文件名无效");
         }
-        const { steps, units } = BattleReplayUtils.parse(bytes);
+        const { steps, units, goddesses } = BattleReplayUtils.parse(bytes);
         const rows = (config.getFileByPath("config/buff") as { rows: readonly AuditBuffRow[] }).rows;
+        let buffs = this.buffIndexes.get(rows);
+        if (!buffs) {
+            buffs = new Map(rows.map(row => [row.idx, row]));
+            this.buffIndexes.set(rows, buffs);
+        }
         for (const step of steps) {
             if (!["presentation", "buff.upsert", "damage", "recovery", "revival"].includes(step.kind)) {
                 continue;
             }
-            const row = rows.find(value => value.idx === step.configId);
+            const row = buffs.get(step.configId);
             if (!row) {
                 throw new Error("演示缺少战斗配置：" + step.configId);
             }
@@ -63,15 +71,15 @@ export class SkillAuditUtils {
         }
         const evidence = new Map<string, SkillAuditEvidenceData>();
         for (const step of steps) {
-            if (step.kind !== "skill.begin") {
+            if (step.kind !== "skill.begin" || goddesses.some(goddess => goddess.unitId === step.sourceId)) {
                 continue;
             }
             const heroId = units.find(unit => unit.unitId === step.sourceId)!.templateId;
             const level = step.skillLevel!;
-            const entry = Object.freeze({ heroId, skillId: step.configId, level, fixture });
+            const entry = { heroId, skillId: step.configId, level, fixture };
             evidence.set(heroId + ":" + step.configId + ":" + level, entry);
         }
-        return Object.freeze(Array.from(evidence.values()));
+        return Array.from(evidence.values());
     }
 
     /**
@@ -84,13 +92,13 @@ export class SkillAuditUtils {
         const ids = [hero.skill_5, hero.skill_1, hero.skill_2, hero.skill_3, hero.skill_4];
         const rows = config.getConfig(GlobalConfig.HeroSkill);
         const text = (id: number) => String(config.getConfig(GlobalConfig.Language, id)?.value || "");
-        return ids.filter((id): id is number => typeof id === "number" && id > 0)
+        const demos = evidence.filter(value => value.heroId === heroId);
+        return ids.filter((id): id is number => id !== undefined && id > 0)
             .reduce<SkillAuditEntry[]>((result, id) => result.concat(rows.filter(row => row.type === id)
                 .sort((a, b) => a.level - b.level).map(row => {
-                    const demo = evidence.find(value => value.heroId === heroId
-                        && value.skillId === id && value.level === row.level);
+                    const demo = demos.find(value => value.skillId === id && value.level === row.level);
                     const passive = row.active_type !== 1 && row.active_type !== 2;
-                    return Object.freeze({
+                    return {
                         id,
                         level: row.level,
                         activeType: row.active_type ?? 0,
@@ -101,7 +109,7 @@ export class SkillAuditUtils {
                             : passive ? GlobalI18n.instance.t("battle.auditPassive")
                                 : GlobalI18n.instance.t("battle.auditNotRecorded"),
                         fixture: demo?.fixture || null,
-                    });
+                    };
                 })), []);
     }
 }

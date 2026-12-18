@@ -181,10 +181,10 @@ export interface SettledBattleData {
 
 /** 应用提供本机目录读取和战报播放能力，不携带角色令牌。 */
 export interface SkillAuditOpenArgs {
-    /** 每次打开重新扫描并校验已有战报，不复用人工完成清单。 */
+    /** 开窗读取宿主预检的精确出手目录，不下载战报正文。 */
     load: () => Promise<readonly SkillAuditEvidenceData[]>;
-    /** 播放本次目录已校验的原二进制，返回时恢复目录。 */
-    play: (skill: SkillAuditEntry, returned: () => void) => Promise<void>;
+    /** 按需下载并复检所选英雄的技能等级，返回时恢复目录。 */
+    play: (heroId: number, skill: SkillAuditEntry, returned: () => void) => Promise<void>;
     /** 关闭本窗时撤销本次目录读取及所属演示，不影响其他开发窗口。 */
     cancel: () => void;
 }

@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const root = path.resolve(__dirname, "..");
+const { readSnapshot } = require("./package_skill_replays.cjs");
 const { resolveBundleFile } = require("./bundle-paths.cjs");
 const esbuild = require(path.join(root, "client/node_modules/esbuild"));
 const tables = Object.fromEntries([["HeroType", "herotype"], ["HeroSkill", "heroskill"], ["Language", "language"], ["Buff", "buff"]]
@@ -27,6 +28,7 @@ const config = {
 const moduleOut = { exports: {} };
 const built = esbuild.buildSync({
     stdin: { resolveDir: root, contents: `export { SkillAuditUtils } from "./client/assets/scripts/features/battle/utils/SkillAuditUtils";
+        export { BattleReplayUtils } from "./client/assets/scripts/features/battle/utils/BattleReplayUtils";
         export { installUiLocale } from "./client/tools/LocalizedUiFixture";` },
     bundle: true, platform: "node", format: "cjs", write: false,
 }).outputFiles[0].text;
@@ -36,23 +38,19 @@ const utils = moduleOut.exports.SkillAuditUtils;
 // 与客户端相同，先装载应用字典，再核验目录生成的状态文案。
 async function main() {
     await moduleOut.exports.installUiLocale();
-    const target = path.join(root, "backend/target");
-    const evidence = [];
-    let replayCount = 0;
-    for (const file of fs.readdirSync(target).filter(name => /^[a-z0-9-]+\.pb$/.test(name)).sort()) {
-        try {
-            const found = utils.inspectReplay(file, fs.readFileSync(path.join(target, file)), config);
-            if (found.length) {
-                evidence.push(...found);
-                replayCount++;
-            }
-        } catch {
-            // target还含消息信封、坏格式和不支持的历史夹具；它们不能冒充可播放战报。
-        }
+    // 只考核交付快照，避免本机 target 中的额外出手掩盖漏包。
+    const { files, replays } = readSnapshot();
+    for (const [skillId, action] of [[104050186, 4186103], [105050215, 5215103]]) {
+        assert.ok(replays.some(replay => replay.skills.some(skill => skill.skillId === skillId && skill.level === 3)
+            && moduleOut.exports.BattleReplayUtils.decode(files[replay.fixture])
+                .some(step => step.kind === "presentation" && step.configId === action)), "缺少真实变身动作 " + action);
     }
-    assert.ok(replayCount > 10, "真实目标目录必须提供足够的动态样本");
+    const evidence = replays.flatMap(({ fixture, skills }) => skills.map(skill => ({ ...skill, fixture })));
     const fixture = "chapter-1-1-1-replay.pb";
-    const bytes = fs.readFileSync(path.join(target, fixture));
+    const bytes = files[fixture];
+    const war = "guild-war-goddess-1.pb";
+    assert.deepEqual(utils.inspectReplay(war, files[war], config).map(row => row.skillId), [101010010],
+        "公会战女神施法也要完整预检，只有英雄出手进入目录");
     const original = utils.inspectReplay(fixture, bytes, config);
     assert.ok(original.some(row => row.skillId === 101010011 && row.level === 1));
     const novel = utils.inspectReplay("new-skill-without-registration.pb", bytes, config);
@@ -70,25 +68,40 @@ async function main() {
     assert.ok(exact.filter(row => row.id === 101010011 && row.level !== 1).every(row => !row.fixture), "一级证据不能扩散到其他等级");
     assert.ok(utils.skills(10205023, [], config).filter(row => ![1, 2].includes(row.activeType))
         .every(row => row.status === "需触发场景"), "被动不伪造施法演示");
-    const stage10 = utils.inspectReplay("chapter-config-stage-10.pb", fs.readFileSync(path.join(target, "chapter-config-stage-10.pb")), config);
+    const stage10 = utils.inspectReplay("chapter-config-stage-10.pb", files["chapter-config-stage-10.pb"], config);
     const discovered = new Set(stage10.map(row => row.heroId + ":" + row.skillId + ":" + row.level));
     assert.ok(discovered.size >= 8, "新增关卡的真实出手自动纳入");
+    const heroes = tables.HeroType.rows.filter(hero => hero.kind === 1);
+    assert.equal(heroes.length, 109);
+    const families = new Set();
+    const missing = [];
+    let activeLevels = 0;
     let total = 0;
     let playable = 0;
-    for (const hero of tables.HeroType.rows) {
+    for (const hero of heroes) {
         const rows = utils.skills(hero.type, evidence, config);
         const ids = new Set([hero.skill_1, hero.skill_2, hero.skill_3, hero.skill_4, hero.skill_5].filter(Boolean));
         assert.equal(rows.length, tables.HeroSkill.rows.filter(row => ids.has(row.type)).length);
+        for (const row of rows.filter(row => row.activeType === 1 || row.activeType === 2)) {
+            activeLevels++;
+            families.add(row.id);
+            if (!row.fixture) missing.push(hero.type + ":" + row.id + ":" + row.level);
+        }
+        assert.ok(rows.some(row => row.fixture), "正式英雄没有任何演示 " + hero.type);
         total += rows.length;
         playable += rows.filter(row => row.fixture).length;
         assert.ok(rows.every(row => row.status !== "已验收"));
     }
+    assert.equal(total, 1426);
+    assert.equal(families.size, 260);
+    assert.equal(activeLevels, 685);
+    assert.equal(missing.length, 0, "缺少主动或普攻的真实出手：" + missing.slice(0, 10).join(", "));
     for (const name of ["gm/GmView", "battle/SkillAuditView", "battle/SkillAuditCellView"]) {
         const objects = JSON.parse(fs.readFileSync(resolveBundleFile(name.split("/")[0] + "/prefabs/" + name.split("/")[1] + ".prefab"), "utf8"));
         const ids = objects.filter(value => value.fileId).map(value => value.fileId);
         assert.equal(new Set(ids).size, ids.length, name + "内部fileId重复");
     }
-    console.log("PASS 自动技能目录：" + replayCount + "份可解析战报，" + total + "个配置等级，" + playable + "个精确等级有真实出手；不签署已验收。");
+    console.log("PASS 自动技能目录：" + replays.length + "份可解析战报，" + heroes.length + " 名正式英雄，" + families.size + " 个主动及普攻家族，" + activeLevels + " 个主动及普攻等级已覆盖，" + total + "个配置等级，" + playable + "个精确等级有真实出手；不签署已验收。");
 }
 
 main().catch(error => {
