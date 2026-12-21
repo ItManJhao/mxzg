@@ -1,7 +1,8 @@
-/** 持久英雄只读投影。面板合入生效的穿戴、神位、科技、女神和星盘属性，未折算属性和套装技能供战斗使用。 */
+/** 持久英雄只读投影。面板合入生效的穿戴、神位、科技、女神、星盘和天赋属性，未折算属性和套装技能供战斗使用。 */
 package com.funsgamex.mxzg.hero;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.funsgamex.mxzg.talent.HeroTalentState;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,10 +10,20 @@ import java.util.Map;
 public record HeroProfile(String id, int templateId, int level, int star, boolean locked, boolean deployed,
                           int stage, HeroGrowthRules.Stats baseStats, HeroEquipmentRepository.State equipment,
                           HeroPanelRules.State panelStats, HeroEvolutionRules.State evolution, Gems gems,
+                          HeroTalentState talents,
                           @JsonIgnore Map<Integer, Long> growthAttributes,
                           @JsonIgnore List<HeroEvolutionRules.Skill> loadoutSkills) {
     /** 唯一角色快照中的已镶嵌槽；空集合表示尚未镶嵌。 */
     public record Gems(List<HeroJewelRepository.Item> items) {}
+
+    /** 旧冻结镜像已含结算所需的总属性与技能，不回查实时天赋槽。 */
+    public HeroProfile(String id, int templateId, int level, int star, boolean locked, boolean deployed,
+                       int stage, HeroGrowthRules.Stats baseStats, HeroEquipmentRepository.State equipment,
+                       HeroPanelRules.State panelStats, HeroEvolutionRules.State evolution, Gems gems,
+                       Map<Integer, Long> growthAttributes, List<HeroEvolutionRules.Skill> loadoutSkills) {
+        this(id, templateId, level, star, locked, deployed, stage, baseStats, equipment, panelStats, evolution,
+                gems, null, growthAttributes, loadoutSkills);
+    }
 
     /** 保留领域调用方式；持久读取时才补齐装备和进化，null不冒充未进化。 */
     public HeroProfile(String id, int templateId, int level, int star, boolean locked, boolean deployed,
@@ -69,6 +80,6 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
         panel = new HeroPanelRules.State(panel.values(), List.copyOf(included), panel.pendingSources(),
                 panel.complete(), panel.power(), panel.rawAttributes());
         return new HeroProfile(id, templateId, level, star, locked, deployed, stage, baseStats, value, panel,
-                evolution, gemSlots, Map.copyOf(bonuses), List.copyOf(loadoutSkills));
+                evolution, gemSlots, talents, Map.copyOf(bonuses), List.copyOf(loadoutSkills));
     }
 }

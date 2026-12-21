@@ -874,10 +874,10 @@ async function checkReadonlyInfo(): Promise<void> {
  }
  const initiallyAvailable = ["btn_back", "OrdinaryUpgradeButton", "AttributeDetailsButton", "HeroSettingsButton",
    "SkillIcon1", "SkillIcon2", "SkillIcon3", "SkillIcon4", "CultivationTab", "AscensionTab", "GemTab",
-   "DivineEquipmentTab", "RuneLevelSlot", "RuneStarSlot"];
+   "DivineEquipmentTab", "TalentTab", "TalentSlot1", "TalentSlot2", "TalentRules", "TalentCatalog", "TalentShop", "RuneLevelSlot", "RuneStarSlot"];
  assert(activeButtons.length === initiallyAvailable.length && initiallyAvailable.every(name => activeButtons.includes(name)),
    "详情只绑定已经实现的操作按钮和只读页签/门槛入口");
- const extraBindings = { growthTabs: 4, lockedSlots: 2,
+ const extraBindings = { growthTabs: 5, lockedSlots: 2,
    lockLabels: 2, stageMarks: 6, skillBadges: 4, skillBadgeLabels: 4, portraitBackdrop: 2 };
  for (const [field, length] of Object.entries(extraBindings)) {
    assert(detail?.[field]?.length === length, `英雄详情 Prefab 绑定缺失：${field}`);
@@ -913,9 +913,9 @@ async function checkReadonlyInfo(): Promise<void> {
 function checkGrowthReference(): void {
     const hero = { id: "fixture", templateId: 10105008, level: 1, star: 5, stage: 0 };
     const strong = HeroGrowthDisplayUtils.forHero(hero);
-    assert(strong.tabs.every(Boolean) && strong.runeLevels.join() === "100,7", "可升星英雄显示其可达培养页和符文槽");
+    assert(strong.tabs.join() === "true,true,true,true,false" && strong.runeLevels.join() === "100,7", "可升星英雄显示其可达培养页和符文槽");
     const weak = HeroGrowthDisplayUtils.forHero({ ...hero, templateId: 10101001, star: 1 });
-    assert(weak.tabs.join() === "true,false,false,true" && weak.runeLevels.every(gate => gate === null),
+    assert(weak.tabs.join() === "true,false,false,true,false" && weak.runeLevels.every(gate => gate === null),
         "无升星配方的低星英雄不保留不可达符文或宝石入口");
     assert(HeroStarUtils.recipe(hero)?.rows[0].label.includes("毁灭之烬 ×1"), "升星材料实际使用指定英雄配方");
     assert([1, 2, 3].map(slot => HeroJewelUtils.requiredStar(slot)).join() === "8,8,9",
@@ -1294,7 +1294,7 @@ async function checkSharedHeroPortraitAssets(): Promise<void> {
 async function checkGrowthReminderTabs(): Promise<void> {
     const data = loadPrefab("client/assets/bundles/module/hero/prefabs/HeroInfoView.prefab");
     const detail = data.find(row => row.growthTabs)!;
-    assert(detail.growthReminderAnchors.length === 4, "四个培养页签分别绑定提醒锚点");
+    assert(detail.growthReminderAnchors.length === 5, "五个培养页签分别绑定提醒锚点");
     detail.growthReminderAnchors.forEach((ref: { __id__: number }, index: number) => {
         const anchor = data[ref.__id__];
         const tabButton = data[detail.growthTabs[index].__id__];

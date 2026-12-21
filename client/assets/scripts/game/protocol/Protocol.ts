@@ -90,6 +90,18 @@ export class Protocol {
     public static readonly ASTROLABE_LIGHT = "astrolabe.light";
     /** 重置已点节点并按回执返还材料。 */
     public static readonly ASTROLABE_RESET = "astrolabe.reset";
+    /** 领悟天赋。 */
+    public static readonly HERO_TALENT_LEARN = "hero.talent.learn";
+    /** 升级天赋。 */
+    public static readonly HERO_TALENT_UPGRADE = "hero.talent.upgrade";
+    /** 遗忘天赋并返还精灵魔力。 */
+    public static readonly HERO_TALENT_FORGET = "hero.talent.forget";
+    /** 查询技能店货架与刷新次数。 */
+    public static readonly TALENT_SHOP_STATUS = "talentShop.status";
+    /** 刷新技能店货架。 */
+    public static readonly TALENT_SHOP_REFRESH = "talentShop.refresh";
+    /** 购买魔石。 */
+    public static readonly TALENT_SHOP_BUY = "talentShop.buy";
     /** 消耗金币和英雄经验，将当前英雄提升指定的普通等级数。 */
     public static readonly HERO_LEVEL_UPGRADE = "hero.level.upgrade";
     /** 按原请求编号恢复已提交的普通升级回执。 */
@@ -559,13 +571,16 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_TRIGGER_GIFT_STATUS | typeof Protocol.COMMERCE_HERO_PASS_STATUS
     | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS | typeof Protocol.RETENTION_STATUS
     | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS
-    | typeof Protocol.HERO_PRAYER_STATUS | typeof Protocol.HERO_PALACE_STATUS | typeof Protocol.ASTROLABE_STATUS;
+    | typeof Protocol.HERO_PRAYER_STATUS | typeof Protocol.HERO_PALACE_STATUS | typeof Protocol.ASTROLABE_STATUS
+    | typeof Protocol.TALENT_SHOP_STATUS;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
 export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protocol.HERO_NORMAL_SUMMON
     | typeof Protocol.HERO_PRAYER_DRAW
     | typeof Protocol.HERO_PALACE_WORSHIP | typeof Protocol.HERO_PALACE_CLAIM
     | typeof Protocol.ASTROLABE_DRAW_ELEMENT | typeof Protocol.ASTROLABE_ACTIVATE
     | typeof Protocol.ASTROLABE_LIGHT | typeof Protocol.ASTROLABE_RESET
+    | typeof Protocol.HERO_TALENT_LEARN | typeof Protocol.HERO_TALENT_UPGRADE | typeof Protocol.HERO_TALENT_FORGET
+    | typeof Protocol.TALENT_SHOP_REFRESH | typeof Protocol.TALENT_SHOP_BUY
     | typeof Protocol.HERO_FIRST_SUMMON | typeof Protocol.HERO_FIRST_SUMMON_STATUS
     | typeof Protocol.HERO_FRAGMENT_COMBINE | typeof Protocol.HERO_FRAGMENT_COMBINE_STATUS
     | typeof Protocol.HERO_LEVEL_UPGRADE | typeof Protocol.HERO_LEVEL_UPGRADE_STATUS
@@ -1733,6 +1748,12 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.ASTROLABE_ACTIVATE, module: "星盘", description: "集齐五元素后开启星盘" },
     { name: Protocol.ASTROLABE_LIGHT, module: "星盘", description: "点亮星盘节点" },
     { name: Protocol.ASTROLABE_RESET, module: "星盘", description: "重置节点并返还技能材料" },
+    { name: Protocol.HERO_TALENT_LEARN, module: "英雄天赋", description: "领悟天赋" },
+    { name: Protocol.HERO_TALENT_UPGRADE, module: "英雄天赋", description: "升级天赋" },
+    { name: Protocol.HERO_TALENT_FORGET, module: "英雄天赋", description: "遗忘天赋并返还精灵魔力" },
+    { name: Protocol.TALENT_SHOP_STATUS, module: "技能店", description: "查询技能店货架与刷新次数" },
+    { name: Protocol.TALENT_SHOP_REFRESH, module: "技能店", description: "刷新技能店货架" },
+    { name: Protocol.TALENT_SHOP_BUY, module: "技能店", description: "购买魔石" },
     { name: Protocol.HERO_LEVEL_UPGRADE, module: "英雄", description: "普通英雄升级" },
     { name: Protocol.HERO_LEVEL_UPGRADE_STATUS, module: "英雄", description: "恢复普通升级回执" },
     { name: Protocol.HERO_STAGE_ADVANCE, module: "英雄", description: "强化英雄进阶" },

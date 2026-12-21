@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.funsgamex.mxzg.astrolabe.HeroAstrolabeService;
+import com.funsgamex.mxzg.talent.HeroTalentService;
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.goddess.GoddessService;
@@ -57,6 +58,7 @@ class GuildWarLineupTest {
     @Autowired private GuildWarLineupService lineups;
     @Autowired private GoddessService goddesses;
     @Autowired private HeroAstrolabeService astrolabe;
+    @Autowired private HeroTalentService talents;
     @Autowired private SessionService sessions;
     @Autowired private HeroRepository heroes;
     @Autowired private HeroPowerRules powers;
@@ -117,6 +119,7 @@ class GuildWarLineupTest {
             assertTrue(wars.info(opponent).lineup().members().isEmpty());
             verifyGoddessReplacement(opponent, rival);
             verifyAstrolabeSnapshot(opponent, rival);
+            verifyTalentSnapshot(opponent, rival);
 
             assertFailure("GUILD_WAR_ADJUST_FORBIDDEN", () -> adjust(leader, guild, 2, deputy, 1, 1));
             assertEquals(3, adjust(deputy, guild, 2, deputy, 1, 1));
@@ -249,6 +252,42 @@ class GuildWarLineupTest {
         assertNotEquals(trained, heroes.find(role, slot.heroId()).orElseThrow().panelStats().power());
         assertEquals(skilled, readBattle(role));
         assertEquals(trained.longValue(), wars.info(role).lineup().members().getFirst().power());
+    }
+
+    /** 两槽各装静态和开场技能。只有重新提交防守队才允许变化。 */
+    private void verifyTalentSnapshot(String role, String guild) {
+        var lineup = wars.info(role).lineup();
+        var slot = lineup.slots().getFirst();
+        var hero = slot.heroId();
+        var token = "Bearer " + sessions.issue(role).accessToken();
+        jdbc.update("UPDATE game_hero SET star=11 WHERE id=?", hero);
+        jdbc.update("UPDATE game_role SET diamonds=1000 WHERE id=?", role);
+        jdbc.update("""
+                INSERT INTO game_inventory(role_id,item_id,quantity,instance_id)
+                VALUES (?,920001,4,?),(?,920049,4,?),(?,901401,20000,?)
+                """, role, id(), role, id(), role, id());
+        long version = save(role, id(), guild, lineup.revision(), 1, slot);
+        var before = readBattle(role);
+        talents.learn(token, id(), hero, 1, 150010001);
+        talents.learn(token, id(), hero, 2, 150490001);
+        assertEquals(before, readBattle(role));
+
+        version = save(role, id(), guild, version, 1, slot);
+        var trained = readBattle(role);
+        var unit = trained.units().getFirst();
+        assertNotEquals(before.units().getFirst().attributes(), unit.attributes());
+        assertTrue(unit.skills().stream().anyMatch(skill -> skill.skillId() == 150490001 && skill.level() == 1));
+        talents.upgrade(token, id(), hero, 1);
+        talents.upgrade(token, id(), hero, 2);
+        assertEquals(trained, readBattle(role));
+        talents.forget(token, id(), hero, 2);
+        talents.forget(token, id(), hero, 1);
+        assertEquals(trained, readBattle(role));
+
+        save(role, id(), guild, version, 1, slot);
+        var cleared = readBattle(role).units().getFirst();
+        assertEquals(before.units().getFirst().attributes(), cleared.attributes());
+        assertEquals(before.units().getFirst().skills(), cleared.skills());
     }
 
     /** 通过实际战斗入口验签并读取保存时的快照。 */

@@ -3085,9 +3085,17 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.astrolabeLightRequest = null;
       Frame.prototype.astrolabeResetRequest = null;
       Frame.prototype.astrolabeActionReceipt = null;
+      Frame.prototype.heroTalentLearnRequest = null;
+      Frame.prototype.heroTalentUpgradeRequest = null;
+      Frame.prototype.heroTalentForgetRequest = null;
+      Frame.prototype.heroTalentReceipt = null;
+      Frame.prototype.talentShopState = null;
+      Frame.prototype.talentShopRefreshRequest = null;
+      Frame.prototype.talentShopBuyRequest = null;
+      Frame.prototype.talentShopReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4797,6 +4805,46 @@ var mxzg = $root.mxzg = (() => {
             /* id 342, wireType 2 =*/
             2738
           ).fork(), q + 1).ldelim();
+        if (message.heroTalentLearnRequest != null && Object.hasOwnProperty.call(message, "heroTalentLearnRequest"))
+          $root.mxzg.game.HeroTalentLearnRequest.encode(message.heroTalentLearnRequest, writer.uint32(
+            /* id 343, wireType 2 =*/
+            2746
+          ).fork(), q + 1).ldelim();
+        if (message.heroTalentUpgradeRequest != null && Object.hasOwnProperty.call(message, "heroTalentUpgradeRequest"))
+          $root.mxzg.game.HeroTalentUpgradeRequest.encode(message.heroTalentUpgradeRequest, writer.uint32(
+            /* id 344, wireType 2 =*/
+            2754
+          ).fork(), q + 1).ldelim();
+        if (message.heroTalentForgetRequest != null && Object.hasOwnProperty.call(message, "heroTalentForgetRequest"))
+          $root.mxzg.game.HeroTalentForgetRequest.encode(message.heroTalentForgetRequest, writer.uint32(
+            /* id 345, wireType 2 =*/
+            2762
+          ).fork(), q + 1).ldelim();
+        if (message.heroTalentReceipt != null && Object.hasOwnProperty.call(message, "heroTalentReceipt"))
+          $root.mxzg.game.HeroTalentReceipt.encode(message.heroTalentReceipt, writer.uint32(
+            /* id 346, wireType 2 =*/
+            2770
+          ).fork(), q + 1).ldelim();
+        if (message.talentShopState != null && Object.hasOwnProperty.call(message, "talentShopState"))
+          $root.mxzg.game.TalentShopState.encode(message.talentShopState, writer.uint32(
+            /* id 347, wireType 2 =*/
+            2778
+          ).fork(), q + 1).ldelim();
+        if (message.talentShopRefreshRequest != null && Object.hasOwnProperty.call(message, "talentShopRefreshRequest"))
+          $root.mxzg.game.TalentShopRefreshRequest.encode(message.talentShopRefreshRequest, writer.uint32(
+            /* id 348, wireType 2 =*/
+            2786
+          ).fork(), q + 1).ldelim();
+        if (message.talentShopBuyRequest != null && Object.hasOwnProperty.call(message, "talentShopBuyRequest"))
+          $root.mxzg.game.TalentShopBuyRequest.encode(message.talentShopBuyRequest, writer.uint32(
+            /* id 349, wireType 2 =*/
+            2794
+          ).fork(), q + 1).ldelim();
+        if (message.talentShopReceipt != null && Object.hasOwnProperty.call(message, "talentShopReceipt"))
+          $root.mxzg.game.TalentShopReceipt.encode(message.talentShopReceipt, writer.uint32(
+            /* id 350, wireType 2 =*/
+            2802
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -6180,6 +6228,38 @@ var mxzg = $root.mxzg = (() => {
             }
             case 342: {
               message.astrolabeActionReceipt = $root.mxzg.game.AstrolabeActionReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 343: {
+              message.heroTalentLearnRequest = $root.mxzg.game.HeroTalentLearnRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 344: {
+              message.heroTalentUpgradeRequest = $root.mxzg.game.HeroTalentUpgradeRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 345: {
+              message.heroTalentForgetRequest = $root.mxzg.game.HeroTalentForgetRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 346: {
+              message.heroTalentReceipt = $root.mxzg.game.HeroTalentReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 347: {
+              message.talentShopState = $root.mxzg.game.TalentShopState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 348: {
+              message.talentShopRefreshRequest = $root.mxzg.game.TalentShopRefreshRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 349: {
+              message.talentShopBuyRequest = $root.mxzg.game.TalentShopBuyRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 350: {
+              message.talentShopReceipt = $root.mxzg.game.TalentShopReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -9559,6 +9639,86 @@ var mxzg = $root.mxzg = (() => {
               return "astrolabeActionReceipt." + error;
           }
         }
+        if (message.heroTalentLearnRequest != null && Object.hasOwnProperty.call(message, "heroTalentLearnRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroTalentLearnRequest.verify(message.heroTalentLearnRequest, long + 1);
+            if (error)
+              return "heroTalentLearnRequest." + error;
+          }
+        }
+        if (message.heroTalentUpgradeRequest != null && Object.hasOwnProperty.call(message, "heroTalentUpgradeRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroTalentUpgradeRequest.verify(message.heroTalentUpgradeRequest, long + 1);
+            if (error)
+              return "heroTalentUpgradeRequest." + error;
+          }
+        }
+        if (message.heroTalentForgetRequest != null && Object.hasOwnProperty.call(message, "heroTalentForgetRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroTalentForgetRequest.verify(message.heroTalentForgetRequest, long + 1);
+            if (error)
+              return "heroTalentForgetRequest." + error;
+          }
+        }
+        if (message.heroTalentReceipt != null && Object.hasOwnProperty.call(message, "heroTalentReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroTalentReceipt.verify(message.heroTalentReceipt, long + 1);
+            if (error)
+              return "heroTalentReceipt." + error;
+          }
+        }
+        if (message.talentShopState != null && Object.hasOwnProperty.call(message, "talentShopState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.TalentShopState.verify(message.talentShopState, long + 1);
+            if (error)
+              return "talentShopState." + error;
+          }
+        }
+        if (message.talentShopRefreshRequest != null && Object.hasOwnProperty.call(message, "talentShopRefreshRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.TalentShopRefreshRequest.verify(message.talentShopRefreshRequest, long + 1);
+            if (error)
+              return "talentShopRefreshRequest." + error;
+          }
+        }
+        if (message.talentShopBuyRequest != null && Object.hasOwnProperty.call(message, "talentShopBuyRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.TalentShopBuyRequest.verify(message.talentShopBuyRequest, long + 1);
+            if (error)
+              return "talentShopBuyRequest." + error;
+          }
+        }
+        if (message.talentShopReceipt != null && Object.hasOwnProperty.call(message, "talentShopReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.TalentShopReceipt.verify(message.talentShopReceipt, long + 1);
+            if (error)
+              return "talentShopReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -11252,6 +11412,46 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.astrolabeActionReceipt))
             throw TypeError(".mxzg.game.Frame.astrolabeActionReceipt: object expected");
           message.astrolabeActionReceipt = $root.mxzg.game.AstrolabeActionReceipt.fromObject(object.astrolabeActionReceipt, long + 1);
+        }
+        if (object.heroTalentLearnRequest != null) {
+          if (!$util.isObject(object.heroTalentLearnRequest))
+            throw TypeError(".mxzg.game.Frame.heroTalentLearnRequest: object expected");
+          message.heroTalentLearnRequest = $root.mxzg.game.HeroTalentLearnRequest.fromObject(object.heroTalentLearnRequest, long + 1);
+        }
+        if (object.heroTalentUpgradeRequest != null) {
+          if (!$util.isObject(object.heroTalentUpgradeRequest))
+            throw TypeError(".mxzg.game.Frame.heroTalentUpgradeRequest: object expected");
+          message.heroTalentUpgradeRequest = $root.mxzg.game.HeroTalentUpgradeRequest.fromObject(object.heroTalentUpgradeRequest, long + 1);
+        }
+        if (object.heroTalentForgetRequest != null) {
+          if (!$util.isObject(object.heroTalentForgetRequest))
+            throw TypeError(".mxzg.game.Frame.heroTalentForgetRequest: object expected");
+          message.heroTalentForgetRequest = $root.mxzg.game.HeroTalentForgetRequest.fromObject(object.heroTalentForgetRequest, long + 1);
+        }
+        if (object.heroTalentReceipt != null) {
+          if (!$util.isObject(object.heroTalentReceipt))
+            throw TypeError(".mxzg.game.Frame.heroTalentReceipt: object expected");
+          message.heroTalentReceipt = $root.mxzg.game.HeroTalentReceipt.fromObject(object.heroTalentReceipt, long + 1);
+        }
+        if (object.talentShopState != null) {
+          if (!$util.isObject(object.talentShopState))
+            throw TypeError(".mxzg.game.Frame.talentShopState: object expected");
+          message.talentShopState = $root.mxzg.game.TalentShopState.fromObject(object.talentShopState, long + 1);
+        }
+        if (object.talentShopRefreshRequest != null) {
+          if (!$util.isObject(object.talentShopRefreshRequest))
+            throw TypeError(".mxzg.game.Frame.talentShopRefreshRequest: object expected");
+          message.talentShopRefreshRequest = $root.mxzg.game.TalentShopRefreshRequest.fromObject(object.talentShopRefreshRequest, long + 1);
+        }
+        if (object.talentShopBuyRequest != null) {
+          if (!$util.isObject(object.talentShopBuyRequest))
+            throw TypeError(".mxzg.game.Frame.talentShopBuyRequest: object expected");
+          message.talentShopBuyRequest = $root.mxzg.game.TalentShopBuyRequest.fromObject(object.talentShopBuyRequest, long + 1);
+        }
+        if (object.talentShopReceipt != null) {
+          if (!$util.isObject(object.talentShopReceipt))
+            throw TypeError(".mxzg.game.Frame.talentShopReceipt: object expected");
+          message.talentShopReceipt = $root.mxzg.game.TalentShopReceipt.fromObject(object.talentShopReceipt, long + 1);
         }
         return message;
       };
@@ -12950,6 +13150,46 @@ var mxzg = $root.mxzg = (() => {
           object.astrolabeActionReceipt = $root.mxzg.game.AstrolabeActionReceipt.toObject(message.astrolabeActionReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "astrolabeActionReceipt";
+        }
+        if (message.heroTalentLearnRequest != null && Object.hasOwnProperty.call(message, "heroTalentLearnRequest")) {
+          object.heroTalentLearnRequest = $root.mxzg.game.HeroTalentLearnRequest.toObject(message.heroTalentLearnRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroTalentLearnRequest";
+        }
+        if (message.heroTalentUpgradeRequest != null && Object.hasOwnProperty.call(message, "heroTalentUpgradeRequest")) {
+          object.heroTalentUpgradeRequest = $root.mxzg.game.HeroTalentUpgradeRequest.toObject(message.heroTalentUpgradeRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroTalentUpgradeRequest";
+        }
+        if (message.heroTalentForgetRequest != null && Object.hasOwnProperty.call(message, "heroTalentForgetRequest")) {
+          object.heroTalentForgetRequest = $root.mxzg.game.HeroTalentForgetRequest.toObject(message.heroTalentForgetRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroTalentForgetRequest";
+        }
+        if (message.heroTalentReceipt != null && Object.hasOwnProperty.call(message, "heroTalentReceipt")) {
+          object.heroTalentReceipt = $root.mxzg.game.HeroTalentReceipt.toObject(message.heroTalentReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroTalentReceipt";
+        }
+        if (message.talentShopState != null && Object.hasOwnProperty.call(message, "talentShopState")) {
+          object.talentShopState = $root.mxzg.game.TalentShopState.toObject(message.talentShopState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "talentShopState";
+        }
+        if (message.talentShopRefreshRequest != null && Object.hasOwnProperty.call(message, "talentShopRefreshRequest")) {
+          object.talentShopRefreshRequest = $root.mxzg.game.TalentShopRefreshRequest.toObject(message.talentShopRefreshRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "talentShopRefreshRequest";
+        }
+        if (message.talentShopBuyRequest != null && Object.hasOwnProperty.call(message, "talentShopBuyRequest")) {
+          object.talentShopBuyRequest = $root.mxzg.game.TalentShopBuyRequest.toObject(message.talentShopBuyRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "talentShopBuyRequest";
+        }
+        if (message.talentShopReceipt != null && Object.hasOwnProperty.call(message, "talentShopReceipt")) {
+          object.talentShopReceipt = $root.mxzg.game.TalentShopReceipt.toObject(message.talentShopReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "talentShopReceipt";
         }
         return object;
       };
@@ -75903,6 +76143,7 @@ var mxzg = $root.mxzg = (() => {
       Hero.prototype.panelStats = null;
       Hero.prototype.evolution = null;
       Hero.prototype.gems = null;
+      Hero.prototype.talents = null;
       Hero.create = function create(properties) {
         return new Hero(properties);
       };
@@ -75968,6 +76209,11 @@ var mxzg = $root.mxzg = (() => {
           $root.mxzg.game.HeroJewelState.encode(message.gems, writer.uint32(
             /* id 12, wireType 2 =*/
             98
+          ).fork(), q + 1).ldelim();
+        if (message.talents != null && Object.hasOwnProperty.call(message, "talents"))
+          $root.mxzg.game.HeroTalentState.encode(message.talents, writer.uint32(
+            /* id 13, wireType 2 =*/
+            106
           ).fork(), q + 1).ldelim();
         return writer;
       };
@@ -76042,6 +76288,10 @@ var mxzg = $root.mxzg = (() => {
               message.gems = $root.mxzg.game.HeroJewelState.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
+            case 13: {
+              message.talents = $root.mxzg.game.HeroTalentState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -76114,6 +76364,11 @@ var mxzg = $root.mxzg = (() => {
           if (error)
             return "gems." + error;
         }
+        if (message.talents != null && Object.hasOwnProperty.call(message, "talents")) {
+          let error = $root.mxzg.game.HeroTalentState.verify(message.talents, long + 1);
+          if (error)
+            return "talents." + error;
+        }
         return null;
       };
       Hero.fromObject = function fromObject(object, long) {
@@ -76165,6 +76420,11 @@ var mxzg = $root.mxzg = (() => {
             throw TypeError(".mxzg.game.Hero.gems: object expected");
           message.gems = $root.mxzg.game.HeroJewelState.fromObject(object.gems, long + 1);
         }
+        if (object.talents != null) {
+          if (!$util.isObject(object.talents))
+            throw TypeError(".mxzg.game.Hero.talents: object expected");
+          message.talents = $root.mxzg.game.HeroTalentState.fromObject(object.talents, long + 1);
+        }
         return message;
       };
       Hero.toObject = function toObject(message, options, q) {
@@ -76188,6 +76448,7 @@ var mxzg = $root.mxzg = (() => {
           object.panelStats = null;
           object.evolution = null;
           object.gems = null;
+          object.talents = null;
         }
         if (message.id != null && Object.hasOwnProperty.call(message, "id"))
           object.id = message.id;
@@ -76213,6 +76474,8 @@ var mxzg = $root.mxzg = (() => {
           object.evolution = $root.mxzg.game.HeroEvolution.toObject(message.evolution, options, q + 1);
         if (message.gems != null && Object.hasOwnProperty.call(message, "gems"))
           object.gems = $root.mxzg.game.HeroJewelState.toObject(message.gems, options, q + 1);
+        if (message.talents != null && Object.hasOwnProperty.call(message, "talents"))
+          object.talents = $root.mxzg.game.HeroTalentState.toObject(message.talents, options, q + 1);
         return object;
       };
       Hero.prototype.toJSON = function toJSON() {
@@ -129473,6 +129736,2262 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.AstrolabeActionReceipt";
       };
       return AstrolabeActionReceipt;
+    })();
+    game.HeroTalentSlot = (function() {
+      function HeroTalentSlot(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroTalentSlot.prototype.slot = 0;
+      HeroTalentSlot.prototype.skillType = 0;
+      HeroTalentSlot.prototype.level = 0;
+      HeroTalentSlot.create = function create(properties) {
+        return new HeroTalentSlot(properties);
+      };
+      HeroTalentSlot.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.slot);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.skillType);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.level);
+        return writer;
+      };
+      HeroTalentSlot.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroTalentSlot();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.slot = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.skillType = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.level = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "slot"))
+          throw $util.ProtocolError("missing required 'slot'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skillType"))
+          throw $util.ProtocolError("missing required 'skillType'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        return message;
+      };
+      HeroTalentSlot.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.slot))
+          return "slot: integer expected";
+        if (!$util.isInteger(message.skillType))
+          return "skillType: integer expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        return null;
+      };
+      HeroTalentSlot.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroTalentSlot)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroTalentSlot: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroTalentSlot();
+        if (object.slot != null)
+          message.slot = object.slot >>> 0;
+        if (object.skillType != null)
+          message.skillType = object.skillType >>> 0;
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        return message;
+      };
+      HeroTalentSlot.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.slot = 0;
+          object.skillType = 0;
+          object.level = 0;
+        }
+        if (message.slot != null && Object.hasOwnProperty.call(message, "slot"))
+          object.slot = message.slot;
+        if (message.skillType != null && Object.hasOwnProperty.call(message, "skillType"))
+          object.skillType = message.skillType;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        return object;
+      };
+      HeroTalentSlot.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroTalentSlot.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroTalentSlot";
+      };
+      return HeroTalentSlot;
+    })();
+    game.HeroTalentState = (function() {
+      function HeroTalentState(properties) {
+        this.slots = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroTalentState.prototype.slots = $util.emptyArray;
+      HeroTalentState.create = function create(properties) {
+        return new HeroTalentState(properties);
+      };
+      HeroTalentState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        if (message.slots != null && message.slots.length)
+          for (let i = 0; i < message.slots.length; ++i)
+            $root.mxzg.game.HeroTalentSlot.encode(message.slots[i], writer.uint32(
+              /* id 1, wireType 2 =*/
+              10
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      HeroTalentState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroTalentState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              if (!(message.slots && message.slots.length))
+                message.slots = [];
+              message.slots.push($root.mxzg.game.HeroTalentSlot.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        return message;
+      };
+      HeroTalentState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (message.slots != null && Object.hasOwnProperty.call(message, "slots")) {
+          if (!Array.isArray(message.slots))
+            return "slots: array expected";
+          for (let i = 0; i < message.slots.length; ++i) {
+            let error = $root.mxzg.game.HeroTalentSlot.verify(message.slots[i], long + 1);
+            if (error)
+              return "slots." + error;
+          }
+        }
+        return null;
+      };
+      HeroTalentState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroTalentState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroTalentState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroTalentState();
+        if (object.slots) {
+          if (!Array.isArray(object.slots))
+            throw TypeError(".mxzg.game.HeroTalentState.slots: array expected");
+          message.slots = [];
+          for (let i = 0; i < object.slots.length; ++i) {
+            if (!$util.isObject(object.slots[i]))
+              throw TypeError(".mxzg.game.HeroTalentState.slots: object expected");
+            message.slots[i] = $root.mxzg.game.HeroTalentSlot.fromObject(object.slots[i], long + 1);
+          }
+        }
+        return message;
+      };
+      HeroTalentState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.slots = [];
+        if (message.slots && message.slots.length) {
+          object.slots = [];
+          for (let j = 0; j < message.slots.length; ++j)
+            object.slots[j] = $root.mxzg.game.HeroTalentSlot.toObject(message.slots[j], options, q + 1);
+        }
+        return object;
+      };
+      HeroTalentState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroTalentState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroTalentState";
+      };
+      return HeroTalentState;
+    })();
+    game.HeroTalentLearnRequest = (function() {
+      function HeroTalentLearnRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroTalentLearnRequest.prototype.requestId = "";
+      HeroTalentLearnRequest.prototype.heroId = "";
+      HeroTalentLearnRequest.prototype.slot = 0;
+      HeroTalentLearnRequest.prototype.skillType = 0;
+      HeroTalentLearnRequest.create = function create(properties) {
+        return new HeroTalentLearnRequest(properties);
+      };
+      HeroTalentLearnRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.heroId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.slot);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.skillType);
+        return writer;
+      };
+      HeroTalentLearnRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroTalentLearnRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.heroId = reader.string();
+              break;
+            }
+            case 3: {
+              message.slot = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.skillType = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroId"))
+          throw $util.ProtocolError("missing required 'heroId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slot"))
+          throw $util.ProtocolError("missing required 'slot'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skillType"))
+          throw $util.ProtocolError("missing required 'skillType'", { instance: message });
+        return message;
+      };
+      HeroTalentLearnRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.heroId))
+          return "heroId: string expected";
+        if (!$util.isInteger(message.slot))
+          return "slot: integer expected";
+        if (!$util.isInteger(message.skillType))
+          return "skillType: integer expected";
+        return null;
+      };
+      HeroTalentLearnRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroTalentLearnRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroTalentLearnRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroTalentLearnRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.heroId != null)
+          message.heroId = String(object.heroId);
+        if (object.slot != null)
+          message.slot = object.slot >>> 0;
+        if (object.skillType != null)
+          message.skillType = object.skillType >>> 0;
+        return message;
+      };
+      HeroTalentLearnRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.heroId = "";
+          object.slot = 0;
+          object.skillType = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          object.heroId = message.heroId;
+        if (message.slot != null && Object.hasOwnProperty.call(message, "slot"))
+          object.slot = message.slot;
+        if (message.skillType != null && Object.hasOwnProperty.call(message, "skillType"))
+          object.skillType = message.skillType;
+        return object;
+      };
+      HeroTalentLearnRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroTalentLearnRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroTalentLearnRequest";
+      };
+      return HeroTalentLearnRequest;
+    })();
+    game.HeroTalentUpgradeRequest = (function() {
+      function HeroTalentUpgradeRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroTalentUpgradeRequest.prototype.requestId = "";
+      HeroTalentUpgradeRequest.prototype.heroId = "";
+      HeroTalentUpgradeRequest.prototype.slot = 0;
+      HeroTalentUpgradeRequest.create = function create(properties) {
+        return new HeroTalentUpgradeRequest(properties);
+      };
+      HeroTalentUpgradeRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.heroId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.slot);
+        return writer;
+      };
+      HeroTalentUpgradeRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroTalentUpgradeRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.heroId = reader.string();
+              break;
+            }
+            case 3: {
+              message.slot = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroId"))
+          throw $util.ProtocolError("missing required 'heroId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slot"))
+          throw $util.ProtocolError("missing required 'slot'", { instance: message });
+        return message;
+      };
+      HeroTalentUpgradeRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.heroId))
+          return "heroId: string expected";
+        if (!$util.isInteger(message.slot))
+          return "slot: integer expected";
+        return null;
+      };
+      HeroTalentUpgradeRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroTalentUpgradeRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroTalentUpgradeRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroTalentUpgradeRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.heroId != null)
+          message.heroId = String(object.heroId);
+        if (object.slot != null)
+          message.slot = object.slot >>> 0;
+        return message;
+      };
+      HeroTalentUpgradeRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.heroId = "";
+          object.slot = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          object.heroId = message.heroId;
+        if (message.slot != null && Object.hasOwnProperty.call(message, "slot"))
+          object.slot = message.slot;
+        return object;
+      };
+      HeroTalentUpgradeRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroTalentUpgradeRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroTalentUpgradeRequest";
+      };
+      return HeroTalentUpgradeRequest;
+    })();
+    game.HeroTalentForgetRequest = (function() {
+      function HeroTalentForgetRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroTalentForgetRequest.prototype.requestId = "";
+      HeroTalentForgetRequest.prototype.heroId = "";
+      HeroTalentForgetRequest.prototype.slot = 0;
+      HeroTalentForgetRequest.create = function create(properties) {
+        return new HeroTalentForgetRequest(properties);
+      };
+      HeroTalentForgetRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.heroId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.slot);
+        return writer;
+      };
+      HeroTalentForgetRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroTalentForgetRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.heroId = reader.string();
+              break;
+            }
+            case 3: {
+              message.slot = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroId"))
+          throw $util.ProtocolError("missing required 'heroId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slot"))
+          throw $util.ProtocolError("missing required 'slot'", { instance: message });
+        return message;
+      };
+      HeroTalentForgetRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.heroId))
+          return "heroId: string expected";
+        if (!$util.isInteger(message.slot))
+          return "slot: integer expected";
+        return null;
+      };
+      HeroTalentForgetRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroTalentForgetRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroTalentForgetRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroTalentForgetRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.heroId != null)
+          message.heroId = String(object.heroId);
+        if (object.slot != null)
+          message.slot = object.slot >>> 0;
+        return message;
+      };
+      HeroTalentForgetRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.heroId = "";
+          object.slot = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          object.heroId = message.heroId;
+        if (message.slot != null && Object.hasOwnProperty.call(message, "slot"))
+          object.slot = message.slot;
+        return object;
+      };
+      HeroTalentForgetRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroTalentForgetRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroTalentForgetRequest";
+      };
+      return HeroTalentForgetRequest;
+    })();
+    game.HeroTalentReceipt = (function() {
+      function HeroTalentReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroTalentReceipt.prototype.roleId = "";
+      HeroTalentReceipt.prototype.requestId = "";
+      HeroTalentReceipt.prototype.receiptId = "";
+      HeroTalentReceipt.prototype.operation = "";
+      HeroTalentReceipt.prototype.heroId = "";
+      HeroTalentReceipt.prototype.slot = 0;
+      HeroTalentReceipt.prototype.skillType = 0;
+      HeroTalentReceipt.prototype.level = 0;
+      HeroTalentReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HeroTalentReceipt.prototype.actual = null;
+      HeroTalentReceipt.prototype.hero = null;
+      HeroTalentReceipt.create = function create(properties) {
+        return new HeroTalentReceipt(properties);
+      };
+      HeroTalentReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.operation);
+        writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).string(message.heroId);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.slot);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).uint32(message.skillType);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).uint32(message.level);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).int64(message.assetRevision);
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual"))
+          $root.mxzg.game.RewardGrantResult.encode(message.actual, writer.uint32(
+            /* id 10, wireType 2 =*/
+            82
+          ).fork(), q + 1).ldelim();
+        $root.mxzg.game.Hero.encode(message.hero, writer.uint32(
+          /* id 11, wireType 2 =*/
+          90
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      HeroTalentReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroTalentReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 3: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 4: {
+              message.operation = reader.string();
+              break;
+            }
+            case 5: {
+              message.heroId = reader.string();
+              break;
+            }
+            case 6: {
+              message.slot = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.skillType = reader.uint32();
+              break;
+            }
+            case 8: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 9: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 10: {
+              message.actual = $root.mxzg.game.RewardGrantResult.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 11: {
+              message.hero = $root.mxzg.game.Hero.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "operation"))
+          throw $util.ProtocolError("missing required 'operation'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroId"))
+          throw $util.ProtocolError("missing required 'heroId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slot"))
+          throw $util.ProtocolError("missing required 'slot'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skillType"))
+          throw $util.ProtocolError("missing required 'skillType'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "hero"))
+          throw $util.ProtocolError("missing required 'hero'", { instance: message });
+        return message;
+      };
+      HeroTalentReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isString(message.operation))
+          return "operation: string expected";
+        if (!$util.isString(message.heroId))
+          return "heroId: string expected";
+        if (!$util.isInteger(message.slot))
+          return "slot: integer expected";
+        if (!$util.isInteger(message.skillType))
+          return "skillType: integer expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual")) {
+          let error = $root.mxzg.game.RewardGrantResult.verify(message.actual, long + 1);
+          if (error)
+            return "actual." + error;
+        }
+        {
+          let error = $root.mxzg.game.Hero.verify(message.hero, long + 1);
+          if (error)
+            return "hero." + error;
+        }
+        return null;
+      };
+      HeroTalentReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroTalentReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroTalentReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroTalentReceipt();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.operation != null)
+          message.operation = String(object.operation);
+        if (object.heroId != null)
+          message.heroId = String(object.heroId);
+        if (object.slot != null)
+          message.slot = object.slot >>> 0;
+        if (object.skillType != null)
+          message.skillType = object.skillType >>> 0;
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.actual != null) {
+          if (!$util.isObject(object.actual))
+            throw TypeError(".mxzg.game.HeroTalentReceipt.actual: object expected");
+          message.actual = $root.mxzg.game.RewardGrantResult.fromObject(object.actual, long + 1);
+        }
+        if (object.hero != null) {
+          if (!$util.isObject(object.hero))
+            throw TypeError(".mxzg.game.HeroTalentReceipt.hero: object expected");
+          message.hero = $root.mxzg.game.Hero.fromObject(object.hero, long + 1);
+        }
+        return message;
+      };
+      HeroTalentReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.requestId = "";
+          object.receiptId = "";
+          object.operation = "";
+          object.heroId = "";
+          object.slot = 0;
+          object.skillType = 0;
+          object.level = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.actual = null;
+          object.hero = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.operation != null && Object.hasOwnProperty.call(message, "operation"))
+          object.operation = message.operation;
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          object.heroId = message.heroId;
+        if (message.slot != null && Object.hasOwnProperty.call(message, "slot"))
+          object.slot = message.slot;
+        if (message.skillType != null && Object.hasOwnProperty.call(message, "skillType"))
+          object.skillType = message.skillType;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual"))
+          object.actual = $root.mxzg.game.RewardGrantResult.toObject(message.actual, options, q + 1);
+        if (message.hero != null && Object.hasOwnProperty.call(message, "hero"))
+          object.hero = $root.mxzg.game.Hero.toObject(message.hero, options, q + 1);
+        return object;
+      };
+      HeroTalentReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroTalentReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroTalentReceipt";
+      };
+      return HeroTalentReceipt;
+    })();
+    game.TalentShopItem = (function() {
+      function TalentShopItem(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TalentShopItem.prototype.slotIndex = 0;
+      TalentShopItem.prototype.configId = 0;
+      TalentShopItem.prototype.itemId = 0;
+      TalentShopItem.prototype.quantity = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      TalentShopItem.prototype.price = null;
+      TalentShopItem.prototype.discount = 0;
+      TalentShopItem.prototype.purchased = false;
+      TalentShopItem.create = function create(properties) {
+        return new TalentShopItem(properties);
+      };
+      TalentShopItem.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.slotIndex);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.configId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.itemId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.quantity);
+        $root.mxzg.game.Item.encode(message.price, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.discount);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).bool(message.purchased);
+        return writer;
+      };
+      TalentShopItem.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TalentShopItem();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.slotIndex = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.configId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.itemId = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.quantity = reader.int64();
+              break;
+            }
+            case 5: {
+              message.price = $root.mxzg.game.Item.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 6: {
+              message.discount = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.purchased = reader.bool();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "slotIndex"))
+          throw $util.ProtocolError("missing required 'slotIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "configId"))
+          throw $util.ProtocolError("missing required 'configId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "itemId"))
+          throw $util.ProtocolError("missing required 'itemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "quantity"))
+          throw $util.ProtocolError("missing required 'quantity'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "price"))
+          throw $util.ProtocolError("missing required 'price'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "discount"))
+          throw $util.ProtocolError("missing required 'discount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "purchased"))
+          throw $util.ProtocolError("missing required 'purchased'", { instance: message });
+        return message;
+      };
+      TalentShopItem.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.slotIndex))
+          return "slotIndex: integer expected";
+        if (!$util.isInteger(message.configId))
+          return "configId: integer expected";
+        if (!$util.isInteger(message.itemId))
+          return "itemId: integer expected";
+        if (!$util.isInteger(message.quantity) && !(message.quantity && $util.isInteger(message.quantity.low) && $util.isInteger(message.quantity.high)))
+          return "quantity: integer|Long expected";
+        {
+          let error = $root.mxzg.game.Item.verify(message.price, long + 1);
+          if (error)
+            return "price." + error;
+        }
+        if (!$util.isInteger(message.discount))
+          return "discount: integer expected";
+        if (typeof message.purchased !== "boolean")
+          return "purchased: boolean expected";
+        return null;
+      };
+      TalentShopItem.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TalentShopItem)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TalentShopItem: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TalentShopItem();
+        if (object.slotIndex != null)
+          message.slotIndex = object.slotIndex >>> 0;
+        if (object.configId != null)
+          message.configId = object.configId >>> 0;
+        if (object.itemId != null)
+          message.itemId = object.itemId >>> 0;
+        if (object.quantity != null) {
+          if ($util.Long)
+            message.quantity = $util.Long.fromValue(object.quantity, false);
+          else if (typeof object.quantity === "string")
+            message.quantity = parseInt(object.quantity, 10);
+          else if (typeof object.quantity === "number")
+            message.quantity = object.quantity;
+          else if (typeof object.quantity === "object")
+            message.quantity = new $util.LongBits(object.quantity.low >>> 0, object.quantity.high >>> 0).toNumber();
+        }
+        if (object.price != null) {
+          if (!$util.isObject(object.price))
+            throw TypeError(".mxzg.game.TalentShopItem.price: object expected");
+          message.price = $root.mxzg.game.Item.fromObject(object.price, long + 1);
+        }
+        if (object.discount != null)
+          message.discount = object.discount >>> 0;
+        if (object.purchased != null)
+          message.purchased = Boolean(object.purchased);
+        return message;
+      };
+      TalentShopItem.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.slotIndex = 0;
+          object.configId = 0;
+          object.itemId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.quantity = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.quantity = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.price = null;
+          object.discount = 0;
+          object.purchased = false;
+        }
+        if (message.slotIndex != null && Object.hasOwnProperty.call(message, "slotIndex"))
+          object.slotIndex = message.slotIndex;
+        if (message.configId != null && Object.hasOwnProperty.call(message, "configId"))
+          object.configId = message.configId;
+        if (message.itemId != null && Object.hasOwnProperty.call(message, "itemId"))
+          object.itemId = message.itemId;
+        if (message.quantity != null && Object.hasOwnProperty.call(message, "quantity"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.quantity = typeof message.quantity === "number" ? BigInt(message.quantity) : $util.Long.fromBits(message.quantity.low >>> 0, message.quantity.high >>> 0, false).toBigInt();
+          else if (typeof message.quantity === "number")
+            object.quantity = options.longs === String ? String(message.quantity) : message.quantity;
+          else
+            object.quantity = options.longs === String ? $util.Long.prototype.toString.call(message.quantity) : options.longs === Number ? new $util.LongBits(message.quantity.low >>> 0, message.quantity.high >>> 0).toNumber() : message.quantity;
+        if (message.price != null && Object.hasOwnProperty.call(message, "price"))
+          object.price = $root.mxzg.game.Item.toObject(message.price, options, q + 1);
+        if (message.discount != null && Object.hasOwnProperty.call(message, "discount"))
+          object.discount = message.discount;
+        if (message.purchased != null && Object.hasOwnProperty.call(message, "purchased"))
+          object.purchased = message.purchased;
+        return object;
+      };
+      TalentShopItem.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TalentShopItem.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TalentShopItem";
+      };
+      return TalentShopItem;
+    })();
+    game.TalentShopState = (function() {
+      function TalentShopState(properties) {
+        this.items = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TalentShopState.prototype.roleId = "";
+      TalentShopState.prototype.shelfVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      TalentShopState.prototype.freeRefreshCount = 0;
+      TalentShopState.prototype.freeRefreshLimit = 0;
+      TalentShopState.prototype.nextFreeRefreshAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      TalentShopState.prototype.paidRefreshUsed = 0;
+      TalentShopState.prototype.paidRefreshLimit = 0;
+      TalentShopState.prototype.paidRefreshCost = null;
+      TalentShopState.prototype.items = $util.emptyArray;
+      TalentShopState.create = function create(properties) {
+        return new TalentShopState(properties);
+      };
+      TalentShopState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.shelfVersion);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.freeRefreshCount);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.freeRefreshLimit);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.nextFreeRefreshAtSeconds);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.paidRefreshUsed);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).uint32(message.paidRefreshLimit);
+        $root.mxzg.game.Item.encode(message.paidRefreshCost, writer.uint32(
+          /* id 8, wireType 2 =*/
+          66
+        ).fork(), q + 1).ldelim();
+        if (message.items != null && message.items.length)
+          for (let i = 0; i < message.items.length; ++i)
+            $root.mxzg.game.TalentShopItem.encode(message.items[i], writer.uint32(
+              /* id 9, wireType 2 =*/
+              74
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      TalentShopState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TalentShopState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.shelfVersion = reader.int64();
+              break;
+            }
+            case 3: {
+              message.freeRefreshCount = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.freeRefreshLimit = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.nextFreeRefreshAtSeconds = reader.int64();
+              break;
+            }
+            case 6: {
+              message.paidRefreshUsed = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.paidRefreshLimit = reader.uint32();
+              break;
+            }
+            case 8: {
+              message.paidRefreshCost = $root.mxzg.game.Item.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 9: {
+              if (!(message.items && message.items.length))
+                message.items = [];
+              message.items.push($root.mxzg.game.TalentShopItem.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shelfVersion"))
+          throw $util.ProtocolError("missing required 'shelfVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "freeRefreshCount"))
+          throw $util.ProtocolError("missing required 'freeRefreshCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "freeRefreshLimit"))
+          throw $util.ProtocolError("missing required 'freeRefreshLimit'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nextFreeRefreshAtSeconds"))
+          throw $util.ProtocolError("missing required 'nextFreeRefreshAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "paidRefreshUsed"))
+          throw $util.ProtocolError("missing required 'paidRefreshUsed'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "paidRefreshLimit"))
+          throw $util.ProtocolError("missing required 'paidRefreshLimit'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "paidRefreshCost"))
+          throw $util.ProtocolError("missing required 'paidRefreshCost'", { instance: message });
+        return message;
+      };
+      TalentShopState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.shelfVersion) && !(message.shelfVersion && $util.isInteger(message.shelfVersion.low) && $util.isInteger(message.shelfVersion.high)))
+          return "shelfVersion: integer|Long expected";
+        if (!$util.isInteger(message.freeRefreshCount))
+          return "freeRefreshCount: integer expected";
+        if (!$util.isInteger(message.freeRefreshLimit))
+          return "freeRefreshLimit: integer expected";
+        if (!$util.isInteger(message.nextFreeRefreshAtSeconds) && !(message.nextFreeRefreshAtSeconds && $util.isInteger(message.nextFreeRefreshAtSeconds.low) && $util.isInteger(message.nextFreeRefreshAtSeconds.high)))
+          return "nextFreeRefreshAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.paidRefreshUsed))
+          return "paidRefreshUsed: integer expected";
+        if (!$util.isInteger(message.paidRefreshLimit))
+          return "paidRefreshLimit: integer expected";
+        {
+          let error = $root.mxzg.game.Item.verify(message.paidRefreshCost, long + 1);
+          if (error)
+            return "paidRefreshCost." + error;
+        }
+        if (message.items != null && Object.hasOwnProperty.call(message, "items")) {
+          if (!Array.isArray(message.items))
+            return "items: array expected";
+          for (let i = 0; i < message.items.length; ++i) {
+            let error = $root.mxzg.game.TalentShopItem.verify(message.items[i], long + 1);
+            if (error)
+              return "items." + error;
+          }
+        }
+        return null;
+      };
+      TalentShopState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TalentShopState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TalentShopState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TalentShopState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.shelfVersion != null) {
+          if ($util.Long)
+            message.shelfVersion = $util.Long.fromValue(object.shelfVersion, false);
+          else if (typeof object.shelfVersion === "string")
+            message.shelfVersion = parseInt(object.shelfVersion, 10);
+          else if (typeof object.shelfVersion === "number")
+            message.shelfVersion = object.shelfVersion;
+          else if (typeof object.shelfVersion === "object")
+            message.shelfVersion = new $util.LongBits(object.shelfVersion.low >>> 0, object.shelfVersion.high >>> 0).toNumber();
+        }
+        if (object.freeRefreshCount != null)
+          message.freeRefreshCount = object.freeRefreshCount >>> 0;
+        if (object.freeRefreshLimit != null)
+          message.freeRefreshLimit = object.freeRefreshLimit >>> 0;
+        if (object.nextFreeRefreshAtSeconds != null) {
+          if ($util.Long)
+            message.nextFreeRefreshAtSeconds = $util.Long.fromValue(object.nextFreeRefreshAtSeconds, false);
+          else if (typeof object.nextFreeRefreshAtSeconds === "string")
+            message.nextFreeRefreshAtSeconds = parseInt(object.nextFreeRefreshAtSeconds, 10);
+          else if (typeof object.nextFreeRefreshAtSeconds === "number")
+            message.nextFreeRefreshAtSeconds = object.nextFreeRefreshAtSeconds;
+          else if (typeof object.nextFreeRefreshAtSeconds === "object")
+            message.nextFreeRefreshAtSeconds = new $util.LongBits(object.nextFreeRefreshAtSeconds.low >>> 0, object.nextFreeRefreshAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.paidRefreshUsed != null)
+          message.paidRefreshUsed = object.paidRefreshUsed >>> 0;
+        if (object.paidRefreshLimit != null)
+          message.paidRefreshLimit = object.paidRefreshLimit >>> 0;
+        if (object.paidRefreshCost != null) {
+          if (!$util.isObject(object.paidRefreshCost))
+            throw TypeError(".mxzg.game.TalentShopState.paidRefreshCost: object expected");
+          message.paidRefreshCost = $root.mxzg.game.Item.fromObject(object.paidRefreshCost, long + 1);
+        }
+        if (object.items) {
+          if (!Array.isArray(object.items))
+            throw TypeError(".mxzg.game.TalentShopState.items: array expected");
+          message.items = [];
+          for (let i = 0; i < object.items.length; ++i) {
+            if (!$util.isObject(object.items[i]))
+              throw TypeError(".mxzg.game.TalentShopState.items: object expected");
+            message.items[i] = $root.mxzg.game.TalentShopItem.fromObject(object.items[i], long + 1);
+          }
+        }
+        return message;
+      };
+      TalentShopState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.items = [];
+        if (options.defaults) {
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.shelfVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.shelfVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.freeRefreshCount = 0;
+          object.freeRefreshLimit = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.nextFreeRefreshAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.nextFreeRefreshAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.paidRefreshUsed = 0;
+          object.paidRefreshLimit = 0;
+          object.paidRefreshCost = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.shelfVersion != null && Object.hasOwnProperty.call(message, "shelfVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.shelfVersion = typeof message.shelfVersion === "number" ? BigInt(message.shelfVersion) : $util.Long.fromBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.shelfVersion === "number")
+            object.shelfVersion = options.longs === String ? String(message.shelfVersion) : message.shelfVersion;
+          else
+            object.shelfVersion = options.longs === String ? $util.Long.prototype.toString.call(message.shelfVersion) : options.longs === Number ? new $util.LongBits(message.shelfVersion.low >>> 0, message.shelfVersion.high >>> 0).toNumber() : message.shelfVersion;
+        if (message.freeRefreshCount != null && Object.hasOwnProperty.call(message, "freeRefreshCount"))
+          object.freeRefreshCount = message.freeRefreshCount;
+        if (message.freeRefreshLimit != null && Object.hasOwnProperty.call(message, "freeRefreshLimit"))
+          object.freeRefreshLimit = message.freeRefreshLimit;
+        if (message.nextFreeRefreshAtSeconds != null && Object.hasOwnProperty.call(message, "nextFreeRefreshAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.nextFreeRefreshAtSeconds = typeof message.nextFreeRefreshAtSeconds === "number" ? BigInt(message.nextFreeRefreshAtSeconds) : $util.Long.fromBits(message.nextFreeRefreshAtSeconds.low >>> 0, message.nextFreeRefreshAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.nextFreeRefreshAtSeconds === "number")
+            object.nextFreeRefreshAtSeconds = options.longs === String ? String(message.nextFreeRefreshAtSeconds) : message.nextFreeRefreshAtSeconds;
+          else
+            object.nextFreeRefreshAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.nextFreeRefreshAtSeconds) : options.longs === Number ? new $util.LongBits(message.nextFreeRefreshAtSeconds.low >>> 0, message.nextFreeRefreshAtSeconds.high >>> 0).toNumber() : message.nextFreeRefreshAtSeconds;
+        if (message.paidRefreshUsed != null && Object.hasOwnProperty.call(message, "paidRefreshUsed"))
+          object.paidRefreshUsed = message.paidRefreshUsed;
+        if (message.paidRefreshLimit != null && Object.hasOwnProperty.call(message, "paidRefreshLimit"))
+          object.paidRefreshLimit = message.paidRefreshLimit;
+        if (message.paidRefreshCost != null && Object.hasOwnProperty.call(message, "paidRefreshCost"))
+          object.paidRefreshCost = $root.mxzg.game.Item.toObject(message.paidRefreshCost, options, q + 1);
+        if (message.items && message.items.length) {
+          object.items = [];
+          for (let j = 0; j < message.items.length; ++j)
+            object.items[j] = $root.mxzg.game.TalentShopItem.toObject(message.items[j], options, q + 1);
+        }
+        return object;
+      };
+      TalentShopState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TalentShopState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TalentShopState";
+      };
+      return TalentShopState;
+    })();
+    game.TalentShopRefreshRequest = (function() {
+      function TalentShopRefreshRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TalentShopRefreshRequest.prototype.requestId = "";
+      TalentShopRefreshRequest.prototype.expectedShelfVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      TalentShopRefreshRequest.create = function create(properties) {
+        return new TalentShopRefreshRequest(properties);
+      };
+      TalentShopRefreshRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.expectedShelfVersion);
+        return writer;
+      };
+      TalentShopRefreshRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TalentShopRefreshRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedShelfVersion = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedShelfVersion"))
+          throw $util.ProtocolError("missing required 'expectedShelfVersion'", { instance: message });
+        return message;
+      };
+      TalentShopRefreshRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedShelfVersion) && !(message.expectedShelfVersion && $util.isInteger(message.expectedShelfVersion.low) && $util.isInteger(message.expectedShelfVersion.high)))
+          return "expectedShelfVersion: integer|Long expected";
+        return null;
+      };
+      TalentShopRefreshRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TalentShopRefreshRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TalentShopRefreshRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TalentShopRefreshRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedShelfVersion != null) {
+          if ($util.Long)
+            message.expectedShelfVersion = $util.Long.fromValue(object.expectedShelfVersion, false);
+          else if (typeof object.expectedShelfVersion === "string")
+            message.expectedShelfVersion = parseInt(object.expectedShelfVersion, 10);
+          else if (typeof object.expectedShelfVersion === "number")
+            message.expectedShelfVersion = object.expectedShelfVersion;
+          else if (typeof object.expectedShelfVersion === "object")
+            message.expectedShelfVersion = new $util.LongBits(object.expectedShelfVersion.low >>> 0, object.expectedShelfVersion.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      TalentShopRefreshRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedShelfVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedShelfVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedShelfVersion != null && Object.hasOwnProperty.call(message, "expectedShelfVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedShelfVersion = typeof message.expectedShelfVersion === "number" ? BigInt(message.expectedShelfVersion) : $util.Long.fromBits(message.expectedShelfVersion.low >>> 0, message.expectedShelfVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedShelfVersion === "number")
+            object.expectedShelfVersion = options.longs === String ? String(message.expectedShelfVersion) : message.expectedShelfVersion;
+          else
+            object.expectedShelfVersion = options.longs === String ? $util.Long.prototype.toString.call(message.expectedShelfVersion) : options.longs === Number ? new $util.LongBits(message.expectedShelfVersion.low >>> 0, message.expectedShelfVersion.high >>> 0).toNumber() : message.expectedShelfVersion;
+        return object;
+      };
+      TalentShopRefreshRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TalentShopRefreshRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TalentShopRefreshRequest";
+      };
+      return TalentShopRefreshRequest;
+    })();
+    game.TalentShopBuyRequest = (function() {
+      function TalentShopBuyRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TalentShopBuyRequest.prototype.requestId = "";
+      TalentShopBuyRequest.prototype.expectedShelfVersion = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      TalentShopBuyRequest.prototype.slotIndex = 0;
+      TalentShopBuyRequest.create = function create(properties) {
+        return new TalentShopBuyRequest(properties);
+      };
+      TalentShopBuyRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.expectedShelfVersion);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.slotIndex);
+        return writer;
+      };
+      TalentShopBuyRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TalentShopBuyRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedShelfVersion = reader.int64();
+              break;
+            }
+            case 3: {
+              message.slotIndex = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedShelfVersion"))
+          throw $util.ProtocolError("missing required 'expectedShelfVersion'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slotIndex"))
+          throw $util.ProtocolError("missing required 'slotIndex'", { instance: message });
+        return message;
+      };
+      TalentShopBuyRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedShelfVersion) && !(message.expectedShelfVersion && $util.isInteger(message.expectedShelfVersion.low) && $util.isInteger(message.expectedShelfVersion.high)))
+          return "expectedShelfVersion: integer|Long expected";
+        if (!$util.isInteger(message.slotIndex))
+          return "slotIndex: integer expected";
+        return null;
+      };
+      TalentShopBuyRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TalentShopBuyRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TalentShopBuyRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TalentShopBuyRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedShelfVersion != null) {
+          if ($util.Long)
+            message.expectedShelfVersion = $util.Long.fromValue(object.expectedShelfVersion, false);
+          else if (typeof object.expectedShelfVersion === "string")
+            message.expectedShelfVersion = parseInt(object.expectedShelfVersion, 10);
+          else if (typeof object.expectedShelfVersion === "number")
+            message.expectedShelfVersion = object.expectedShelfVersion;
+          else if (typeof object.expectedShelfVersion === "object")
+            message.expectedShelfVersion = new $util.LongBits(object.expectedShelfVersion.low >>> 0, object.expectedShelfVersion.high >>> 0).toNumber();
+        }
+        if (object.slotIndex != null)
+          message.slotIndex = object.slotIndex >>> 0;
+        return message;
+      };
+      TalentShopBuyRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedShelfVersion = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedShelfVersion = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.slotIndex = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedShelfVersion != null && Object.hasOwnProperty.call(message, "expectedShelfVersion"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedShelfVersion = typeof message.expectedShelfVersion === "number" ? BigInt(message.expectedShelfVersion) : $util.Long.fromBits(message.expectedShelfVersion.low >>> 0, message.expectedShelfVersion.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedShelfVersion === "number")
+            object.expectedShelfVersion = options.longs === String ? String(message.expectedShelfVersion) : message.expectedShelfVersion;
+          else
+            object.expectedShelfVersion = options.longs === String ? $util.Long.prototype.toString.call(message.expectedShelfVersion) : options.longs === Number ? new $util.LongBits(message.expectedShelfVersion.low >>> 0, message.expectedShelfVersion.high >>> 0).toNumber() : message.expectedShelfVersion;
+        if (message.slotIndex != null && Object.hasOwnProperty.call(message, "slotIndex"))
+          object.slotIndex = message.slotIndex;
+        return object;
+      };
+      TalentShopBuyRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TalentShopBuyRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TalentShopBuyRequest";
+      };
+      return TalentShopBuyRequest;
+    })();
+    game.TalentShopReceipt = (function() {
+      function TalentShopReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      TalentShopReceipt.prototype.roleId = "";
+      TalentShopReceipt.prototype.requestId = "";
+      TalentShopReceipt.prototype.receiptId = "";
+      TalentShopReceipt.prototype.operation = "";
+      TalentShopReceipt.prototype.slotIndex = 0;
+      TalentShopReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      TalentShopReceipt.prototype.actual = null;
+      TalentShopReceipt.prototype.state = null;
+      TalentShopReceipt.create = function create(properties) {
+        return new TalentShopReceipt(properties);
+      };
+      TalentShopReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.operation);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.slotIndex);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.assetRevision);
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual"))
+          $root.mxzg.game.RewardGrantResult.encode(message.actual, writer.uint32(
+            /* id 7, wireType 2 =*/
+            58
+          ).fork(), q + 1).ldelim();
+        $root.mxzg.game.TalentShopState.encode(message.state, writer.uint32(
+          /* id 8, wireType 2 =*/
+          66
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      TalentShopReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.TalentShopReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 3: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 4: {
+              message.operation = reader.string();
+              break;
+            }
+            case 5: {
+              message.slotIndex = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 7: {
+              message.actual = $root.mxzg.game.RewardGrantResult.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 8: {
+              message.state = $root.mxzg.game.TalentShopState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "operation"))
+          throw $util.ProtocolError("missing required 'operation'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slotIndex"))
+          throw $util.ProtocolError("missing required 'slotIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      TalentShopReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isString(message.operation))
+          return "operation: string expected";
+        if (!$util.isInteger(message.slotIndex))
+          return "slotIndex: integer expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual")) {
+          let error = $root.mxzg.game.RewardGrantResult.verify(message.actual, long + 1);
+          if (error)
+            return "actual." + error;
+        }
+        {
+          let error = $root.mxzg.game.TalentShopState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        return null;
+      };
+      TalentShopReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.TalentShopReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.TalentShopReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.TalentShopReceipt();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.operation != null)
+          message.operation = String(object.operation);
+        if (object.slotIndex != null)
+          message.slotIndex = object.slotIndex >>> 0;
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.actual != null) {
+          if (!$util.isObject(object.actual))
+            throw TypeError(".mxzg.game.TalentShopReceipt.actual: object expected");
+          message.actual = $root.mxzg.game.RewardGrantResult.fromObject(object.actual, long + 1);
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.TalentShopReceipt.state: object expected");
+          message.state = $root.mxzg.game.TalentShopState.fromObject(object.state, long + 1);
+        }
+        return message;
+      };
+      TalentShopReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.requestId = "";
+          object.receiptId = "";
+          object.operation = "";
+          object.slotIndex = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.actual = null;
+          object.state = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.operation != null && Object.hasOwnProperty.call(message, "operation"))
+          object.operation = message.operation;
+        if (message.slotIndex != null && Object.hasOwnProperty.call(message, "slotIndex"))
+          object.slotIndex = message.slotIndex;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual"))
+          object.actual = $root.mxzg.game.RewardGrantResult.toObject(message.actual, options, q + 1);
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.TalentShopState.toObject(message.state, options, q + 1);
+        return object;
+      };
+      TalentShopReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      TalentShopReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.TalentShopReceipt";
+      };
+      return TalentShopReceipt;
     })();
     return game;
   })();

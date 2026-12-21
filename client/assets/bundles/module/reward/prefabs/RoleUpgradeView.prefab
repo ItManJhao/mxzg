@@ -382,39 +382,64 @@
     "_id": ""
   },
   {
-    "_useGrayscale": false,
+    "_underlineHeight": 2,
+    "_actualFontSize": 50,
+    "_isItalic": true,
+    "_spacingX": 0,
+    "_string": "",
+    "_font": {
+      "__uuid__": "4ff55f31-773f-4ef9-99b6-466b5deeecb9"
+    },
+    "_srcBlendFactor": 2,
+    "__type__": "cc.Label",
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
-      "g": 255,
-      "b": 255,
+      "g": 241,
+      "b": 158,
       "a": 255
     },
-    "_enabled": true,
-    "__type__": "cc.Sprite",
-    "_fillRange": 0,
-    "_isTrimmedMode": false,
-    "_fillType": 0,
-    "_objFlags": 0,
-    "_dstBlendFactor": 4,
-    "_atlas": null,
-    "_name": "",
-    "_customMaterial": null,
-    "_fillCenter": {
+    "_overflow": 2,
+    "_horizontalAlign": 1,
+    "_outlineWidth": 4,
+    "_isBold": true,
+    "_shadowOffset": {
       "__type__": "cc.Vec2",
-      "y": 0,
-      "x": 0
+      "y": -2,
+      "x": 2
     },
+    "_shadowColor": {
+      "__type__": "cc.Color",
+      "r": 175,
+      "g": 77,
+      "b": 17,
+      "a": 255
+    },
+    "_customMaterial": null,
     "__editorExtras__": {},
-    "_spriteFrame": {
-      "__uuid__": "00a32d15-8424-4a5a-a9fe-6a75a3be69ed@f9941",
-      "__expectedType__": "cc.SpriteFrame"
+    "_name": "",
+    "_shadowBlur": 2,
+    "_lineHeight": 60,
+    "_enableOutline": true,
+    "_outlineColor": {
+      "__type__": "cc.Color",
+      "r": 114,
+      "g": 48,
+      "b": 18,
+      "a": 255
     },
-    "_fillStart": 0,
-    "_sizeMode": 0,
-    "_type": 0,
+    "_isSystemFontUsed": false,
+    "_enableShadow": true,
+    "_dstBlendFactor": 4,
+    "_enabled": true,
+    "_isUnderline": false,
+    "_fontSize": 50,
+    "_fontFamily": "Arial",
     "_id": "",
-    "_srcBlendFactor": 2,
+    "_objFlags": 0,
+    "_verticalAlign": 1,
+    "_enableWrapText": false,
+    "_cacheMode": 0,
     "__prefab": null,
     "node": {
       "__id__": 9
@@ -2813,7 +2838,7 @@
     "fileId": "70077f93d73f4b31b219f5"
   },
   {
-    "__type__": "07610bSdOZPJ6mC/QkiAgGc",
+    "__type__": "f9539V37O1KNKdPjWJIvP+t",
     "_name": "",
     "_objFlags": 0,
     "__editorExtras__": {},
@@ -2824,8 +2849,8 @@
     "__prefab": {
       "__id__": 83
     },
-    "pathTemplate": "reward/ui/{locale}/reward-layer-lang_spr-upgrade",
-    "fallbackPath": "reward/ui/reward-layer-lang_spr-upgrade",
+    "langKey": "reward.levelUpTitle",
+    "shrink": true,
     "_id": ""
   },
   {

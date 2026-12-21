@@ -233,7 +233,7 @@ def check_assets(entries, hashes):
 
 
 def replay_settings(buffs, arts, skills) -> str:
-    """沿被动监听的直接子动作提取指定反击与变身，供原包顺序校验。"""
+    """提取反击、变身、回合伤害和死亡监听的原始关联，供原包顺序校验。"""
     levels = {(row["type"], row["level"]): row for row in skills.values()}
 
     def children(row):
@@ -263,6 +263,18 @@ def replay_settings(buffs, arts, skills) -> str:
     revival = sorted(k for k, row in buffs.items() if row["type"] == 154)
     betrayal = sorted(k for k, row in buffs.items() if row["type"] == 1013)
     periodic = sorted(k for k, row in buffs.items() if row["type"] in (1201, 1203, 1205, 1206, 1207))
+    # 回合动作的战报写子伤害编号；201 每回合执行，203 只在到期时执行。
+    round_hits = {}
+    for key, row in sorted(buffs.items()):
+        if row["type"] in (201, 203):
+            for effect in children(row):
+                if effect["type"] in (100, 102):
+                    require(key not in round_hits, f"回合伤害不再是单条子动作 {key}")
+                    round_hits[key] = [effect["idx"], row["type"]]
+    # 契约、驱灵、反伤、封魂、感电。天赋段只取现行 1–3 级，普通英雄保留全档。
+    death_status = {k: row["type"] for k, row in sorted(buffs.items())
+                    if row["type"] in (199, 308, 312, 328, 1204)
+                    and (not 8000000 <= k < 9000000 or 1 <= k % 100 <= 3)}
     reflection = {k: row["type"] for k, row in sorted(buffs.items()) if row["type"] in (232, 236)}
     ordinary = sorted({row["type"] for row in skills.values() if row["active_type"] == 2 and row["level"] == 0})
     return ("\n/** 键为监听 Buff，值为指定技能、等级与变身实例配置。第三项为零代表反击。 */\n"
@@ -273,6 +285,8 @@ def replay_settings(buffs, arts, skills) -> str:
             + f"export const REPLAY_COUNTERS: readonly number[] = {counters};\n"
             + f"export const REPLAY_REVIVAL: readonly number[] = {revival};\n"
             + f"export const REPLAY_PERIODIC: readonly number[] = {periodic};\n"
+            + f"export const REPLAY_ROUND_HITS: Readonly<Record<number, readonly [number, number]>> = {round_hits};\n"
+            + f"export const REPLAY_DEATH_STATUS: Readonly<Record<number, number>> = {death_status};\n"
             + f"export const REPLAY_REFLECTION: Readonly<Record<number, number>> = {reflection};\n"
             + f"export const REPLAY_NORMAL_ATTACKS: readonly number[] = {ordinary};\n")
 

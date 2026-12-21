@@ -12,6 +12,7 @@ export type BagInfoArgs =
         source: "inventory";
         key: string;
         tab: BagTabKind;
+        openTalentShop?: () => boolean;
         onUseItem?: (itemId: number, action: BagItemAction) => void;
     }
     | { source: "description"; face: BagFaceData };
@@ -22,6 +23,7 @@ export interface BagOpenArgs {
     tab?: BagTabKind;
     readonly openSmith?: (tab: "spirit" | "god") => boolean;
     readonly openHero?: () => boolean;
+    readonly openTalentShop?: () => boolean;
 }
 
 /** 背包以稳定库存键打开，英雄以实例和槽位打开，更换入口由所属英雄页提供。 */

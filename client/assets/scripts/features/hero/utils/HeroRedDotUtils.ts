@@ -8,6 +8,7 @@ import { HeroGodEquipmentUtils } from "./HeroGodEquipmentUtils";
 import { HeroJewelUtils } from "./HeroJewelUtils";
 import { HeroLevelQuoteUtils } from "./HeroLevelQuoteUtils";
 import { HeroStarUtils } from "./HeroStarUtils";
+import { HeroTalentUtils } from "./HeroTalentUtils";
 
 export class HeroRedDotUtils {
     /** 只投影当前快照，无需创建实例。 */
@@ -59,6 +60,9 @@ export class HeroRedDotUtils {
             }
             for (const slot of HeroGodEquipmentUtils.reminderSlots(roster.godEquipment, hero, role.level)) {
                 growth[GameRedDotKey.heroGodEquipment(hero.id, slot)] = true;
+            }
+            for (const slot of HeroTalentUtils.reminderSlots(hero, bag)) {
+                growth[GameRedDotKey.heroTalent(hero.id, slot)] = true;
             }
             if (mainHeroes.has(hero.id) && (canUpgrade || canStar || slots.length > 0)) {
                 lineupReady = true;

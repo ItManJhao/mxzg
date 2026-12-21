@@ -4,6 +4,7 @@
  */
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 import { HeroAstrolabeEvent } from "../../features/astrolabe/utils/HeroAstrolabeEvent";
+import { HeroTalentEvent } from "../../features/hero/utils/HeroTalentEvent";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { ChatWorldViewArgs } from "../../features/chat/data/ChatViewData";
 import "../../features/hero/ui/HeroCreationView";
@@ -102,6 +103,7 @@ const questDestinations: Readonly<Record<string, string | undefined>> = {
     main_clan: "clan",
     main_shop: "main_shop",
     main_black_market: "main_black_market",
+    main_talent_shop: "main_talent_shop",
     main_altar: "main_altar",
     main_prophet_tree: "main_prophet_tree",
     main_blessingpool: "main_blessingpool",
@@ -132,6 +134,7 @@ export class HomeFeatureNavigation {
     private loadingNoticeTimer: ReturnType<typeof setTimeout> | null = null;
 
     private readonly stopAstrolabe: () => void;
+    private readonly stopTalentShop: () => void;
 
     /**
      * 保存应用注入的页面操作与状态读取口，不订阅账号或自行加载资源。
@@ -145,6 +148,7 @@ export class HomeFeatureNavigation {
                 this.host.openAstrolabe?.(owner);
             }
         });
+        this.stopTalentShop = GlobalEvent.instance.on(HeroTalentEvent.ShopRequested, this, () => this.open("main_talent_shop"));
     }
 
     /** 返回功能页占用的主城内容区域，登录和主城地图返回 null。 */
@@ -164,6 +168,17 @@ export class HomeFeatureNavigation {
 
     /** 转交主城入口与任务跳转；满女神 VIP 后底栏进入培养，保留原返回路径。 */
     open(id: string, destination?: FeatureDestinationArgs): boolean {
+        if (id === "main_talent_shop") {
+            if (this.disposed || !this.host.authorized()) {
+                return false;
+            }
+            void this.ui.openById("talent-shop").catch(error => {
+                if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
+                    this.host.notice(GlobalI18n.instance.t("city.retry", GlobalI18n.instance.t("talentShop.title")));
+                }
+            });
+            return true;
+        }
         if (id === "quest") {
             return this.openQuest("daily");
         }
@@ -270,7 +285,7 @@ export class HomeFeatureNavigation {
                 openFeature: (featureId: string) => this.open(featureId), tab: destination?.smithTab };
         } else if (id === "bag") {
             args = { openSmith: (tab: "spirit" | "god") => this.open("smith", { smithTab: tab }),
-                openHero: () => this.open("hero") };
+                openHero: () => this.open("hero"), openTalentShop: () => this.open("main_talent_shop") };
         } else if (id === "clan") {
             args = { account: this.host.account };
         } else if (id === "fetter") {
@@ -531,6 +546,7 @@ export class HomeFeatureNavigation {
     dispose(): void {
         this.disposed = true;
         this.stopAstrolabe();
+        this.stopTalentShop();
         this.reset();
     }
 

@@ -116,7 +116,11 @@ function checkPrefab(): void {
     assert(objects.some((row: any) => row.__type__ === scaleType && row.target.__id__ === component.panel.__id__ && row.designWidth === 640));
     assert.deepEqual(UIRegistry.viewSpecOf(RoleUpgradeView)!.modal, { mask: true, closeOnOutside: true });
     assert.equal(UIRegistry.viewSpecOf(RoleUpgradeView)!.hostId, "remake-modal");
-    const expected = ["resources/maps/ui/map-bg-result-1", "module/reward/ui/reward-layer-lang_spr-upgrade",
+    const title = nodes.get("Title")._components.map((ref: any) => objects[ref.__id__]);
+    assert(title.some((row: any) => row.__type__ === "cc.Label" && !row._enableWrapText));
+    assert(title.some((row: any) => row.langKey === "reward.levelUpTitle" && row.shrink));
+    assert(!title.some((row: any) => row.__type__ === "cc.Sprite" || row.pathTemplate));
+    const expected = ["resources/maps/ui/map-bg-result-1",
         "module/common/ui/win-bg_text-bg", "module/reward/ui/reward-layer_spr-arrow",
         "module/common/ui/win-bg_block-bg-15", "module/home/ui/main-city_btn-login-8"];
     for (const path of expected) {

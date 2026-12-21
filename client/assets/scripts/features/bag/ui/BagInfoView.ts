@@ -393,8 +393,15 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         this.closeAction?.();
     };
 
-    /** 当前没有来源流程，明确提示功能尚未开放。 */
+    /** 仅魔石来源 58 可直达技能店，其他道具沿用原提示。 */
     private readonly showSourceNotice = (): void => {
+        const id = this.detail?.itemId;
+        if (id && id >= 920001 && id <= 920049 && this.args?.source === "inventory" && this.args.openTalentShop) {
+            const openShop = this.args.openTalentShop;
+            this.closeInfo();
+            openShop();
+            return;
+        }
         this.toast?.(GlobalI18n.instance.t("bag.noItemSource"));
     };
 

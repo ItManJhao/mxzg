@@ -7,6 +7,9 @@ import type {
     ParsedBattleReplayData,
 } from "../data/BattleUtilityData";
 import { ARENA_REPLAY_ROSTERS } from "../../../game/config/ArenaReplayRoster.generated";
+import {
+    REPLAY_DEATH_STATUS, REPLAY_PERIODIC, REPLAY_REFLECTION, REPLAY_REVIVAL, REPLAY_ROUND_HITS,
+} from "../../../game/config/BattleLegacyActions.generated";
 import { DAILY_DUNGEON_REPLAY_ROSTERS } from "../../../game/config/DailyGoldReplayRoster.generated";
 import { DREAMLAND_REPLAY_ROSTERS } from "../../../game/config/DreamlandReplayRoster.generated";
 import { GUILD_DUNGEON_REPLAY_ROSTERS } from "../../../game/config/GuildDungeonReplayRoster.generated";
@@ -59,11 +62,116 @@ interface WireReplay {
     goddesses?: BattleReplayGoddessData[];
 }
 
+type WirePhase = WireReplay["phases"][number];
+type ReplayBuff = {
+    configId: number; appliedRound: number; expiresAtRound: number;
+    sourceId: number; targetId: number; triggers: number;
+};
+type FallenUnit = {
+    phase: WirePhase; skill: WireEvent | null; position: number;
+    banished: boolean; validHit: boolean; cleaned: boolean;
+};
+
 export class BattleReplayUtils {
-    /** 识别森林之主和莫露可三档自体重生，复用同阶段死亡与阵营校验。 */
+    /** 识别森林之主、莫露可及三种天赋的 150 自体重生效果，供解析与表现预检共用。 */
     public static isSelfRebirthBuff(configId: number): boolean {
         return Number.isInteger(configId)
-            && ((configId >= 3233301 && configId <= 3233303) || (configId >= 5074301 && configId <= 5074303));
+            && ((configId >= 3233301 && configId <= 3233303) || (configId >= 5074301 && configId <= 5074303)
+                || this.isRebirthTalent(configId - 100));
+    }
+
+    /** 神佑 156、保命 157、圣灵 307 的入场监听，三档对应的 150 效果号均为监听号加 100。 */
+    private static isRebirthTalent(id: number): boolean {
+        return (id >= 8131101 && id <= 8131103) || (id >= 8181101 && id <= 8181103)
+            || (id >= 8201101 && id <= 8201103);
+    }
+
+    /** 只记录真正从存活到死亡的命中。驱灵看击杀者当时的状态，周期命中看回合开始时的实例。 */
+    private static recordDeath(event: WireEvent, phase: WirePhase, skill: WireEvent | null, position: number,
+        buffs: ReadonlyMap<string, ReplayBuff>, periodic: readonly ReplayBuff[]): FallenUnit {
+        const active = Array.from(buffs.values()).filter(buff => buff.expiresAtRound >= phase.round);
+        const banished = active.some(buff => buff.targetId === event.sourceId && REPLAY_DEATH_STATUS[buff.configId] === 308);
+        const validHit = skill ? this.skillHit(event, skill.sourceId, active)
+            : !phase.sourceId && periodic.some(buff => {
+                if (buff.targetId !== event.targetId || buff.sourceId !== event.sourceId) {
+                    return false;
+                }
+                // 201 每回合触发，203 只在到期时触发。普通持续伤害直接引用原实例的配置号。
+                const art = REPLAY_ROUND_HITS[buff.configId];
+                return art ? art[0] === event.configId && (art[1] === 201 || buff.expiresAtRound === phase.round)
+                    : buff.configId === event.configId;
+            });
+        return { phase, skill, position, banished, validHit, cleaned: false };
+    }
+
+    /** 技能内直接伤害归当前施法者。契约与感电沿用原施加者，反伤只指向本次攻击者。 */
+    private static skillHit(hit: WireEvent, caster: number, active: readonly ReplayBuff[]): boolean {
+        if (hit.sourceId === caster) {
+            return true;
+        }
+        return active.some(buff => {
+            const type = REPLAY_DEATH_STATUS[buff.configId] ?? REPLAY_REFLECTION[buff.configId];
+            if (type === 199 || type === 1204) {
+                return buff.sourceId === hit.sourceId && buff.targetId === hit.targetId;
+            }
+            return hit.targetId === caster && buff.targetId === hit.sourceId
+                && (type === 232 || type === 312 || (type === 236 && buff.configId === hit.configId));
+        });
+    }
+
+    /**
+     * 圣灵限死亡后 1–5 回合的死者阶段，神佑、保命限同一死亡回调。每次只消耗本人同级监听。
+     * 回复量仍按战报实回与溢出关系检查，服务端额外叠加的施疗、受疗属性不在战报内。
+     */
+    private static consumeRebirth(event: WireEvent, phase: WirePhase, skill: WireEvent | null,
+        position: number, fallen: FallenUnit | undefined, buffs: ReadonlyMap<string, ReplayBuff>,
+        exhausted: Map<string, number>): void {
+        if (!fallen || !fallen.validHit || position === 9 || position !== fallen.position
+            || event.sourceId !== event.targetId) {
+            throw new Error("战报天赋复活来源或阵位无效");
+        }
+        const spirit = event.configId >= 8201201;
+        const elapsed = phase.round - fallen.phase.round;
+        const validWindow = spirit
+            ? phase.sourceId === 0 && !skill && elapsed >= 1 && elapsed <= 5 && !fallen.banished
+            : phase === fallen.phase && skill === fallen.skill && !fallen.cleaned;
+        if (!validWindow) {
+            throw new Error("战报天赋复活时点无效");
+        }
+        let instance: [string, ReplayBuff] | undefined;
+        for (const [key, buff] of Array.from(buffs)) {
+            if (buff.targetId !== event.targetId) {
+                continue;
+            }
+            if (buff.configId === event.configId - 100 && buff.expiresAtRound >= phase.round) {
+                instance = [key, buff];
+            }
+        }
+        const limit = spirit ? 1 : 3;
+        if (!instance || instance[1].triggers >= limit) {
+            throw new Error("战报天赋复活缺少可用的同级监听");
+        }
+        const [key, buff] = instance;
+        buff.triggers++;
+        if (buff.triggers === limit) {
+            exhausted.set(key, spirit ? fallen.phase.round : limit);
+        }
+    }
+
+    /** 328 只在存活者的到期轮自然移除，或因冲突、叠层紧接同目标的新封魂。 */
+    private static checkSealRemoval(event: WireEvent, previous: ReplayBuff, phase: WirePhase,
+        index: number, casting: boolean, alive: boolean): void {
+        const expired = event.removalReason === "expire" && alive && !phase.sourceId && !casting
+            && phase.round === previous.expiresAtRound;
+        // 冲突和叠层同时命中时，服务端先逐个记录 replace，最后才记录新实例。
+        const next = phase.events[index + 1];
+        const replaced = event.removalReason === "replace" && next?.targetId === event.targetId
+            && REPLAY_DEATH_STATUS[next.configId] === 328
+            && (next.kind === "buff.upsert" || (next.kind === "buff.remove" && next.removalReason === "replace"))
+            && next.buffInstanceId.toString() !== event.buffInstanceId.toString();
+        if (previous.sourceId !== event.sourceId || (!expired && !replaced)) {
+            throw new Error("战报复活封魂清理无效");
+        }
     }
 
     /** 将协议内的战报编码为播放器使用的字节；字段和完整事件链都通过后才交付。 */
@@ -232,7 +340,10 @@ export class BattleReplayUtils {
         const queue = new BattleReplayQueue(roster, hp, report.scenario);
         const steps: BattleReplayStep[] = [];
         // 记录真实实例施加时点和原期限；一次属性仍有实例，下一回合过期不能凭配置ID猜测。
-        const buffs = new Map<string, { configId: number; appliedRound: number; expiresAtRound: number }>();
+        const buffs = new Map<string, ReplayBuff>();
+        const fallen = new Map<number, FallenUnit>();
+        // 同一入场天赋不能靠重装监听刷新次数。助阵英雄只在实际上场时安装。
+        const installed = new Set<string>();
         // 一场内同一方只可动用一名候补，后续对局由新战报名册确定剩余助阵。
         const promotedSides = new Set<number>();
         let round = 0;
@@ -249,6 +360,11 @@ export class BattleReplayUtils {
             const goddessTicks = new Set<number>();
             let castingGoddess: number | null = null;
             const deathsInPhase = new Set<number>();
+            const exhausted = new Map<string, number>();
+            // 回合开始时已入队的持续伤害即使被本回合清心移除，仍会执行这一次。
+            const periodic = phase.sourceId ? [] : Array.from(buffs.values()).filter(buff =>
+                buff.expiresAtRound >= round && (REPLAY_PERIODIC.includes(buff.configId) || REPLAY_ROUND_HITS[buff.configId]));
+            const helpers = new Set<number>();
             for (const [eventIndex, event] of phase.events.entries()) {
                 const goddessTick = event.kind === "goddess-energy";
                 const goddess = byGoddessId.get(event.sourceId);
@@ -354,6 +470,10 @@ export class BattleReplayUtils {
                             this.integer(event.reportedHpChange, true), maximumHp.get(event.targetId)!);
                         if (event.dead) {
                             deathsInPhase.add(event.targetId);
+                            if (change < 0) {
+                                fallen.set(event.targetId, this.recordDeath(event, phase, skill,
+                                    positions.get(event.targetId)!, buffs, periodic));
+                            }
                         }
                         break;
                     }
@@ -369,6 +489,7 @@ export class BattleReplayUtils {
                         }
                         positions.set(event.sourceId, targetPosition);
                         positions.set(event.targetId, 9);
+                        helpers.add(event.sourceId);
                         promotedSides.add(side);
                         break;
                     }
@@ -396,16 +517,24 @@ export class BattleReplayUtils {
                             if (!source) {
                                 throw new Error("战报复活来源无效");
                             }
-                            // 持续伤害阶段没有技能起止；只允许同阶段刚倒下的单位触发已接入的自体重生。
-                            const selfRebirth = this.isSelfRebirthBuff(event.configId);
-                            const validSelfRebirth = selfRebirth && source.unitId === target.unitId
-                                && deathsInPhase.has(event.targetId) && (skill !== null || phase.sourceId === 0);
-                            if ((selfRebirth ? !validSelfRebirth : !skill) || before !== 0 || change <= 0
-                                || source.faction !== target.faction) {
+                            if (before !== 0 || change <= 0 || source.faction !== target.faction) {
                                 throw new Error("战报复活目标或技能上下文无效");
                             }
+                            if (Array.from(buffs.values()).some(buff => buff.targetId === event.targetId
+                                && REPLAY_DEATH_STATUS[buff.configId] === 328)) {
+                                throw new Error("战报复活受封魂限制");
+                            }
+                            if (this.isRebirthTalent(event.configId - 100)) {
+                                this.consumeRebirth(event, phase, skill, positions.get(event.targetId)!,
+                                    fallen.get(event.targetId), buffs, exhausted);
+                            } else if (this.isSelfRebirthBuff(event.configId)
+                                ? source.unitId !== target.unitId || !deathsInPhase.has(event.targetId) || (!skill && phase.sourceId !== 0)
+                                : !skill || !REPLAY_REVIVAL.includes(event.configId)) {
+                                throw new Error("战报复活目标或技能上下文无效");
+                            }
+                            fallen.delete(event.targetId);
+                            queue.revive(event.configId, event.sourceId, event.targetId, skill?.sourceId);
                         }
-                        if (reviving) queue.revive(event.configId, event.sourceId, event.targetId, skill?.sourceId);
                         if ((!reviving && before <= 0) || next <= 0 || next > maximum || !Number.isSafeInteger(next)
                             || event.dead || change !== Math.min(reported, maximum - before)) {
                             throw new Error(reviving ? "战报复活血量或溢出量无效" : "战报治疗血量或溢出量无效");
@@ -415,15 +544,59 @@ export class BattleReplayUtils {
                     }
                     case "buff.upsert": {
                         const key = event.targetId + ":" + this.instance(event.buffInstanceId);
+                        const existing = buffs.get(key);
+                        const type = REPLAY_DEATH_STATUS[event.configId];
+                        // 普通护盾可刷新数值，但封魂、驱灵和复活被动不能被其他效果复用实例号覆盖。
+                        if (existing && (this.isRebirthTalent(existing.configId)
+                            || [308, 328].includes(REPLAY_DEATH_STATUS[existing.configId]) || type === 308 || type === 328)) {
+                            throw new Error("战报复活关联实例被覆盖");
+                        }
+                        if (type === 308 && (event.sourceId !== event.targetId || event.expiresAtRound < 999)) {
+                            throw new Error("战报复活驱灵监听无效");
+                        }
+                        if (this.isRebirthTalent(event.configId)) {
+                            const family = event.targetId + ":" + Math.trunc(event.configId / 100);
+                            if (event.sourceId !== event.targetId || phase.sourceId || skill || installed.has(family)
+                                || (round !== 1 && !helpers.has(event.targetId)) || positions.get(event.targetId) === 9
+                                || !hp.get(event.targetId) || buffs.has(key) || event.buffValue.toString() !== "0") {
+                                throw new Error("战报天赋复活监听安装无效");
+                            }
+                            installed.add(family);
+                        }
                         queue.install(key, event.configId, event.sourceId, event.targetId, skill !== null,
                             event.expiresAtRound);
-                        buffs.set(key, { configId: event.configId, appliedRound: round, expiresAtRound: event.expiresAtRound });
+                        buffs.set(key, { configId: event.configId, appliedRound: round, expiresAtRound: event.expiresAtRound,
+                            sourceId: event.sourceId, targetId: event.targetId, triggers: 0 });
                         break;
                     }
                     case "buff.remove": {
                         const key = event.targetId + ":" + this.instance(event.buffInstanceId);
                         const previous = buffs.get(key);
+                        if (this.isRebirthTalent(event.configId)) {
+                            const expectedValue = exhausted.get(key);
+                            const consumed = event.removalReason === "trigger-limit";
+                            if (previous?.configId !== event.configId || event.sourceId !== event.targetId
+                                || consumed !== (expectedValue !== undefined)
+                                || (!consumed && (event.configId < 8201101 || event.removalReason !== "dispel"
+                                    || !deathsInPhase.has(event.targetId)))
+                                || (consumed && event.buffValue.toString() !== String(expectedValue))) {
+                                throw new Error("战报天赋复活监听移除无效");
+                            }
+                            exhausted.delete(key);
+                        }
                         if (!previous || previous.configId !== event.configId) throw new Error("移除了不存在的Buff");
+                        // 常驻驱灵不参与普通清理。180 死亡回调先重生后清理。
+                        const type = REPLAY_DEATH_STATUS[event.configId];
+                        if (type === 308) {
+                            throw new Error("战报复活驱灵监听不可移除");
+                        }
+                        if (type === 328) {
+                            this.checkSealRemoval(event, previous, phase, eventIndex, skill !== null, hp.get(event.targetId)! > 0);
+                        }
+                        const death = fallen.get(event.targetId);
+                        if (death && event.removalReason === "death") {
+                            death.cleaned = true;
+                        }
                         if (previous.expiresAtRound !== event.expiresAtRound
                             || (event.removalReason === "expire" && event.expiresAtRound < round
                                 && previous.appliedRound !== event.expiresAtRound)) {
@@ -456,6 +629,9 @@ export class BattleReplayUtils {
                     }, {} as Record<number, number>)) }));
             }
             if (skill || castingGoddess !== null) throw new Error("战报技能未结束");
+            if (exhausted.size) {
+                throw new Error("战报天赋复活缺少原实例消耗");
+            }
             queue.finishPhase();
             if (phase.sourceId === 0) {
                 // 旧BattleController：回合准备1秒，有回合前Buff再停2秒；控制跳过行动也保留可见状态。

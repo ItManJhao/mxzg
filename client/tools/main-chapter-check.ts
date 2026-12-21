@@ -645,6 +645,11 @@ function checkChapterNextTargetPresentation(): void {
         "client/assets/bundles/module/battle/prefabs/ChapterEndView.prefab", "utf8"));
     const component = objects.find((row: any) => row.mainVictoryPanel && row.nextTarget && row.readonlyNotice);
     assert(component, "ChapterEndView必须序列化绑定独立目标RichText");
+    const mvp = objects.find((row: any) => row._name === "HighestDamageDecoration");
+    const title = mvp._components.map((ref: any) => objects[ref.__id__]);
+    assert(title.some((row: any) => row.__type__ === "cc.Label" && !row._enableWrapText));
+    assert(title.some((row: any) => row.langKey === "battle.result.mvp" && row.shrink));
+    assert(!title.some((row: any) => row.__type__ === "cc.Sprite" || row.pathTemplate));
     const readonlyNotice = objects[component.readonlyNotice.__id__];
     assert.equal(readonlyNotice._name, "ReadonlyNotice", "原只读说明仍绑定普通底板，不指向已删除阶段占位");
     assert.equal(objects[readonlyNotice._parent.__id__]._name, "Panel");

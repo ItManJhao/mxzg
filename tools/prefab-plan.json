@@ -235,6 +235,17 @@
       ]
     },
     {
+      "directory": "bundles/module/talentshop/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "技能店货架与商品格",
+      "names": [
+        "TalentShopCell",
+        "TalentShopView"
+      ]
+    },
+    {
       "directory": "bundles/module/trial/prefabs",
       "phases": [
         "当前已实现"
@@ -344,7 +355,6 @@
       "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "names": [
         "FirstSummonView",
-        "HeroPrayerView",
         "FormationElementCellView",
         "FormationElementView",
         "FormationHeroCellView",
@@ -370,7 +380,13 @@
         "HeroIllustrationView",
         "HeroInfoView",
         "HeroListView",
+        "HeroPrayerView",
         "HeroSkillView",
+        "HeroTalentCatalogCell",
+        "HeroTalentCatalogView",
+        "HeroTalentLearnCell",
+        "HeroTalentLearnView",
+        "HeroTalentUpgradeView",
         "SummonInfoRow",
         "SummonInfoView"
       ]

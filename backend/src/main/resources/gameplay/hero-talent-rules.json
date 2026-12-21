@@ -1,0 +1,1331 @@
+{
+  "unlockStars": [
+    6,
+    11
+  ],
+  "entries": [
+    {
+      "skillType": 150010001,
+      "level": 1,
+      "stoneItemId": 920001,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150010001,
+      "level": 2,
+      "stoneItemId": 920001,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150010001,
+      "level": 3,
+      "stoneItemId": 920001,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150020001,
+      "level": 1,
+      "stoneItemId": 920002,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150020001,
+      "level": 2,
+      "stoneItemId": 920002,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150020001,
+      "level": 3,
+      "stoneItemId": 920002,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150030001,
+      "level": 1,
+      "stoneItemId": 920003,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150030001,
+      "level": 2,
+      "stoneItemId": 920003,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150030001,
+      "level": 3,
+      "stoneItemId": 920003,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150040001,
+      "level": 1,
+      "stoneItemId": 920004,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150040001,
+      "level": 2,
+      "stoneItemId": 920004,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150040001,
+      "level": 3,
+      "stoneItemId": 920004,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150050001,
+      "level": 1,
+      "stoneItemId": 920005,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150050001,
+      "level": 2,
+      "stoneItemId": 920005,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150050001,
+      "level": 3,
+      "stoneItemId": 920005,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150060001,
+      "level": 1,
+      "stoneItemId": 920006,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150060001,
+      "level": 2,
+      "stoneItemId": 920006,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150060001,
+      "level": 3,
+      "stoneItemId": 920006,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150070001,
+      "level": 1,
+      "stoneItemId": 920007,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150070001,
+      "level": 2,
+      "stoneItemId": 920007,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150070001,
+      "level": 3,
+      "stoneItemId": 920007,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150080001,
+      "level": 1,
+      "stoneItemId": 920008,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150080001,
+      "level": 2,
+      "stoneItemId": 920008,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150080001,
+      "level": 3,
+      "stoneItemId": 920008,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150090001,
+      "level": 1,
+      "stoneItemId": 920009,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150090001,
+      "level": 2,
+      "stoneItemId": 920009,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150090001,
+      "level": 3,
+      "stoneItemId": 920009,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150100001,
+      "level": 1,
+      "stoneItemId": 920010,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150100001,
+      "level": 2,
+      "stoneItemId": 920010,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150100001,
+      "level": 3,
+      "stoneItemId": 920010,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150110001,
+      "level": 1,
+      "stoneItemId": 920011,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150110001,
+      "level": 2,
+      "stoneItemId": 920011,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150110001,
+      "level": 3,
+      "stoneItemId": 920011,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150120001,
+      "level": 1,
+      "stoneItemId": 920012,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150120001,
+      "level": 2,
+      "stoneItemId": 920012,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150120001,
+      "level": 3,
+      "stoneItemId": 920012,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150130001,
+      "level": 1,
+      "stoneItemId": 920013,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150130001,
+      "level": 2,
+      "stoneItemId": 920013,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150130001,
+      "level": 3,
+      "stoneItemId": 920013,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150140001,
+      "level": 1,
+      "stoneItemId": 920014,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150140001,
+      "level": 2,
+      "stoneItemId": 920014,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150140001,
+      "level": 3,
+      "stoneItemId": 920014,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150150001,
+      "level": 1,
+      "stoneItemId": 920015,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150150001,
+      "level": 2,
+      "stoneItemId": 920015,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150150001,
+      "level": 3,
+      "stoneItemId": 920015,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150160001,
+      "level": 1,
+      "stoneItemId": 920016,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150160001,
+      "level": 2,
+      "stoneItemId": 920016,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150160001,
+      "level": 3,
+      "stoneItemId": 920016,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150170001,
+      "level": 1,
+      "stoneItemId": 920017,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150170001,
+      "level": 2,
+      "stoneItemId": 920017,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150170001,
+      "level": 3,
+      "stoneItemId": 920017,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150180001,
+      "level": 1,
+      "stoneItemId": 920018,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150180001,
+      "level": 2,
+      "stoneItemId": 920018,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150180001,
+      "level": 3,
+      "stoneItemId": 920018,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150190001,
+      "level": 1,
+      "stoneItemId": 920019,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150190001,
+      "level": 2,
+      "stoneItemId": 920019,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150190001,
+      "level": 3,
+      "stoneItemId": 920019,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150200001,
+      "level": 1,
+      "stoneItemId": 920020,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150200001,
+      "level": 2,
+      "stoneItemId": 920020,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150200001,
+      "level": 3,
+      "stoneItemId": 920020,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150210001,
+      "level": 1,
+      "stoneItemId": 920021,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150210001,
+      "level": 2,
+      "stoneItemId": 920021,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150210001,
+      "level": 3,
+      "stoneItemId": 920021,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150220001,
+      "level": 1,
+      "stoneItemId": 920022,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150220001,
+      "level": 2,
+      "stoneItemId": 920022,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150220001,
+      "level": 3,
+      "stoneItemId": 920022,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150230001,
+      "level": 1,
+      "stoneItemId": 920023,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150230001,
+      "level": 2,
+      "stoneItemId": 920023,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150230001,
+      "level": 3,
+      "stoneItemId": 920023,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150240001,
+      "level": 1,
+      "stoneItemId": 920024,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150240001,
+      "level": 2,
+      "stoneItemId": 920024,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150240001,
+      "level": 3,
+      "stoneItemId": 920024,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150250001,
+      "level": 1,
+      "stoneItemId": 920025,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150250001,
+      "level": 2,
+      "stoneItemId": 920025,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150250001,
+      "level": 3,
+      "stoneItemId": 920025,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150260001,
+      "level": 1,
+      "stoneItemId": 920026,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150260001,
+      "level": 2,
+      "stoneItemId": 920026,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150260001,
+      "level": 3,
+      "stoneItemId": 920026,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150270001,
+      "level": 1,
+      "stoneItemId": 920027,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150270001,
+      "level": 2,
+      "stoneItemId": 920027,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150270001,
+      "level": 3,
+      "stoneItemId": 920027,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150280001,
+      "level": 1,
+      "stoneItemId": 920028,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150280001,
+      "level": 2,
+      "stoneItemId": 920028,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150280001,
+      "level": 3,
+      "stoneItemId": 920028,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150290001,
+      "level": 1,
+      "stoneItemId": 920029,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150290001,
+      "level": 2,
+      "stoneItemId": 920029,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150290001,
+      "level": 3,
+      "stoneItemId": 920029,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150300001,
+      "level": 1,
+      "stoneItemId": 920030,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150300001,
+      "level": 2,
+      "stoneItemId": 920030,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150300001,
+      "level": 3,
+      "stoneItemId": 920030,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150310001,
+      "level": 1,
+      "stoneItemId": 920031,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150310001,
+      "level": 2,
+      "stoneItemId": 920031,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150310001,
+      "level": 3,
+      "stoneItemId": 920031,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150320001,
+      "level": 1,
+      "stoneItemId": 920032,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150320001,
+      "level": 2,
+      "stoneItemId": 920032,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150320001,
+      "level": 3,
+      "stoneItemId": 920032,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150330001,
+      "level": 1,
+      "stoneItemId": 920033,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150330001,
+      "level": 2,
+      "stoneItemId": 920033,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150330001,
+      "level": 3,
+      "stoneItemId": 920033,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150340001,
+      "level": 1,
+      "stoneItemId": 920034,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150340001,
+      "level": 2,
+      "stoneItemId": 920034,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150340001,
+      "level": 3,
+      "stoneItemId": 920034,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150350001,
+      "level": 1,
+      "stoneItemId": 920035,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150350001,
+      "level": 2,
+      "stoneItemId": 920035,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150350001,
+      "level": 3,
+      "stoneItemId": 920035,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150360001,
+      "level": 1,
+      "stoneItemId": 920036,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150360001,
+      "level": 2,
+      "stoneItemId": 920036,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150360001,
+      "level": 3,
+      "stoneItemId": 920036,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150370001,
+      "level": 1,
+      "stoneItemId": 920037,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150370001,
+      "level": 2,
+      "stoneItemId": 920037,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150370001,
+      "level": 3,
+      "stoneItemId": 920037,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150380001,
+      "level": 1,
+      "stoneItemId": 920038,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150380001,
+      "level": 2,
+      "stoneItemId": 920038,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150380001,
+      "level": 3,
+      "stoneItemId": 920038,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150390001,
+      "level": 1,
+      "stoneItemId": 920039,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150390001,
+      "level": 2,
+      "stoneItemId": 920039,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150390001,
+      "level": 3,
+      "stoneItemId": 920039,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150400001,
+      "level": 1,
+      "stoneItemId": 920040,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150400001,
+      "level": 2,
+      "stoneItemId": 920040,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150400001,
+      "level": 3,
+      "stoneItemId": 920040,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150410001,
+      "level": 1,
+      "stoneItemId": 920041,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150410001,
+      "level": 2,
+      "stoneItemId": 920041,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150410001,
+      "level": 3,
+      "stoneItemId": 920041,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150420001,
+      "level": 1,
+      "stoneItemId": 920042,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150420001,
+      "level": 2,
+      "stoneItemId": 920042,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150420001,
+      "level": 3,
+      "stoneItemId": 920042,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150430001,
+      "level": 1,
+      "stoneItemId": 920043,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150430001,
+      "level": 2,
+      "stoneItemId": 920043,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150430001,
+      "level": 3,
+      "stoneItemId": 920043,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150440001,
+      "level": 1,
+      "stoneItemId": 920044,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150440001,
+      "level": 2,
+      "stoneItemId": 920044,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150440001,
+      "level": 3,
+      "stoneItemId": 920044,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150450001,
+      "level": 1,
+      "stoneItemId": 920045,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150450001,
+      "level": 2,
+      "stoneItemId": 920045,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150450001,
+      "level": 3,
+      "stoneItemId": 920045,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150460001,
+      "level": 1,
+      "stoneItemId": 920046,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150460001,
+      "level": 2,
+      "stoneItemId": 920046,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150460001,
+      "level": 3,
+      "stoneItemId": 920046,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150470001,
+      "level": 1,
+      "stoneItemId": 920047,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150470001,
+      "level": 2,
+      "stoneItemId": 920047,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150470001,
+      "level": 3,
+      "stoneItemId": 920047,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150480001,
+      "level": 1,
+      "stoneItemId": 920048,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150480001,
+      "level": 2,
+      "stoneItemId": 920048,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150480001,
+      "level": 3,
+      "stoneItemId": 920048,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    },
+    {
+      "skillType": 150490001,
+      "level": 1,
+      "stoneItemId": 920049,
+      "stoneCount": 1,
+      "manaCost": 0,
+      "diamondCost": 100,
+      "manaRefund": 1375
+    },
+    {
+      "skillType": 150490001,
+      "level": 2,
+      "stoneItemId": 920049,
+      "stoneCount": 3,
+      "manaCost": 10000,
+      "diamondCost": 200,
+      "manaRefund": 10500
+    },
+    {
+      "skillType": 150490001,
+      "level": 3,
+      "stoneItemId": 920049,
+      "stoneCount": 5,
+      "manaCost": 20000,
+      "diamondCost": 500,
+      "manaRefund": 28500
+    }
+  ]
+}

@@ -1,0 +1,1191 @@
+{
+  "shopType": 101400,
+  "requiredLevel": 1,
+  "shelfSize": 6,
+  "autoRefreshMode": 4,
+  "freeRefreshLimit": 3,
+  "freeRefreshSeconds": 28800,
+  "paidRefreshLimit": 20,
+  "paidRefreshCost": {
+    "itemId": 901401,
+    "quantity": 200
+  },
+  "offers": [
+    {
+      "configId": 1,
+      "itemId": 920001,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 2,
+      "itemId": 920002,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 3,
+      "itemId": 920003,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 4,
+      "itemId": 920004,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 5,
+      "itemId": 920005,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 6,
+      "itemId": 920006,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 7,
+      "itemId": 920007,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 8,
+      "itemId": 920008,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 9,
+      "itemId": 920009,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 10,
+      "itemId": 920010,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 11,
+      "itemId": 920011,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 12,
+      "itemId": 920012,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 13,
+      "itemId": 920013,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 14,
+      "itemId": 920014,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 15,
+      "itemId": 920015,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 16,
+      "itemId": 920016,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 17,
+      "itemId": 920017,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 18,
+      "itemId": 920018,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 19,
+      "itemId": 920019,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 20,
+      "itemId": 920020,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 21,
+      "itemId": 920021,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 22,
+      "itemId": 920022,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 23,
+      "itemId": 920023,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 24,
+      "itemId": 920024,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 25,
+      "itemId": 920025,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 26,
+      "itemId": 920026,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 27,
+      "itemId": 920027,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 28,
+      "itemId": 920028,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 29,
+      "itemId": 920029,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 30,
+      "itemId": 920030,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 31,
+      "itemId": 920031,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 32,
+      "itemId": 920032,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 1000,
+      "buyLimit": 1
+    },
+    {
+      "configId": 33,
+      "itemId": 920033,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 34,
+      "itemId": 920034,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 35,
+      "itemId": 920035,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 36,
+      "itemId": 920036,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 37,
+      "itemId": 920037,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 38,
+      "itemId": 920038,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 39,
+      "itemId": 920039,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 40,
+      "itemId": 920040,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 41,
+      "itemId": 920001,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 125,
+      "buyLimit": 1
+    },
+    {
+      "configId": 42,
+      "itemId": 920002,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 125,
+      "buyLimit": 1
+    },
+    {
+      "configId": 43,
+      "itemId": 920003,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 44,
+      "itemId": 920004,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 45,
+      "itemId": 920005,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 46,
+      "itemId": 920006,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 125,
+      "buyLimit": 1
+    },
+    {
+      "configId": 47,
+      "itemId": 920007,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 48,
+      "itemId": 920008,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 49,
+      "itemId": 920009,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 50,
+      "itemId": 920010,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 51,
+      "itemId": 920011,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 52,
+      "itemId": 920012,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 53,
+      "itemId": 920013,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 54,
+      "itemId": 920014,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 55,
+      "itemId": 920015,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 56,
+      "itemId": 920016,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 57,
+      "itemId": 920017,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 58,
+      "itemId": 920018,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 59,
+      "itemId": 920019,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 60,
+      "itemId": 920020,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 125,
+      "buyLimit": 1
+    },
+    {
+      "configId": 61,
+      "itemId": 920021,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 62,
+      "itemId": 920022,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 63,
+      "itemId": 920023,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 64,
+      "itemId": 920024,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 65,
+      "itemId": 920025,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 66,
+      "itemId": 920026,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 67,
+      "itemId": 920027,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 68,
+      "itemId": 920028,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 69,
+      "itemId": 920029,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 70,
+      "itemId": 920030,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 71,
+      "itemId": 920031,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 125,
+      "buyLimit": 1
+    },
+    {
+      "configId": 72,
+      "itemId": 920032,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 73,
+      "itemId": 920033,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 74,
+      "itemId": 920034,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 75,
+      "itemId": 920035,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 76,
+      "itemId": 920036,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 77,
+      "itemId": 920037,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 78,
+      "itemId": 920038,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 79,
+      "itemId": 920039,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 80,
+      "itemId": 920040,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 250,
+      "buyLimit": 1
+    },
+    {
+      "configId": 81,
+      "itemId": 920041,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 82,
+      "itemId": 920042,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 83,
+      "itemId": 920043,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 84,
+      "itemId": 920044,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 85,
+      "itemId": 920045,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 86,
+      "itemId": 920046,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 87,
+      "itemId": 920047,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 88,
+      "itemId": 920048,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 89,
+      "itemId": 920049,
+      "quantity": 1,
+      "price": {
+        "itemId": 901401,
+        "quantity": 2500
+      },
+      "discount": 100,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 90,
+      "itemId": 920041,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 91,
+      "itemId": 920042,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 92,
+      "itemId": 920043,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 93,
+      "itemId": 920044,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 94,
+      "itemId": 920045,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 95,
+      "itemId": 920046,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 96,
+      "itemId": 920047,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 97,
+      "itemId": 920048,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    },
+    {
+      "configId": 98,
+      "itemId": 920049,
+      "quantity": 1,
+      "price": {
+        "itemId": 900002,
+        "quantity": 1600
+      },
+      "discount": 80,
+      "weight": 500,
+      "buyLimit": 1
+    }
+  ]
+}

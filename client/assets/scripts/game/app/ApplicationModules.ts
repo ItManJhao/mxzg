@@ -22,6 +22,8 @@ import { AltarController } from "../../features/altar/AltarController";
 import { BlessingPoolController } from "../../features/blessingpool/BlessingPoolController";
 import type { RewardNotice } from "../../features/reward/data/RewardNoticeData";
 import { BlackMarketController } from "../../features/blackmarket/BlackMarketController";
+import { TalentShopController } from "../../features/talentshop/TalentShopController";
+import { HeroTalentController } from "../../features/hero/HeroTalentController";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
 import { GuildController } from "../../features/guild/GuildController";
 import { GuildDungeonController } from "../../features/guild/GuildDungeonController";
@@ -346,6 +348,7 @@ export class ApplicationModules {
         this.rewards.controller.observeRevision(this.assets.acceptedRevision);
         AltarController.instance.observeAssets(this.assets.acceptedRevision);
         ProphetController.instance.observeAssets(this.assets.acceptedRevision);
+        HeroTalentController.instance.observeAssets(this.assets.acceptedRevision);
         BlessingPoolController.instance.observeAssets(this.assets.acceptedRevision);
         GuildTechnologyController.instance.observeAssets(this.assets.acceptedRevision);
         GuildDungeonController.instance.observeAssets(this.assets.acceptedRevision);
@@ -371,6 +374,8 @@ export class ApplicationModules {
         if (authenticated) {
             MarketController.instance.reloadVisible();
             BlackMarketController.instance.reloadVisible();
+            TalentShopController.instance.reloadVisible();
+            HeroTalentController.instance.resume();
             AltarController.instance.reloadVisible();
             ProphetController.instance.reloadVisible();
             BlessingPoolController.instance.resume();

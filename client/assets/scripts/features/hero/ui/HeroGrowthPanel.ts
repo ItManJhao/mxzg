@@ -1,5 +1,5 @@
 /**
- * 英雄详情的升星、宝石和神装面板。三套布局在 Prefab 中独立编排，素材选择由本面板暂存。
+ * 英雄详情的升星、宝石、神装和天赋面板。各套布局在 Prefab 中独立编排，素材选择由本面板暂存。
  * 所有消耗、穿戴和探宝交给对应控制器，读取同一版名册与背包快照。
  */
 import type { HeroStarMaterialsData } from "../data/HeroControllerData";
@@ -33,6 +33,12 @@ import { HeroStarUtils } from "../utils/HeroStarUtils";
 import { HeroJewelUtils } from "../utils/HeroJewelUtils";
 import { HeroGodEquipmentUtils } from "../utils/HeroGodEquipmentUtils";
 import { HeroGrowthPickerView } from "./HeroGrowthPickerView";
+import { HeroTalentUtils } from "../utils/HeroTalentUtils";
+import { HeroTalentEvent } from "../utils/HeroTalentEvent";
+import { HeroTalentLearnView } from "./HeroTalentLearnView";
+import { HeroTalentUpgradeView } from "./HeroTalentUpgradeView";
+import { HeroTalentCatalogView } from "./HeroTalentCatalogView";
+import { RulesView } from "../../common/ui/RulesView";
 import { HeroCreationView } from "./HeroCreationView";
 import { HeroGodEquipmentDrawNavigation } from "./HeroGodEquipmentDrawNavigation";
 import { HeroGodEquipmentCatalogView } from "./HeroGodEquipmentCatalogView";
@@ -67,6 +73,13 @@ const actionOffsets = [0, 2, 7, 12];
 export class HeroGrowthPanel extends Component {
     /** 按升星、宝石、神装排序的三个静态布局，只显示当前页。 */
     @property([Node]) panels: Node[] = [];
+    @property([Button]) talentSlots: Button[] = [];
+    @property([Sprite]) talentIcons: Sprite[] = [];
+    @property([Label]) talentNames: Label[] = [];
+    @property([Node]) talentDots: Node[] = [];
+    @property(Button) talentCatalog: Button | null = null;
+    @property(Button) talentShop: Button | null = null;
+    @property(Button) talentRules: Button | null = null;
     /** 按页分别展示升星返还和条件、宝石套装、神装门槛。 */
     @property([Label]) summaries: Label[] = [];
     /** 三页选择格，依次绑定三行材料、三个宝石槽、四个神装槽。 */
@@ -159,6 +172,19 @@ export class HeroGrowthPanel extends Component {
 
     /** 进入培养面板时注册各槽动作并读取当前英雄。 */
     protected onEnable(): void {
+        this.talentSlots.forEach((button, index) => {
+            this.listeners.push(UIButton.bind(button.node, () => this.openTalent(index + 1)));
+        });
+        if (this.talentCatalog && this.talentRules && this.talentShop) {
+            this.listeners.push(UIButton.bind(this.talentCatalog.node, () => {
+                void GlobalUI.instance.openChild(this.owner!, HeroTalentCatalogView).catch(() => {});
+            }), UIButton.bind(this.talentShop.node, this.openTalentShop), UIButton.bind(this.talentRules.node, () => {
+                void GlobalUI.instance.openChild(this.owner!, RulesView, {
+                    title: GlobalI18n.instance.t("heroTalent.title"),
+                    message: GlobalI18n.instance.t("heroTalent.rules"),
+                }).catch(() => {});
+            }));
+        }
         this.slots.forEach((button, index) => {
             this.listeners.push(UIButton.bind(button.node, () => {
                 this.slotActions[index - slotOffsets[this.tab - 1]]?.click();
@@ -233,7 +259,41 @@ export class HeroGrowthPanel extends Component {
             case 1: this.renderStar(hero); break;
             case 2: this.renderJewels(hero); break;
             case 3: this.renderDivine(hero); break;
+            case 4: this.renderTalent(hero); break;
         }
+    }
+
+    /** 槽位按编号读取，支持先领悟第二槽；当前星级决定入口。 */
+    private renderTalent(hero: OwnedHeroData): void {
+        const reminders = HeroTalentUtils.reminderSlots(hero);
+        this.talentSlots.forEach((button, index) => {
+            const slot = index + 1;
+            const star = HeroTalentUtils.unlockStars[index];
+            const locked = hero.star < star;
+            const skill = HeroTalentUtils.slot(hero, slot);
+            const row = skill && HeroTalentUtils.get(skill.skillType, skill.level);
+            const icon = this.talentIcons[index];
+            const path = locked ? "hero/ui/hero-info_spr-lock" : row
+                ? GameAssetPathUtils.skill(row.skillType + row.level - 1) : "common/ui/other_spr-add-1";
+            GlobalRes.setSprite(icon.node, path, () => this.hero === hero && this.tab === 4);
+            icon.node.setScale(row ? 1 : 0.62, row ? 1 : 0.62, 1);
+            this.talentNames[index].string = locked ? GlobalI18n.instance.t("heroTalent.locked", star)
+                : row ? HeroTalentUtils.skillName(row) + " Lv." + row.level : "";
+            button.interactable = !locked;
+            this.talentDots[index].active = reminders.includes(slot);
+        });
+    }
+
+    private readonly openTalentShop = (): void => {
+        GlobalEvent.instance.emit(HeroTalentEvent.ShopRequested, undefined);
+    };
+
+    private openTalent(slot: number): void {
+        const hero = this.hero!;
+        const dialog = HeroTalentUtils.slot(hero, slot) ? HeroTalentUpgradeView : HeroTalentLearnView;
+        void GlobalUI.instance.openChild(this.owner!, dialog, {
+            heroId: hero.id, slot, openShop: this.openTalentShop,
+        }).catch(() => {});
     }
 
     /** 将已算出的展示交给静态格位和操作按钮。 */

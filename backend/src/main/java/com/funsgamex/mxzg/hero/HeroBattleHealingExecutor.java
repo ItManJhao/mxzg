@@ -108,7 +108,12 @@ public final class HeroBattleHealingExecutor implements Executor {
     /** 本次完整普攻动作上下文；反击共用配置及随机入口，结束或失败后恢复外层。 */
     private AttackContext attackContext;
     /** 反击和指定技能共用旧 FIFO；变身技能保留 FormationBuffHandler 写入的强制能量。 */
-    private record CounterAction(int source, int target, HeroBattleSkillUtils.Skill skill, long energy) {
+    private record CounterAction(int source, int target, HeroBattleSkillUtils.Skill skill, long energy,
+                                 boolean continuous, int effectPercent) {
+        CounterAction(int source, int target, HeroBattleSkillUtils.Skill skill, long energy) {
+            this(source, target, skill, energy, false, 0);
+        }
+
         CounterAction(int source, int target, HeroBattleSkillUtils.Skill skill) {
             this(source, target, skill, 0);
         }
@@ -305,14 +310,16 @@ public final class HeroBattleHealingExecutor implements Executor {
         }
     }
 
+    @Override
+    public boolean physicalSkill(Actor actor) {
+        return requireCombat(actor.id()).identity().damageType() == 1;
+    }
+
     /** 执行已预检的技能、先手驱散和怒气后续。先手技能沿原规则无视控制选取自身。 */
     @Override
     public void skill(Actor actor, HeroBattleSkillUtils.Skill skill) {
         if (attackContext == null) throw new UnsupportedOperationException("普通攻击缺少根动作上下文");
         var source = require(actor.id());
-        if (!skill.first() && actor.hasControl(1015)) {
-            throw new UnsupportedOperationException("普通攻击挑衅改选尚未支持");
-        }
         trace.add(new Trace("skill.begin", round, actor.id(), attackContext.target,
             skill.skillId(), skill, null, null, ""));
         var plan = rules.effectPlan(skill.skillId(), skill.level());
@@ -627,6 +634,7 @@ public final class HeroBattleHealingExecutor implements Executor {
             return false;
         }
         switch (effect.type()) {
+            case 120 -> { return true; }
             case 130, 131 -> {
                 if (!hasStatus(to, 1009)) {
                     long basis = effect.type() == 130 ? requireCombat(from).attributes().get(220) : source.maxHp();
@@ -634,6 +642,7 @@ public final class HeroBattleHealingExecutor implements Executor {
                 }
             }
             case 132 -> {
+                if (effect.value(1) != 0 && requireCombat(from).identity().damageType() != effect.value(1)) return false;
                 // 暴击监听读取现场初始伤害；直接后继在伤害帧退出后取同一施法者最近一击。
                 if (!hasStatus(to, 1009)) {
                     if (damageFrame != null) {
@@ -654,7 +663,8 @@ public final class HeroBattleHealingExecutor implements Executor {
                 }
             }
             case 142 -> applySoulMark(id, rules.battleSoulMark(id), source.actor(), List.of(target(defender)));
-            case 143, 146, 196, 205, 231, 350, 352, 601, 652 -> {
+            case 143, 146, 196, 205, 231, 350, 352, 601, 652,
+                 156, 157, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 319, 320, 321, 322, 325, 327 -> {
                 var entry = installBuff(from, to, effect.spec(), 0);
                 var definition = new Definition(id, effect.type(), 0, List.of());
                 defender.actor().listen(new Listener(entry.instanceId(), from, definition));
@@ -685,7 +695,7 @@ public final class HeroBattleHealingExecutor implements Executor {
                 requireCombat(to).attributes().addBase(effect.value(1), bonus);
             }
             // 351 与 1401 只保存状态，后续属性仍由原动作树执行。
-            case 153, 351, 1401 -> installBuff(from, to, effect.spec(), 0);
+            case 153, 323, 324, 329, 330, 332, 351, 1401 -> installBuff(from, to, effect.spec(), 0);
             case 154 -> {
                 resurrect(id, effect.value(0), source, defender, () ->
                         executeEffects(effect.children(), source, List.of(target(defender)), null));
@@ -726,11 +736,11 @@ public final class HeroBattleHealingExecutor implements Executor {
                 installBuff(from, to, effect.spec(), 0);
                 source.actor().switchSkill(effect.value(0), effect.value(1), rules);
             }
-            case 201 -> {
+            case 201, 331 -> {
                 installBuff(from, to, effect.spec(), 0);
                 return false;
             }
-            case 170, 171, 172, 173, 174, 175, 177, 180, 181, 182, 187, 188, 190, 236, 510 -> {
+            case 170, 171, 172, 173, 174, 175, 177, 180, 181, 182, 187, 188, 190, 191, 192, 194, 236, 510 -> {
                 var entry = installBuff(from, to, effect.spec(), 0);
                 int event = effect.type() == 510 ? 195 : effect.type();
                 var arts = effect.children().stream().map(art -> new Art(art.targets().artId(),
@@ -773,7 +783,7 @@ public final class HeroBattleHealingExecutor implements Executor {
                 // 已拍板 2B：只保留受击方魔法易伤实例，不增加其施法属性 272。
                 installBuff(from, to, effect.spec(), 0);
             }
-            case 328, 1001, 1004, 1005, 1006, 1009, 1010, 1013 -> {
+            case 328, 1001, 1004, 1005, 1006, 1009, 1010, 1013, 1015 -> {
                 int hits = effect.type() == 1004 ? (effect.value(0) == 0 ? 999 : effect.value(0)) : 0;
                 return installControl(id, from, to, this::effectHit, effect.type(), chance,
                     BattleStatusEffects.resistance(effect.type()), hits);
@@ -782,7 +792,8 @@ public final class HeroBattleHealingExecutor implements Executor {
                 return installDebuff(effect, from, defender.actor());
             }
             case 1008 -> installBuff(from, to, effect.spec(),
-                Math.absExact(percent(requireCombat(from).attributes().get(220), effect.value(3))));
+                effect.value(2) != 0 ? percent(source.maxHp(), effect.value(2))
+                    : Math.absExact(percent(requireCombat(from).attributes().get(220), effect.value(3))));
             default -> throw new IllegalArgumentException("动作效果尚未支持：" + id);
         }
         return true;
@@ -939,6 +950,12 @@ public final class HeroBattleHealingExecutor implements Executor {
             List<HeroBattleTargetUtils.Unit> context, boolean inheritsCounterattackTarget, Set<Integer> skillGoals) {
         boolean confused = source.actor().hasControl(1011);
         boolean betrayed = source.actor().hasControl(1013);
+        if (!confused && !betrayed && source.actor().hasControl(1015) && !plan.selectors().isEmpty()
+                && !(inheritsCounterattackTarget && !context.isEmpty())) {
+            int provocateur = buffs.get(source.actor().id()).snapshot().stream().filter(e -> e.spec().type() == 1015)
+                .findFirst().orElseThrow(() -> new UnsupportedOperationException("挑衅缺少施加者实例")).sourceId();
+            return living.stream().filter(unit -> unit.id() == provocateur).toList();
+        }
         if ((!confused && !betrayed) || plan.selectors().isEmpty()
                 || (inheritsCounterattackTarget && !context.isEmpty())) {
             return HeroBattleTargetUtils.select(plan, target(source), living, fallen,
@@ -1448,8 +1465,14 @@ public final class HeroBattleHealingExecutor implements Executor {
                 continue;
             }
             context.target = action.target();
-            context.queued = true;
-            executeActorAction(context, require(action.source()).actor(), action.skill(), action.energy());
+            context.queued = !action.continuous();
+            var attributes = requireCombat(action.source()).attributes();
+            attributes.addBase(10, action.effectPercent());
+            try {
+                executeActorAction(context, require(action.source()).actor(), action.skill(), action.energy());
+            } finally {
+                attributes.addBase(10, -action.effectPercent());
+            }
         }
     }
 
@@ -1496,7 +1519,12 @@ public final class HeroBattleHealingExecutor implements Executor {
             var source = require(unitId);
             if (effects != null) {
                 var first = effects.arts().getFirst().first();
-                if (first.type() == 162) {
+                if (rules.countedPassive(skillId, level)) {
+                    // 混合天赋的固定属性已在冻结快照内，入场只安装监听和条件标记。
+                    for (var effect : effects.arts().getFirst().effects()) {
+                        if (effect.type() != 160 && effect.type() != 163) applyEffect(effect, source, source);
+                    }
+                } else if (first.type() == 162) {
                     // CommonChange 独占入场动作，替换档位继承被动等级。超出万分比的配置直接命中。
                     if (effectHit(first.chance())) {
                         var replacement = new HeroEvolutionRules.Skill(first.value(0), level);
@@ -1888,10 +1916,6 @@ public final class HeroBattleHealingExecutor implements Executor {
 
     /** 按原动作已选目标和实时攻击执行治疗；未绑定属性池的独立入口沿用状态攻击。 */
     private void applyHealingEffects(List<Effect> effects, State source, List<HeroBattleTargetUtils.Unit> targets) {
-        if (source.actor().hasControl(1015)) {
-            throw new UnsupportedOperationException("治疗动作尚未支持挑衅改选");
-        }
-
         for (var effect : effects) {
             for (var target : targets) {
                 State defender = require(target.id());
@@ -2088,6 +2112,10 @@ public final class HeroBattleHealingExecutor implements Executor {
     public void special(Listener listener, Actor carrier, int targetId) {
         transaction(() -> {
             int type = listener.definition().event();
+            if (BattleTalentTriggers.event(type) != 0) {
+                talentTrigger(listener, carrier, targetId);
+                return;
+            }
             if ((type == 350 || type == 652) && damageFrame == null) {
                 throw new IllegalStateException("失血减伤或熊护缺少扣血前伤害");
             }
@@ -2190,6 +2218,87 @@ public final class HeroBattleHealingExecutor implements Executor {
         removed(id, state.dispel(2), "dispel");
         var source = require(id);
         executeEffects(rules.effect(listener.definition().buffId()).children(), source, List.of(target(source)), null);
+    }
+
+    /** 同步执行只读的天赋参数。额外攻击只入队，死亡时的复活由原位置占用检查裁决。 */
+    private void talentTrigger(Listener listener, Actor carrier, int targetId) {
+        int id = carrier.id();
+        var source = require(id);
+        var effect = rules.effect(listener.definition().buffId());
+        int type = effect.type();
+        switch (type) {
+            case 156, 157 -> {
+                if (!canRevive(source) || !random.hit(effect.value(0))) return;
+                reviveTalent(source, effect);
+                if (buffs.get(id).increment(listener.instanceId()) >= effect.value(2)) {
+                    removed(id, buffs.get(id).removeInstance(listener.instanceId()), "trigger-limit");
+                }
+            }
+            case 307 -> {
+                if (hasStatus(targetId, 308)) {
+                    removed(id, buffs.get(id).removeInstance(listener.instanceId()), "dispel");
+                } else {
+                    buffs.get(id).setValue(listener.instanceId(), round);
+                }
+            }
+            case 314, 316, 319, 320 -> queueTalentAttack(effect, carrier);
+            case 312 -> {
+                if (damageFrame != null && damageFrame.remaining > 0 && require(targetId).hp() > 0
+                        && random.hit(effect.value(0))) {
+                    deductDamage(damageFrame.buffId, id, targetId, percent(damageFrame.remaining, effect.value(1)));
+                }
+            }
+            case 325 -> {
+                var target = require(targetId);
+                if (damageFrame != null && !target.actor().isDead()
+                        && damageFrame.remaining > percent(target.maxHp(), effect.value(0))
+                        && random.hit(effect.value(1))) {
+                    executeEffects(effect.children(), source, List.of(target(target)), null);
+                }
+            }
+            default -> {
+                if (damageFrame == null) return;
+                int damageType = requireCombat(id).identity().damageType();
+                damageFrame.remaining = BattleTalentTriggers.modified(effect, damageFrame.remaining,
+                    source.hp(), source.maxHp(), damageType, buff -> hasStatus(targetId, buff), random::hit, this::randomIndex);
+                if (type == 327 && random.hit(effect.value(1))) {
+                    executeEffects(effect.children(), source, List.of(target(require(targetId))), null);
+                }
+            }
+        }
+    }
+
+    /** 物连和法连复放当前技能。追击和暴追只接普攻，同一技能已经在待执行队列中时不再抽取。 */
+    private void queueTalentAttack(BattleEffectPlan.Effect effect, Actor carrier) {
+        int id = carrier.id();
+        if (attackContext == null || attackContext.damageSourceId != id || attackContext.lastDamage == null
+                || requireCombat(id).identity().damageType() != (effect.type() == 320 ? 2 : 1)) return;
+        var skill = effect.type() == 319 || effect.type() == 320 ? carrier.currentSkill() : carrier.generalAttack();
+        if (attackContext.queue.stream().noneMatch(row -> row.source() == id && row.skill().equals(skill))
+                && random.hit(effect.value(0))) {
+            attackContext.queue.addLast(new CounterAction(id, id, skill, 0, true, effect.value(1)));
+        }
+    }
+
+    /** 圣灵按实际死亡回合计数。日服已被替补占用的阵位不可复活。 */
+    private void holySpirit(State fallen) {
+        if (!canRevive(fallen)) return;
+        int id = fallen.actor().id();
+        for (var entry : buffs.get(id).snapshot()) {
+            if (entry.spec().type() != 307) continue;
+            var effect = rules.effect(entry.spec().id());
+            int elapsed = Math.toIntExact(round - entry.value());
+            if (elapsed > 0 && (elapsed == effect.value(2)
+                    || random.hit(effect.value(0) + (elapsed - 1) * effect.value(1)))) {
+                reviveTalent(fallen, effect);
+                removed(id, buffs.get(id).removeInstance(entry.instanceId()), "trigger-limit");
+            }
+        }
+    }
+
+    private void reviveTalent(State fallen, BattleEffectPlan.Effect effect) {
+        var restore = effect.children().getFirst().first();
+        revive(restore.buffId(), fallen, fallen, percent(fallen.maxHp(), restore.value(0)));
     }
 
     /** 601 只统计在场存活同系。352 用攻击者失血给受击者加一次性属性，350 在扣血前按当前伤害减免。 */
@@ -2596,8 +2705,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         var plan = rules.battleContractAction(artId);
         State source = require(sourceId);
         State context = require(contextId);
-        if (source.actor().hasControl(1011) || source.actor().hasControl(1013)
-            || source.actor().hasControl(1015)) {
+        if (source.actor().hasControl(1011) || source.actor().hasControl(1013)) {
             throw new UnsupportedOperationException("契约动作尚未支持控制改选");
         }
         var result = new ArrayList<ContractPair>();
@@ -2605,8 +2713,8 @@ public final class HeroBattleHealingExecutor implements Executor {
             started = true;
             var living = fieldUnits().filter(unit -> unit.hp() > 0 && !unit.actor().isDead())
                 .map(this::target).toList();
-            var targets = HeroBattleTargetUtils.select(plan.targets(), target(source), living,
-                List.of(target(context)), false, random::index);
+            var targets = selectActionTargets(plan.targets(), source, living, List.of(),
+                List.of(target(context)), false, null);
             for (int buffId : plan.buffs()) {
                 for (var target : targets) {
                     if (!source.actor().interrupted(target.id())) {
@@ -2831,6 +2939,13 @@ public final class HeroBattleHealingExecutor implements Executor {
             }
         }
         emit(183, require(targetId).actor(), source.actor());
+        if (!require(targetId).actor().isHangUpSealed() && !hasStatus(targetId, 1007)) {
+            for (var marker : buffs.get(targetId).snapshot()) {
+                if (marker.spec().type() == 329) {
+                    amount -= percent(amount, rules.effect(marker.spec().id()).value(0));
+                }
+            }
+        }
         if (entry.spec().type() == 1207) {
             amount = curseDamage(source, amount);
         }
@@ -3473,7 +3588,7 @@ public final class HeroBattleHealingExecutor implements Executor {
                             }
                             continue;
                         }
-                        if (entry.spec().type() != 201) continue;
+                        if (entry.spec().type() != 201 && entry.spec().type() != 331) continue;
                         // 旧 executeRoundArt 固定使用原施加者和当前携带者。
                         var contextTargets = List.of(target(require(id)));
                         var planned = rules.effect(entry.spec().id());
@@ -3512,6 +3627,10 @@ public final class HeroBattleHealingExecutor implements Executor {
                 }
                 for (int id : activeOrder) {
                     applyPeriodicRecovery(id);
+                }
+                // 日服 executeDeadRound 在周期治疗之后，复活者当回合不再补跑开场效果。
+                for (int id : activeOrder) {
+                    if (require(id).actor().isDead()) holySpirit(require(id));
                 }
                 // 日服 executeRoundBuff 已取走额外行动位，变身留到下次选技。女神造成的变身先于常规出手。
                 while (!context.queue.isEmpty()) {
@@ -3760,7 +3879,8 @@ public final class HeroBattleHealingExecutor implements Executor {
         }
         signals.add(new Signal(event, carrier.id(), target.id(), require(carrier.id()).hp(),
             require(target.id()).hp(), carrier.lastTreatment()));
-        if (event == 180 && !hasSurvivor(require(carrier.id()).faction())) {
+        if (event == 180 && !hasSurvivor(require(carrier.id()).faction()) && !hasStatus(carrier.id(), 156)
+                && !hasStatus(carrier.id(), 157)) {
             // 最后一名敌人死亡时普通监听已停止，献祭覆盖了通用的战斗结束判断。
             events.dispatch(205, carrier, target.id(), this);
             return;

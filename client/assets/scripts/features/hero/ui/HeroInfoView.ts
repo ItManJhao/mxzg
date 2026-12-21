@@ -73,7 +73,7 @@ const UPGRADE_FRAME_SECONDS = 0.06;
 const UPGRADE_FADE_SECONDS = 0.1;
 /** 正式服以普通装备内沿为立绘基准，人物允许向装备方向重叠 16 设计单位。 */
 const PORTRAIT_SUBJECT_WIDTH = 444;
-const GROWTH_TAB_KEYS = ["cultivate", "ascend", "jewels", "divineGear"];
+const GROWTH_TAB_KEYS = ["cultivate", "ascend", "jewels", "divineGear", "talent"];
 const JEWEL_TAB = 2;
 /** 原版宝石功能的开放星级，宝石槽位仍分别按配置判断。 */
 const JEWEL_TAB_OPEN_STAR = 8;
@@ -394,7 +394,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         this.growthTabGroup?.select(GROWTH_TAB_KEYS[this.growthTab], false);
         this.growthTabGroup?.setLocked(GROWTH_TAB_KEYS[JEWEL_TAB], jewelLocked);
         const paths = [GameRedDotKey.heroUpgrade(hero.id), GameRedDotKey.heroStar(hero.id),
-            GameRedDotKey.heroJewel(hero.id), GameRedDotKey.heroGodEquipment(hero.id)];
+            GameRedDotKey.heroJewel(hero.id), GameRedDotKey.heroGodEquipment(hero.id), GameRedDotKey.heroTalent(hero.id)];
         this.growthReminderAnchors.forEach((anchor, index) => {
             this.reminderAt(anchor)?.bindPath(data.tabs[index] ? (paths[index] ?? null) : null);
         });

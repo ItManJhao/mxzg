@@ -350,6 +350,14 @@ message Frame {
     AstrolabeLightRequest astrolabe_light_request = 340;
     AstrolabeResetRequest astrolabe_reset_request = 341;
     AstrolabeActionReceipt astrolabe_action_receipt = 342;
+    HeroTalentLearnRequest hero_talent_learn_request = 343;
+    HeroTalentUpgradeRequest hero_talent_upgrade_request = 344;
+    HeroTalentForgetRequest hero_talent_forget_request = 345;
+    HeroTalentReceipt hero_talent_receipt = 346;
+    TalentShopState talent_shop_state = 347;
+    TalentShopRefreshRequest talent_shop_refresh_request = 348;
+    TalentShopBuyRequest talent_shop_buy_request = 349;
+    TalentShopReceipt talent_shop_receipt = 350;
   }
 }
 
@@ -2664,6 +2672,7 @@ message Hero {
   optional HeroEvolution evolution = 11;
   // 已镶嵌宝石随英雄同步；普通背包只保存未镶嵌数量。
   optional HeroJewelState gems = 12;
+  optional HeroTalentState talents = 13;
 }
 message HeroBaseStats { required uint32 hp = 1; required uint32 atk = 2; required uint32 def = 3; required uint32 spd = 4; }
 message Item {
@@ -4644,4 +4653,83 @@ message AstrolabeActionReceipt {
   required int64 asset_revision = 8;
   required RewardGrantResult actual = 9;
   required AstrolabeState state = 10;
+}
+
+// 天赋与精灵技能共用技能类型，槽号从 1 开始。遗忘保留空槽。
+message HeroTalentSlot {
+  required uint32 slot = 1;
+  required uint32 skill_type = 2;
+  required uint32 level = 3;
+}
+message HeroTalentState { repeated HeroTalentSlot slots = 1; }
+
+message HeroTalentLearnRequest {
+  required string request_id = 1;
+  required string hero_id = 2;
+  required uint32 slot = 3;
+  required uint32 skill_type = 4;
+}
+message HeroTalentUpgradeRequest {
+  required string request_id = 1;
+  required string hero_id = 2;
+  required uint32 slot = 3;
+}
+message HeroTalentForgetRequest {
+  required string request_id = 1;
+  required string hero_id = 2;
+  required uint32 slot = 3;
+}
+message HeroTalentReceipt {
+  required string role_id = 1;
+  required string request_id = 2;
+  required string receipt_id = 3;
+  required string operation = 4;
+  required string hero_id = 5;
+  required uint32 slot = 6;
+  required uint32 skill_type = 7;
+  required uint32 level = 8;
+  required int64 asset_revision = 9;
+  optional RewardGrantResult actual = 10;
+  required Hero hero = 11;
+}
+
+// 同一种魔石可有两个报价，以货架版本和格位定位。
+message TalentShopItem {
+  required uint32 slot_index = 1;
+  required uint32 config_id = 2;
+  required uint32 item_id = 3;
+  required int64 quantity = 4;
+  required Item price = 5;
+  required uint32 discount = 6;
+  required bool purchased = 7;
+}
+message TalentShopState {
+  required string role_id = 1;
+  required int64 shelf_version = 2;
+  required uint32 free_refresh_count = 3;
+  required uint32 free_refresh_limit = 4;
+  required int64 next_free_refresh_at_seconds = 5;
+  required uint32 paid_refresh_used = 6;
+  required uint32 paid_refresh_limit = 7;
+  required Item paid_refresh_cost = 8;
+  repeated TalentShopItem items = 9;
+}
+message TalentShopRefreshRequest {
+  required string request_id = 1;
+  required int64 expected_shelf_version = 2;
+}
+message TalentShopBuyRequest {
+  required string request_id = 1;
+  required int64 expected_shelf_version = 2;
+  required uint32 slot_index = 3;
+}
+message TalentShopReceipt {
+  required string role_id = 1;
+  required string request_id = 2;
+  required string receipt_id = 3;
+  required string operation = 4;
+  required uint32 slot_index = 5;
+  required int64 asset_revision = 6;
+  optional RewardGrantResult actual = 7;
+  required TalentShopState state = 8;
 }

@@ -33,6 +33,8 @@ public final class GameProtocolCodec {
         "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt",
         "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest",
         "astrolabeResetRequest", "astrolabeActionReceipt",
+        "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt",
+        "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt",
         "heroPrayerStatusState", "heroPrayerDrawRequest", "heroPrayerDrawReceipt",
         "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt",
         "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt",
@@ -183,6 +185,12 @@ public final class GameProtocolCodec {
                 case "astrolabe.activate" -> "astrolabeActivateRequest";
                 case "astrolabe.light" -> "astrolabeLightRequest";
                 case "astrolabe.reset" -> "astrolabeResetRequest";
+                case "hero.talent.learn" -> "heroTalentLearnRequest";
+                case "hero.talent.upgrade" -> "heroTalentUpgradeRequest";
+                case "hero.talent.forget" -> "heroTalentForgetRequest";
+                case "talentShop.status" -> "empty";
+                case "talentShop.refresh" -> "talentShopRefreshRequest";
+                case "talentShop.buy" -> "talentShopBuyRequest";
                 case "retention.claim" -> "retentionClaimRequest";
                 case "sevenTarget.claim" -> "sevenDayTargetClaimRequest";
                 case "onlineReward.claim" -> "onlineRewardClaimRequest";
@@ -412,6 +420,9 @@ public final class GameProtocolCodec {
             case "heroPalace.worship", "heroPalace.claim" -> "heroPalaceReceipt";
             case "astrolabe.status" -> "astrolabeState";
             case "astrolabe.drawElement", "astrolabe.activate", "astrolabe.light", "astrolabe.reset" -> "astrolabeActionReceipt";
+            case "hero.talent.learn", "hero.talent.upgrade", "hero.talent.forget" -> "heroTalentReceipt";
+            case "talentShop.status" -> "talentShopState";
+            case "talentShop.refresh", "talentShop.buy" -> "talentShopReceipt";
             case "hero.level.upgrade" -> "heroLevelUpgradeReceipt";
             case "hero.level.upgrade.status" -> "heroLevelUpgradeStatus";
             case "hero.stage.advance" -> "heroStageAdvanceReceipt";

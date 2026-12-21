@@ -42,6 +42,7 @@ export class HeroSnapshotUtils {
         const panelStats = HeroSnapshotUtils.readPanelStats(row.panelStats);
         return Object.freeze({
             evolution: HeroSnapshotUtils.readEvolution(row.evolution),
+            talents: row.talents as OwnedHeroData["talents"],
             panelStats, equipment, gems, baseStats, stage: row.stage as number | undefined,
             deployed: row.deployed as boolean | undefined, locked: row.locked as boolean | undefined,
             id: row.id, templateId: row.templateId, level: row.level, star: row.star,

@@ -1,4 +1,5 @@
 /** 英雄名册与主线阵型快照的只读数据契约，由英雄 Model、表现和快照工具共用。 */
+import type { HeroTalentSlot } from "./HeroTalentData";
 import type { HeroEquipmentData } from "./HeroUtilityData";
 import type { HeroJewelUtils } from "../utils/HeroJewelUtils";
 
@@ -24,6 +25,7 @@ export interface HeroIllustrationProgress {
 
 /** 服务端英雄实例 ID 保持字符串 UUID，templateId 为独立的英雄类型配置键。 */
 export interface OwnedHeroData {
+    readonly talents?: { readonly slots: readonly HeroTalentSlot[] };
     /** 持久进化分支/等级及已核验技能；undefined未同步，0/0明确未进化。 */
     readonly evolution?: Readonly<{
         type: number;

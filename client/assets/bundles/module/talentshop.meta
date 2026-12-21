@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "ebd290b5-0194-5329-8c61-5436a4dd14f3",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "talentshop",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

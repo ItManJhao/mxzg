@@ -535,6 +535,7 @@ export class BagView extends BaseView<BagOpenArgs> {
             : kind === "equip" ? ui.openChild(this, EquipmentInfoView, { key: item.key })
                 : ui.openChild(this, BagInfoView, {
                     source: "inventory", key: item.key, tab: this.tab,
+                    openTalentShop: this.args?.openTalentShop,
                     onUseItem: (itemId, action) => this.showItemAction(itemId, action),
                 });
         void opening.catch(error => this.onInfoFailed(error, intent, item.key));

@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
+import com.funsgamex.mxzg.auth.SessionService;
+import com.funsgamex.mxzg.talent.HeroTalentService;
 import com.funsgamex.mxzg.dreamland.DreamlandAssistRepository.HeroSnapshot;
 import com.funsgamex.mxzg.hero.HeroBattleInputService;
 import com.funsgamex.mxzg.hero.HeroRepository;
@@ -29,6 +31,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @ActiveProfiles("local")
 class DreamlandGoddessAssistTest {
     @Autowired private DevelopmentLoginService login;
+    @Autowired private SessionService sessions;
+    @Autowired private HeroTalentService talents;
     @Autowired private HeroRepository heroes;
     @Autowired private HeroBattleInputService inputs;
     @Autowired private DreamlandAssistRepository assists;
@@ -65,6 +69,51 @@ class DreamlandGoddessAssistTest {
             var borrowed = inputs.forAssistedFormation(borrower, 1, 1, slots, frozen).units().getFirst();
             assertEquals(original.attributes(), borrowed.attributes());
             assertEquals(original.opening(), borrowed.opening());
+        });
+    }
+
+    /** 派遣时已折入的迅捷不能再加一遍，护盾也不跟随出借者升级或遗忘。 */
+    @Test
+    void assistRetainsTalentAttributesAndSkillsAtDispatch() {
+        var sender = player(3);
+        var borrower = player(7);
+        var hero = UUID.randomUUID().toString();
+        var token = "Bearer " + sessions.issue(sender).accessToken();
+        jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star) VALUES (?,?,10105008,80,11)",
+                hero, sender);
+        jdbc.update("UPDATE game_role SET diamonds=1000 WHERE id=?", sender);
+        for (int item : List.of(920001, 920049, 901401)) {
+            jdbc.update("INSERT INTO game_inventory(role_id,item_id,quantity,instance_id) VALUES (?,?,?,?)",
+                    sender, item, item == 901401 ? 20000 : 4, UUID.randomUUID().toString());
+        }
+        talents.learn(token, UUID.randomUUID().toString(), hero, 1, 150010001);
+        talents.learn(token, UUID.randomUUID().toString(), hero, 2, 150490001);
+        var slots = List.of(new Slot(2, hero));
+        var tx = new TransactionTemplate(transactions);
+        long reset = 1_800_000_000L;
+        var dispatched = tx.execute(status -> {
+            roles.lock(sender);
+            var unit = inputs.forFormation(sender, 1, 1, slots).units().getFirst();
+            assists.saveDispatch(sender, reset, HeroSnapshot.capture(unit.hero()));
+            return unit;
+        });
+        for (int slot : List.of(1, 2)) {
+            talents.upgrade(token, UUID.randomUUID().toString(), hero, slot);
+            talents.forget(token, UUID.randomUUID().toString(), hero, slot);
+        }
+        tx.executeWithoutResult(status -> {
+            roles.lock(borrower);
+            var frozen = assists.ownDispatch(sender, reset).hero().battleHero();
+            var live = heroes.find(sender, hero).orElseThrow();
+            assertNotEquals(live.growthAttributes(), frozen.growthAttributes());
+            assertNotEquals(live.loadoutSkills(), frozen.loadoutSkills());
+            assertEquals(dispatched.hero().loadoutSkills(), frozen.loadoutSkills());
+            assertEquals(dispatched.hero().panelStats().rawAttributes(),
+                    inputs.dreamlandAssistPanel(frozen).panelStats().rawAttributes());
+            var borrowed = inputs.forAssistedFormation(borrower, 1, 1, slots, frozen).units().getFirst();
+            assertEquals(dispatched.attributes(), borrowed.attributes());
+            assertEquals(dispatched.skills(), borrowed.skills());
+            assertEquals(dispatched.opening(), borrowed.opening());
         });
     }
 

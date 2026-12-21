@@ -10,7 +10,7 @@ public final class HeroBattleEventProcessor {
     /** 本批明确支持的旧事件编号；其他类型不得当作已执行。 */
     private static final Set<Integer> SUPPORTED = Set.of(197, 172, 173, 170, 171, 186, 206, 199, 200, 205, 311, 174,
         143, 146, 175, 176, 177, 178, 179, 181, 182, 184, 187, 188, 190, 194, 201, 185, 207, 208, 209, 1004, 1014, 1204,
-        231, 232, 234, 235, 236, 240, 180, 195, 196, 350, 352, 601, 652);
+        231, 232, 234, 235, 236, 240, 180, 191, 192, 195, 196, 350, 352, 601, 652);
     /** 战斗是否已结束，触发处理器在每个监听前读取。 */
     private boolean ended;
     /** 当前事件所属回合，行动调度或战场回合入口显式设置。 */
@@ -41,7 +41,7 @@ public final class HeroBattleEventProcessor {
         }
         /** 未支持事件明确失败；不把未知处理器返回成功。 */
         public Definition {
-            if (buffId <= 0 || !SUPPORTED.contains(event) || skillFilter < 0 || roundLimit < 0 || triggerLimit < 0) {
+            if (buffId <= 0 || (!SUPPORTED.contains(event) && BattleTalentTriggers.event(event) == 0) || skillFilter < 0 || roundLimit < 0 || triggerLimit < 0) {
                 throw new IllegalArgumentException("尚未支持的战斗触发Buff");
             }
             arts = List.copyOf(arts);
@@ -159,6 +159,8 @@ public final class HeroBattleEventProcessor {
         }
 
         /** 当前已选技能的主动标志，尚未出手时不能假设为主动。 */
+        HeroBattleSkillUtils.Skill currentSkill() { return current; }
+
         public boolean activeSkill() { return current != null && current.activeType() == 1; }
 
         /** 光环拥有者阵亡时，按旧规则撤回该单位施加在存活队友身上的效果。 */
@@ -312,6 +314,8 @@ public final class HeroBattleEventProcessor {
     public interface Executor {
         /** 执行选中技能的动作；此接口不默认计算伤害或奖励。 */
         void skill(Actor actor, HeroBattleSkillUtils.Skill skill);
+
+        default boolean physicalSkill(Actor actor) { return false; }
         /** 按动作ID执行效果，来源和目标上下文已经依旧规则确定。 */
         void art(Invocation invocation);
         /** 达到触发次数时移除实例；战场执行器覆写以同步Buff集合及移除记录。 */
@@ -363,6 +367,10 @@ public final class HeroBattleEventProcessor {
         if (queuedAction == null) {
             dispatch(actor.current.activeType() == 1 ? 173 : 172, actor, actor.id, executor);
             dispatch(170, actor, actor.id, executor);
+            if (actor.activeSkill() && actor.listeners.stream().anyMatch(l -> l.definition().event() == 192)
+                    && executor.physicalSkill(actor)) {
+                dispatch(192, actor, actor.id, executor);
+            }
         }
         return true;
     }
@@ -377,13 +385,15 @@ public final class HeroBattleEventProcessor {
             return;
         }
         var pending = carrier.listeners.stream().filter(row -> row.definition().event() == event
+            || BattleTalentTriggers.event(row.definition().event()) == event
             || (event == 171 && Set.of(146, 1004, 1014, 1204, 232, 235).contains(row.definition().event()))
             || (event == 185 && row.definition().event() == 196)
             || (event == 187 && Set.of(352, 601).contains(row.definition().event()))
             || (event == 206 && row.definition().event() == 200)
             || ((event == 180 || event == 189) && row.definition().event() == 205)
             || (event == 189 && Set.of(143, 199, 231, 234, 236, 240, 350, 652).contains(row.definition().event())))
-            .sorted(Comparator.comparing(row -> row.sourceId() == carrier.id)).toList();
+            .sorted(Comparator.comparing((Listener row) -> row.definition().event() != 306)
+                .thenComparing(row -> row.sourceId() == carrier.id)).toList();
         for (var listener : pending) {
             var definition = listener.definition();
             if (event == 209 && !executor.expiryMatches(listener, carrier, target)) {
@@ -407,7 +417,8 @@ public final class HeroBattleEventProcessor {
                 carrier.restore();
                 continue;
             }
-            if (Set.of(1004, 1014, 1204, 143, 146, 176, 195, 196, 199, 205, 231, 232, 234, 235, 236, 240,
+            if (BattleTalentTriggers.event(definition.event()) != 0
+                    || Set.of(1004, 1014, 1204, 143, 146, 176, 195, 196, 199, 205, 231, 232, 234, 235, 236, 240,
                     200, 311, 350, 352, 601, 652).contains(definition.event())) {
                 // 普通动作按派发快照执行，专用处理器不能再消费已被前序伤害或驱散移除的实例。
                 if (carrier.listeners.contains(listener)) {

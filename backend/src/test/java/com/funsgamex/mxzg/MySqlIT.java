@@ -41,6 +41,8 @@ import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.hero.HeroStarService;
 import com.funsgamex.mxzg.heropalace.HeroPalaceService;
 import com.funsgamex.mxzg.astrolabe.HeroAstrolabeService;
+import com.funsgamex.mxzg.talent.HeroTalentService;
+import com.funsgamex.mxzg.talent.TalentShopService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.GameSocketPresence;
 import com.funsgamex.mxzg.network.GameSocketPresence.Phase;
@@ -435,7 +437,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V123，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V124，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -447,7 +449,9 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("123", appliedMigrations().getLast());
+        assertEquals("124", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_talent"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_talent_shop"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_astrolabe"));
         assertEquals(1, number("""
                 SELECT COUNT(*) FROM game_hero_star_request r
@@ -947,6 +951,89 @@ class MySqlIT {
     }
 
     /** 真实角色锁下双连接重试抽取与重置。重启后重放旧点亮不能复建已清空的盘面。 */
+    /** 让同一命令的两个连接实际排队抢锁，换架和遗忘后再跨进程重放旧回执。 */
+    @Test @Order(54)
+    void talentConcurrentWriteAndRestart() throws Exception {
+        var player = player();
+        String role = player.id();
+        String token = player.token();
+        var shop = app.getBean(TalentShopService.class);
+        var talents = app.getBean(HeroTalentService.class);
+        jdbc.update("UPDATE game_role SET diamonds=3000 WHERE id=?", role);
+        jdbc.update("""
+                INSERT INTO game_inventory(role_id,item_id,quantity,instance_id)
+                VALUES (?,901401,40000,?),(?,920001,9,?)
+                """, role, UUID.randomUUID().toString(), role, UUID.randomUUID().toString());
+        var notices = new CopyOnWriteArrayList<RewardFeedbackService.Notice>();
+        var listener = rewardListener(role, notices);
+        app.addApplicationListener(listener);
+        var initial = shop.status(token);
+        String buyId = UUID.randomUUID().toString();
+        Callable<TalentShopService.Receipt> buy = () -> shop.buy(token, buyId, initial.shelfVersion(), 1);
+        var purchases = overlap("V124 buy", List.of(buy, buy));
+        assertEquals(purchases.getFirst(), purchases.getLast());
+        assertEquals(1, notices.size());
+        var refreshed = shop.refresh(token, UUID.randomUUID().toString(), initial.shelfVersion());
+        String hero = palaceHero(player, 10105008, 6);
+        String learnId = UUID.randomUUID().toString();
+        Callable<HeroTalentService.Receipt> learn = () -> talents.learn(token, learnId, hero, 1, 150010001);
+        var learned = overlap("V124 learn", List.of(learn, learn));
+        assertEquals(learned.getFirst(), learned.getLast());
+        var upgraded = talents.upgrade(token, UUID.randomUUID().toString(), hero, 1);
+        assertTalentConstraints(role, hero);
+        String forgetId = UUID.randomUUID().toString();
+        Callable<HeroTalentService.Receipt> forget = () -> talents.forget(token, forgetId, hero, 1);
+        var forgotten = overlap("V124 forget", List.of(forget, forget));
+        assertEquals(forgotten.getFirst(), forgotten.getLast());
+        assertEquals(2, notices.size());
+        long revision = number("SELECT state_revision FROM game_role WHERE id=?", role);
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        app.addApplicationListener(listener);
+        try {
+            var restored = app.getBean(HeroTalentService.class);
+            var shelf = app.getBean(TalentShopService.class);
+            assertEquals(learned.getFirst(), restored.learn(token, learnId, hero, 1, 150010001));
+            assertEquals(upgraded, restored.upgrade(token, upgraded.requestId(), hero, 1));
+            assertEquals(forgotten.getFirst(), restored.forget(token, forgetId, hero, 1));
+            assertEquals(purchases.getFirst(), shelf.buy(token, buyId, initial.shelfVersion(), 1));
+            assertEquals(refreshed, shelf.refresh(token, refreshed.requestId(), initial.shelfVersion()));
+            assertEquals(refreshed.state(), shelf.status(token));
+            assertEquals("HERO_TALENT_REQUEST_CONFLICT", assertThrows(ResponseStatusException.class,
+                    () -> restored.learn(token, learnId, hero, 1, 150020001)).getReason());
+            assertEquals("TALENT_SHOP_REQUEST_CONFLICT", assertThrows(ResponseStatusException.class,
+                    () -> shelf.buy(token, buyId, initial.shelfVersion(), 2)).getReason());
+            assertEquals(0, number("SELECT level FROM game_hero_talent WHERE hero_id=?", hero));
+            assertEquals(revision, number("SELECT state_revision FROM game_role WHERE id=?", role));
+            assertEquals(2, notices.size());
+            System.out.println("[MYSQL-IT] V124 DB+app restart; frozen=5 conflicts=2 popups=2");
+        } finally {
+            app.removeApplicationListener(listener);
+        }
+    }
+
+    private void assertTalentConstraints(String role, String hero) {
+        assertMysqlCheck("ck_talent_slot", () -> jdbc.update(
+                "UPDATE game_hero_talent SET slot=3 WHERE hero_id=?", hero));
+        assertMysqlCheck("ck_talent_level", () -> jdbc.update(
+                "UPDATE game_hero_talent SET level=4 WHERE hero_id=?", hero));
+        assertMysqlCheck("ck_talent_skill", () -> jdbc.update(
+                "UPDATE game_hero_talent SET skill_type=0 WHERE hero_id=?", hero));
+        assertMysqlCheck("ck_talent_shop_paid", () -> jdbc.update(
+                "UPDATE game_talent_shop SET paid_refresh_used=21 WHERE role_id=?", role));
+        assertMysqlCheck("ck_talent_shop_free", () -> jdbc.update(
+                "UPDATE game_talent_shop SET free_refresh_count=4 WHERE role_id=?", role));
+        assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(
+                "INSERT INTO game_hero_talent VALUES (?,?,1,0,0)", role, hero));
+        assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(
+                "INSERT INTO game_hero_talent VALUES (?,?,2,0,0)", player().id(), hero));
+        long config = number("SELECT config_id FROM game_talent_shop_slot WHERE role_id=? AND slot_index=1", role);
+        assertThrows(DataIntegrityViolationException.class, () -> jdbc.update(
+                "UPDATE game_talent_shop_slot SET config_id=? WHERE role_id=? AND slot_index=2", config, role));
+    }
+
     @Test @Order(53)
     void astrolabeConcurrentWriteAndRestart() throws Exception {
         var player = player();

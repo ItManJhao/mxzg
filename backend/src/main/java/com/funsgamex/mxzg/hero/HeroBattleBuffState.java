@@ -214,7 +214,7 @@ public final class HeroBattleBuffState {
 
     /** 封魂和动作树的永久被动保留到复活，来源光环另外撤销。旧路径的死亡监听仍按原契约清除。 */
     List<Entry> clearOnDeath(java.util.function.IntPredicate isPlanned) {
-        return remove(entries.stream().filter(entry -> entry.spec().type() != 328
+        return remove(entries.stream().filter(entry -> entry.spec().type() != 328 && entry.spec().type() != 307
             && (entry.expiresAt() < 999 || !isPlanned.test(entry.spec().id()))).toList());
     }
 

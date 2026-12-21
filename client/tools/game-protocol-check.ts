@@ -1331,6 +1331,53 @@ function checkHeroPalaceWire(): void {
     }
 }
 
+/** 技能店版本与英雄天赋槽位独立往返，逐层拒绝跨角色的回执、到账和货架。 */
+function checkTalentWire(): void {
+    const roleId = "talent-role";
+    const heroId = "11111111-1111-4111-8111-111111111111";
+    const requestId = "70000000-3333-4333-8333-333333333343";
+    const expectedShelfVersion = 4_294_967_297;
+    const query = { version: 1, kind: "request", id: requestId, name: Protocol.TALENT_SHOP_STATUS, body: {} } as const;
+    const state = { roleId, shelfVersion: expectedShelfVersion, freeRefreshCount: 2, freeRefreshLimit: 3,
+        nextFreeRefreshAtSeconds: 1_799_000_000, paidRefreshUsed: 0, paidRefreshLimit: 20,
+        paidRefreshCost: { itemId: 901401, quantity: 200 }, items: [{ slotIndex: 1, configId: 41, itemId: 920001,
+            quantity: 1, price: { itemId: 900002, quantity: 1600 }, discount: 80, purchased: false }] };
+    const status = { ...query, kind: "response", ok: true, body: state } as const;
+    roundTrip(query);
+    roundTrip(status);
+    checkResponseIdentity(status, roleId, [{ ...state, roleId: "other" }]);
+
+    const actual = { roleId, items: [], stacks: [], wallet: { goldBefore: 0, goldAfter: 0, diamondsBefore: 0, diamondsAfter: 0 },
+        experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [] }, heroes: [] };
+    const slot = 2;
+    const skillType = 150010001;
+    const common = { roleId, requestId, receiptId: "70000000-3333-4333-8333-333333333346", assetRevision: 4_294_967_301 };
+    for (const [name, operation, level] of [[Protocol.HERO_TALENT_LEARN, "LEARN", 1],
+        [Protocol.HERO_TALENT_UPGRADE, "UPGRADE", 2], [Protocol.HERO_TALENT_FORGET, "FORGET", 0]] as const) {
+        const args = { requestId, heroId, slot };
+        const learned = { slot, skillType: level ? skillType : 0, level };
+        const hero = { id: heroId, templateId: 10505001, level: 100, star: 11, talents: { slots: [learned] } };
+        const body = { ...common, operation, heroId, ...learned, hero, ...(level ? {} : { actual }) };
+        const response = { ...status, name, body };
+        assert.ok(Protocol.findProtocol(name));
+        roundTrip({ ...query, name, body: operation === "LEARN" ? { ...args, skillType } : args });
+        roundTrip(response);
+        checkResponseIdentity(response, roleId, [{ ...body, roleId: "other" }, { ...body, actual: { ...actual, roleId: "other" } },
+            ...(level ? [] : [{ ...body, actual: undefined }])]);
+    }
+    for (const [name, operation, slotIndex] of [[Protocol.TALENT_SHOP_REFRESH, "REFRESH", 0],
+        [Protocol.TALENT_SHOP_BUY, "BUY", 1]] as const) {
+        const args = { requestId, expectedShelfVersion };
+        const body = { ...common, operation, slotIndex, state, ...(slotIndex ? { actual } : {}) };
+        const response = { ...status, name, body };
+        assert.ok(Protocol.findProtocol(name));
+        roundTrip({ ...query, name, body: slotIndex ? { ...args, slotIndex } : args });
+        roundTrip(response);
+        checkResponseIdentity(response, roleId, [{ ...body, roleId: "other" }, { ...body, actual: { ...actual, roleId: "other" } },
+            { ...body, state: { ...state, roleId: "other" } }, ...(slotIndex ? [{ ...body, actual: undefined }] : [])]);
+    }
+}
+
 /** 星盘五条协议往返，四种回执分别验证角色、到账明细和星盘状态归属。 */
 function checkAstrolabeWire(): void {
     const roleId = "astrolabe-role";
@@ -2517,6 +2564,7 @@ checkSecretShopWire();
 checkGrowthGiftWire();
 checkHeroPalaceWire();
 checkAstrolabeWire();
+checkTalentWire();
 checkHeroPrayerWire();
 checkSevenDayTargetWire();
 checkFirstRechargeWire();

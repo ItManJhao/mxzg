@@ -8,6 +8,7 @@ import com.funsgamex.mxzg.astrolabe.HeroAstrolabeAttributes;
 import com.funsgamex.mxzg.goddess.GoddessAttributes;
 import com.funsgamex.mxzg.guild.GuildTechnologyAttributes;
 import com.funsgamex.mxzg.rainbow.RainbowAttributes;
+import com.funsgamex.mxzg.talent.HeroTalentState;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,14 +26,28 @@ public class HeroRepository {
     /** 已核对的旧基础成长规则，仅计算基础属性，不冒充装备等完整加成。 */
     private final HeroGrowthRules rules;
     /** 映射持久英雄的基础属性、锁定和阵容占用，穿戴和套装技能在批量读取后装配。 */
-    private HeroProfile map(java.sql.ResultSet row, int index) throws java.sql.SQLException {
+    private org.springframework.jdbc.core.RowMapper<HeroProfile> heroRows(String roleId, String heroId) {
+        var talents = new HashMap<String, List<HeroTalentState.Slot>>();
+        String sql = "SELECT hero_id, slot, skill_type, level FROM game_hero_talent WHERE role_id=?";
+        Object[] args = heroId == null ? new Object[]{roleId} : new Object[]{roleId, heroId};
+        if (heroId != null) {
+            sql += " AND hero_id=?";
+        }
+        jdbc.query(sql + " ORDER BY hero_id, slot", row -> {
+            talents.computeIfAbsent(row.getString(1), key -> new ArrayList<>())
+                    .add(new HeroTalentState.Slot(row.getInt(2), row.getInt(3), row.getInt(4)));
+        }, args);
+        return (row, index) -> map(row, new HeroTalentState(talents.getOrDefault(row.getString("id"), List.of())));
+    }
+
+    private HeroProfile map(java.sql.ResultSet row, HeroTalentState talents) throws java.sql.SQLException {
         int templateId = row.getInt("template_id");
         int level = row.getInt("hero_level");
         int star = row.getInt("star");
         int stage = row.getInt("stage");
         return new HeroProfile(row.getString("id"), templateId, level, star, row.getBoolean("is_locked"),
                 row.getBoolean("deployed"), stage, rules.stats(templateId, star, level, stage),
-                null, null, readEvolution(row), null, Map.of(), List.of());
+                null, null, readEvolution(row), null, talents, Map.of(), List.of());
     }
     /** 从持久字段解析精确进化配置；不推断、不默认吞掉非法状态。 */
     private HeroEvolutionRules.State readEvolution(java.sql.ResultSet row) throws java.sql.SQLException {
@@ -110,14 +125,14 @@ public class HeroRepository {
         var technology = guildTechnologyAttributes.current(roleId);
         var goddess = goddessAttributes.defaultAttributes(roleId);
         var astrolabe = astrolabeAttributes.current(roleId);
-        return jdbc.query("SELECT h.*, EXISTS (SELECT 1 FROM game_lineup_slot s WHERE s.role_id=h.role_id AND s.hero_id=h.id) AS deployed FROM game_hero h WHERE h.role_id = ? ORDER BY id", this::map, roleId)
+        return jdbc.query("SELECT h.*, EXISTS (SELECT 1 FROM game_lineup_slot s WHERE s.role_id=h.role_id AND s.hero_id=h.id) AS deployed FROM game_hero h WHERE h.role_id = ? ORDER BY id", heroRows(roleId, null), roleId)
             .stream().map(hero -> withLoadout(hero, equipped.get(hero.id()), gems.getOrDefault(hero.id(), List.of()),
                     divine.getOrDefault(hero.id(), List.of()), reiki.getOrDefault(hero.id(), List.of()), shrine,
                     technology, goddess, astrolabe)).toList();
     }
     /** 以角色和英雄实例限定详情查询，与名册共用相同的生效属性构造。 */
     public Optional<HeroProfile> find(String roleId, String heroId) {
-        return jdbc.query("SELECT h.*, EXISTS (SELECT 1 FROM game_lineup_slot s WHERE s.role_id=h.role_id AND s.hero_id=h.id) AS deployed FROM game_hero h WHERE h.role_id = ? AND h.id = ?", this::map, roleId, heroId)
+        return jdbc.query("SELECT h.*, EXISTS (SELECT 1 FROM game_lineup_slot s WHERE s.role_id=h.role_id AND s.hero_id=h.id) AS deployed FROM game_hero h WHERE h.role_id = ? AND h.id = ?", heroRows(roleId, heroId), roleId, heroId)
             .stream().findFirst().map(hero -> withLoadout(hero, equipment.equipped(roleId).get(heroId),
                     List.copyOf(jewels.forHero(roleId, heroId)),
                     godEquipment.equipped(roleId).getOrDefault(heroId, List.of()),
@@ -140,6 +155,9 @@ public class HeroRepository {
         jewelRules.addAttributes(gemSlots, add);
         var loadoutSkills = new ArrayList<>(godEquipmentRules.contribute(divineSlots, add));
         loadoutSkills.addAll(artifactRules.contribute(artifactSlots, add));
+        // 精灵实例尚未开放穿戴，已合成但未穿戴的精灵不能贡献技能。
+        var talents = hero.talents().mergeSkills(List.of());
+        loadoutSkills.addAll(skillRules.contributeTalents(talents, add));
         var ordinary = equipmentState == null ? new HeroEquipmentRepository.State(List.of()) : equipmentState;
         var technology = technologyByProfession.isEmpty() ? Map.<Integer, Long>of()
                 : technologyByProfession.getOrDefault(skillRules.battleIdentity(hero.templateId()).job(), Map.of());

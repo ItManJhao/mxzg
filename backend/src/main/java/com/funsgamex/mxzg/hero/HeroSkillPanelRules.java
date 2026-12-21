@@ -518,7 +518,7 @@ public class HeroSkillPanelRules {
         if (effect != null && switch (effect.type()) {
             case 142, 151, 153, 180, 196, 231, 350, 351, 352, 601, 651, 652, 1401 -> true;
             case 141, 160, 165, 170, 171, 172, 173, 175, 177, 181, 190, 236, 328, 501, 510,
-                    1004, 1005, 1006, 1009, 1013, 1201, 1202, 1205, 1207 -> true;
+                    1004, 1005, 1006, 1009, 1013, 1015, 1201, 1202, 1205, 1207 -> true;
             default -> false;
         }) {
             return effect.spec();
@@ -3648,6 +3648,29 @@ public class HeroSkillPanelRules {
                 || !mapper.readTree(buff.path("art_list").asString()).isEmpty()) {
             throw new IllegalArgumentException("静态被动包含未核对效果：" + buffId);
         }
+    }
+
+    boolean countedPassive(int skillId, int level) {
+        var skill = skills.get(skillId + ":" + level);
+        return skill.path("active_type").asInt() == 0 && skill.path("count_stats").asInt() == 1;
+    }
+
+    /** 接收已与精灵同技取高的被动；混合天赋仅在面板加一次，战场另行安装其监听和标记。 */
+    public List<HeroEvolutionRules.Skill> contributeTalents(List<HeroEvolutionRules.Skill> merged,
+                                                          BiConsumer<Integer, Long> add) {
+        var combat = new ArrayList<HeroEvolutionRules.Skill>();
+        for (var ref : merged) {
+            var plan = effectPlan(ref.skillId(), ref.level());
+            var skill = skills.get(ref.skillId() + ":" + ref.level());
+            if (plan == null || ref.level() < 1 || ref.level() > 3 || skill.path("active_type").asInt() != 0) {
+                throw new IllegalArgumentException("未支持的天赋技能：" + ref);
+            }
+            if (skill.path("count_stats").asInt() == 1) {
+                BattleTalentEffects.contribute(plan.arts().getFirst(), add);
+            }
+            if (plan.opening()) combat.add(ref);
+        }
+        return List.copyOf(combat);
     }
 
     /** 面板仅使用基础已解锁技能，进化替换在其后，不重复执行面板被动。 */

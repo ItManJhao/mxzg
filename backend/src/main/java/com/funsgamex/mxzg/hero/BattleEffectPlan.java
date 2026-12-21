@@ -262,11 +262,14 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
             }
             int active = skill.path("active_type").asInt();
             int count = skill.path("count_stats").asInt();
-            if (active < 0 || active > 3 || (count != 0 && (active != 3 || (count != 1 && count != 3)))) {
+            // 天赋只开放已导出的三档。未命中天赋形态时仍须满足原英雄技能入口。
+            int level = skill.path("level").asInt();
+            boolean passive = active == 0 && (count == 0 || count == 1) && level >= 1 && level <= 3;
+            if (!passive && (active < 0 || active > 3 || (count != 0 && (active != 3 || (count != 1 && count != 3))))) {
                 return null;
             }
             var roots = ids(skill, "art_list");
-            if (roots.size() > 3 || roots.stream().noneMatch(this::candidate)) {
+            if (roots.isEmpty() || roots.size() > 3 || (!passive && roots.stream().noneMatch(this::candidate))) {
                 return null;
             }
             var arts = new ArrayList<Art>();
@@ -276,6 +279,10 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
                     return null;
                 }
                 arts.add(art);
+            }
+            if (passive) {
+                var talent = BattleTalentEffects.parse(count, arts);
+                if (talent != null || count != 0 || roots.stream().noneMatch(this::candidate)) return talent;
             }
             if (count != 0) {
                 return BattleExtendedEffects.counted(count, arts);
@@ -395,7 +402,7 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
             var values = Arrays.stream(parts).map(Integer::parseInt).toList();
             var childIds = ids(row, "art_list");
             if (!childIds.isEmpty() && (type == 143 || type == 145 || type == 241 || type == 244
-                    || type == 154 || type == 205)) {
+                    || type == 154 || type == 205 || type == 156 || type == 157 || type == 307 || type == 325 || type == 327)) {
                 return null;
             }
             childIds = switch (type) {
@@ -404,6 +411,9 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
                 case 241 -> values.subList(1, 4);
                 case 154 -> values.get(1) == 0 ? List.of() : List.of(values.get(1));
                 case 205 -> values.subList(1, 3);
+                case 156, 157 -> List.of(values.get(1));
+                case 307 -> List.of(values.get(3));
+                case 325, 327 -> List.of(values.get(2));
                 case 244 -> values.subList(0, 2);
                 default -> childIds;
             };

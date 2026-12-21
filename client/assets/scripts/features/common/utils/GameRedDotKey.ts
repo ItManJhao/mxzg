@@ -123,6 +123,12 @@ export class GameRedDotKey {
         return slot === undefined ? parent : `${parent}.${slot}`;
     }
 
+    /** 天赋提醒独立于主阵培养和装备。 */
+    public static heroTalent(heroId: string, slot?: number): string {
+        const parent = `${GameRedDotKey.HERO_GROWTH}.${GameRedDotKey.heroKey(heroId)}.talent`;
+        return slot === undefined ? parent : `${parent}.${slot}`;
+    }
+
     /** 返回可合成碎片配置的红点路径。 */
     public static bagPiece(itemId: number): string {
         return `${GameRedDotKey.BAG_PIECES}.${itemId}`;

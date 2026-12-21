@@ -52,8 +52,8 @@ public class HeroPanelRules {
                 scale(attrs.getOrDefault(220, 0L), attrs.getOrDefault(201, 0L)),
                 scale(attrs.getOrDefault(224, 0L), attrs.getOrDefault(202, 0L)),
                 scale(attrs.getOrDefault(101, 0L), attrs.getOrDefault(204, 0L)));
-        return new State(values, List.of("base", "equipment", "equipment_set", "skill_panel"),
-                List.of("soul_skill", "talent", "runes", "awakening", "account_and_other_hero_sources"), false,
+        return new State(values, List.of("base", "equipment", "equipment_set", "skill_panel", "talent"),
+                List.of("soul_skill", "runes", "awakening", "account_and_other_hero_sources"), false,
                 powers.score(attrs), attrs);
     }
     /** 保留全部属性编号的未折算数据，供战斗构建使用；不从四维面板反推，不丢弃暴击等属性。 */

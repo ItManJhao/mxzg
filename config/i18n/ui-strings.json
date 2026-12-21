@@ -3203,6 +3203,14 @@
     "en": "Rewards Received",
     "ja": "獲得おめでとう"
   },
+  "battle.result.mvp": {
+    "zh-Hans": "最佳萌神",
+    "ja": "MVP"
+  },
+  "reward.levelUpTitle": {
+    "zh-Hans": "等级提升",
+    "ja": "レベルアップ"
+  },
   "reward.closeHint": {
     "zh-Hans": "点击空白处关闭页面",
     "zh-Hant": "點擊空白處關閉頁面",
@@ -15768,5 +15776,245 @@
   "astrolabe.element5": {
     "zh-Hans": "暗系",
     "ja": "闇属性"
+  },
+  "heroTalent.title": {
+    "zh-Hans": "天赋",
+    "ja": "天賦"
+  },
+  "heroTalent.locked": {
+    "zh-Hans": "[1]★解锁",
+    "ja": "★[1]で解放"
+  },
+  "heroTalent.rules": {
+    "zh-Hans": "6★解锁第一个天赋槽，11★解锁第二个。两个槽可任意顺序领悟，同一英雄不能重复领悟同种天赋。天赋最高 3 级。遗忘消耗钻石，返还精灵魔力，不返还魔石。",
+    "ja": "★6で1枠目、★11で2枠目が解放されます。どちらの枠からでも習得できます。同じヒーローに同じ天賦は2つ習得できません。上限はLv.3です。忘却にはダイヤを消費し、精霊魔力が戻ります。魔石は戻りません。"
+  },
+  "heroTalent.catalog": {
+    "zh-Hans": "技能预览",
+    "ja": "スキル一覧"
+  },
+  "heroTalent.shop": {
+    "zh-Hans": "技能店",
+    "ja": "スキル店"
+  },
+  "talentShop.title": {
+    "zh-Hans": "技能店",
+    "ja": "スキルショップ"
+  },
+  "talentShop.freeCount": {
+    "zh-Hans": "免费刷新  [1] / [2]",
+    "ja": "無料更新  [1] / [2]"
+  },
+  "talentShop.paidCount": {
+    "zh-Hans": "今日付费刷新  [1] / [2]",
+    "ja": "本日の有料更新  [1] / [2]"
+  },
+  "talentShop.timer": {
+    "zh-Hans": "下次恢复  [1]",
+    "ja": "次の回復まで  [1]"
+  },
+  "talentShop.refreshFree": {
+    "zh-Hans": "免费刷新",
+    "ja": "無料更新"
+  },
+  "talentShop.refreshCost": {
+    "zh-Hans": "[1] 魔力刷新",
+    "ja": "魔力 [1] で更新"
+  },
+  "talentShop.refreshLimit": {
+    "zh-Hans": "今日刷新已达上限",
+    "ja": "本日の更新上限"
+  },
+  "talentShop.learned": {
+    "zh-Hans": "已领悟",
+    "ja": "習得済み"
+  },
+  "talentShop.sold": {
+    "zh-Hans": "已售罄",
+    "ja": "売り切れ"
+  },
+  "talentShop.discount": {
+    "zh-Hans": "8折",
+    "ja": "20%\nOFF"
+  },
+  "talentShop.confirm": {
+    "zh-Hans": "确认花费 [1] [2] 购买「[3]」吗？",
+    "ja": "[2]を[1]消費して「[3]」を購入しますか？"
+  },
+  "talentShop.changed": {
+    "zh-Hans": "货架已更新，请重新选择",
+    "ja": "商品が更新されました。もう一度お選びください"
+  },
+  "talentShop.retry": {
+    "zh-Hans": "重新加载",
+    "ja": "再読込"
+  },
+  "talentShop.failed": {
+    "zh-Hans": "技能店加载失败，请重试",
+    "ja": "スキルショップの読み込みに失敗しました。再度お試しください"
+  },
+  "talentShop.value": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "heroTalent.dialog.learnTitle": {
+    "zh-Hans": "天赋领悟",
+    "ja": "天賦習得"
+  },
+  "heroTalent.dialog.catalogTitle": {
+    "zh-Hans": "技能预览",
+    "ja": "スキル一覧"
+  },
+  "heroTalent.dialog.upgradeTitle": {
+    "zh-Hans": "天赋升级",
+    "ja": "天賦強化"
+  },
+  "heroTalent.dialog.low": {
+    "zh-Hans": "低级",
+    "ja": "低級"
+  },
+  "heroTalent.dialog.middle": {
+    "zh-Hans": "中级",
+    "ja": "中級"
+  },
+  "heroTalent.dialog.high": {
+    "zh-Hans": "高级",
+    "ja": "高級"
+  },
+  "heroTalent.dialog.recommended": {
+    "zh-Hans": "推荐",
+    "ja": "おすすめ"
+  },
+  "heroTalent.dialog.learned": {
+    "zh-Hans": "已学习",
+    "ja": "習得済み"
+  },
+  "heroTalent.dialog.learn": {
+    "zh-Hans": "领悟",
+    "ja": "習得"
+  },
+  "heroTalent.dialog.shop": {
+    "zh-Hans": "前往技能店",
+    "ja": "スキル店へ"
+  },
+  "heroTalent.dialog.cost": {
+    "zh-Hans": "消耗",
+    "ja": "消費"
+  },
+  "heroTalent.dialog.forget": {
+    "zh-Hans": "遗忘",
+    "ja": "忘却"
+  },
+  "heroTalent.dialog.upgrade": {
+    "zh-Hans": "升级",
+    "ja": "強化"
+  },
+  "heroTalent.dialog.maximum": {
+    "zh-Hans": "已满级",
+    "ja": "最大レベル"
+  },
+  "heroTalent.dialog.forgetTitle": {
+    "zh-Hans": "遗忘天赋",
+    "ja": "天賦の忘却"
+  },
+  "heroTalent.dialog.confirmForget": {
+    "zh-Hans": "花费 [1] 钻石遗忘「[2]」？\n返还 [3] 精灵魔力，魔石不退还。",
+    "ja": "ダイヤ[1]個で「[2]」を忘却しますか？\n精霊魔力[3]を返還。魔石は対象外です。"
+  },
+  "heroTalent.dialog.lack": {
+    "zh-Hans": "升级材料不足",
+    "ja": "強化素材が足りません"
+  },
+  "heroTalent.dialog.current": {
+    "zh-Hans": "当前等级",
+    "ja": "現在のレベル"
+  },
+  "heroTalent.dialog.next": {
+    "zh-Hans": "下一级",
+    "ja": "次のレベル"
+  },
+  "heroTalent.dialog.skill": {
+    "zh-Hans": "[1]  Lv.[2]",
+    "ja": "[1]  Lv.[2]"
+  },
+  "heroTalent.dialog.amount": {
+    "zh-Hans": "[1] / [2]",
+    "ja": "[1] / [2]"
+  },
+  "heroTalent.dialog.closeHint": {
+    "zh-Hans": "点击空白处关闭",
+    "ja": "画面外をタップして閉じる"
+  },
+  "shop.failure.TALENT_SHOP_REQUEST_INVALID": {
+    "zh-Hans": "技能店操作无效，请重新选择",
+    "ja": "無効な操作です。もう一度お選びください"
+  },
+  "shop.failure.TALENT_SHOP_LOCKED": {
+    "zh-Hans": "技能店尚未开放",
+    "ja": "スキルショップは未開放です"
+  },
+  "shop.failure.TALENT_SHOP_SHELF_CHANGED": {
+    "zh-Hans": "货架已更新，请重新选择",
+    "ja": "商品が更新されました。もう一度お選びください"
+  },
+  "shop.failure.TALENT_SHOP_REQUEST_CONFLICT": {
+    "zh-Hans": "订单状态已变化，请重新选择",
+    "ja": "注文の状態が変わりました。もう一度お選びください"
+  },
+  "shop.failure.TALENT_SHOP_REFRESH_LIMIT": {
+    "zh-Hans": "今日付费刷新已达上限",
+    "ja": "本日の有料更新回数が上限に達しました"
+  },
+  "shop.failure.TALENT_SHOP_SOLD_OUT": {
+    "zh-Hans": "该商品已售罄",
+    "ja": "この商品は売り切れです"
+  },
+  "shop.failure.TALENT_SHOP_COST_INSUFFICIENT": {
+    "zh-Hans": "余额不足",
+    "ja": "残高が不足しています"
+  },
+  "socket.failure.HERO_TALENT_HERO_NOT_FOUND": {
+    "zh-Hans": "找不到该英雄",
+    "ja": "ヒーローが見つかりません"
+  },
+  "socket.failure.HERO_TALENT_DUPLICATE": {
+    "zh-Hans": "该英雄已领悟此天赋",
+    "ja": "この天賦は習得済みです"
+  },
+  "socket.failure.HERO_TALENT_NOT_EMPTY": {
+    "zh-Hans": "此槽已有天赋",
+    "ja": "この枠は使用中です"
+  },
+  "socket.failure.HERO_TALENT_SKILL_INVALID": {
+    "zh-Hans": "天赋不可用",
+    "ja": "この天賦は使用できません"
+  },
+  "socket.failure.HERO_TALENT_NOT_LEARNED": {
+    "zh-Hans": "尚未领悟该天赋",
+    "ja": "この天賦は未習得です"
+  },
+  "socket.failure.HERO_TALENT_MAX_LEVEL": {
+    "zh-Hans": "天赋已满级",
+    "ja": "天賦は最大レベルです"
+  },
+  "socket.failure.HERO_TALENT_STAR_REQUIRED": {
+    "zh-Hans": "英雄星级不足",
+    "ja": "ヒーローの星が足りません"
+  },
+  "socket.failure.HERO_TALENT_MATERIAL_INSUFFICIENT": {
+    "zh-Hans": "天赋材料不足",
+    "ja": "天賦の素材が足りません"
+  },
+  "socket.failure.HERO_TALENT_DIAMONDS_INSUFFICIENT": {
+    "zh-Hans": "钻石不足",
+    "ja": "ダイヤが足りません"
+  },
+  "socket.failure.HERO_TALENT_REQUEST_CONFLICT": {
+    "zh-Hans": "操作已变更，请重试",
+    "ja": "操作内容が変わりました。再度お試しください"
+  },
+  "socket.failure.HERO_TALENT_REQUEST_INVALID": {
+    "zh-Hans": "天赋操作无效",
+    "ja": "天賦の操作が無効です"
   }
 }

@@ -36,6 +36,7 @@ import { HeroAstrolabeUnlockView } from "../../features/astrolabe/ui/HeroAstrola
 import "../../features/hero/ui/HeroSkillView";
 import "../../features/market/ui/MarketView";
 import "../../features/blackmarket/ui/BlackMarketView";
+import "../../features/talentshop/ui/TalentShopView";
 import type { PromotionGroup } from "../../features/commerce/data/PromotionData";
 import { PromotionShell } from "../../features/commerce/ui/PromotionShell";
 import { HeroPassController } from "../../features/commerce/HeroPassController";

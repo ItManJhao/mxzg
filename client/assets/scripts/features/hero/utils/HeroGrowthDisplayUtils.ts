@@ -60,7 +60,7 @@ export class HeroGrowthDisplayUtils {
         const runeLevel = system?.rows?.find(row => row.key === "elf_1_unlock_level")?.value;
         const runeStar = system?.rows?.find(row => row.key === "elf_2_unlock_star")?.value;
         return {
-            tabs: [true, highestStar > hero.star, highestStar > 6, true],
+            tabs: [true, highestStar > hero.star, highestStar > 6, true, hero.star >= 6],
             runeLevels: [
                 typeof runeLevel === "number" && levelLimit !== undefined && levelLimit >= runeLevel ? runeLevel : null,
                 typeof runeStar === "number" && highestStar >= runeStar ? runeStar : null,
