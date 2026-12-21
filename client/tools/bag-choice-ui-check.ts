@@ -32,7 +32,7 @@ import { installUiLocale } from "./LocalizedUiFixture";
 const BAG = "client/assets/bundles/module/bag/";
 const BOXES = [905301, 905302] as const;
 const FIXED_HERO_BOXES = [[905303, 3, 15], [905304, 4, 8]] as const;
-const PACK_BOXES = [[905215, 5, 9], [905311, 11, 5], [908407, 25, 3]] as const;
+const PACK_BOXES = [[905215, 5, 9], [905311, 11, 5], [905312, 13, 2], [905323, 21, 2], [908407, 25, 3]] as const;
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
 const config = ProjectConfigStore.instance;
 const i18n = GlobalI18n.instance;

@@ -1,9 +1,10 @@
 /**
  * 按角色读取持久英雄、图鉴和历史获得进度。
- * 名册和详情共用穿戴、神位、科技和女神属性，VIP 任务读取原发放记录和升星回执。
+ * 名册和详情共用穿戴、神位、科技、女神及星盘属性，VIP 任务读取原发放记录和升星回执。
  */
 package com.funsgamex.mxzg.hero;
 
+import com.funsgamex.mxzg.astrolabe.HeroAstrolabeAttributes;
 import com.funsgamex.mxzg.goddess.GoddessAttributes;
 import com.funsgamex.mxzg.guild.GuildTechnologyAttributes;
 import com.funsgamex.mxzg.rainbow.RainbowAttributes;
@@ -67,6 +68,9 @@ public class HeroRepository {
     private final GuildTechnologyAttributes guildTechnologyAttributes;
     /** 同一批名册共用角色的女神养成和默认被动。 */
     private final GoddessAttributes goddessAttributes;
+    /** 星盘以战斗模板元素为准，与科技所用的职业独立。 */
+    private final HeroAstrolabeAttributes astrolabeAttributes;
+    private final HeroBattleElementRules elements;
 
     /** 注入持久名册和属性来源，列表与详情共用同一属性构造。 */
     public HeroRepository(JdbcTemplate jdbc, HeroGrowthRules rules, HeroEquipmentRepository equipment,
@@ -75,7 +79,8 @@ public class HeroRepository {
                           GodEquipmentRepository godEquipment, GodEquipmentRules godEquipmentRules,
                           HeroArtifactRepository artifacts, HeroArtifactRules artifactRules,
                           RainbowAttributes rainbowAttributes, GuildTechnologyAttributes guildTechnologyAttributes,
-                          GoddessAttributes goddessAttributes) {
+                          GoddessAttributes goddessAttributes, HeroAstrolabeAttributes astrolabeAttributes,
+                          HeroBattleElementRules elements) {
         this.jdbc = jdbc;
         this.rules = rules;
         this.equipment = equipment;
@@ -91,6 +96,8 @@ public class HeroRepository {
         this.rainbowAttributes = rainbowAttributes;
         this.guildTechnologyAttributes = guildTechnologyAttributes;
         this.goddessAttributes = goddessAttributes;
+        this.astrolabeAttributes = astrolabeAttributes;
+        this.elements = elements;
     }
 
     /** 批量读取本角色全部实例和生效角色属性，界面排序由旧版展示规则决定。 */
@@ -102,10 +109,11 @@ public class HeroRepository {
         var shrine = rainbowAttributes.current(roleId);
         var technology = guildTechnologyAttributes.current(roleId);
         var goddess = goddessAttributes.defaultAttributes(roleId);
+        var astrolabe = astrolabeAttributes.current(roleId);
         return jdbc.query("SELECT h.*, EXISTS (SELECT 1 FROM game_lineup_slot s WHERE s.role_id=h.role_id AND s.hero_id=h.id) AS deployed FROM game_hero h WHERE h.role_id = ? ORDER BY id", this::map, roleId)
             .stream().map(hero -> withLoadout(hero, equipped.get(hero.id()), gems.getOrDefault(hero.id(), List.of()),
                     divine.getOrDefault(hero.id(), List.of()), reiki.getOrDefault(hero.id(), List.of()), shrine,
-                    technology, goddess)).toList();
+                    technology, goddess, astrolabe)).toList();
     }
     /** 以角色和英雄实例限定详情查询，与名册共用相同的生效属性构造。 */
     public Optional<HeroProfile> find(String roleId, String heroId) {
@@ -114,17 +122,19 @@ public class HeroRepository {
                     List.copyOf(jewels.forHero(roleId, heroId)),
                     godEquipment.equipped(roleId).getOrDefault(heroId, List.of()),
                     artifacts.equipped(roleId).getOrDefault(heroId, List.of()), rainbowAttributes.current(roleId),
-                    guildTechnologyAttributes.current(roleId), goddessAttributes.defaultAttributes(roleId)));
+                    guildTechnologyAttributes.current(roleId), goddessAttributes.defaultAttributes(roleId),
+                    astrolabeAttributes.current(roleId)));
     }
 
-    /** 按模板原职业匹配科技属性，并将同次穿戴授予的套装技能交给战斗。 */
+    /** 按模板原职业匹配科技，按原元素匹配星盘，并将同次穿戴授予的套装技能交给战斗。 */
     private HeroProfile withLoadout(HeroProfile hero, HeroEquipmentRepository.State equipmentState,
                                    List<HeroJewelRepository.Item> gemSlots,
                                    List<GodEquipmentRepository.Item> divineSlots,
                                    List<HeroArtifactRepository.Item> artifactSlots,
                                    Map<Integer, Long> shrine,
                                    Map<Integer, Map<Integer, Long>> technologyByProfession,
-                                   Map<Integer, Long> goddess) {
+                                   Map<Integer, Long> goddess,
+                                   Map<Integer, Map<Integer, Long>> astrolabeByElement) {
         var attributes = new HashMap<Integer, Long>();
         BiConsumer<Integer, Long> add = (type, value) -> attributes.merge(type, value, Math::addExact);
         jewelRules.addAttributes(gemSlots, add);
@@ -133,7 +143,9 @@ public class HeroRepository {
         var ordinary = equipmentState == null ? new HeroEquipmentRepository.State(List.of()) : equipmentState;
         var technology = technologyByProfession.isEmpty() ? Map.<Integer, Long>of()
                 : technologyByProfession.getOrDefault(skillRules.battleIdentity(hero.templateId()).job(), Map.of());
-        return hero.withLoadout(ordinary, new HeroProfile.Gems(gemSlots), attributes, shrine, technology, goddess,
+        var astrolabe = astrolabeByElement.isEmpty() ? Map.<Integer, Long>of()
+                : astrolabeByElement.getOrDefault(elements.element(hero.templateId()), Map.of());
+        return hero.withLoadout(ordinary, new HeroProfile.Gems(gemSlots), attributes, shrine, technology, goddess, astrolabe,
                 panelRules, skillRules, evolutionRules, loadoutSkills);
     }
 

@@ -96,6 +96,14 @@ export const BAG_CHOICE_OPTIONS: Readonly<Partial<Record<number, readonly BagCho
         { optionIndex: 131, itemId: 901908, quantity: 5 },
         { optionIndex: 132, itemId: 901909, quantity: 5 },
     ],
+    13: [
+        { optionIndex: 143, itemId: 908003, quantity: 5 },
+        { optionIndex: 144, itemId: 908002, quantity: 5 },
+    ],
+    21: [
+        { optionIndex: 167, itemId: 908002, quantity: 3 },
+        { optionIndex: 168, itemId: 908003, quantity: 1 },
+    ],
     25: [
         { optionIndex: 181, itemId: 901505, quantity: 25 },
         { optionIndex: 182, itemId: 908402, quantity: 25 },

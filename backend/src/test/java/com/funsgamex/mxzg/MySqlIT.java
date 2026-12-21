@@ -40,6 +40,7 @@ import com.funsgamex.mxzg.hero.HeroGodEquipmentService.AffixRef;
 import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.hero.HeroStarService;
 import com.funsgamex.mxzg.heropalace.HeroPalaceService;
+import com.funsgamex.mxzg.astrolabe.HeroAstrolabeService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.GameSocketPresence;
 import com.funsgamex.mxzg.network.GameSocketPresence.Phase;
@@ -434,7 +435,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V122，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V123，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -446,7 +447,8 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("122", appliedMigrations().getLast());
+        assertEquals("123", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_astrolabe"));
         assertEquals(1, number("""
                 SELECT COUNT(*) FROM game_hero_star_request r
                 JOIN game_hero h ON h.role_id=r.role_id AND h.id=r.hero_id
@@ -942,6 +944,106 @@ class MySqlIT {
                 app.removeApplicationListener(listener);
             }
         }
+    }
+
+    /** 真实角色锁下双连接重试抽取与重置。重启后重放旧点亮不能复建已清空的盘面。 */
+    @Test @Order(53)
+    void astrolabeConcurrentWriteAndRestart() throws Exception {
+        var player = player();
+        String role = player.id();
+        String token = player.token();
+        var service = app.getBean(HeroAstrolabeService.class);
+        jdbc.update("UPDATE game_role SET role_level=30 WHERE id=?", role);
+        int position = 5;
+        for (int template : List.of(10105008, 10105010, 10205020)) {
+            jdbc.update("INSERT INTO game_lineup_slot(role_id,position,hero_id) VALUES (?,?,?)",
+                    role, position++, palaceHero(player, template, 10));
+        }
+        jdbc.update("""
+                INSERT INTO game_inventory(role_id,item_id,quantity,instance_id)
+                VALUES (?,908001,50,?),(?,908002,10,?),(?,908004,20,?)
+                """, role, UUID.randomUUID().toString(), role, UUID.randomUUID().toString(),
+                role, UUID.randomUUID().toString());
+        long initial = number("SELECT state_revision FROM game_role WHERE id=?", role);
+        assertEquals(30, service.status(token).maxStar());
+        String drawId = UUID.randomUUID().toString();
+        Callable<HeroAstrolabeService.Receipt> draw = () -> service.drawElement(token, drawId);
+        var draws = overlap("V123 draw", List.of(draw, draw));
+        assertEquals(draws.getFirst(), draws.getLast());
+        assertEquals(1, draws.getFirst().drawnElement());
+        assertEquals(40, number("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=908001", role));
+        for (int n = 1; n < 5; n++) {
+            service.drawElement(token, UUID.randomUUID().toString());
+        }
+        var active = service.activate(token, UUID.randomUUID().toString());
+        service.light(token, UUID.randomUUID().toString(), 1, 0);
+        service.light(token, UUID.randomUUID().toString(), 2, 0);
+        var lit = service.light(token, UUID.randomUUID().toString(), 3, 11);
+        assertAstrolabeConstraints(role, lit);
+        var notices = new CopyOnWriteArrayList<RewardFeedbackService.Notice>();
+        var listener = rewardListener(role, notices);
+        app.addApplicationListener(listener);
+        String resetId = UUID.randomUUID().toString();
+        Callable<HeroAstrolabeService.Receipt> reset = () -> service.reset(token, resetId);
+        var resets = overlap("V123 reset", List.of(reset, reset));
+        assertEquals(resets.getFirst(), resets.getLast());
+        assertEquals(initial + 10, resets.getFirst().assetRevision());
+        assertEquals(1, notices.size());
+        assertEquals(resets.getFirst().receiptId(), notices.getFirst().receiptId());
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        app.addApplicationListener(listener);
+        try {
+            var restored = app.getBean(HeroAstrolabeService.class);
+            assertEquals(draws.getFirst(), restored.drawElement(token, drawId));
+            assertEquals(active, restored.activate(token, active.requestId()));
+            assertEquals(lit, restored.light(token, lit.requestId(), 3, 11));
+            assertEquals(resets.getFirst(), restored.reset(token, resetId));
+            assertEquals("ASTROLABE_REQUEST_CONFLICT", assertThrows(ResponseStatusException.class,
+                    () -> restored.light(token, lit.requestId(), 3, 12)).getReason());
+            assertEquals("ASTROLABE_REQUEST_CONFLICT", assertThrows(ResponseStatusException.class,
+                    () -> restored.activate(token, resetId)).getReason());
+            assertEquals(resets.getFirst().state(), restored.status(token));
+            assertEquals(1, notices.size());
+            assertEquals(initial + 10, number("SELECT state_revision FROM game_role WHERE id=?", role));
+            assertEquals(10, number("SELECT COUNT(*) FROM game_hero_astrolabe_receipt WHERE role_id=?", role));
+            assertEquals(10, number("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=908002", role));
+            assertEquals(0, number("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=908004", role));
+            System.out.println("[MYSQL-IT] V123 DB+app restart; frozen=4 conflicts=2 revisions=10 popups=1");
+        } finally {
+            app.removeApplicationListener(listener);
+        }
+    }
+
+    private void assertAstrolabeConstraints(String role, HeroAstrolabeService.Receipt lit) {
+        assertMysqlCheck("ck_astrolabe_star", () -> jdbc.update(
+                "UPDATE game_hero_astrolabe SET max_star=-1 WHERE role_id=?", role));
+        assertMysqlCheck("ck_astrolabe_element", () -> jdbc.update(
+                "UPDATE game_hero_astrolabe_element SET element=6 WHERE role_id=? AND element=1", role));
+        assertMysqlCheck("ck_astrolabe_node", () -> jdbc.update(
+                "UPDATE game_hero_astrolabe_node SET node_index=31 WHERE role_id=? AND node_index=1", role));
+        assertMysqlCheck("ck_astrolabe_skill", () -> jdbc.update(
+                "UPDATE game_hero_astrolabe_node SET skill_id=16 WHERE role_id=? AND node_index=3", role));
+        assertMysqlCheck("ck_astrolabe_revision", () -> jdbc.update(
+                "UPDATE game_hero_astrolabe_receipt SET asset_revision=0 WHERE receipt_id=?", lit.receiptId()));
+        assertMysqlCheck("ck_astrolabe_operation", () -> jdbc.update(
+                "UPDATE game_hero_astrolabe_receipt SET operation='BAD' WHERE role_id=? AND operation='ACTIVATE'", role));
+        assertMysqlCheck("ck_astrolabe_target", () -> jdbc.update(
+                "UPDATE game_hero_astrolabe_receipt SET node_index=31 WHERE receipt_id=?", lit.receiptId()));
+        assertMysqlCheck("ck_astrolabe_drawn", () -> jdbc.update(
+                "UPDATE game_hero_astrolabe_receipt SET drawn_element=1 WHERE receipt_id=?", lit.receiptId()));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update(
+                "INSERT INTO game_hero_astrolabe_element(role_id,element) VALUES (?,1)", role));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update(
+                "INSERT INTO game_hero_astrolabe_node(role_id,node_index,skill_id) VALUES (?,1,0)", role));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update(
+                "UPDATE game_hero_astrolabe_receipt SET receipt_id=? WHERE role_id=? AND operation='ACTIVATE'",
+                lit.receiptId(), role));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update(
+                "UPDATE game_hero_astrolabe_receipt SET request_id=? WHERE role_id=? AND operation='ACTIVATE'",
+                lit.requestId(), role));
     }
 
     /** 四个角色各自真实升星，后两人抢火榜第三名。重启后只允许原请求重放两份已冻结的回执。 */

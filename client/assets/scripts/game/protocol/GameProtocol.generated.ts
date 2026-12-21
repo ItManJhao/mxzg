@@ -3079,9 +3079,15 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.heroPalaceWorshipRequest = null;
       Frame.prototype.heroPalaceClaimRequest = null;
       Frame.prototype.heroPalaceReceipt = null;
+      Frame.prototype.astrolabeState = null;
+      Frame.prototype.astrolabeDrawElementRequest = null;
+      Frame.prototype.astrolabeActivateRequest = null;
+      Frame.prototype.astrolabeLightRequest = null;
+      Frame.prototype.astrolabeResetRequest = null;
+      Frame.prototype.astrolabeActionReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4761,6 +4767,36 @@ var mxzg = $root.mxzg = (() => {
             /* id 336, wireType 2 =*/
             2690
           ).fork(), q + 1).ldelim();
+        if (message.astrolabeState != null && Object.hasOwnProperty.call(message, "astrolabeState"))
+          $root.mxzg.game.AstrolabeState.encode(message.astrolabeState, writer.uint32(
+            /* id 337, wireType 2 =*/
+            2698
+          ).fork(), q + 1).ldelim();
+        if (message.astrolabeDrawElementRequest != null && Object.hasOwnProperty.call(message, "astrolabeDrawElementRequest"))
+          $root.mxzg.game.AstrolabeDrawElementRequest.encode(message.astrolabeDrawElementRequest, writer.uint32(
+            /* id 338, wireType 2 =*/
+            2706
+          ).fork(), q + 1).ldelim();
+        if (message.astrolabeActivateRequest != null && Object.hasOwnProperty.call(message, "astrolabeActivateRequest"))
+          $root.mxzg.game.AstrolabeActivateRequest.encode(message.astrolabeActivateRequest, writer.uint32(
+            /* id 339, wireType 2 =*/
+            2714
+          ).fork(), q + 1).ldelim();
+        if (message.astrolabeLightRequest != null && Object.hasOwnProperty.call(message, "astrolabeLightRequest"))
+          $root.mxzg.game.AstrolabeLightRequest.encode(message.astrolabeLightRequest, writer.uint32(
+            /* id 340, wireType 2 =*/
+            2722
+          ).fork(), q + 1).ldelim();
+        if (message.astrolabeResetRequest != null && Object.hasOwnProperty.call(message, "astrolabeResetRequest"))
+          $root.mxzg.game.AstrolabeResetRequest.encode(message.astrolabeResetRequest, writer.uint32(
+            /* id 341, wireType 2 =*/
+            2730
+          ).fork(), q + 1).ldelim();
+        if (message.astrolabeActionReceipt != null && Object.hasOwnProperty.call(message, "astrolabeActionReceipt"))
+          $root.mxzg.game.AstrolabeActionReceipt.encode(message.astrolabeActionReceipt, writer.uint32(
+            /* id 342, wireType 2 =*/
+            2738
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -6120,6 +6156,30 @@ var mxzg = $root.mxzg = (() => {
             }
             case 336: {
               message.heroPalaceReceipt = $root.mxzg.game.HeroPalaceReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 337: {
+              message.astrolabeState = $root.mxzg.game.AstrolabeState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 338: {
+              message.astrolabeDrawElementRequest = $root.mxzg.game.AstrolabeDrawElementRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 339: {
+              message.astrolabeActivateRequest = $root.mxzg.game.AstrolabeActivateRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 340: {
+              message.astrolabeLightRequest = $root.mxzg.game.AstrolabeLightRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 341: {
+              message.astrolabeResetRequest = $root.mxzg.game.AstrolabeResetRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 342: {
+              message.astrolabeActionReceipt = $root.mxzg.game.AstrolabeActionReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -9439,6 +9499,66 @@ var mxzg = $root.mxzg = (() => {
               return "heroPalaceReceipt." + error;
           }
         }
+        if (message.astrolabeState != null && Object.hasOwnProperty.call(message, "astrolabeState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AstrolabeState.verify(message.astrolabeState, long + 1);
+            if (error)
+              return "astrolabeState." + error;
+          }
+        }
+        if (message.astrolabeDrawElementRequest != null && Object.hasOwnProperty.call(message, "astrolabeDrawElementRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AstrolabeDrawElementRequest.verify(message.astrolabeDrawElementRequest, long + 1);
+            if (error)
+              return "astrolabeDrawElementRequest." + error;
+          }
+        }
+        if (message.astrolabeActivateRequest != null && Object.hasOwnProperty.call(message, "astrolabeActivateRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AstrolabeActivateRequest.verify(message.astrolabeActivateRequest, long + 1);
+            if (error)
+              return "astrolabeActivateRequest." + error;
+          }
+        }
+        if (message.astrolabeLightRequest != null && Object.hasOwnProperty.call(message, "astrolabeLightRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AstrolabeLightRequest.verify(message.astrolabeLightRequest, long + 1);
+            if (error)
+              return "astrolabeLightRequest." + error;
+          }
+        }
+        if (message.astrolabeResetRequest != null && Object.hasOwnProperty.call(message, "astrolabeResetRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AstrolabeResetRequest.verify(message.astrolabeResetRequest, long + 1);
+            if (error)
+              return "astrolabeResetRequest." + error;
+          }
+        }
+        if (message.astrolabeActionReceipt != null && Object.hasOwnProperty.call(message, "astrolabeActionReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.AstrolabeActionReceipt.verify(message.astrolabeActionReceipt, long + 1);
+            if (error)
+              return "astrolabeActionReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -11102,6 +11222,36 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.heroPalaceReceipt))
             throw TypeError(".mxzg.game.Frame.heroPalaceReceipt: object expected");
           message.heroPalaceReceipt = $root.mxzg.game.HeroPalaceReceipt.fromObject(object.heroPalaceReceipt, long + 1);
+        }
+        if (object.astrolabeState != null) {
+          if (!$util.isObject(object.astrolabeState))
+            throw TypeError(".mxzg.game.Frame.astrolabeState: object expected");
+          message.astrolabeState = $root.mxzg.game.AstrolabeState.fromObject(object.astrolabeState, long + 1);
+        }
+        if (object.astrolabeDrawElementRequest != null) {
+          if (!$util.isObject(object.astrolabeDrawElementRequest))
+            throw TypeError(".mxzg.game.Frame.astrolabeDrawElementRequest: object expected");
+          message.astrolabeDrawElementRequest = $root.mxzg.game.AstrolabeDrawElementRequest.fromObject(object.astrolabeDrawElementRequest, long + 1);
+        }
+        if (object.astrolabeActivateRequest != null) {
+          if (!$util.isObject(object.astrolabeActivateRequest))
+            throw TypeError(".mxzg.game.Frame.astrolabeActivateRequest: object expected");
+          message.astrolabeActivateRequest = $root.mxzg.game.AstrolabeActivateRequest.fromObject(object.astrolabeActivateRequest, long + 1);
+        }
+        if (object.astrolabeLightRequest != null) {
+          if (!$util.isObject(object.astrolabeLightRequest))
+            throw TypeError(".mxzg.game.Frame.astrolabeLightRequest: object expected");
+          message.astrolabeLightRequest = $root.mxzg.game.AstrolabeLightRequest.fromObject(object.astrolabeLightRequest, long + 1);
+        }
+        if (object.astrolabeResetRequest != null) {
+          if (!$util.isObject(object.astrolabeResetRequest))
+            throw TypeError(".mxzg.game.Frame.astrolabeResetRequest: object expected");
+          message.astrolabeResetRequest = $root.mxzg.game.AstrolabeResetRequest.fromObject(object.astrolabeResetRequest, long + 1);
+        }
+        if (object.astrolabeActionReceipt != null) {
+          if (!$util.isObject(object.astrolabeActionReceipt))
+            throw TypeError(".mxzg.game.Frame.astrolabeActionReceipt: object expected");
+          message.astrolabeActionReceipt = $root.mxzg.game.AstrolabeActionReceipt.fromObject(object.astrolabeActionReceipt, long + 1);
         }
         return message;
       };
@@ -12770,6 +12920,36 @@ var mxzg = $root.mxzg = (() => {
           object.heroPalaceReceipt = $root.mxzg.game.HeroPalaceReceipt.toObject(message.heroPalaceReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "heroPalaceReceipt";
+        }
+        if (message.astrolabeState != null && Object.hasOwnProperty.call(message, "astrolabeState")) {
+          object.astrolabeState = $root.mxzg.game.AstrolabeState.toObject(message.astrolabeState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "astrolabeState";
+        }
+        if (message.astrolabeDrawElementRequest != null && Object.hasOwnProperty.call(message, "astrolabeDrawElementRequest")) {
+          object.astrolabeDrawElementRequest = $root.mxzg.game.AstrolabeDrawElementRequest.toObject(message.astrolabeDrawElementRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "astrolabeDrawElementRequest";
+        }
+        if (message.astrolabeActivateRequest != null && Object.hasOwnProperty.call(message, "astrolabeActivateRequest")) {
+          object.astrolabeActivateRequest = $root.mxzg.game.AstrolabeActivateRequest.toObject(message.astrolabeActivateRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "astrolabeActivateRequest";
+        }
+        if (message.astrolabeLightRequest != null && Object.hasOwnProperty.call(message, "astrolabeLightRequest")) {
+          object.astrolabeLightRequest = $root.mxzg.game.AstrolabeLightRequest.toObject(message.astrolabeLightRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "astrolabeLightRequest";
+        }
+        if (message.astrolabeResetRequest != null && Object.hasOwnProperty.call(message, "astrolabeResetRequest")) {
+          object.astrolabeResetRequest = $root.mxzg.game.AstrolabeResetRequest.toObject(message.astrolabeResetRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "astrolabeResetRequest";
+        }
+        if (message.astrolabeActionReceipt != null && Object.hasOwnProperty.call(message, "astrolabeActionReceipt")) {
+          object.astrolabeActionReceipt = $root.mxzg.game.AstrolabeActionReceipt.toObject(message.astrolabeActionReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "astrolabeActionReceipt";
         }
         return object;
       };
@@ -128020,6 +128200,1279 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.HeroPalaceReceipt";
       };
       return HeroPalaceReceipt;
+    })();
+    game.AstrolabeState = (function() {
+      function AstrolabeState(properties) {
+        this.activeElements = [];
+        this.litNodes = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AstrolabeState.prototype.roleId = "";
+      AstrolabeState.prototype.requiredLevel = 0;
+      AstrolabeState.prototype.maxStar = 0;
+      AstrolabeState.prototype.currentMainStar = 0;
+      AstrolabeState.prototype.active = false;
+      AstrolabeState.prototype.activeElements = $util.emptyArray;
+      AstrolabeState.prototype.litNodes = $util.emptyArray;
+      AstrolabeState.prototype.canDrawElement = false;
+      AstrolabeState.prototype.canActivate = false;
+      AstrolabeState.prototype.canLight = false;
+      AstrolabeState.create = function create(properties) {
+        return new AstrolabeState(properties);
+      };
+      AstrolabeState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.requiredLevel);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.maxStar);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.currentMainStar);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).bool(message.active);
+        if (message.activeElements != null && message.activeElements.length)
+          for (let i = 0; i < message.activeElements.length; ++i)
+            writer.uint32(
+              /* id 6, wireType 0 =*/
+              48
+            ).uint32(message.activeElements[i]);
+        if (message.litNodes != null && message.litNodes.length)
+          for (let i = 0; i < message.litNodes.length; ++i)
+            $root.mxzg.game.AstrolabeLitNode.encode(message.litNodes[i], writer.uint32(
+              /* id 7, wireType 2 =*/
+              58
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).bool(message.canDrawElement);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).bool(message.canActivate);
+        writer.uint32(
+          /* id 10, wireType 0 =*/
+          80
+        ).bool(message.canLight);
+        return writer;
+      };
+      AstrolabeState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AstrolabeState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.requiredLevel = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.maxStar = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.currentMainStar = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.active = reader.bool();
+              break;
+            }
+            case 6: {
+              if (!(message.activeElements && message.activeElements.length))
+                message.activeElements = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.activeElements.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.activeElements.push(reader.uint32());
+              break;
+            }
+            case 7: {
+              if (!(message.litNodes && message.litNodes.length))
+                message.litNodes = [];
+              message.litNodes.push($root.mxzg.game.AstrolabeLitNode.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 8: {
+              message.canDrawElement = reader.bool();
+              break;
+            }
+            case 9: {
+              message.canActivate = reader.bool();
+              break;
+            }
+            case 10: {
+              message.canLight = reader.bool();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requiredLevel"))
+          throw $util.ProtocolError("missing required 'requiredLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxStar"))
+          throw $util.ProtocolError("missing required 'maxStar'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "currentMainStar"))
+          throw $util.ProtocolError("missing required 'currentMainStar'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "active"))
+          throw $util.ProtocolError("missing required 'active'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "canDrawElement"))
+          throw $util.ProtocolError("missing required 'canDrawElement'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "canActivate"))
+          throw $util.ProtocolError("missing required 'canActivate'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "canLight"))
+          throw $util.ProtocolError("missing required 'canLight'", { instance: message });
+        return message;
+      };
+      AstrolabeState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.requiredLevel))
+          return "requiredLevel: integer expected";
+        if (!$util.isInteger(message.maxStar))
+          return "maxStar: integer expected";
+        if (!$util.isInteger(message.currentMainStar))
+          return "currentMainStar: integer expected";
+        if (typeof message.active !== "boolean")
+          return "active: boolean expected";
+        if (message.activeElements != null && Object.hasOwnProperty.call(message, "activeElements")) {
+          if (!Array.isArray(message.activeElements))
+            return "activeElements: array expected";
+          for (let i = 0; i < message.activeElements.length; ++i)
+            if (!$util.isInteger(message.activeElements[i]))
+              return "activeElements: integer[] expected";
+        }
+        if (message.litNodes != null && Object.hasOwnProperty.call(message, "litNodes")) {
+          if (!Array.isArray(message.litNodes))
+            return "litNodes: array expected";
+          for (let i = 0; i < message.litNodes.length; ++i) {
+            let error = $root.mxzg.game.AstrolabeLitNode.verify(message.litNodes[i], long + 1);
+            if (error)
+              return "litNodes." + error;
+          }
+        }
+        if (typeof message.canDrawElement !== "boolean")
+          return "canDrawElement: boolean expected";
+        if (typeof message.canActivate !== "boolean")
+          return "canActivate: boolean expected";
+        if (typeof message.canLight !== "boolean")
+          return "canLight: boolean expected";
+        return null;
+      };
+      AstrolabeState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AstrolabeState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AstrolabeState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AstrolabeState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.requiredLevel != null)
+          message.requiredLevel = object.requiredLevel >>> 0;
+        if (object.maxStar != null)
+          message.maxStar = object.maxStar >>> 0;
+        if (object.currentMainStar != null)
+          message.currentMainStar = object.currentMainStar >>> 0;
+        if (object.active != null)
+          message.active = Boolean(object.active);
+        if (object.activeElements) {
+          if (!Array.isArray(object.activeElements))
+            throw TypeError(".mxzg.game.AstrolabeState.activeElements: array expected");
+          message.activeElements = [];
+          for (let i = 0; i < object.activeElements.length; ++i)
+            message.activeElements[i] = object.activeElements[i] >>> 0;
+        }
+        if (object.litNodes) {
+          if (!Array.isArray(object.litNodes))
+            throw TypeError(".mxzg.game.AstrolabeState.litNodes: array expected");
+          message.litNodes = [];
+          for (let i = 0; i < object.litNodes.length; ++i) {
+            if (!$util.isObject(object.litNodes[i]))
+              throw TypeError(".mxzg.game.AstrolabeState.litNodes: object expected");
+            message.litNodes[i] = $root.mxzg.game.AstrolabeLitNode.fromObject(object.litNodes[i], long + 1);
+          }
+        }
+        if (object.canDrawElement != null)
+          message.canDrawElement = Boolean(object.canDrawElement);
+        if (object.canActivate != null)
+          message.canActivate = Boolean(object.canActivate);
+        if (object.canLight != null)
+          message.canLight = Boolean(object.canLight);
+        return message;
+      };
+      AstrolabeState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.activeElements = [];
+          object.litNodes = [];
+        }
+        if (options.defaults) {
+          object.roleId = "";
+          object.requiredLevel = 0;
+          object.maxStar = 0;
+          object.currentMainStar = 0;
+          object.active = false;
+          object.canDrawElement = false;
+          object.canActivate = false;
+          object.canLight = false;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.requiredLevel != null && Object.hasOwnProperty.call(message, "requiredLevel"))
+          object.requiredLevel = message.requiredLevel;
+        if (message.maxStar != null && Object.hasOwnProperty.call(message, "maxStar"))
+          object.maxStar = message.maxStar;
+        if (message.currentMainStar != null && Object.hasOwnProperty.call(message, "currentMainStar"))
+          object.currentMainStar = message.currentMainStar;
+        if (message.active != null && Object.hasOwnProperty.call(message, "active"))
+          object.active = message.active;
+        if (message.activeElements && message.activeElements.length) {
+          object.activeElements = [];
+          for (let j = 0; j < message.activeElements.length; ++j)
+            object.activeElements[j] = message.activeElements[j];
+        }
+        if (message.litNodes && message.litNodes.length) {
+          object.litNodes = [];
+          for (let j = 0; j < message.litNodes.length; ++j)
+            object.litNodes[j] = $root.mxzg.game.AstrolabeLitNode.toObject(message.litNodes[j], options, q + 1);
+        }
+        if (message.canDrawElement != null && Object.hasOwnProperty.call(message, "canDrawElement"))
+          object.canDrawElement = message.canDrawElement;
+        if (message.canActivate != null && Object.hasOwnProperty.call(message, "canActivate"))
+          object.canActivate = message.canActivate;
+        if (message.canLight != null && Object.hasOwnProperty.call(message, "canLight"))
+          object.canLight = message.canLight;
+        return object;
+      };
+      AstrolabeState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AstrolabeState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AstrolabeState";
+      };
+      return AstrolabeState;
+    })();
+    game.AstrolabeLitNode = (function() {
+      function AstrolabeLitNode(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AstrolabeLitNode.prototype.nodeIndex = 0;
+      AstrolabeLitNode.prototype.skillId = 0;
+      AstrolabeLitNode.create = function create(properties) {
+        return new AstrolabeLitNode(properties);
+      };
+      AstrolabeLitNode.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.nodeIndex);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.skillId);
+        return writer;
+      };
+      AstrolabeLitNode.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AstrolabeLitNode();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.nodeIndex = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.skillId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "nodeIndex"))
+          throw $util.ProtocolError("missing required 'nodeIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skillId"))
+          throw $util.ProtocolError("missing required 'skillId'", { instance: message });
+        return message;
+      };
+      AstrolabeLitNode.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.nodeIndex))
+          return "nodeIndex: integer expected";
+        if (!$util.isInteger(message.skillId))
+          return "skillId: integer expected";
+        return null;
+      };
+      AstrolabeLitNode.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AstrolabeLitNode)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AstrolabeLitNode: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AstrolabeLitNode();
+        if (object.nodeIndex != null)
+          message.nodeIndex = object.nodeIndex >>> 0;
+        if (object.skillId != null)
+          message.skillId = object.skillId >>> 0;
+        return message;
+      };
+      AstrolabeLitNode.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.nodeIndex = 0;
+          object.skillId = 0;
+        }
+        if (message.nodeIndex != null && Object.hasOwnProperty.call(message, "nodeIndex"))
+          object.nodeIndex = message.nodeIndex;
+        if (message.skillId != null && Object.hasOwnProperty.call(message, "skillId"))
+          object.skillId = message.skillId;
+        return object;
+      };
+      AstrolabeLitNode.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AstrolabeLitNode.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AstrolabeLitNode";
+      };
+      return AstrolabeLitNode;
+    })();
+    game.AstrolabeDrawElementRequest = (function() {
+      function AstrolabeDrawElementRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AstrolabeDrawElementRequest.prototype.requestId = "";
+      AstrolabeDrawElementRequest.create = function create(properties) {
+        return new AstrolabeDrawElementRequest(properties);
+      };
+      AstrolabeDrawElementRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        return writer;
+      };
+      AstrolabeDrawElementRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AstrolabeDrawElementRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      AstrolabeDrawElementRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        return null;
+      };
+      AstrolabeDrawElementRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AstrolabeDrawElementRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AstrolabeDrawElementRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AstrolabeDrawElementRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        return message;
+      };
+      AstrolabeDrawElementRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.requestId = "";
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        return object;
+      };
+      AstrolabeDrawElementRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AstrolabeDrawElementRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AstrolabeDrawElementRequest";
+      };
+      return AstrolabeDrawElementRequest;
+    })();
+    game.AstrolabeActivateRequest = (function() {
+      function AstrolabeActivateRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AstrolabeActivateRequest.prototype.requestId = "";
+      AstrolabeActivateRequest.create = function create(properties) {
+        return new AstrolabeActivateRequest(properties);
+      };
+      AstrolabeActivateRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        return writer;
+      };
+      AstrolabeActivateRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AstrolabeActivateRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      AstrolabeActivateRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        return null;
+      };
+      AstrolabeActivateRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AstrolabeActivateRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AstrolabeActivateRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AstrolabeActivateRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        return message;
+      };
+      AstrolabeActivateRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.requestId = "";
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        return object;
+      };
+      AstrolabeActivateRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AstrolabeActivateRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AstrolabeActivateRequest";
+      };
+      return AstrolabeActivateRequest;
+    })();
+    game.AstrolabeLightRequest = (function() {
+      function AstrolabeLightRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AstrolabeLightRequest.prototype.requestId = "";
+      AstrolabeLightRequest.prototype.nodeIndex = 0;
+      AstrolabeLightRequest.prototype.skillId = 0;
+      AstrolabeLightRequest.create = function create(properties) {
+        return new AstrolabeLightRequest(properties);
+      };
+      AstrolabeLightRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.nodeIndex);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.skillId);
+        return writer;
+      };
+      AstrolabeLightRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AstrolabeLightRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.nodeIndex = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.skillId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nodeIndex"))
+          throw $util.ProtocolError("missing required 'nodeIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skillId"))
+          throw $util.ProtocolError("missing required 'skillId'", { instance: message });
+        return message;
+      };
+      AstrolabeLightRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.nodeIndex))
+          return "nodeIndex: integer expected";
+        if (!$util.isInteger(message.skillId))
+          return "skillId: integer expected";
+        return null;
+      };
+      AstrolabeLightRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AstrolabeLightRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AstrolabeLightRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AstrolabeLightRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.nodeIndex != null)
+          message.nodeIndex = object.nodeIndex >>> 0;
+        if (object.skillId != null)
+          message.skillId = object.skillId >>> 0;
+        return message;
+      };
+      AstrolabeLightRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.nodeIndex = 0;
+          object.skillId = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.nodeIndex != null && Object.hasOwnProperty.call(message, "nodeIndex"))
+          object.nodeIndex = message.nodeIndex;
+        if (message.skillId != null && Object.hasOwnProperty.call(message, "skillId"))
+          object.skillId = message.skillId;
+        return object;
+      };
+      AstrolabeLightRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AstrolabeLightRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AstrolabeLightRequest";
+      };
+      return AstrolabeLightRequest;
+    })();
+    game.AstrolabeResetRequest = (function() {
+      function AstrolabeResetRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AstrolabeResetRequest.prototype.requestId = "";
+      AstrolabeResetRequest.create = function create(properties) {
+        return new AstrolabeResetRequest(properties);
+      };
+      AstrolabeResetRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        return writer;
+      };
+      AstrolabeResetRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AstrolabeResetRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      AstrolabeResetRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        return null;
+      };
+      AstrolabeResetRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AstrolabeResetRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AstrolabeResetRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AstrolabeResetRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        return message;
+      };
+      AstrolabeResetRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.requestId = "";
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        return object;
+      };
+      AstrolabeResetRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AstrolabeResetRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AstrolabeResetRequest";
+      };
+      return AstrolabeResetRequest;
+    })();
+    game.AstrolabeActionReceipt = (function() {
+      function AstrolabeActionReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      AstrolabeActionReceipt.prototype.roleId = "";
+      AstrolabeActionReceipt.prototype.requestId = "";
+      AstrolabeActionReceipt.prototype.receiptId = "";
+      AstrolabeActionReceipt.prototype.operation = "";
+      AstrolabeActionReceipt.prototype.drawnElement = 0;
+      AstrolabeActionReceipt.prototype.nodeIndex = 0;
+      AstrolabeActionReceipt.prototype.skillId = 0;
+      AstrolabeActionReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      AstrolabeActionReceipt.prototype.actual = null;
+      AstrolabeActionReceipt.prototype.state = null;
+      AstrolabeActionReceipt.create = function create(properties) {
+        return new AstrolabeActionReceipt(properties);
+      };
+      AstrolabeActionReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.operation);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.drawnElement);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.nodeIndex);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).uint32(message.skillId);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).int64(message.assetRevision);
+        $root.mxzg.game.RewardGrantResult.encode(message.actual, writer.uint32(
+          /* id 9, wireType 2 =*/
+          74
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.AstrolabeState.encode(message.state, writer.uint32(
+          /* id 10, wireType 2 =*/
+          82
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      AstrolabeActionReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.AstrolabeActionReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 3: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 4: {
+              message.operation = reader.string();
+              break;
+            }
+            case 5: {
+              message.drawnElement = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.nodeIndex = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.skillId = reader.uint32();
+              break;
+            }
+            case 8: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 9: {
+              message.actual = $root.mxzg.game.RewardGrantResult.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 10: {
+              message.state = $root.mxzg.game.AstrolabeState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "operation"))
+          throw $util.ProtocolError("missing required 'operation'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "drawnElement"))
+          throw $util.ProtocolError("missing required 'drawnElement'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nodeIndex"))
+          throw $util.ProtocolError("missing required 'nodeIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skillId"))
+          throw $util.ProtocolError("missing required 'skillId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "actual"))
+          throw $util.ProtocolError("missing required 'actual'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      AstrolabeActionReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isString(message.operation))
+          return "operation: string expected";
+        if (!$util.isInteger(message.drawnElement))
+          return "drawnElement: integer expected";
+        if (!$util.isInteger(message.nodeIndex))
+          return "nodeIndex: integer expected";
+        if (!$util.isInteger(message.skillId))
+          return "skillId: integer expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.RewardGrantResult.verify(message.actual, long + 1);
+          if (error)
+            return "actual." + error;
+        }
+        {
+          let error = $root.mxzg.game.AstrolabeState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        return null;
+      };
+      AstrolabeActionReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.AstrolabeActionReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.AstrolabeActionReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.AstrolabeActionReceipt();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.operation != null)
+          message.operation = String(object.operation);
+        if (object.drawnElement != null)
+          message.drawnElement = object.drawnElement >>> 0;
+        if (object.nodeIndex != null)
+          message.nodeIndex = object.nodeIndex >>> 0;
+        if (object.skillId != null)
+          message.skillId = object.skillId >>> 0;
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.actual != null) {
+          if (!$util.isObject(object.actual))
+            throw TypeError(".mxzg.game.AstrolabeActionReceipt.actual: object expected");
+          message.actual = $root.mxzg.game.RewardGrantResult.fromObject(object.actual, long + 1);
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.AstrolabeActionReceipt.state: object expected");
+          message.state = $root.mxzg.game.AstrolabeState.fromObject(object.state, long + 1);
+        }
+        return message;
+      };
+      AstrolabeActionReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.requestId = "";
+          object.receiptId = "";
+          object.operation = "";
+          object.drawnElement = 0;
+          object.nodeIndex = 0;
+          object.skillId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.actual = null;
+          object.state = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.operation != null && Object.hasOwnProperty.call(message, "operation"))
+          object.operation = message.operation;
+        if (message.drawnElement != null && Object.hasOwnProperty.call(message, "drawnElement"))
+          object.drawnElement = message.drawnElement;
+        if (message.nodeIndex != null && Object.hasOwnProperty.call(message, "nodeIndex"))
+          object.nodeIndex = message.nodeIndex;
+        if (message.skillId != null && Object.hasOwnProperty.call(message, "skillId"))
+          object.skillId = message.skillId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual"))
+          object.actual = $root.mxzg.game.RewardGrantResult.toObject(message.actual, options, q + 1);
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.AstrolabeState.toObject(message.state, options, q + 1);
+        return object;
+      };
+      AstrolabeActionReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      AstrolabeActionReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.AstrolabeActionReceipt";
+      };
+      return AstrolabeActionReceipt;
     })();
     return game;
   })();

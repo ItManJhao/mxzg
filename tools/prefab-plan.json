@@ -32,6 +32,19 @@
       ]
     },
     {
+      "directory": "bundles/module/astrolabe/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "星盘五系解锁、双页星位、普通点与技能选择",
+      "names": [
+        "HeroAstrolabeNodeView",
+        "HeroAstrolabeSkillView",
+        "HeroAstrolabeUnlockView",
+        "HeroAstrolabeView"
+      ]
+    },
+    {
       "directory": "bundles/module/bag/prefabs",
       "phases": [
         "当前已实现"

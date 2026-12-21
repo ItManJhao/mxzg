@@ -30,6 +30,9 @@ import { HeroIllustrationUtils } from "../../features/hero/utils/HeroIllustratio
 import "../../features/hero/ui/FirstSummonView";
 import "../../features/hero/ui/HeroInfoView";
 import "../../features/hero/ui/HeroListView";
+import { HeroAstrolabeModel } from "../../features/astrolabe/HeroAstrolabeModel";
+import { HeroAstrolabeView } from "../../features/astrolabe/ui/HeroAstrolabeView";
+import { HeroAstrolabeUnlockView } from "../../features/astrolabe/ui/HeroAstrolabeUnlockView";
 import "../../features/hero/ui/HeroSkillView";
 import "../../features/market/ui/MarketView";
 import "../../features/blackmarket/ui/BlackMarketView";
@@ -311,6 +314,21 @@ export class ApplicationPages {
             notice: text => this.showNotice(text),
             resumeMusic: () => this.home?.resumeVisibleMusic(),
             openLineups: owner => openAdvice(owner, 3),
+            openAstrolabe: owner => {
+                if (ui.isOpen(HeroAstrolabeView) || ui.isOpen(HeroAstrolabeUnlockView)) {
+                    return;
+                }
+                const openBoard = () => {
+                    if (authorized() && this.navigation.current === "hero" && ui.isOpen(owner) && !ui.isOpen(HeroAstrolabeView)) {
+                        void ui.openChild(owner, HeroAstrolabeView, {}).catch(() => {});
+                    }
+                };
+                if (HeroAstrolabeModel.instance.state?.active) {
+                    openBoard();
+                } else {
+                    void ui.openChild(owner, HeroAstrolabeUnlockView, { onActivated: openBoard }).catch(() => {});
+                }
+            },
             openPrayer: owner => {
                 const commerce = CommerceController.instance;
                 void ui.openChild(owner, HeroPrayerView, {

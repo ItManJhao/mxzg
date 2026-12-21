@@ -10,7 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.funsgamex.mxzg.astrolabe.HeroAstrolabeService;
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
+import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.goddess.GoddessService;
 import com.funsgamex.mxzg.guild.GuildWarLineupService.RoadMember;
 import com.funsgamex.mxzg.hero.HeroBattleAttributeUtils;
@@ -54,6 +56,8 @@ class GuildWarLineupTest {
     /** 被测的布阵保存及调整事务。 */
     @Autowired private GuildWarLineupService lineups;
     @Autowired private GoddessService goddesses;
+    @Autowired private HeroAstrolabeService astrolabe;
+    @Autowired private SessionService sessions;
     @Autowired private HeroRepository heroes;
     @Autowired private HeroPowerRules powers;
     /** 生成真实本地测试角色。 */
@@ -112,6 +116,7 @@ class GuildWarLineupTest {
             assertEquals(10105008, wars.info(deputy).lineup().members().getFirst().templateId());
             assertTrue(wars.info(opponent).lineup().members().isEmpty());
             verifyGoddessReplacement(opponent, rival);
+            verifyAstrolabeSnapshot(opponent, rival);
 
             assertFailure("GUILD_WAR_ADJUST_FORBIDDEN", () -> adjust(leader, guild, 2, deputy, 1, 1));
             assertEquals(3, adjust(deputy, guild, 2, deputy, 1, 1));
@@ -199,6 +204,51 @@ class GuildWarLineupTest {
         var committed = readBattle(role);
         jdbc.update("UPDATE game_goddess_training SET skill_level=1,soul_count=0,wash_level=0 WHERE role_id=?", role);
         assertEquals(committed, readBattle(role));
+    }
+
+    /** 在已匹配的对手侧重新报名，检查抽取、点亮和重置均只能影响下一次提交。 */
+    private void verifyAstrolabeSnapshot(String role, String guild) {
+        var lineup = wars.info(role).lineup();
+        var slot = lineup.slots().getFirst();
+        String token = "Bearer " + sessions.issue(role).accessToken();
+        jdbc.update("INSERT INTO game_lineup_slot(role_id,position,hero_id) VALUES (?,2,?)", role, slot.heroId());
+        jdbc.update("""
+                INSERT INTO game_inventory(role_id,item_id,quantity,instance_id)
+                VALUES (?,908001,50,?),(?,908002,10,?),(?,908004,20,?)
+                """, role, id(), role, id(), role, id());
+        astrolabe.status(token);
+        jdbc.update("UPDATE game_hero_astrolabe SET max_star=29 WHERE role_id=?", role);
+        long revision = save(role, id(), guild, lineup.revision(), 1, slot);
+        var original = readBattle(role);
+        var raw = new HashMap<>(original.units().getFirst().attributes());
+        for (int i = 0; i < 5; i++) {
+            astrolabe.drawElement(token, id());
+            assertEquals(original, readBattle(role));
+        }
+        astrolabe.activate(token, id());
+        astrolabe.light(token, id(), 1, 0);
+        astrolabe.light(token, id(), 2, 0);
+        assertEquals(original, readBattle(role));
+
+        revision = save(role, id(), guild, revision, 1, slot);
+        var lit = readBattle(role);
+        raw.merge(223, 20000L, Long::sum);
+        raw.merge(220, 1000L, Long::sum);
+        raw.merge(101, 30L, Long::sum);
+        assertEquals(raw, lit.units().getFirst().attributes());
+        assertEquals(HeroBattleAttributeUtils.opening(raw), lit.units().getFirst().opening());
+        astrolabe.light(token, id(), 3, 11);
+        assertEquals(lit, readBattle(role));
+
+        save(role, id(), guild, revision, 1, slot);
+        var skilled = readBattle(role);
+        var trained = heroes.find(role, slot.heroId()).orElseThrow().panelStats().power();
+        assertEquals(500L, skilled.units().getFirst().attributes().get(120));
+        assertEquals(trained.longValue(), wars.info(role).lineup().members().getFirst().power());
+        astrolabe.reset(token, id());
+        assertNotEquals(trained, heroes.find(role, slot.heroId()).orElseThrow().panelStats().power());
+        assertEquals(skilled, readBattle(role));
+        assertEquals(trained.longValue(), wars.info(role).lineup().members().getFirst().power());
     }
 
     /** 通过实际战斗入口验签并读取保存时的快照。 */

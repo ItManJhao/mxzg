@@ -2,6 +2,8 @@
  * 主城功能入口协调：把底栏意图交给GlobalUI，处理真实慢开提示、加载取消、重试和返回主城。
  * 由当前场景的 ApplicationPages 持有，复用账号准入和页面宿主，不复制玩家数据。
  */
+import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
+import { HeroAstrolabeEvent } from "../../features/astrolabe/utils/HeroAstrolabeEvent";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { ChatWorldViewArgs } from "../../features/chat/data/ChatViewData";
 import "../../features/hero/ui/HeroCreationView";
@@ -49,6 +51,7 @@ interface FeatureHost {
     resumeMusic?(): void;
     /** 从召唤页直达推荐窗口的布阵页签。 */
     openLineups?(owner: BaseView): void;
+    openAstrolabe?(owner: BaseView): void;
     openPrayer(owner: BaseView): void;
     openOnlineReward?(owner: BaseView): void;
 }
@@ -128,12 +131,20 @@ export class HomeFeatureNavigation {
     /** 当前开页意图的慢开计时器；完成、失败、替换、返回、身份重置或销毁时撤销，触发后清空。 */
     private loadingNoticeTimer: ReturnType<typeof setTimeout> | null = null;
 
+    private readonly stopAstrolabe: () => void;
+
     /**
      * 保存应用注入的页面操作与状态读取口，不订阅账号或自行加载资源。
      * @param ui 当前应用使用的统一页面管理器。
      * @param host 应用提供的准入、当前页面和主城提示。
      */
     constructor(private readonly ui: FeatureUi, private readonly host: FeatureHost) {
+        // 英雄详情返回时会无参重建名册，入口按应用生命周期统一接收。
+        this.stopAstrolabe = GlobalEvent.instance.on(HeroAstrolabeEvent.OpenRequested, this, owner => {
+            if (this.host.current() === "hero" && this.host.authorized()) {
+                this.host.openAstrolabe?.(owner);
+            }
+        });
     }
 
     /** 返回功能页占用的主城内容区域，登录和主城地图返回 null。 */
@@ -519,6 +530,7 @@ export class HomeFeatureNavigation {
     /** 应用销毁后拒绝后续点击和迟到失败，页面释放仍由统一导航负责。 */
     dispose(): void {
         this.disposed = true;
+        this.stopAstrolabe();
         this.reset();
     }
 

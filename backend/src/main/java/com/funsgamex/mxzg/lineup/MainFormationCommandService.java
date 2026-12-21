@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
+import com.funsgamex.mxzg.astrolabe.HeroAstrolabeProgress;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.hero.HeroMainPowerService;
 import com.funsgamex.mxzg.role.RoleRepository;
@@ -46,11 +47,13 @@ public class MainFormationCommandService {
     private final ObjectMapper mapper;
     /** 原主阵容战力峰值随成功站位变更更新，供日常副本入场使用。 */
     private final HeroMainPowerService powers;
+    private final HeroAstrolabeProgress astrolabe;
 
     /** 注入共享服务；不建立独立资产缓存或网络通道。 */
     public MainFormationCommandService(SessionService sessions, RoleRepository roles, JdbcTemplate jdbc,
             LineupRepository lineups, MainFormationStateService states, MainFormationRules rules,
-            AssetSyncService sync, ObjectMapper mapper, HeroMainPowerService powers) {
+            AssetSyncService sync, ObjectMapper mapper, HeroMainPowerService powers, HeroAstrolabeProgress astrolabe) {
+        this.astrolabe = astrolabe;
         this.sessions = sessions;
         this.roles = roles;
         this.jdbc = jdbc;
@@ -76,6 +79,9 @@ public class MainFormationCommandService {
         }
         String role = sessions.requireRole(token);
         roles.lock(role);
+        if (!role.equals(sessions.requireRole(token))) {
+            throw rejected("UNAUTHENTICATED");
+        }
         String hash = fingerprint(request);
         var previous = jdbc.query("SELECT payload_hash,result_version FROM game_formation_save WHERE role_id=? AND request_id=?",
                 (row, n) -> Map.entry(row.getString(1), row.getLong(2)), role, request.requestId());
@@ -102,10 +108,12 @@ public class MainFormationCommandService {
         if (normalized.isEmpty()) {
             throw rejected("FORMATION_EMPTY");
         }
+        astrolabe.observe(role);
         long version = current.version();
         if (current.formationId() != request.formationId() || !current.slots().equals(normalized)) {
             jdbc.update("UPDATE game_role SET main_formation_id=? WHERE id=?", request.formationId(), role);
             lineups.replace(role, normalized);
+            astrolabe.observe(role);
             powers.observe(role);
             sync.changed(role);
             version = lineups.read(role).version();

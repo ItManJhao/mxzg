@@ -1,4 +1,4 @@
-/** 持久英雄只读投影。面板合入生效的穿戴、神位、科技和女神属性，未折算属性和套装技能供战斗使用。 */
+/** 持久英雄只读投影。面板合入生效的穿戴、神位、科技、女神和星盘属性，未折算属性和套装技能供战斗使用。 */
 package com.funsgamex.mxzg.hero;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -20,16 +20,29 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
         this(id, templateId, level, star, locked, deployed, stage, baseStats, null, null, null, null, Map.of(), List.of());
     }
 
+    /** 冻结快照只存一个 120 合计。把分源取整差额保存在四维中，重建时无需回查实时星盘。 */
+    private void mergeAstrolabe(Map<Integer, Long> bonuses, Map<Integer, Long> astrolabe) {
+        long previous = bonuses.getOrDefault(120, 0L);
+        long growth = astrolabe.getOrDefault(120, 0L);
+        astrolabe.forEach((type, amount) -> bonuses.merge(type, amount, Math::addExact));
+        if (previous != 0 && growth != 0) {
+            HeroPanelRules.addGrowth(bonuses, baseStats, previous);
+            HeroPanelRules.addGrowth(bonuses, baseStats, growth);
+            HeroPanelRules.addGrowth(bonuses, baseStats, -bonuses.get(120));
+        }
+    }
+
     /** 按相同属性编号合并穿戴与角色加成，个人评分与开战读取同一份未折算结果。 */
     public HeroProfile withLoadout(HeroEquipmentRepository.State value, Gems gemSlots, Map<Integer, Long> attributes,
                                   Map<Integer, Long> shrineAttributes, Map<Integer, Long> technologyAttributes,
-                                  Map<Integer, Long> goddessAttributes,
+                                  Map<Integer, Long> goddessAttributes, Map<Integer, Long> astrolabeAttributes,
                                   HeroPanelRules rules, HeroSkillPanelRules skillRules,
                                   HeroEvolutionRules evolutionRules, List<HeroEvolutionRules.Skill> loadoutSkills) {
         var bonuses = new HashMap<>(attributes);
         shrineAttributes.forEach((type, amount) -> bonuses.merge(type, amount, Math::addExact));
         technologyAttributes.forEach((type, amount) -> bonuses.merge(type, amount, Math::addExact));
         goddessAttributes.forEach((type, amount) -> bonuses.merge(type, amount, Math::addExact));
+        mergeAstrolabe(bonuses, astrolabeAttributes);
         var definition = evolutionRules.resolve(templateId, evolution.type(), evolution.level());
         var panel = rules.calculate(baseStats, value, add -> {
             skillRules.contribute(templateId, star, stage, add);
@@ -49,6 +62,9 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
         }
         if (!goddessAttributes.isEmpty()) {
             included.add("goddess");
+        }
+        if (!astrolabeAttributes.isEmpty()) {
+            included.add("astrolabe");
         }
         panel = new HeroPanelRules.State(panel.values(), List.copyOf(included), panel.pendingSources(),
                 panel.complete(), panel.power(), panel.rawAttributes());

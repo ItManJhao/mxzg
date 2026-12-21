@@ -6,6 +6,7 @@ package com.funsgamex.mxzg.hero;
 
 import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
+import com.funsgamex.mxzg.astrolabe.HeroAstrolabeProgress;
 import com.funsgamex.mxzg.auth.SessionService;
 import com.funsgamex.mxzg.heropalace.HeroPalaceService;
 import com.funsgamex.mxzg.inventory.InventoryService;
@@ -91,6 +92,7 @@ public class HeroStarService {
     /** 升星成功且写入回执后，发布任务进度和真实升星事实。 */
     private final ApplicationEventPublisher events;
     private final HeroPalaceService palace;
+    private final HeroAstrolabeProgress astrolabe;
 
     /** 注入角色、资产和成长规则入口，全部变更共用同一个持久事务。 */
     public HeroStarService(SessionService sessions, RoleRepository roles, HeroRepository heroes, HeroStarRules rules,
@@ -98,7 +100,8 @@ public class HeroStarService {
             HeroMaterialService heroMaterials,
             MainFormationStateService formations, HeroMainPowerService powers, JdbcTemplate jdbc,
             ObjectMapper mapper, AssetSyncService sync, ApplicationEventPublisher events, HeroOccupancy occupancy,
-            HeroPalaceService palace) {
+            HeroPalaceService palace, HeroAstrolabeProgress astrolabe) {
+        this.astrolabe = astrolabe;
         this.sessions = sessions;
         this.occupancy = occupancy;
         this.roles = roles;
@@ -187,6 +190,7 @@ public class HeroStarService {
         heroes.recordIllustration(roleId, target.templateId(), recipe.toStar());
         formations.refresh(roleId);
         if (target.deployed()) {
+            astrolabe.observe(roleId);
             powers.observeTraining(roleId);
         }
         sync.changed(roleId);

@@ -1331,6 +1331,52 @@ function checkHeroPalaceWire(): void {
     }
 }
 
+/** 星盘五条协议往返，四种回执分别验证角色、到账明细和星盘状态归属。 */
+function checkAstrolabeWire(): void {
+    const roleId = "astrolabe-role";
+    const query = { version: 1, kind: "request", id: "70000000-3333-4333-8333-333333333337",
+        name: Protocol.ASTROLABE_STATUS, body: {} } as const;
+    const state = { roleId, requiredLevel: 30, maxStar: 31, currentMainStar: 27, active: false,
+        activeElements: [1, 2, 3, 4], litNodes: [], canDrawElement: true, canActivate: false, canLight: false };
+    const status = { ...query, kind: "response", ok: true, body: state } as const;
+    assert.ok(Protocol.findProtocol(query.name), query.name);
+    roundTrip(query);
+    roundTrip(status);
+    checkResponseIdentity(status, roleId, [{ ...state, roleId: "other" }]);
+
+    const complete = { ...state, activeElements: [1, 2, 3, 4, 5], canDrawElement: false, canActivate: true };
+    const active = { ...complete, active: true, canActivate: false, canLight: true };
+    const lit = { ...active, litNodes: [{ nodeIndex: 1, skillId: 0 }, { nodeIndex: 2, skillId: 0 },
+        { nodeIndex: 3, skillId: 11 }] };
+    const empty = { roleId, items: [], stacks: [], wallet: { goldBefore: 0, goldAfter: 0, diamondsBefore: 0, diamondsAfter: 0 },
+        experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [] }, heroes: [] };
+    const refund = { ...empty, items: [{ itemId: 908002, requested: 10, credited: 10, ignored: 0, reason: "NONE" }],
+        stacks: [{ itemId: 908002, instanceId: "stack:908002", beforeQuantity: 0, quantity: 10, afterQuantity: 10 }] };
+    const actions = [
+        [Protocol.ASTROLABE_DRAW_ELEMENT, "DRAW_ELEMENT", complete],
+        [Protocol.ASTROLABE_ACTIVATE, "ACTIVATE", active],
+        [Protocol.ASTROLABE_LIGHT, "LIGHT", lit],
+        [Protocol.ASTROLABE_RESET, "RESET", active],
+    ] as const;
+    for (const [index, [name, operation, next]] of actions.entries()) {
+        assert.ok(Protocol.findProtocol(name), name);
+        const requestId = "70000000-3333-4333-8333-33333333001" + index;
+        const node = operation === "LIGHT" ? lit.litNodes[2] : { nodeIndex: 0, skillId: 0 };
+        const request = { ...query, id: requestId, name, body: operation === "LIGHT" ? { requestId, ...node } : { requestId } };
+        const receipt = { roleId, requestId, receiptId: "70000000-3333-4333-8333-33333333002" + index, operation,
+            drawnElement: operation === "DRAW_ELEMENT" ? 5 : 0, ...node, assetRevision: 4_294_967_297 + index,
+            actual: operation === "RESET" ? refund : empty, state: next };
+        const response = { ...request, kind: "response", ok: true, body: receipt } as const;
+        roundTrip(request);
+        roundTrip(response);
+        checkResponseIdentity(response, roleId, [
+            { ...receipt, roleId: "other" },
+            { ...receipt, actual: { ...receipt.actual, roleId: "other" } },
+            { ...receipt, state: { ...next, roleId: "other" } },
+        ]);
+    }
+}
+
 /** 祈愿兑换只提交属性，碎片到账、召唤资格和资产版本由 Java 回帧给出。 */
 function checkHeroPrayerWire(): void {
     const roleId = "hero-prayer-role";
@@ -2470,6 +2516,7 @@ checkOnlineRewardWire();
 checkSecretShopWire();
 checkGrowthGiftWire();
 checkHeroPalaceWire();
+checkAstrolabeWire();
 checkHeroPrayerWire();
 checkSevenDayTargetWire();
 checkFirstRechargeWire();

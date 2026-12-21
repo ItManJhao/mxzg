@@ -470,6 +470,7 @@ function makeView(): HeroListView {
   view.dragonTab.node.parent = host;
   view.astrolabeButton = buttonOn("AstrolabeButton");
   view.astrolabeButton.node.parent = host;
+  new Node("RedDot").parent = view.astrolabeButton.node;
   view.evolutionCatalogButton = buttonOn("EvolutionCatalogButton");
   view.evolutionCatalogButton.node.parent = boardRoot;
   view.modeState = host.addComponent(UIStateSwitch);
@@ -616,6 +617,7 @@ async function checkRemakeRoster(): Promise<void> {
     assert(!view.elemButtons[0].node.parent!.active && view.catalogElements[0].node.parent!.active
       && !view.capacityLabel!.node.parent!.active && view.evolutionCatalogButton!.node.active,
       "图鉴只显示五元素和进化图鉴入口");
+    assert(!view.astrolabeButton!.node.active, "图鉴状态切换不能绕过星盘等级条件");
     view.evolutionCatalogButton!.node.emit(Button.EventType.CLICK);
     assert(evolutionOpens === 1, "进化图鉴以名册为父页打开");
     view.catalogElements[3].node.emit(Button.EventType.CLICK); pump(1);

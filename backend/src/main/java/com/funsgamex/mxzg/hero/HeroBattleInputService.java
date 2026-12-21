@@ -111,10 +111,10 @@ public class HeroBattleInputService {
         return assemble(role, formation, version, formationId, formationId, slots, borrowed);
     }
 
-    /** 派遣时已冻结科技、神位和女神属性，重建评分时不叠加任何一方的当前加成。 */
+    /** 派遣时已冻结科技、神位、女神和星盘属性，重建评分时不叠加任何一方的当前加成。 */
     public HeroProfile dreamlandAssistPanel(HeroProfile frozen) {
         return frozen.withLoadout(frozen.equipment(), null, frozen.growthAttributes(), Map.of(), Map.of(),
-                Map.of(), panels, skills, evolution, frozen.loadoutSkills());
+                Map.of(), Map.of(), panels, skills, evolution, frozen.loadoutSkills());
     }
 
     /** 主线使用所选阵型，挂机使用起源阵型的站位属性。 */
@@ -155,6 +155,7 @@ public class HeroBattleInputService {
                 add.accept(150, defense.coefficient(hero.star()));
                 skills.contribute(hero.templateId(), hero.star(), hero.stage(), add);
                 evolved.attributes().forEach(add);
+                // 名册已按模板元素合并星盘。普通战斗和公会战报名只在这里消费一次未折算属性。
                 hero.growthAttributes().forEach(add);
                 // 与旧FormationReceivers一致：按阵型/站位加入原始属性，百分比不提前折算。
                 position.attributes().forEach(add);

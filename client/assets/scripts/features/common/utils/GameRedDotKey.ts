@@ -4,8 +4,10 @@ export class GameRedDotKey {
     public static readonly CITY = "city";
     /** 英雄殿堂有可领名次奖励或今日可膜拜的榜。 */
     public static readonly HERO_PALACE = "city.heroPalace";
-    /** 英雄底栏入口，汇总主线阵容。 */
+    /** 英雄底栏入口，汇总主线阵容与星盘。 */
     public static readonly HERO = "hero";
+    /** 已开放且可抽取、开盘或点亮。 */
+    public static readonly HERO_ASTROLABE = "hero.astrolabe";
     /** 英雄详情分支，按英雄实例和槽位显示。 */
     public static readonly HERO_DETAIL = "heroDetail";
     /** 宝石和神装仅汇总到各自详情页签，独立于名册提示。 */

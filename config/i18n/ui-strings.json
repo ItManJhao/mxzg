@@ -15588,5 +15588,185 @@
   "heroPalace.seatPower": {
     "zh-Hans": "主力战力",
     "ja": "主力戦力"
+  },
+  "astrolabe.title": {
+    "zh-Hans": "星盘",
+    "ja": "星盤"
+  },
+  "astrolabe.unlock": {
+    "zh-Hans": "激活五系元素，开启星盘",
+    "ja": "五つの元素を解放しよう"
+  },
+  "astrolabe.effects": {
+    "zh-Hans": "属性加成",
+    "ja": "属性ボーナス"
+  },
+  "astrolabe.bonus": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "astrolabe.cost": {
+    "zh-Hans": "消耗星盘石",
+    "ja": "星盤石の消費"
+  },
+  "astrolabe.draw": {
+    "zh-Hans": "抽取元素",
+    "ja": "元素を引く"
+  },
+  "astrolabe.activate": {
+    "zh-Hans": "开启星盘",
+    "ja": "星盤を開く"
+  },
+  "astrolabe.peak": {
+    "zh-Hans": "历史最高总星  [1]★",
+    "ja": "歴代最高  [1]★"
+  },
+  "astrolabe.current": {
+    "zh-Hans": "当前主阵总星  [1]★",
+    "ja": "現在の編成  [1]★"
+  },
+  "astrolabe.overview": {
+    "zh-Hans": "元素总览",
+    "ja": "元素星盤"
+  },
+  "astrolabe.reset": {
+    "zh-Hans": "重置",
+    "ja": "リセット"
+  },
+  "astrolabe.light": {
+    "zh-Hans": "点亮",
+    "ja": "点灯"
+  },
+  "astrolabe.none": {
+    "zh-Hans": "暂无可重置星点",
+    "ja": "リセットできる星がありません"
+  },
+  "astrolabe.done": {
+    "zh-Hans": "星盘已重置",
+    "ja": "星盤をリセットしました"
+  },
+  "astrolabe.confirm": {
+    "zh-Hans": "消耗 [1] × [2] 重置全部星点？（持有 [3]）\n技能点消耗的材料将全额返还，元素与历史最高总星保留。",
+    "ja": "[1]を[2]個使い、全ての星をリセットしますか？（所持数 [3]）\nスキル素材は全て返還され、元素と歴代最高の星数は維持されます。"
+  },
+  "astrolabe.rules": {
+    "zh-Hans": "1. 每次消耗10枚星盘石，优先激活主阵中人数最多的未激活元素，并列时随机。集齐五系可免费开启星盘。\n2. 主阵总星包含助战。以历史最高总星为准，依次点亮星点。普通星点为全体英雄加成，技能星点需选定一个元素并消耗材料。\n3. 重置消耗20枚[1]，返还技能星点的全部材料。已激活的元素和历史最高总星保留。",
+    "ja": "1. 星盤石10個で編成内で人数が最も多い未解放の元素を解放します。同数ならランダムです。五つ揃うと無料で星盤を開けます。\n2. 助っ人を含む編成の歴代最高星数に応じて、順に星を点灯します。通常の星は全員を強化し、スキルの星は素材を使って一つの属性を強化します。\n3. [1]20個でリセットすると、スキル素材は全て返還されます。解放した元素と歴代最高星数は維持されます。"
+  },
+  "astrolabe.nodeTitle": {
+    "zh-Hans": "星点激活",
+    "ja": "星の点灯"
+  },
+  "astrolabe.skillTitle": {
+    "zh-Hans": "技能选择",
+    "ja": "スキル選択"
+  },
+  "astrolabe.index": {
+    "zh-Hans": "第 [1] 星点",
+    "ja": "第[1]星"
+  },
+  "astrolabe.threshold": {
+    "zh-Hans": "历史最高总星  [1] / [2]★",
+    "ja": "歴代最高  [1] / [2]★"
+  },
+  "astrolabe.benefit": {
+    "zh-Hans": "全体英雄  [1]",
+    "ja": "全ヒーロー  [1]"
+  },
+  "astrolabe.choice": {
+    "zh-Hans": "[1]\n[2]",
+    "ja": "[1]\n[2]"
+  },
+  "astrolabe.material": {
+    "zh-Hans": "[1]  [2] / [3]",
+    "ja": "[1]  [2] / [3]"
+  },
+  "astrolabe.previous": {
+    "zh-Hans": "请先点亮上一星点",
+    "ja": "先に前の星を点灯してください"
+  },
+  "astrolabe.short": {
+    "zh-Hans": "还差 [1]★",
+    "ja": "あと[1]★必要です"
+  },
+  "astrolabe.lack": {
+    "zh-Hans": "[1]不足",
+    "ja": "[1]が足りません"
+  },
+  "astrolabe.locked": {
+    "zh-Hans": "重置星盘后可重新选择",
+    "ja": "リセット後に再選択できます"
+  },
+  "astrolabe.lit": {
+    "zh-Hans": "已激活",
+    "ja": "点灯済み"
+  },
+  "astrolabe.free": {
+    "zh-Hans": "免费激活",
+    "ja": "無料点灯"
+  },
+  "astrolabe.enable": {
+    "zh-Hans": "激活",
+    "ja": "点灯"
+  },
+  "astrolabe.all": {
+    "zh-Hans": "全体  [1]",
+    "ja": "全体  [1]"
+  },
+  "astrolabe.inactive": {
+    "zh-Hans": "未激活",
+    "ja": "未解放"
+  },
+  "astrolabe.attr101": {
+    "zh-Hans": "速度 +[1]",
+    "ja": "速度 +[1]"
+  },
+  "astrolabe.attr102": {
+    "zh-Hans": "生命 +[1]%",
+    "ja": "HP +[1]%"
+  },
+  "astrolabe.attr201": {
+    "zh-Hans": "攻击 +[1]%",
+    "ja": "攻撃 +[1]%"
+  },
+  "astrolabe.attr220": {
+    "zh-Hans": "攻击 +[1]",
+    "ja": "攻撃 +[1]"
+  },
+  "astrolabe.attr223": {
+    "zh-Hans": "生命 +[1]",
+    "ja": "HP +[1]"
+  },
+  "astrolabe.attr120": {
+    "zh-Hans": "成长率 +[1]%",
+    "ja": "成長率 +[1]%"
+  },
+  "astrolabe.attr207": {
+    "zh-Hans": "暴击率 +[1]%",
+    "ja": "会心率 +[1]%"
+  },
+  "astrolabe.attr222": {
+    "zh-Hans": "暴击伤害 +[1]%",
+    "ja": "会心ダメージ +[1]%"
+  },
+  "astrolabe.element1": {
+    "zh-Hans": "火系",
+    "ja": "火属性"
+  },
+  "astrolabe.element2": {
+    "zh-Hans": "水系",
+    "ja": "水属性"
+  },
+  "astrolabe.element3": {
+    "zh-Hans": "木系",
+    "ja": "木属性"
+  },
+  "astrolabe.element4": {
+    "zh-Hans": "光系",
+    "ja": "光属性"
+  },
+  "astrolabe.element5": {
+    "zh-Hans": "暗系",
+    "ja": "闇属性"
   }
 }

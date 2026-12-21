@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract Cocos2d-x .pvr.ccz + .plist atlases to per-frame PNGs (legacy PVR RGBA8888)."""
+"""拆分旧版 Cocos2d-x PVR 图集为单帧 PNG。支持 RGBA8888 与 RGBA4444。"""
 from __future__ import annotations
 import argparse, re, struct, zlib
 from pathlib import Path
@@ -22,6 +22,12 @@ def load_ccz_pvr(path: Path) -> Image.Image:
     pixels = raw[52:52 + dataLength]
     if pixfmt == 0x12 and bpp == 32:
         img = Image.frombytes("RGBA", (width, height), pixels)
+    elif pixfmt == 0x10 and bpp == 16:
+        # PVR v2 的 RGBA4444 按小端存储 BA、RG 两字节，4 位分量复制到高低半字节。
+        ba, rg = Image.frombytes("LA", (width, height), pixels).split()
+        high = [(value >> 4) * 17 for value in range(256)]
+        low = [(value & 15) * 17 for value in range(256)]
+        img = Image.merge("RGBA", (rg.point(high), rg.point(low), ba.point(high), ba.point(low)))
     else:
         raise ValueError(f"unsupported pixfmt=0x{pixfmt:x} bpp={bpp} in {path}")
     if flags & 0x10000:

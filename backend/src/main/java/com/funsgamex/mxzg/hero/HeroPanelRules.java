@@ -66,9 +66,23 @@ public class HeroPanelRules {
             add(attrs,row.path("ability").asString());int set=row.path("set_type").asInt();if(set!=0)counts.merge(set,1,Integer::sum);
         }
         for(var row:sets)if(counts.getOrDefault(Integer.parseInt(row.path("type").asString()),0)>=row.path("num").asInt())add(attrs,row.path("attr").asString());
-        skills.accept((type,value)->{attrs.merge(type,value,Math::addExact);if(type==120){int[] keys={223,220,224,101};long[] original={base.hp(),base.atk(),base.def(),base.spd()};for(int i=0;i<keys.length;i++)attrs.merge(keys[i],(long)(original[i]*(value/10000D)),Math::addExact);}});
+        skills.accept((type, value) -> {
+            attrs.merge(type, value, Math::addExact);
+            if (type == 120) {
+                addGrowth(attrs, base, value);
+            }
+        });
         return Map.copyOf(attrs);
     }
+    /** 旧服按每次传入的成长率分别截断，负值用于撤销同一笔折算。 */
+    static void addGrowth(Map<Integer, Long> attributes, HeroGrowthRules.Stats base, long rate) {
+        double factor = rate / 10000D;
+        attributes.merge(223, (long) (base.hp() * factor), Math::addExact);
+        attributes.merge(220, (long) (base.atk() * factor), Math::addExact);
+        attributes.merge(224, (long) (base.def() * factor), Math::addExact);
+        attributes.merge(101, (long) (base.spd() * factor), Math::addExact);
+    }
+
     /** 旧 initMaxHp 直接使用生命百分比，不套用攻防速 getRate 的50000上限。 */
     private long scaleHp(long value,long rate){double result=value*(1+rate/10000D);if(!Double.isFinite(result)||result<=0||result>9007199254740991D)throw new IllegalStateException("生命面板越界");return (long)result;}
     /** 沿旧 AttributeInfo.getRate 的百分比上限与 double 后向零截断顺序；拒绝前端不安全整数。 */

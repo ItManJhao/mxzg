@@ -53,6 +53,10 @@ import { MarketController } from "../../features/market/MarketController";
 import { QuestController } from "../../features/quest/QuestController";
 import { ChatEvent } from "../../features/chat/utils/ChatEvent";
 import { HeroEvent } from "../../features/hero/utils/HeroEvent";
+import { HeroAstrolabeController } from "../../features/astrolabe/HeroAstrolabeController";
+import { BagEvent } from "../../features/bag/utils/BagEvent";
+import { FormationSaveModel } from "../../features/hero/FormationSaveModel";
+import { FormationEvent } from "../../features/hero/utils/FormationEvent";
 import { HeroPalaceController } from "../../features/heropalace/HeroPalaceController";
 import { RankingController } from "../../features/ranking/RankingController";
 import { RewardBinding } from "../../features/reward/RewardBinding";
@@ -151,6 +155,7 @@ export class ApplicationModules {
                 OnlineRewardController.instance.pause();
                 HeroPrayerController.instance.pause();
                 this.heroPalace.pause();
+                HeroAstrolabeController.instance.pause();
                 SecretShopController.instance.pause();
                 GrowthGiftController.instance.pause();
             },
@@ -158,6 +163,29 @@ export class ApplicationModules {
         GlobalEvent.instance.on(CommerceEvent.HeroPrayerChanged, this, () => HeroPrayerController.instance.status());
         this.watchMonthCardExpiry();
         this.watchHeroPalace();
+        this.watchAstrolabe();
+    }
+
+    /** 只在主阵保存成功、升星成功或星盘材料变化后合并补读。 */
+    private watchAstrolabe(): void {
+        const controller = HeroAstrolabeController.instance;
+        const changesStone = (item: { itemId: number }) => item.itemId >= 908001 && item.itemId <= 908004;
+        GlobalEvent.instance.on(BagEvent.BagUpdate, this, ({ added, removed, quantityChanged }) => {
+            if (added.some(changesStone) || removed.some(changesStone) || quantityChanged.some(changesStone)) {
+                controller.refresh();
+            }
+        });
+        GlobalEvent.instance.on(FormationEvent.SaveChanged, this, () => {
+            const { busy, savedVersion } = FormationSaveModel.instance.snapshot;
+            if (!busy && savedVersion !== null) {
+                controller.refresh();
+            }
+        });
+        GlobalEvent.instance.on(HeroEvent.StarUpdated, this, receipt => {
+            if (receipt) {
+                controller.refresh();
+            }
+        });
     }
 
     /** 升星回执和本服系统公告都可能改变榜单，由殿堂控制器合并短时间内的重复通知。 */
@@ -333,6 +361,7 @@ export class ApplicationModules {
         this.refreshRankingAccess();
         if (authenticated || previousLevel !== this.accountModel.snapshot.role?.level) {
             this.heroPalace.sync(this.homeReady, authenticated);
+            HeroAstrolabeController.instance.sync(this.homeReady, authenticated);
         }
         if (guildChanged) {
             ChatController.instance.refreshGuildVisibility();
@@ -382,6 +411,7 @@ export class ApplicationModules {
         this.refreshRankingAccess();
         RankingController.instance.setHomeReady(ready);
         this.heroPalace.sync(ready);
+        HeroAstrolabeController.instance.sync(ready);
         FriendController.instance.setHomeReady(ready);
         MailController.instance.setHomeReady(ready);
         ChatController.instance.setHomeReady(ready);

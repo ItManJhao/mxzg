@@ -48,6 +48,7 @@ import { HeroPrayerController } from "../../features/hero/HeroPrayerController";
 import { OnlineRewardController } from "../../features/onlinereward/OnlineRewardController";
 import { QuestController } from "../../features/quest/QuestController";
 import { RainbowController } from "../../features/rainbow/RainbowController";
+import { HeroAstrolabeController } from "../../features/astrolabe/HeroAstrolabeController";
 import { HeroPalaceController } from "../../features/heropalace/HeroPalaceController";
 import { RankingController } from "../../features/ranking/RankingController";
 import type { RewardNotice } from "../../features/reward/data/RewardNoticeData";
@@ -84,6 +85,7 @@ export class FeatureSessions {
             start(HeroLevelController.instance, operations, model),
             start(HeroEquipmentController.instance, operations),
             start(HeroStarController.instance, operations, model, rewards),
+            start(HeroAstrolabeController.instance, operations, model),
             start(HeroJewelController.instance, operations),
             start(HeroGodEquipmentController.instance, operations, HeroRosterModel.instance, model),
             start(HeroArtifactController.instance, operations, model),

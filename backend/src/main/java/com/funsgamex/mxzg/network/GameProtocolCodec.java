@@ -31,6 +31,8 @@ public final class GameProtocolCodec {
         "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus",
         "heroAdviceStatusState",
         "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt",
+        "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest",
+        "astrolabeResetRequest", "astrolabeActionReceipt",
         "heroPrayerStatusState", "heroPrayerDrawRequest", "heroPrayerDrawReceipt",
         "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt",
         "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt",
@@ -176,6 +178,11 @@ public final class GameProtocolCodec {
                 case "heroPalace.status" -> "empty";
                 case "heroPalace.worship" -> "heroPalaceWorshipRequest";
                 case "heroPalace.claim" -> "heroPalaceClaimRequest";
+                case "astrolabe.status" -> "empty";
+                case "astrolabe.drawElement" -> "astrolabeDrawElementRequest";
+                case "astrolabe.activate" -> "astrolabeActivateRequest";
+                case "astrolabe.light" -> "astrolabeLightRequest";
+                case "astrolabe.reset" -> "astrolabeResetRequest";
                 case "retention.claim" -> "retentionClaimRequest";
                 case "sevenTarget.claim" -> "sevenDayTargetClaimRequest";
                 case "onlineReward.claim" -> "onlineRewardClaimRequest";
@@ -403,6 +410,8 @@ public final class GameProtocolCodec {
             case "heroAdvice.status" -> "heroAdviceStatusState";
             case "heroPalace.status" -> "heroPalaceState";
             case "heroPalace.worship", "heroPalace.claim" -> "heroPalaceReceipt";
+            case "astrolabe.status" -> "astrolabeState";
+            case "astrolabe.drawElement", "astrolabe.activate", "astrolabe.light", "astrolabe.reset" -> "astrolabeActionReceipt";
             case "hero.level.upgrade" -> "heroLevelUpgradeReceipt";
             case "hero.level.upgrade.status" -> "heroLevelUpgradeStatus";
             case "hero.stage.advance" -> "heroStageAdvanceReceipt";

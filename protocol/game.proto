@@ -344,6 +344,12 @@ message Frame {
     HeroPalaceWorshipRequest hero_palace_worship_request = 334;
     HeroPalaceClaimRequest hero_palace_claim_request = 335;
     HeroPalaceReceipt hero_palace_receipt = 336;
+    AstrolabeState astrolabe_state = 337;
+    AstrolabeDrawElementRequest astrolabe_draw_element_request = 338;
+    AstrolabeActivateRequest astrolabe_activate_request = 339;
+    AstrolabeLightRequest astrolabe_light_request = 340;
+    AstrolabeResetRequest astrolabe_reset_request = 341;
+    AstrolabeActionReceipt astrolabe_action_receipt = 342;
   }
 }
 
@@ -4587,4 +4593,55 @@ message HeroPalaceReceipt {
   required int64 asset_revision = 7;
   required RewardGrantResult actual = 8;
   required HeroPalaceState state = 9;
+}
+
+// 星盘状态同时返回当前主阵总星和历史纪录，点亮门槛使用后者。
+message AstrolabeState {
+  required string role_id = 1;
+  required uint32 required_level = 2;
+  required uint32 max_star = 3;
+  required uint32 current_main_star = 4;
+  required bool active = 5;
+  repeated uint32 active_elements = 6;
+  repeated AstrolabeLitNode lit_nodes = 7;
+  required bool can_draw_element = 8;
+  required bool can_activate = 9;
+  required bool can_light = 10;
+}
+
+message AstrolabeLitNode {
+  required uint32 node_index = 1;
+  required uint32 skill_id = 2; // 普通点为 0
+}
+
+message AstrolabeDrawElementRequest {
+  required string request_id = 1;
+}
+
+message AstrolabeActivateRequest {
+  required string request_id = 1;
+}
+
+message AstrolabeLightRequest {
+  required string request_id = 1;
+  required uint32 node_index = 2;
+  required uint32 skill_id = 3;
+}
+
+message AstrolabeResetRequest {
+  required string request_id = 1;
+}
+
+// 四种写操作共享冻结回执。无返还时 actual 仍携带角色归属和空奖励。
+message AstrolabeActionReceipt {
+  required string role_id = 1;
+  required string request_id = 2;
+  required string receipt_id = 3;
+  required string operation = 4; // DRAW_ELEMENT、ACTIVATE、LIGHT、RESET
+  required uint32 drawn_element = 5;
+  required uint32 node_index = 6;
+  required uint32 skill_id = 7;
+  required int64 asset_revision = 8;
+  required RewardGrantResult actual = 9;
+  required AstrolabeState state = 10;
 }

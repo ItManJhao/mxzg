@@ -36,6 +36,8 @@ import { HeroRosterModel } from "../../features/hero/HeroRosterModel";
 import { HeroCreationUtils } from "../../features/hero/utils/HeroCreationUtils";
 import { HeroRedDotUtils } from "../../features/hero/utils/HeroRedDotUtils";
 import { QuestModel } from "../../features/quest/QuestModel";
+import { HeroAstrolabeController } from "../../features/astrolabe/HeroAstrolabeController";
+import { HeroAstrolabeEvent } from "../../features/astrolabe/utils/HeroAstrolabeEvent";
 import { HeroPalaceController } from "../../features/heropalace/HeroPalaceController";
 import { HeroPalaceEvent } from "../../features/heropalace/utils/HeroPalaceEvent";
 import { RankingModel } from "../../features/ranking/RankingModel";
@@ -76,6 +78,7 @@ export class ApplicationRedDots {
     private readonly unbindRanking: () => void;
     /** 殿堂名次与膜拜状态由独立快照更新。 */
     private readonly unbindHeroPalace: () => void;
+    private readonly unbindAstrolabe: () => void;
     /** 祈福状态变化后重算许愿所建筑提示。 */
     private readonly unbindBlessing: () => void;
     /** 首充和月卡状态独立于资产整包，应用退出时解除订阅。 */
@@ -92,6 +95,7 @@ export class ApplicationRedDots {
         this.unbindQuest = GlobalEvent.instance.on(QuestEvent.Updated, this, this.refreshQuest);
         this.unbindRanking = GlobalEvent.instance.on(RankingEvent.Updated, this, this.refreshRanking);
         this.unbindHeroPalace = GlobalEvent.instance.on(HeroPalaceEvent.Updated, this, this.refreshHeroPalace);
+        this.unbindAstrolabe = GlobalEvent.instance.on(HeroAstrolabeEvent.Updated, this, this.refreshAstrolabe);
         this.unbindBlessing = GlobalEvent.instance.on(BlessingPoolEvent.Updated, this, this.refreshBlessing);
         this.unbindCommerce = [
             GlobalEvent.instance.on(CommerceEvent.FirstRechargeUpdated, this, this.refreshFirstRecharge),
@@ -118,6 +122,7 @@ export class ApplicationRedDots {
             return;
         }
         this.ready = ready;
+        this.refreshAstrolabe();
         this.refreshHeroPalace();
         this.refreshFirstRecharge();
         this.refreshPacks();
@@ -223,6 +228,7 @@ export class ApplicationRedDots {
         this.unbindQuest();
         this.unbindRanking();
         this.unbindHeroPalace();
+        this.unbindAstrolabe();
         this.unbindBlessing();
         this.unbindCommerce.forEach(stop => stop());
         this.unbindSocial.forEach(stop => stop());
@@ -322,6 +328,14 @@ export class ApplicationRedDots {
             || snapshot.achievements.some(row => !row.claimed && row.current >= row.target)
             || snapshot.milestones.some(row => !row.claimed && snapshot.activityPoints >= row.points));
         GlobalRedDot.instance.set(GameRedDotKey.QUEST, !!claimable);
+    }
+
+    /** 入口与底栏共用一条子路径，不把已激活元素或可重置当作待办。 */
+    private refreshAstrolabe(): void {
+        const controller = HeroAstrolabeController.instance;
+        const state = controller.model.state;
+        GlobalRedDot.instance.set(GameRedDotKey.HERO_ASTROLABE, this.ready && controller.enabled
+            && !!state && (state.canDrawElement || state.canActivate || state.canLight));
     }
 
     /** 殿堂入口按服务器汇总提示，失去准入或离开主城立即熄灭。 */

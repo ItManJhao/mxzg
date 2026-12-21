@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "f8489b33-cab1-5c55-be28-9108b1c7df09",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "astrolabe",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

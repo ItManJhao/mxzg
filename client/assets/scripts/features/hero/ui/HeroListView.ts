@@ -11,10 +11,14 @@ import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { GlobalRedDot } from "../../../kernel/framework/ui/GlobalRedDot";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { GlobalErrorUtils } from "../../../kernel/core/GlobalErrorUtils";
+import { HeroAstrolabeController } from "../../astrolabe/HeroAstrolabeController";
+import { HeroAstrolabeEvent } from "../../astrolabe/utils/HeroAstrolabeEvent";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
@@ -62,7 +66,7 @@ export class HeroListView extends BaseView {
     @property(Button) evolutionCatalogButton: Button | null = null;
     /** 正式服图鉴同时显示的圣龙入口，页面只反馈当前开放状态。 */
     @property(Button) dragonTab: Button | null = null;
-    /** 正式服图鉴同时显示的星盘入口，页面只反馈当前开放状态。 */
+    /** 名册和图鉴共用的星盘入口，开放等级由控制器读取。 */
     @property(Button) astrolabeButton: Button | null = null;
     /** 完整Prefab绑定的滚动列表，静态结构和格子资源由该组件维护。 */
     @property(SuperScroll) heroScroll: SuperScroll | null = null;
@@ -89,6 +93,7 @@ export class HeroListView extends BaseView {
     private catalogRows: readonly HeroIllustrationEntry[] = [];
     /** 关闭后阻止迟到刷新和选择，重开时恢复。 */
     private closed = true;
+    private awaitingAstrolabe = false;
     /** 等待完整根激活的一份帧回调；显示或关页时解除。 */
     private shownWatch: (() => void) | null = null;
     /** 每份列表节点只挂载一次看板人物，关页隐藏，节点销毁时释放骨骼。 */
@@ -117,6 +122,10 @@ export class HeroListView extends BaseView {
         this.closed = false;
         this.bindScroll(this.heroScroll!, this.onRender, this.onSelect);
         this.onEvent(HeroRosterEvent.Updated, this.refresh);
+        this.onEvent(HeroAstrolabeEvent.Updated, this.onAstrolabeUpdated);
+        const dot = this.astrolabeButton!.node.getChildByName("RedDot")!;
+        this.ownListener(GlobalRedDot.instance.watch(GameRedDotKey.HERO_ASTROLABE, visible => { dot.active = visible; }));
+        HeroAstrolabeController.instance.refresh();
         this.ownListener(GlobalI18n.instance.subscribe(() => this.refresh()));
         if (this.rosterTabGroup) {
             this.ownListener(this.rosterTabGroup.onChange(key => this.selectTab(key === "catalog")));
@@ -129,6 +138,7 @@ export class HeroListView extends BaseView {
     /** 关闭后停止看板显示和帧等待，BaseView 解除页面监听。 */
     public onClose(): void {
         this.closed = true;
+        this.awaitingAstrolabe = false;
         this.clearShownWatch();
         this.failOpen(new Error("英雄名册已关闭"));
         if (this.characterHost?.isValid) {
@@ -189,6 +199,7 @@ export class HeroListView extends BaseView {
         const mode = this.catalogOpen ? "catalog" : "roster";
         this.rosterTabGroup?.select(mode, false);
         this.modeState?.setState(mode);
+        this.astrolabeButton!.node.active = HeroAstrolabeController.instance.enabled;
         this.rosterSelection.forEach((mark, index) => { mark.active = index === this.elem; });
         this.catalogSelection.forEach((mark, index) => { mark.active = index + 1 === this.catalogElem; });
         if (this.catalogOpen) {
@@ -289,6 +300,18 @@ export class HeroListView extends BaseView {
         this.heroScroll!.toStart();
     }
 
+    /** 预读未到时只保留一次点击意图，等状态确定再交给应用选择入口。 */
+    private onAstrolabeUpdated(): void {
+        const controller = HeroAstrolabeController.instance;
+        this.astrolabeButton!.node.active = controller.enabled;
+        if (this.awaitingAstrolabe && !controller.busy) {
+            this.awaitingAstrolabe = false;
+            if (controller.enabled && controller.model.state) {
+                GlobalEvent.instance.emit(HeroAstrolabeEvent.OpenRequested, this);
+            }
+        }
+    }
+
     /** 登记本次打开的页签与功能按钮，子窗口随所属页面关闭。 */
     private bindButtons(): void {
         const bind = (button: Button | null, action: () => void) => {
@@ -307,7 +330,15 @@ export class HeroListView extends BaseView {
                 });
         });
         bind(this.dragonTab, () => GlobalUI.instance.toast(GlobalI18n.instance.t("hero.detail.dragonUnavailable")));
-        bind(this.astrolabeButton, () => GlobalUI.instance.toast(GlobalI18n.instance.t("hero.detail.astrolabeUnavailable")));
+        bind(this.astrolabeButton, () => {
+            const controller = HeroAstrolabeController.instance;
+            if (!controller.model.state) {
+                this.awaitingAstrolabe = true;
+                controller.refresh();
+            } else {
+                GlobalEvent.instance.emit(HeroAstrolabeEvent.OpenRequested, this);
+            }
+        });
         bind(this.evolutionCatalogButton, () => {
             void GlobalUI.instance.openChild(this, HeroEvolutionCatalogView)
                 .catch(() => { /* GlobalUI 负责报告加载异常。 */ });
