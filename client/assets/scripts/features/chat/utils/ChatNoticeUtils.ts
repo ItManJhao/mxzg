@@ -2,7 +2,7 @@
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { ChatMessage } from "../data/ChatData";
 
-const templates = new Map([
+const templates = new Map<number, { key: string; count: number; legacy?: RegExp }>([
     [1, { key: "chat.notice.createGuild", count: 2,
         legacy: /^((?:(?!创建了)[^\r\n])+)创建了((?:(?!创建了)[^\r\n])+)公会，实力宏厚，赶紧前往加入吧！$/ }],
     [2, { key: "chat.notice.joinGuild", count: 1,
@@ -13,6 +13,13 @@ const templates = new Map([
         legacy: /^([^\r\n]+)成功通关主线副本(\d+)关，领取了强力五星英雄，真是让人羡慕！$/ }],
     [172, { key: "chat.notice.towerClear", count: 2,
         legacy: /^([^\r\n]+)成功通关幻境之塔(\d+)层，领取了强力五星英雄，真是让人羡慕！$/ }],
+    // 新殿堂公告从首次发布就提供昵称和名次，缺参时保留服务端正文。
+    [181, { key: "chat.notice.heroPalaceFire", count: 2 }],
+    [182, { key: "chat.notice.heroPalaceWater", count: 2 }],
+    [183, { key: "chat.notice.heroPalaceWood", count: 2 }],
+    [184, { key: "chat.notice.heroPalaceLight", count: 2 }],
+    [185, { key: "chat.notice.heroPalaceDark", count: 2 }],
+    [186, { key: "chat.notice.heroPalaceAll", count: 2 }],
 ]);
 
 export class ChatNoticeUtils {
@@ -24,7 +31,7 @@ export class ChatNoticeUtils {
         if (!template) {
             return message.text;
         }
-        const args = message.noticeArgs?.length ? message.noticeArgs : template.legacy.exec(message.text)?.slice(1);
+        const args = message.noticeArgs?.length ? message.noticeArgs : template.legacy?.exec(message.text)?.slice(1);
         return args?.length === template.count ? GlobalI18n.instance.t(template.key, ...args) : message.text;
     }
 }

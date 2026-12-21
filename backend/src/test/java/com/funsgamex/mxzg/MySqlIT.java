@@ -38,6 +38,8 @@ import com.funsgamex.mxzg.hero.GodEquipmentRepository;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService.AffixRef;
 import com.funsgamex.mxzg.hero.HeroRepository;
+import com.funsgamex.mxzg.hero.HeroStarService;
+import com.funsgamex.mxzg.heropalace.HeroPalaceService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.GameSocketPresence;
 import com.funsgamex.mxzg.network.GameSocketPresence.Phase;
@@ -171,6 +173,17 @@ class MySqlIT {
                         VALUES ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000094',
                             10101,'LEVEL',0,1)
                         """);
+                // 存量名册与升星收据都没有发生时间，升级不能据此给老号补造名次。
+                statement.executeUpdate("""
+                        INSERT INTO game_hero(id,role_id,template_id,hero_level,star)
+                        VALUES ('00000000-0000-4000-8000-000000000122','%s',10105008,1,10)
+                        """.formatted(LEGACY_PRIVILEGE_ROLE));
+                statement.executeUpdate("""
+                        INSERT INTO game_hero_star_request(role_id,request_id,hero_id,from_star,to_star,
+                            material_fingerprint,refunded_json,asset_revision)
+                        VALUES ('%s','00000000-0000-4000-8000-000000000123','00000000-0000-4000-8000-000000000122',
+                            9,10,SHA2('legacy-9-to-10',256),'[]',1)
+                        """.formatted(LEGACY_PRIVILEGE_ROLE));
             }
             if (mysql.fastFixtureMigrations) {
                 // V104 由按默认持久化策略重启的实例执行，业务用例也沿用默认策略。
@@ -421,7 +434,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V121，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V122，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -433,7 +446,16 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("121", appliedMigrations().getLast());
+        assertEquals("122", appliedMigrations().getLast());
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM game_hero_star_request r
+                JOIN game_hero h ON h.role_id=r.role_id AND h.id=r.hero_id
+                WHERE r.role_id=? AND r.to_star=10 AND h.star=10
+                """, LEGACY_PRIVILEGE_ROLE));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_palace_rank"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_palace_claim"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_palace_worship"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_palace_receipt"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_growth_gift_purchase"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_growth_gift_daily_claim"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_growth_gift_receipt"));
@@ -472,7 +494,7 @@ class MySqlIT {
                 """, Integer.class, legacy));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_self_report"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_tower_lowest_report"));
-        System.out.println("[MYSQL-IT] V121 retained legacy role, hero, inventory and stall limits; no fabricated replays");
+        System.out.println("[MYSQL-IT] V122 retained legacy role, 10-star receipt, inventory and stall limits; no fabricated ranks or replays");
         assertEquals("bigint", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_inventory' AND COLUMN_NAME='quantity'", String.class));
         assertEquals("timestamp", jdbc.queryForObject("SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_session' AND COLUMN_NAME='expires_at'", String.class));
         assertEquals(1, number("SELECT COUNT(DISTINCT INDEX_NAME) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='game_role' AND INDEX_NAME='uq_role_account_server' AND NON_UNIQUE=0"));
@@ -850,7 +872,7 @@ class MySqlIT {
     /** 同档永久购买和同日额外奖分别做两笔真实竞争，跨库重启及月卡到期后核对幂等回放。 */
     @Test @Order(51)
     void growthGiftConcurrencyAndRestart() throws Exception {
-        assertEquals("121", appliedMigrations().getLast());
+        assertTrue(appliedMigrations().contains("121"));
         var p = player();
         var service = app.getBean(GrowthGiftService.class);
         var clock = app.getBean(GameClock.class);
@@ -920,6 +942,165 @@ class MySqlIT {
                 app.removeApplicationListener(listener);
             }
         }
+    }
+
+    /** 四个角色各自真实升星，后两人抢火榜第三名。重启后只允许原请求重放两份已冻结的回执。 */
+    @Test @Order(52)
+    void heroPalaceLastRankAndRestart() throws Exception {
+        var first = player();
+        var second = player();
+        assertEquals(10, firePromotion(first).call().toStar());
+        assertEquals(10, firePromotion(second).call().toStar());
+        String board = "SELECT role_id FROM game_hero_palace_rank WHERE origin_server_id='local-1' "
+                + "AND palace_type=1 ORDER BY rank_no";
+        assertEquals(List.of(first.id(), second.id()), jdbc.queryForList(board, String.class));
+        var left = player();
+        var right = player();
+        raceForThirdRank(left, right);
+        var podium = jdbc.queryForList(board, String.class);
+        assertEquals(3, podium.size());
+        var third = podium.getLast().equals(left.id()) ? left : right;
+        assertEquals(List.of(first.id(), second.id(), third.id()), podium);
+        assertEquals(3, number("SELECT rank_no FROM game_hero_palace_rank WHERE role_id=?", third.id()));
+        assertEquals(3, number("SELECT COUNT(*) FROM game_chat_message WHERE server_id='local-1' AND notice_id=181"));
+        assertEquals(6, number("""
+                SELECT COUNT(*) FROM game_chat_notice_arg a JOIN game_chat_message m ON m.id=a.message_id
+                WHERE m.server_id='local-1' AND m.notice_id=181
+                """));
+        assertPalaceConstraints(first, third);
+        var palace = app.getBean(HeroPalaceService.class);
+        var notices = new CopyOnWriteArrayList<RewardFeedbackService.Notice>();
+        var listener = rewardListener(third.id(), notices);
+        app.addApplicationListener(listener);
+        var clock = app.getBean(GameClock.class);
+        var date = clock.localDate();
+        try {
+            clock.setEpochSeconds(date.atTime(12, 0).atZone(clock.zone()).toEpochSecond());
+            long gold = number("SELECT gold FROM game_role WHERE id=?", third.id());
+            long version = number("SELECT state_revision FROM game_role WHERE id=?", third.id());
+            var worship = palace.worship(third.token(), UUID.randomUUID().toString(), "local-1", 1);
+            var claim = palace.claim(third.token(), UUID.randomUUID().toString(), 1);
+            assertEquals(3, claim.rankNo());
+            assertMysqlCheck("ck_palace_worship_type", () -> jdbc.update(
+                    "UPDATE game_hero_palace_worship SET palace_type=0 WHERE role_id=?", third.id()));
+            assertMysqlCheck("ck_palace_receipt_action", () -> jdbc.update(
+                    "UPDATE game_hero_palace_receipt SET operation='OTHER' WHERE role_id=?", third.id()));
+            assertMysqlCheck("ck_palace_receipt_revision", () -> jdbc.update(
+                    "UPDATE game_hero_palace_receipt SET asset_revision=0 WHERE role_id=?", third.id()));
+            assertEquals(version + 1, worship.assetRevision());
+            assertEquals(version + 2, claim.assetRevision());
+            assertEquals(List.of(worship.receiptId(), claim.receiptId()),
+                    notices.stream().map(RewardFeedbackService.Notice::receiptId).toList());
+            assertTrue(notices.stream().allMatch(n -> n.mode() == RewardFeedbackService.Mode.POPUP));
+
+            app.close();
+            app = null;
+            mysql.restart();
+            boot();
+            app.addApplicationListener(listener);
+            var restored = app.getBean(HeroPalaceService.class);
+            var nextClock = app.getBean(GameClock.class);
+            nextClock.setEpochSeconds(date.plusDays(1).atStartOfDay(nextClock.zone()).toEpochSecond());
+            var state = restored.status(third.token());
+            assertEquals(List.of(1), state.claimedTypes());
+            assertTrue(state.worshippedTypes().isEmpty());
+            assertEquals(podium, jdbc.queryForList(board, String.class));
+            assertEquals(worship, restored.worship(third.token(), worship.requestId(), "local-1", 1));
+            assertEquals(claim, restored.claim(third.token(), claim.requestId(), 1));
+            assertEquals("HERO_PALACE_REQUEST_CONFLICT", assertThrows(ResponseStatusException.class,
+                    () -> restored.worship(third.token(), worship.requestId(), "local-2", 1)).getReason());
+            assertEquals("HERO_PALACE_REQUEST_CONFLICT", assertThrows(ResponseStatusException.class,
+                    () -> restored.claim(third.token(), claim.requestId(), 2)).getReason());
+            assertEquals(2, notices.size());
+            assertEquals(1, number("SELECT COUNT(*) FROM game_hero_palace_claim WHERE role_id=?", third.id()));
+            assertEquals(1, number("SELECT COUNT(*) FROM game_hero_palace_worship WHERE role_id=?", third.id()));
+            assertEquals(2, number("SELECT COUNT(*) FROM game_hero_palace_receipt WHERE role_id=?", third.id()));
+            assertEquals(version + 2, number("SELECT state_revision FROM game_role WHERE id=?", third.id()));
+            assertEquals(gold + 30_000, number("SELECT gold FROM game_role WHERE id=?", third.id()));
+            assertEquals(1, number("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=1005016", third.id()));
+            System.out.println("[MYSQL-IT] V122 ranks=1,2,3; rank4=0; DB+app restart; frozen=2 conflicts=2 "
+                    + "checks=5 unique=2 notices181=3 gold=+30000 item=1005016x1 revisions=+2 popups=2");
+        } finally {
+            if (app != null) {
+                app.getBean(GameClock.class).reset();
+                app.removeApplicationListener(listener);
+            }
+        }
+    }
+
+    /** 在已存在的分榜行上持锁，以 MySQL 自己报告的两个独立等待会话证明竞争，释放后双方升星都得成功。 */
+    private void raceForThirdRank(Player left, Player right) throws Exception {
+        var tasks = List.of(firePromotion(left), firePromotion(right));
+        String stars = "SELECT COUNT(*) FROM game_hero WHERE role_id IN (?,?) AND star=10";
+        try (var blocker = mysql.connect(); var lock = blocker.createStatement();
+             var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            blocker.setAutoCommit(false);
+            try (var row = lock.executeQuery("""
+                    SELECT palace_type FROM game_hero_palace_board
+                    WHERE origin_server_id='local-1' AND palace_type=1 FOR UPDATE
+                    """)) {
+                assertTrue(row.next());
+            }
+            var jobs = tasks.stream().map(pool::submit).toList();
+            try {
+                long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(12);
+                long waiting;
+                do {
+                    waiting = number("""
+                            SELECT COUNT(DISTINCT ID) FROM information_schema.PROCESSLIST
+                            WHERE USER=? AND DB=DATABASE() AND ID<>CONNECTION_ID()
+                              AND TIME>=1 AND LOWER(INFO) LIKE '%game_hero_palace_board%'
+                            """, mysql.user);
+                    if (waiting == 2) {
+                        break;
+                    }
+                    Thread.sleep(30);
+                } while (System.nanoTime() < until);
+                assertEquals(2, waiting, "两笔升星应同时阻塞在火榜锁行");
+                assertEquals(0, number(stars, left.id(), right.id()));
+                System.out.println("[MYSQL-IT] V122 local-1 fire rank #3, MySQL board row waiting=" + waiting);
+            } finally {
+                blocker.rollback();
+            }
+            for (var job : jobs) {
+                assertEquals(10, job.get(20, TimeUnit.SECONDS).toStar());
+            }
+        }
+        assertEquals(2, number(stars, left.id(), right.id()));
+    }
+
+    /** 按火系 9→10 星配方准备四名材料英雄，抢榜时只调用正式升星服务。 */
+    private Callable<HeroStarService.Receipt> firePromotion(Player p) {
+        jdbc.update("UPDATE game_role SET role_level=20 WHERE id=?", p.id());
+        jdbc.update("INSERT INTO game_inventory(role_id,item_id,quantity,instance_id) VALUES (?,900102,10000,?)",
+                p.id(), UUID.randomUUID().toString());
+        var request = new HeroStarService.Request(UUID.randomUUID().toString(), palaceHero(p, 10105008, 9), 9,
+                List.of(new HeroStarService.Materials(0,
+                                List.of(palaceHero(p, 10105008, 5), palaceHero(p, 10105008, 5)), false),
+                        new HeroStarService.Materials(1, List.of(palaceHero(p, 10105010, 6)), false),
+                        new HeroStarService.Materials(2, List.of(palaceHero(p, 10105010, 9)), false)));
+        var stars = app.getBean(HeroStarService.class);
+        return () -> stars.upgrade(p.token(), request);
+    }
+
+    /** 专用测试库的未上阵英雄，一级零阶不会产生额外返还。 */
+    private String palaceHero(Player p, int template, int star) {
+        String id = UUID.randomUUID().toString();
+        jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star) VALUES (?,?,?,1,?)",
+                id, p.id(), template, star);
+        return id;
+    }
+
+    /** 确认数据库拒绝越界与重复名次，不能靠服务端分支掩盖缺失的物理约束。 */
+    private void assertPalaceConstraints(Player first, Player third) {
+        assertMysqlCheck("ck_palace_rank_type", () -> jdbc.update(
+                "UPDATE game_hero_palace_rank SET palace_type=7 WHERE role_id=?", third.id()));
+        assertMysqlCheck("ck_palace_rank_no", () -> jdbc.update(
+                "UPDATE game_hero_palace_rank SET rank_no=4 WHERE role_id=?", third.id()));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update(
+                "UPDATE game_hero_palace_rank SET rank_no=1 WHERE role_id=?", third.id()));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update(
+                "UPDATE game_hero_palace_rank SET role_id=? WHERE role_id=?", first.id(), third.id()));
     }
 
     /** 两笔不同请求号争同一权益，失败方必须命中指定业务拒绝，不能泄漏唯一键冲突。 */

@@ -340,6 +340,10 @@ message Frame {
     GrowthGiftBuyReceipt growth_gift_buy_receipt = 330;
     GrowthGiftDailyClaimRequest growth_gift_daily_claim_request = 331;
     GrowthGiftDailyClaimReceipt growth_gift_daily_claim_receipt = 332;
+    HeroPalaceState hero_palace_state = 333;
+    HeroPalaceWorshipRequest hero_palace_worship_request = 334;
+    HeroPalaceClaimRequest hero_palace_claim_request = 335;
+    HeroPalaceReceipt hero_palace_receipt = 336;
   }
 }
 
@@ -4524,4 +4528,63 @@ message OnlineRewardClaimReceipt {
   required RewardGrantResult actual = 6;
   required bool bonus_mail_queued = 7;
   required OnlineRewardStatusState state = 8;
+}
+
+// 英雄殿堂按原服分榜。角色归属只看顶层 role_id，席位可展示其他角色。
+message HeroPalaceState {
+  required string role_id = 1;
+  required string origin_server_id = 2;
+  required uint32 required_level = 3;
+  repeated HeroPalaceServer servers = 4;
+  repeated uint32 claimed_types = 5;
+  repeated uint32 worshipped_types = 6;
+  required bool can_claim = 7;
+  required bool can_worship = 8;
+}
+
+message HeroPalaceServer {
+  required string origin_server_id = 1;
+  repeated HeroPalaceBoard boards = 2;
+}
+
+message HeroPalaceBoard {
+  required uint32 palace_type = 1;
+  repeated HeroPalaceSeat seats = 2;
+  required uint32 notice_id = 3;
+  repeated ChapterReward rewards = 4; // 按第 1 至第 3 名排列，空席也展示奖励
+}
+
+message HeroPalaceSeat {
+  required uint32 rank_no = 1;
+  required string role_id = 2;
+  required string name = 3;
+  required uint32 level = 4;
+  required uint32 head_id = 5;
+  required uint32 border_id = 6;
+  required uint32 image_id = 7;
+  required int64 power = 8;
+}
+
+message HeroPalaceWorshipRequest {
+  required string request_id = 1;
+  required string origin_server_id = 2;
+  required uint32 palace_type = 3;
+}
+
+message HeroPalaceClaimRequest {
+  required string request_id = 1;
+  required uint32 palace_type = 2;
+}
+
+// 两种操作共享冻结回执。膜拜按目标原服记录，领奖由服务端确定本人原服。
+message HeroPalaceReceipt {
+  required string role_id = 1;
+  required string request_id = 2;
+  required string receipt_id = 3;
+  required string origin_server_id = 4;
+  required uint32 palace_type = 5;
+  required uint32 rank_no = 6; // 领奖为本人名次 1–3，膜拜为 0
+  required int64 asset_revision = 7;
+  required RewardGrantResult actual = 8;
+  required HeroPalaceState state = 9;
 }

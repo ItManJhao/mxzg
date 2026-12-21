@@ -166,7 +166,7 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
         this.buildingRedDots.forEach(binding => binding.refresh());
     }
 
-    /** 按场景挂点绑定法阵提醒，建筑开放且树节点点亮时显示。 */
+    /** 按场景挂点绑定建筑提醒，建筑开放且树节点点亮时显示。 */
     private bindBuildingRedDots(): void {
         if (this.buildingRedDots.length > 0) {
             return;
@@ -174,6 +174,7 @@ export class CityHubView extends BaseView<CityHubOpenArgs> {
         const entries = [
             ["main_summon", GameRedDotKey.SUMMON],
             ["main_hero_make", GameRedDotKey.HERO_CREATION],
+            ["main_hero_palace", GameRedDotKey.HERO_PALACE],
             ["main_blessingpool", GameRedDotKey.BLESSING_POOL],
         ] as const;
         for (const [atom, path] of entries) {

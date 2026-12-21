@@ -1,8 +1,8 @@
 /**
  * 聊天页签与私聊会话的唯一展示状态。按消息范围合并服务端记录和已读状态，
- * 每个列表最多保留 100 行，同步主城红点与会话摘要，换号时由应用重置。
+ * 系统频道保留最近 10 行，其他列表最多 100 行，同步主城红点与会话摘要，换号时由应用重置。
  */
-import type { ChatHistoryMode } from "./data/ChatModelData";
+import { SYSTEM_HISTORY_LIMIT, type ChatHistoryMode } from "./data/ChatModelData";
 import { BaseModel } from "../../kernel/framework/BaseModel";
 import type {
     ChatChannel,
@@ -75,14 +75,15 @@ export class ChatModel extends BaseModel {
         const messages = mode === "latest"
             ? page.messages.slice()
             : this.merge(previous?.messages ?? [], page.messages);
-        const bounded = messages.slice(Math.max(0, messages.length - maximumMessages));
+        const limit = scope.channel === "system" ? SYSTEM_HISTORY_LIMIT : maximumMessages;
+        const bounded = messages.slice(Math.max(0, messages.length - limit));
         const hasMore = mode === "latest" || mode === "older" ? page.hasMore : previous?.hasMore ?? false;
         this.snapshots.set(ChatModel.scopeKey(scope), {
             messages: bounded,
             readThroughId: page.readThroughId,
             latestId: page.latestId,
             unreadCount: page.unreadCount,
-            hasMore: bounded.length < maximumMessages && hasMore,
+            hasMore: bounded.length < limit && hasMore,
             canSend: page.canSend,
             scopeId: page.scopeId,
         });

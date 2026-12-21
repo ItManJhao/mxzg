@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "44169f9b-266e-4e88-bda3-5cde5bf493ac",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "heropalace",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

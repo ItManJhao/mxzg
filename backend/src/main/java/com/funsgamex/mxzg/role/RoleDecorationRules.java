@@ -16,7 +16,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Component
-class RoleDecorationRules {
+public class RoleDecorationRules {
     /** 旧策划的免费激活类型。 */
     private static final int FREE = 1;
     /** 旧策划的物品兑换类型。 */
@@ -48,7 +48,7 @@ class RoleDecorationRules {
     }
 
     /** 装配旧配置，皮肤头像等待获得皮肤后再交对应领域接入。 */
-    RoleDecorationRules(ObjectMapper mapper) {
+    public RoleDecorationRules(ObjectMapper mapper) {
         var free = new HashSet<Integer>();
         var byHero = new HashMap<Integer, List<Integer>>();
         var seen = new HashSet<Integer>();
@@ -109,6 +109,15 @@ class RoleDecorationRules {
     /** 查询单个框配置，未知 ID 返回 null。 */
     Border border(int id) {
         return borders.get(id);
+    }
+
+    /** 供发券玩法启动预检，要求一张指定框券即可永久激活，不能有其他消耗。 */
+    public void requirePermanentBorderTicket(int borderId, int itemId) {
+        Border border = borders.get(borderId);
+        if (border == null || !border.itemActivated() || border.limitDays() != PERMANENT
+                || !border.costs().equals(List.of(new Material(itemId, 1)))) {
+            throw new IllegalStateException("永久头像框与激活券不匹配：" + borderId + "/" + itemId);
+        }
     }
 
     /** 读取激活消耗，拒绝缺失、重复物品或无消耗的兑换配置。 */

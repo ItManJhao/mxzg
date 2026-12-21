@@ -183,6 +183,7 @@ const PLAY_ENTRIES: NavSpec[] = [
     { id: "arena", titleKey: "4313", gateId: "main_pvp", blurbKey: "city.description.arena" },
     { id: "main_black_market", titleKey: "4322", gateId: "main_black_market", blurbKey: "city.description.blackmarket" },
     { id: "main_altar", titleKey: "4310", gateId: "main_altar", blurbKey: "city.description.altar" },
+    { id: "main_hero_palace", titleKey: "4327", gateId: "main_hero_palace", blurbKey: "heroPalace.description" },
     { id: "main_prophet_tree", titleKey: "4311", gateId: "main_prophet_tree", blurbKey: "city.description.prophet" },
     { id: "main_blessingpool", titleKey: "city.blessing", gateId: "main_blessingpool", blurbKey: "city.description.blessingpool" },
     { id: "cafe", titleKey: "4309", gateId: "main_pub_task", blurbKey: "city.description.tavern" },

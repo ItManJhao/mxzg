@@ -273,8 +273,25 @@ async function checkNoticeLocales(): Promise<void> {
     assert.equal(ChatNoticeUtils.displayText({ ...notice, noticeId: 171, text: chapter }),
         "花谷がメインステージ30をクリアし、強力な星5ヒーローを獲得しました！");
     assert.equal(ChatNoticeUtils.displayText({ ...notice, roleId: "player" }), original);
+    const palace = { ...notice, text: "原公告", noticeArgs: ["花谷", "2"] };
+    const japanese = ["火", "水", "木", "光", "闇"].map(element => `星10の${element}属性ヒーローを`);
+    japanese.push("星10のヒーローを6体");
+    for (const [index, target] of japanese.entries()) {
+        const entry = { ...palace, noticeId: 181 + index };
+        assert.equal(ChatNoticeUtils.displayText(entry),
+            `おめでとうございます！花谷さんはこのサーバーで2番目に${target}合成しました。この栄誉はヒーロー神殿に永遠に刻まれます！`);
+        assert.equal(ChatNoticeUtils.displayText({ ...entry, roleId: "player" }), entry.text);
+        assert.equal(ChatNoticeUtils.displayText({ ...entry, noticeArgs: ["花谷"] }), entry.text);
+        assert.equal(ChatNoticeUtils.displayText({ ...entry, noticeArgs: [] }), entry.text);
+    }
     await installUiLocale("zh-Hans");
     assert.equal(ChatNoticeUtils.displayText(notice), original);
+    const chinese = ["火", "水", "木", "光", "暗"].map(element => `10星${element}系英雄`);
+    chinese.push("6名10星英雄");
+    for (const [index, target] of chinese.entries()) {
+        assert.equal(ChatNoticeUtils.displayText({ ...palace, noticeId: 181 + index }),
+            `恭喜花谷成为全服第2位合成${target}的冒险家，此荣誉将永远记录于英雄殿堂！`);
+    }
 }
 
 /** 运行客户端场景并释放模块，全程使用测试通道。 */

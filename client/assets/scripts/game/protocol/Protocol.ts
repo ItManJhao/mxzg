@@ -74,6 +74,12 @@ export class Protocol {
     public static readonly HERO_FIRST_SUMMON_STATUS = "hero.summon.first.status";
     /** 查询当前主阵英雄七项评分及本服同模板历史峰值。 */
     public static readonly HERO_ADVICE_STATUS = "heroAdvice.status";
+    /** 查询原服殿堂榜、领奖和当日膜拜状态。 */
+    public static readonly HERO_PALACE_STATUS = "heroPalace.status";
+    /** 膜拜指定原服的非空榜，同一榜每日跨区共享一次。 */
+    public static readonly HERO_PALACE_WORSHIP = "heroPalace.worship";
+    /** 领取本人原服殿堂名次对应的永久奖励。 */
+    public static readonly HERO_PALACE_CLAIM = "heroPalace.claim";
     /** 消耗金币和英雄经验，将当前英雄提升指定的普通等级数。 */
     public static readonly HERO_LEVEL_UPGRADE = "hero.level.upgrade";
     /** 按原请求编号恢复已提交的普通升级回执。 */
@@ -543,10 +549,11 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_TRIGGER_GIFT_STATUS | typeof Protocol.COMMERCE_HERO_PASS_STATUS
     | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS | typeof Protocol.RETENTION_STATUS
     | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS
-    | typeof Protocol.HERO_PRAYER_STATUS;
+    | typeof Protocol.HERO_PRAYER_STATUS | typeof Protocol.HERO_PALACE_STATUS;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
 export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protocol.HERO_NORMAL_SUMMON
     | typeof Protocol.HERO_PRAYER_DRAW
+    | typeof Protocol.HERO_PALACE_WORSHIP | typeof Protocol.HERO_PALACE_CLAIM
     | typeof Protocol.HERO_FIRST_SUMMON | typeof Protocol.HERO_FIRST_SUMMON_STATUS
     | typeof Protocol.HERO_FRAGMENT_COMBINE | typeof Protocol.HERO_FRAGMENT_COMBINE_STATUS
     | typeof Protocol.HERO_LEVEL_UPGRADE | typeof Protocol.HERO_LEVEL_UPGRADE_STATUS
@@ -1706,6 +1713,9 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.HERO_FIRST_SUMMON, module: "召唤", description: "普通免费首抽" },
     { name: Protocol.HERO_FIRST_SUMMON_STATUS, module: "召唤", description: "恢复普通首抽回执" },
     { name: Protocol.HERO_ADVICE_STATUS, module: "英雄", description: "查询主阵推荐评分与本服峰值" },
+    { name: Protocol.HERO_PALACE_STATUS, module: "英雄殿堂", description: "查询原服榜单与本人奖励状态" },
+    { name: Protocol.HERO_PALACE_WORSHIP, module: "英雄殿堂", description: "膜拜指定原服殿堂榜" },
+    { name: Protocol.HERO_PALACE_CLAIM, module: "英雄殿堂", description: "领取原服上榜头像框券" },
     { name: Protocol.HERO_LEVEL_UPGRADE, module: "英雄", description: "普通英雄升级" },
     { name: Protocol.HERO_LEVEL_UPGRADE_STATUS, module: "英雄", description: "恢复普通升级回执" },
     { name: Protocol.HERO_STAGE_ADVANCE, module: "英雄", description: "强化英雄进阶" },

@@ -13,6 +13,7 @@ import { CHAT_CHANNEL_IDS, Protocol, type ProtocolName } from "../../game/protoc
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
 import { ChatModel } from "./ChatModel";
+import { SYSTEM_HISTORY_LIMIT } from "./data/ChatModelData";
 import type {
     ChatChannel,
     ChatScopeData,
@@ -25,6 +26,7 @@ import { ChatEvent } from "./utils/ChatEvent";
 
 /** 本服世界仍是主城预读的频道；实际打开页签由 View 选择。 */
 const worldScope: ChatScopeData = { channel: "world" };
+const systemScope: ChatScopeData = { channel: "system" };
 
 /** 当前同步请求；权限变化时标记过期，等待旧请求结束后再提交下一项。 */
 type ChatSync = { readonly mode: "overview"; obsolete: boolean }
@@ -64,6 +66,8 @@ export class ChatController extends BaseController {
     private activeSync: ChatSync | null = null;
     /** 合并等待中的摘要失效通知，开始请求时清除。 */
     private overviewPending = false;
+    /** 系统未读数封顶后，合并短时间内不含频道信息的变更通知。 */
+    private systemProbe: ReturnType<typeof setTimeout> | null = null;
     /** 每个范围最多保留一次补读，按入队顺序执行。 */
     private readonly refreshes = new Map<string, ChatRefresh>();
     /** 用户可见的向上翻页意图，换页签或关窗时清空。 */
@@ -96,6 +100,8 @@ export class ChatController extends BaseController {
             this.ready = ready;
             if (ready) {
                 this.refresh();
+            } else {
+                this.cancelSystemProbe();
             }
         }
     }
@@ -140,6 +146,7 @@ export class ChatController extends BaseController {
 
     /** 黑名单或好友关系变化后清空旧可见窗口，丢弃尚未交付的旧结果。 */
     public refreshVisibility(): void {
+        this.cancelSystemProbe();
         if (this.activeSync) {
             this.activeSync.obsolete = true;
         }
@@ -273,6 +280,7 @@ export class ChatController extends BaseController {
 
     /** 换角色后清除所有频道缓存、草稿回执关联及尚未提交的游标。 */
     protected onResetSession(): void {
+        this.cancelSystemProbe();
         this.activeSync = null;
         this.overviewPending = false;
         this.refreshes.clear();
@@ -424,10 +432,42 @@ export class ChatController extends BaseController {
             channels: payload.channels.map(row => ({ ...row, channel: this.channelName(row.channel) })),
             conversations: payload.conversations.map(({ latestMessageId, ...row }) => ({ ...row, latestId: latestMessageId })),
         });
+        this.refreshSystemNotices();
         if (scope && this.visible && wasUnavailable && ChatModel.instance.available(scope.channel)) {
             this.queueRefresh(scope);
         }
         this.emit(ChatEvent.Updated, undefined);
+    }
+
+    /** 后台只补系统频道的新增公告，复用历史游标与在途队列，不切换页签或标记已读。 */
+    private refreshSystemNotices(): void {
+        const model = ChatModel.instance;
+        const unread = model.unread("system");
+        if (!this.ready || !unread || !model.available("system") || (this.visible && this.isSelected(systemScope))) {
+            this.cancelSystemProbe();
+            return;
+        }
+        if (unread !== model.read(systemScope)?.unreadCount) {
+            this.cancelSystemProbe();
+            this.queueRefresh(systemScope);
+        } else if (unread === SYSTEM_HISTORY_LIMIT && this.systemProbe === null) {
+            // 满窗后新增一条同时淘汰一条。摘要没有最新编号，最多每秒按游标探测一次。
+            this.systemProbe = setTimeout(() => {
+                this.systemProbe = null;
+                if (!this.visible || !this.isSelected(systemScope)) {
+                    this.queueRefresh(systemScope);
+                    this.pullNext();
+                }
+            }, 1_000);
+        }
+    }
+
+    /** 主城退出、频道范围失效或角色切换时撤销旧频道的探测。 */
+    private cancelSystemProbe(): void {
+        if (this.systemProbe !== null) {
+            clearTimeout(this.systemProbe);
+            this.systemProbe = null;
+        }
     }
 
     /** 合并当前查询，必要时继续补页；服务器范围变化时先清空原窗口。 */
@@ -449,7 +489,14 @@ export class ChatController extends BaseController {
             return;
         }
         this.checkHistoryCursor(sync, page);
-        ChatModel.instance.apply(scope, sync.mode, { ...page, messages: page.messages.map(row => this.convertMessage(row)) });
+        const messages = page.messages.map(row => this.convertMessage(row));
+        ChatModel.instance.apply(scope, sync.mode, { ...page, messages });
+        if (scope.channel === "system" && (sync.mode === "latest" || sync.mode === "newer")) {
+            const unread = messages.filter(row => ChatModel.compareId(row.id, page.readThroughId) > 0);
+            if (unread.length) {
+                this.emit(ChatEvent.SystemMessages, unread);
+            }
+        }
         if (sync.mode === "newer" && page.hasNewer) {
             this.queueRefresh(scope);
         }
@@ -465,7 +512,7 @@ export class ChatController extends BaseController {
         this.pullNext();
     }
 
-    /** 只在窗口打开时读取消息，主城后台刷新轻量未读摘要。 */
+    /** 优先刷新用户所在频道，后台按摘要决定是否需要补读系统公告。 */
     private onChanged(): void {
         this.overviewPending = true;
         if (this.visible && this.selection) {

@@ -1288,6 +1288,49 @@ function checkGrowthGiftWire(): void {
     }
 }
 
+/** 殿堂榜允许展示他人，只有当前角色能接收状态及两种操作的冻结回执和到账明细。 */
+function checkHeroPalaceWire(): void {
+    const roleId = "palace-role", originServerId = "local-1", palaceType = 1;
+    const query = { version: 1, kind: "request", id: "70000000-3333-4333-8333-333333333333",
+        name: Protocol.HERO_PALACE_STATUS, body: {} } as const;
+    const leader = { rankNo: 1, roleId: "other", name: "先行者", level: 90, headId: 8, borderId: 14,
+        imageId: 6, power: 4_294_967_298 };
+    const board = { palaceType, noticeId: 181, seats: [leader, { ...leader, rankNo: 2, roleId, name: "本人" }],
+        rewards: [1005014, 1005015, 1005016].map(itemId => ({ itemId, quantity: 1 })) };
+    const state = { roleId, originServerId, requiredLevel: 20, servers: [{ originServerId, boards: [board] }],
+        claimedTypes: [], worshippedTypes: [], canClaim: true, canWorship: true };
+    const status = { ...query, kind: "response", ok: true, body: state } as const;
+    const worship = { ...query, id: "70000000-3333-4333-8333-333333333334", name: Protocol.HERO_PALACE_WORSHIP,
+        body: { requestId: "70000000-3333-4333-8333-333333330001", originServerId, palaceType } };
+    const claim = { ...query, id: "70000000-3333-4333-8333-333333333335", name: Protocol.HERO_PALACE_CLAIM,
+        body: { requestId: "70000000-3333-4333-8333-333333330002", palaceType } };
+    const actual = { roleId, items: [{ itemId: 900001, requested: 30000, credited: 30000, ignored: 0, reason: "NONE" }],
+        wallet: { goldBefore: 0, goldAfter: 30000, diamondsBefore: 0, diamondsAfter: 0 },
+        stacks: [], experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [] }, heroes: [] };
+    const worshipped = { ...worship, kind: "response", ok: true, body: { ...worship.body, roleId, rankNo: 0,
+        receiptId: "70000000-3333-4333-8333-333333330003", assetRevision: 4_294_967_297, actual,
+        state: { ...state, worshippedTypes: [palaceType], canWorship: false } } } as const;
+    const claimed = { ...claim, kind: "response", ok: true, body: { ...claim.body, roleId, originServerId, rankNo: 2,
+        receiptId: "70000000-3333-4333-8333-333333330004", assetRevision: 4_294_967_298,
+        actual: { ...actual, wallet: { ...actual.wallet, goldBefore: 30000 },
+            items: [{ itemId: 1005015, requested: 1, credited: 1, ignored: 0, reason: "NONE" }],
+            stacks: [{ itemId: 1005015, instanceId: "stack:1005015", beforeQuantity: 0, quantity: 1, afterQuantity: 1 }] },
+        state: { ...worshipped.body.state, claimedTypes: [palaceType], canClaim: false } } } as const;
+    for (const frame of [query, status, worship, worshipped, claim, claimed]) {
+        assert.ok(Protocol.findProtocol(frame.name), frame.name);
+        roundTrip(frame);
+    }
+    checkResponseIdentity(status, roleId, [{ ...state, roleId: "other" }]);
+    for (const frame of [worshipped, claimed]) {
+        const receipt = frame.body;
+        checkResponseIdentity(frame, roleId, [
+            { ...receipt, roleId: "other" },
+            { ...receipt, actual: { ...receipt.actual, roleId: "other" } },
+            { ...receipt, state: { ...receipt.state, roleId: "other" } },
+        ]);
+    }
+}
+
 /** 祈愿兑换只提交属性，碎片到账、召唤资格和资产版本由 Java 回帧给出。 */
 function checkHeroPrayerWire(): void {
     const roleId = "hero-prayer-role";
@@ -2426,6 +2469,7 @@ checkHeroAdviceWire();
 checkOnlineRewardWire();
 checkSecretShopWire();
 checkGrowthGiftWire();
+checkHeroPalaceWire();
 checkHeroPrayerWire();
 checkSevenDayTargetWire();
 checkFirstRechargeWire();

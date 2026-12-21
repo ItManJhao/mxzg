@@ -51,6 +51,9 @@ import { FormationController } from "../../features/hero/FormationController";
 import { HeroRosterController } from "../../features/hero/HeroRosterController";
 import { MarketController } from "../../features/market/MarketController";
 import { QuestController } from "../../features/quest/QuestController";
+import { ChatEvent } from "../../features/chat/utils/ChatEvent";
+import { HeroEvent } from "../../features/hero/utils/HeroEvent";
+import { HeroPalaceController } from "../../features/heropalace/HeroPalaceController";
 import { RankingController } from "../../features/ranking/RankingController";
 import { RewardBinding } from "../../features/reward/RewardBinding";
 import { SmithController } from "../../features/smith/SmithController";
@@ -71,6 +74,8 @@ import type { DevelopmentPreview } from "./DevelopmentPreview";
 export class ApplicationModules {
     /** 当前应用的角色协议入口，主城首次命名窗口共用。 */
     public readonly role: RoleController;
+    /** 主城入口和页面共享当前场景已初始化的英雄殿堂。 */
+    public readonly heroPalace = HeroPalaceController.instance;
     /** 统一角色快照，用于识别已提交的公会身份变化。 */
     private readonly accountModel: AccountModel;
     /** 负责整包校验、原子提交及角色变更时的模块清理。 */
@@ -145,12 +150,30 @@ export class ApplicationModules {
             () => {
                 OnlineRewardController.instance.pause();
                 HeroPrayerController.instance.pause();
+                this.heroPalace.pause();
                 SecretShopController.instance.pause();
                 GrowthGiftController.instance.pause();
             },
         );
         GlobalEvent.instance.on(CommerceEvent.HeroPrayerChanged, this, () => HeroPrayerController.instance.status());
         this.watchMonthCardExpiry();
+        this.watchHeroPalace();
+    }
+
+    /** 升星回执和本服系统公告都可能改变榜单，由殿堂控制器合并短时间内的重复通知。 */
+    private watchHeroPalace(): void {
+        GlobalEvent.instance.on(HeroEvent.StarUpdated, this, receipt => {
+            if (receipt?.toStar === 10) {
+                this.heroPalace.invalidate();
+            }
+        });
+        GlobalEvent.instance.on(ChatEvent.SystemMessages, this, messages => {
+            const serverId = this.accountModel.snapshot.role?.serverId;
+            if (serverId && messages.some(row => row.serverId === serverId
+                && row.noticeId && row.noticeId >= 181 && row.noticeId <= 186)) {
+                this.heroPalace.invalidate();
+            }
+        });
     }
 
     /** 月卡控制器已按区服日界校时。最后一张卡到期时，让在线奖励重新确认二领资格。 */
@@ -308,6 +331,9 @@ export class ApplicationModules {
             this.refreshGuildActivities();
         }
         this.refreshRankingAccess();
+        if (authenticated || previousLevel !== this.accountModel.snapshot.role?.level) {
+            this.heroPalace.sync(this.homeReady, authenticated);
+        }
         if (guildChanged) {
             ChatController.instance.refreshGuildVisibility();
         } else if (authenticated || previousLevel !== this.accountModel.snapshot.role?.level) {
@@ -355,6 +381,7 @@ export class ApplicationModules {
         QuestController.instance.setHomeReady(ready);
         this.refreshRankingAccess();
         RankingController.instance.setHomeReady(ready);
+        this.heroPalace.sync(ready);
         FriendController.instance.setHomeReady(ready);
         MailController.instance.setHomeReady(ready);
         ChatController.instance.setHomeReady(ready);

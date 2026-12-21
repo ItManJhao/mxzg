@@ -73,6 +73,7 @@ const routes: Readonly<Record<string, { page: string; titleKey: string; tab: Fea
     main_shop: {page: "market", titleKey: "city.market", tab: "market"},
     main_black_market: {page: "black-market", titleKey: "4322", tab: "market"},
     main_altar: {page: "altar", titleKey: "4310", tab: "hero"},
+    main_hero_palace: {page: "hero-palace", titleKey: "4327", tab: "summon"},
     main_prophet_tree: {page: "prophet-tree", titleKey: "4311", tab: "summon"},
     main_blessingpool: {page: "blessing-pool", titleKey: "city.blessing", tab: "blessing"},
     smith: {page: "smith", titleKey: "4308", tab: "market"},
@@ -199,7 +200,7 @@ export class HomeFeatureNavigation {
             return !destination;
         }
         if ((id === "gold-dungeon" || id === "dreamland" || id === "trial" || id === "rainbow" || id === "arena" || id === "tower"
-            || id === "main_black_market" || id === "main_altar" || id === "main_prophet_tree" || id === "main_blessingpool" || id === "smith")
+            || id === "main_black_market" || id === "main_altar" || id === "main_hero_palace" || id === "main_prophet_tree" || id === "main_blessingpool" || id === "smith")
             && !this.canOpenPlay(id)) {
             return !destination;
         }
@@ -454,7 +455,7 @@ export class HomeFeatureNavigation {
 
     /** 玩法与任务入口共用等级读取，梦境和试炼按副本策划的功能编号准入。 */
     private canOpenPlay(id: "gold-dungeon" | "dreamland" | "trial" | "rainbow" | "arena" | "tower"
-        | "main_black_market" | "main_altar" | "main_prophet_tree" | "main_blessingpool" | "smith"): boolean {
+        | "main_black_market" | "main_altar" | "main_hero_palace" | "main_prophet_tree" | "main_blessingpool" | "smith"): boolean {
         const entry = CityNavigationUtils.findNavEntry(id === "gold-dungeon" ? "daily" : id);
         const role = this.host.account?.snapshot.role;
         const dungeonGates: Readonly<Record<string, string | undefined>> = {

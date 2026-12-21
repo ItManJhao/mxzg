@@ -36,6 +36,8 @@ import { HeroRosterModel } from "../../features/hero/HeroRosterModel";
 import { HeroCreationUtils } from "../../features/hero/utils/HeroCreationUtils";
 import { HeroRedDotUtils } from "../../features/hero/utils/HeroRedDotUtils";
 import { QuestModel } from "../../features/quest/QuestModel";
+import { HeroPalaceController } from "../../features/heropalace/HeroPalaceController";
+import { HeroPalaceEvent } from "../../features/heropalace/utils/HeroPalaceEvent";
 import { RankingModel } from "../../features/ranking/RankingModel";
 import { FriendModel } from "../../features/friend/FriendModel";
 import { ChatModel } from "../../features/chat/ChatModel";
@@ -72,6 +74,8 @@ export class ApplicationRedDots {
     private readonly unbindQuest: () => void;
     /** 排行总览变化后重算主城入口的点赞红点。 */
     private readonly unbindRanking: () => void;
+    /** 殿堂名次与膜拜状态由独立快照更新。 */
+    private readonly unbindHeroPalace: () => void;
     /** 祈福状态变化后重算许愿所建筑提示。 */
     private readonly unbindBlessing: () => void;
     /** 首充和月卡状态独立于资产整包，应用退出时解除订阅。 */
@@ -87,6 +91,7 @@ export class ApplicationRedDots {
         this.unbindChapter = GlobalEvent.instance.on(MainChapterEvent.Updated, this, this.refreshChapter);
         this.unbindQuest = GlobalEvent.instance.on(QuestEvent.Updated, this, this.refreshQuest);
         this.unbindRanking = GlobalEvent.instance.on(RankingEvent.Updated, this, this.refreshRanking);
+        this.unbindHeroPalace = GlobalEvent.instance.on(HeroPalaceEvent.Updated, this, this.refreshHeroPalace);
         this.unbindBlessing = GlobalEvent.instance.on(BlessingPoolEvent.Updated, this, this.refreshBlessing);
         this.unbindCommerce = [
             GlobalEvent.instance.on(CommerceEvent.FirstRechargeUpdated, this, this.refreshFirstRecharge),
@@ -113,6 +118,7 @@ export class ApplicationRedDots {
             return;
         }
         this.ready = ready;
+        this.refreshHeroPalace();
         this.refreshFirstRecharge();
         this.refreshPacks();
         this.refreshMonthCard();
@@ -133,6 +139,7 @@ export class ApplicationRedDots {
                 this.refreshSummon();
                 this.refreshBlessing();
                 this.refreshDungeonIfNeeded();
+                HeroPalaceController.instance.tick();
             }, 1_000);
         } else if (this.clockTask !== null) {
             clearInterval(this.clockTask);
@@ -175,6 +182,7 @@ export class ApplicationRedDots {
                 !task.claimed && task.progress !== undefined && task.progress >= task.target) ?? false);
             this.refreshSummon();
             this.refreshBlessing();
+            this.refreshHeroPalace();
         });
         const gate = CityNavigationUtils.bottomGate("dungeon");
         const dailyGate = ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, "main_mission");
@@ -214,6 +222,7 @@ export class ApplicationRedDots {
         this.unbindChapter();
         this.unbindQuest();
         this.unbindRanking();
+        this.unbindHeroPalace();
         this.unbindBlessing();
         this.unbindCommerce.forEach(stop => stop());
         this.unbindSocial.forEach(stop => stop());
@@ -313,6 +322,14 @@ export class ApplicationRedDots {
             || snapshot.achievements.some(row => !row.claimed && row.current >= row.target)
             || snapshot.milestones.some(row => !row.claimed && snapshot.activityPoints >= row.points));
         GlobalRedDot.instance.set(GameRedDotKey.QUEST, !!claimable);
+    }
+
+    /** 殿堂入口按服务器汇总提示，失去准入或离开主城立即熄灭。 */
+    private refreshHeroPalace(): void {
+        const state = HeroPalaceController.instance.model.state;
+        const level = this.account.snapshot.role?.level ?? 0;
+        GlobalRedDot.instance.set(GameRedDotKey.HERO_PALACE,
+            this.ready && !!state && level >= state.requiredLevel && (state.canClaim || state.canWorship));
     }
 
     /** 本服或已开放的跨服榜有可点赞榜首时点亮主城按钮。 */

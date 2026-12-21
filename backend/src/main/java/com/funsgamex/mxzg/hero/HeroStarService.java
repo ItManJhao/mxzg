@@ -7,6 +7,7 @@ package com.funsgamex.mxzg.hero;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassFact;
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules.Kind;
 import com.funsgamex.mxzg.auth.SessionService;
+import com.funsgamex.mxzg.heropalace.HeroPalaceService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.lineup.MainFormationStateService;
 import com.funsgamex.mxzg.network.AssetSyncService;
@@ -89,13 +90,15 @@ public class HeroStarService {
     private final AssetSyncService sync;
     /** 升星成功且写入回执后，发布任务进度和真实升星事实。 */
     private final ApplicationEventPublisher events;
+    private final HeroPalaceService palace;
 
     /** 注入角色、资产和成长规则入口，全部变更共用同一个持久事务。 */
     public HeroStarService(SessionService sessions, RoleRepository roles, HeroRepository heroes, HeroStarRules rules,
             HeroGrowthRules growth, WorldLevelService worldLevels, InventoryService inventory,
             HeroMaterialService heroMaterials,
             MainFormationStateService formations, HeroMainPowerService powers, JdbcTemplate jdbc,
-            ObjectMapper mapper, AssetSyncService sync, ApplicationEventPublisher events, HeroOccupancy occupancy) {
+            ObjectMapper mapper, AssetSyncService sync, ApplicationEventPublisher events, HeroOccupancy occupancy,
+            HeroPalaceService palace) {
         this.sessions = sessions;
         this.occupancy = occupancy;
         this.roles = roles;
@@ -111,6 +114,7 @@ public class HeroStarService {
         this.mapper = mapper;
         this.sync = sync;
         this.events = events;
+        this.palace = palace;
     }
 
     /** 真实升星一次并记录目标星级；同键重放原收据，失败整笔回滚。 */
@@ -201,6 +205,7 @@ public class HeroStarService {
             events.publishEvent(new GameplayTriggerFact(roleId, GameplayTriggerFact.Source.HERO_STAR_UP,
                     target.id() + ":" + acquiredStar, target.star(), acquiredStar));
         }
+        palace.onHeroStarUp(roleId, target.templateId(), acquiredStar);
         return receipt;
     }
 

@@ -2,6 +2,8 @@
 export class GameRedDotKey {
     /** 主城底栏入口。 */
     public static readonly CITY = "city";
+    /** 英雄殿堂有可领名次奖励或今日可膜拜的榜。 */
+    public static readonly HERO_PALACE = "city.heroPalace";
     /** 英雄底栏入口，汇总主线阵容。 */
     public static readonly HERO = "hero";
     /** 英雄详情分支，按英雄实例和槽位显示。 */

@@ -363,6 +363,18 @@
       ]
     },
     {
+      "directory": "bundles/module/heropalace/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "英雄殿堂六榜、前三名片与头像框奖励",
+      "names": [
+        "HeroPalaceRewardView",
+        "HeroPalaceSeatInfoView",
+        "HeroPalaceView"
+      ]
+    },
+    {
       "directory": "bundles/module/home/prefabs",
       "phases": [
         "当前已实现"

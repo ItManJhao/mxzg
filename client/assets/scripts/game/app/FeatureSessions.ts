@@ -48,6 +48,7 @@ import { HeroPrayerController } from "../../features/hero/HeroPrayerController";
 import { OnlineRewardController } from "../../features/onlinereward/OnlineRewardController";
 import { QuestController } from "../../features/quest/QuestController";
 import { RainbowController } from "../../features/rainbow/RainbowController";
+import { HeroPalaceController } from "../../features/heropalace/HeroPalaceController";
 import { RankingController } from "../../features/ranking/RankingController";
 import type { RewardNotice } from "../../features/reward/data/RewardNoticeData";
 import type { RewardBinding } from "../../features/reward/RewardBinding";
@@ -120,6 +121,7 @@ export class FeatureSessions {
             start(VipController.instance, operations, rewards),
             start(GoddessController.instance, operations),
             start(QuestController.instance, operations, restore),
+            start(HeroPalaceController.instance, operations, model),
             start(RankingController.instance, operations, restore),
             start(FriendController.instance, operations, restore),
             ...FeatureSessions.startChatAndMail(operations, restore),

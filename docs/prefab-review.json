@@ -12084,6 +12084,163 @@
     "sha256": "a684fca9d17be9e260fec2d77ff7428a566226db66fbba1e5cd9f4a3f257f23b"
   },
   {
+    "path": "client/assets/bundles/module/heropalace/prefabs/HeroPalaceRewardView.prefab",
+    "classes": [
+      "HeroPalaceRewardView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 1
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "a24ccb8b85ec5d4a38a33ff08bd9e9b6ffaebb71fb19a9283ade9fd7840964e5"
+  },
+  {
+    "path": "client/assets/bundles/module/heropalace/prefabs/HeroPalaceSeatInfoView.prefab",
+    "classes": [
+      "HeroPalaceSeatInfoView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 1
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "398460da06d5e55c09ac54423013320af62b88dd0bb1d6d92dbb6db9c0301fc8"
+  },
+  {
+    "path": "client/assets/bundles/module/heropalace/prefabs/HeroPalaceView.prefab",
+    "classes": [
+      "HeroPalaceView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "Rank2",
+        "anchor": [
+          0.5,
+          0.554
+        ]
+      },
+      {
+        "node": "Rank3",
+        "anchor": [
+          0.5,
+          0.554
+        ]
+      },
+      {
+        "node": "Rank1",
+        "anchor": [
+          0.5,
+          0.637
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "dcc9616153b1e861366deb411617cb067581fa0c51d88850ca7f8f1155a6ab49"
+  },
+  {
     "path": "client/assets/bundles/module/home/prefabs/CityChromeView.prefab",
     "classes": [
       "CityChromeShell",
@@ -12289,7 +12446,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "4daaa315c455a4447b5e887ce86a66d759a05797b42ae102ecd82df982cecbb8"
+    "sha256": "f7b4bf623683a375fdefdace540a64f356b3bc2366bcff80090a6945f3d04a2e"
   },
   {
     "path": "client/assets/bundles/module/home/prefabs/HomeView.prefab",

@@ -30,6 +30,7 @@ public final class GameProtocolCodec {
         "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus",
         "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus",
         "heroAdviceStatusState",
+        "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt",
         "heroPrayerStatusState", "heroPrayerDrawRequest", "heroPrayerDrawReceipt",
         "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt",
         "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt",
@@ -172,6 +173,9 @@ public final class GameProtocolCodec {
                 case "commerce.heroPass.buyLevels" -> "heroPassBuyLevelsRequest";
                 case "commerce.adventureDiary.claim" -> "adventureDiaryClaimRequest";
                 case "retention.status", "sevenTarget.status", "onlineReward.status", "heroAdvice.status" -> "empty";
+                case "heroPalace.status" -> "empty";
+                case "heroPalace.worship" -> "heroPalaceWorshipRequest";
+                case "heroPalace.claim" -> "heroPalaceClaimRequest";
                 case "retention.claim" -> "retentionClaimRequest";
                 case "sevenTarget.claim" -> "sevenDayTargetClaimRequest";
                 case "onlineReward.claim" -> "onlineRewardClaimRequest";
@@ -397,6 +401,8 @@ public final class GameProtocolCodec {
             case "bag.fragment.combine" -> "heroFragmentCombineReceipt";
             case "bag.fragment.combine.status" -> "heroFragmentCombineStatus";
             case "heroAdvice.status" -> "heroAdviceStatusState";
+            case "heroPalace.status" -> "heroPalaceState";
+            case "heroPalace.worship", "heroPalace.claim" -> "heroPalaceReceipt";
             case "hero.level.upgrade" -> "heroLevelUpgradeReceipt";
             case "hero.level.upgrade.status" -> "heroLevelUpgradeStatus";
             case "hero.stage.advance" -> "heroStageAdvanceReceipt";

@@ -112,7 +112,7 @@ const ROUTES: {
 } = {
     main_summon: { panel: "summon", via: "tab" },
     main_smith_shop: { panel: "smith", via: "tab" },
-    main_hero_palace: { panel: "hero", via: "tab" },
+    main_hero_palace: { panel: "main_hero_palace", via: "open" },
     main_shop: { panel: "shop", via: "open" },
     main_black_market: { panel: "main_black_market", via: "open" },
     main_altar: { panel: "main_altar", via: "open" },

@@ -57,6 +57,7 @@ import { CommercePacksModel } from "../../features/commerce/CommercePacksModel";
 import { DailyPurchaseView } from "../../features/commerce/ui/DailyPurchaseView";
 import { FirstRechargeView } from "../../features/commerce/ui/FirstRechargeView";
 import "../../features/altar/ui/AltarView";
+import "../../features/heropalace/ui/HeroPalaceView";
 import "../../features/prophet/ui/ProphetTreeView";
 import "../../features/blessingpool/ui/BlessingPoolView";
 import "../../features/tavern/ui/TavernDispatchView";
