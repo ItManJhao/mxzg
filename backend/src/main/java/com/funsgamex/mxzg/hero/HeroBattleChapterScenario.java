@@ -58,8 +58,17 @@ public final class HeroBattleChapterScenario {
      * 外层按单位编号和效果配置编号保存已成功消耗的次数。
      */
     public record DreamlandResult(Result report, Map<Integer, Map<Integer, Integer>> effectUses) {}
-    /** 入场生命策略；梦境延续攻方及技能次数，试炼、公会战延续攻守双方生命。 */
-    enum EntryHealth { FRESH, DREAMLAND, TRIAL, GUILD_WAR }
+    /** 庇护所双方的稳定效果计数各随自己的冻结单位保存，不能串给同位置的下一名英雄。 */
+    public record ShelterResult(Result report, Map<Integer, Integer> heroUses, Map<Integer, Integer> bossUses) {}
+
+    /** 入场生命策略。梦境继承攻方次数，庇护所继承两侧次数，试炼与公会战只继承生命。 */
+    enum EntryHealth {
+        FRESH, DREAMLAND, SHELTER, TRIAL, GUILD_WAR;
+
+        boolean carriesUses(int faction) {
+            return this == SHELTER || this == DREAMLAND && faction == 1;
+        }
+    }
     /** 公会战结算的实际生命和额外生命比例；旧存档未保存的最大生命为 null，按冻结阵容恢复。 */
     public record ContinuedHealth(long hp, Long maxHp, long bonusRate) {
         /** 新存档的实际生命必须在已记录上限内，旧存档只有余血。 */
@@ -219,6 +228,21 @@ public final class HeroBattleChapterScenario {
         int template = enemy == null ? 10101001 : enemy.path("hero_type").asInt();
         int star = enemy == null ? 1 : enemy.path("hero_star").asInt();
         int level = enemy == null ? 1 : enemy.path("hero_level").asInt();
+        int position = enemy == null ? 2 : enemy.path("pos").asInt();
+        return configuredUnit(id, enemy == null ? 1 : 2, position, template, level, star, stage, verifySkills, attributes -> {
+            if (enemy != null) {
+                for (var modifier : mapper.readTree(enemy.path("attr").asString())) {
+                    int type = modifier.path("type").asInt();
+                    attributes.put(type, HeroBattleRoundUtils.initialAttribute(attributes.getOrDefault(type, 0L),
+                        modifier.path("kind").asInt(), modifier.path("value").asLong()));
+                }
+            }
+        });
+    }
+
+    /** 初始修正在技能属性之前生效，守军无玩家阵型加成。 */
+    private Unit configuredUnit(int id, int faction, int position, int template, int level, int star, int stage,
+                                boolean verifySkills, java.util.function.Consumer<Map<Integer, Long>> adjust) {
         var base = growth.stats(template, star, level, stage);
         var attributes = new HashMap<Integer, Long>();
         attributes.put(220, (long) base.atk());
@@ -226,15 +250,9 @@ public final class HeroBattleChapterScenario {
         attributes.put(224, (long) base.def());
         attributes.put(101, (long) base.spd());
         attributes.put(150, defense.coefficient(star));
-        if (enemy != null) {
-            for (var modifier : mapper.readTree(enemy.path("attr").asString())) {
-                int type = modifier.path("type").asInt();
-                attributes.put(type, HeroBattleRoundUtils.initialAttribute(attributes.getOrDefault(type, 0L),
-                    modifier.path("kind").asInt(), modifier.path("value").asLong()));
-            }
-        }
+        adjust.accept(attributes);
         skills.contribute(template, star, stage, (type, value) -> attributes.merge(type, value, Math::addExact));
-        if (enemy == null) {
+        if (faction == 1) {
             formations.position(1, 2).attributes()
                 .forEach((type, value) -> attributes.merge(type, value, Math::addExact));
         }
@@ -244,8 +262,7 @@ public final class HeroBattleChapterScenario {
                 requireSupportedSkill(skill);
             }
         }
-        return new Unit(id, enemy == null ? 1 : 2, template, level, star, stage,
-            enemy == null ? 2 : enemy.path("pos").asInt(), attributes,
+        return new Unit(id, faction, template, level, star, stage, position, attributes,
             HeroBattleAttributeUtils.opening(attributes), plan);
     }
 
@@ -422,6 +439,45 @@ public final class HeroBattleChapterScenario {
                         ? withEntryHealth(unit, Map.of(defender.id(), remainingHealth), 0) : unit)
                 .toList();
         return runBattle(scenario, prepared, decision);
+    }
+
+    /** 单人锁队不带阵型。名册原始面板已包含全局属性和天赋，仅补入战斗防御系数和精确技能排期。 */
+    Unit shelterHero(HeroProfile hero, HeroEvolutionRules evolution) {
+        var attributes = new HashMap<>(hero.panelStats().rawAttributes());
+        attributes.merge(150, defense.coefficient(hero.star()), Math::addExact);
+        var state = hero.evolution();
+        var evolved = evolution.resolve(hero.templateId(), state.type(), state.level());
+        var selected = new ArrayList<>(evolution.applySkills(
+                skills.select(hero.templateId(), hero.star(), hero.stage()), evolved));
+        selected.addAll(hero.loadoutSkills());
+        return new Unit(1, 1, hero.templateId(), hero.level(), hero.star(), hero.stage(), 1, attributes,
+                HeroBattleAttributeUtils.opening(attributes), skills.battleSchedule(selected),
+                appearance.icon(hero.templateId(), hero.star(), state.type(), state.level()));
+    }
+
+    /** 守军为独立第六位。只放大基础攻击和生命，按万分比整数向零截断。 */
+    Unit shelterGuard(int floor, int template, int level, int star) {
+        if (floor < 1 || floor > 200) {
+            throw new IllegalArgumentException("庇护所守军层数越界");
+        }
+        long factor = 15000 + 1000L * Math.max(floor - 100, 0);
+        return configuredUnit(14, 2, 6, template, level, star, growth.npcStage(level), true, attributes -> {
+            for (int key : List.of(220, 223)) {
+                attributes.put(key, Math.multiplyExact(attributes.get(key), factor) / 10000);
+            }
+        });
+    }
+
+    /** 单挑与普通战斗共用 15 回合上限，每次入场重建监听、能量及冷却。 */
+    ShelterResult runShelter(int floor, int bossIndex, Unit hero, Unit boss, Map<Integer, Integer> heroUses,
+                             Map<Integer, Integer> bossUses, Random random) {
+        var counts = new HashMap<Integer, Map<Integer, Integer>>();
+        counts.put(hero.id(), heroUses);
+        counts.put(boss.id(), bossUses);
+        var report = runBattle("shelter:" + floor + ":" + bossIndex, List.of(hero, boss),
+                chance -> random.nextDouble() < chance, random, HeroBattleRoundUtils.MAX_ROUNDS,
+                Map.of(), EntryHealth.SHELTER, counts);
+        return new ShelterResult(report, counts.get(hero.id()), counts.get(boss.id()));
     }
 
     /** 冻结永恒梦境开战身份、基础属性及技能；切换装备和等级不会中途改动本次冒险。 */
@@ -764,6 +820,10 @@ public final class HeroBattleChapterScenario {
                 || input.stream().noneMatch(unit -> unit.faction() == 2 && unit.opening().hp() > 0)) {
             throw new IllegalArgumentException("战斗缺少存活的对战阵营");
         }
+        if (mode == EntryHealth.SHELTER && (input.size() != 2 || input.stream().anyMatch(unit ->
+                unit.position() != (unit.faction() == 1 ? 1 : 6)))) {
+            throw new IllegalArgumentException("庇护所必须单挑且双方站位固定");
+        }
         return input.stream().sorted(Comparator.comparingInt(Unit::faction)).toList();
     }
 
@@ -821,8 +881,8 @@ public final class HeroBattleChapterScenario {
             if (mode != EntryHealth.FRESH && unit.opening().hp() == 0) {
                 actor.setDead(true);
             }
-            if (mode == EntryHealth.DREAMLAND && unit.faction() == 1) {
-                actor.restoreEffectUses(effectUses.getOrDefault(unit.id(), Map.of()));
+            if (mode.carriesUses(unit.faction())) {
+                actor.restoreEffectUses(effectUses.getOrDefault(unit.id(), Map.of()), mode == EntryHealth.SHELTER);
             }
             if (guildWar && unit.position() == RESERVE_POSITION) {
                 reserves.put(unit.id(), unit);
@@ -888,11 +948,9 @@ public final class HeroBattleChapterScenario {
             outcome = outcome(initial, snapshot(engine, initial), completed, maxRounds);
             if (outcome != HeroBattleRoundUtils.Outcome.ONGOING) break;
         }
-        if (mode == EntryHealth.DREAMLAND) {
-            for (var unit : initial) {
-                if (unit.faction() == 1) {
-                    effectUses.put(unit.id(), engine.state(unit.id()).actor().continuedEffectUses());
-                }
+        for (var unit : initial) {
+            if (mode.carriesUses(unit.faction())) {
+                effectUses.put(unit.id(), engine.state(unit.id()).actor().continuedEffectUses());
             }
         }
         var continuation = new HashMap<Integer, ContinuedHealth>();

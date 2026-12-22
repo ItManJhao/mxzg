@@ -41,6 +41,7 @@ import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.hero.HeroStarService;
 import com.funsgamex.mxzg.heropalace.HeroPalaceService;
 import com.funsgamex.mxzg.astrolabe.HeroAstrolabeService;
+import com.funsgamex.mxzg.shelter.ShelterService;
 import com.funsgamex.mxzg.talent.HeroTalentService;
 import com.funsgamex.mxzg.talent.TalentShopService;
 import com.funsgamex.mxzg.inventory.InventoryService;
@@ -437,7 +438,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V124，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V125，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -449,7 +450,9 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("124", appliedMigrations().getLast());
+        assertEquals("125", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_shelter_progress"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_shelter_receipt"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_talent"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_talent_shop"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_astrolabe"));
@@ -950,7 +953,62 @@ class MySqlIT {
         }
     }
 
-    /** 真实角色锁下双连接重试抽取与重置。重启后重放旧点亮不能复建已清空的盘面。 */
+    /** 庇护所对同一角色真正竞争行锁，验证双写、冻结重放及数据库重启。 */
+    @Test @Order(55)
+    void shelterConcurrentWriteAndRestart() throws Exception {
+        var player = player();
+        String role = player.id();
+        String token = player.token();
+        var shelter = app.getBean(ShelterService.class);
+        jdbc.update("UPDATE game_role SET role_level=50,diamonds=200000 WHERE id=?", role);
+        String hero = palaceHero(player, 10105008, 6);
+        var first = shelter.state(token);
+        assertEquals(5, first.bosses().size());
+        assertEquals(20, first.grids().size());
+        long round = first.roundId();
+        var lock = new ShelterService.Command(UUID.randomUUID().toString(), round, 1,
+                ShelterService.Operation.LOCK_TEAM, List.of(hero), 0, 0, false, 0, 0, 0, 0, 0);
+        Callable<ShelterService.Receipt> team = () -> shelter.execute(token, lock);
+        var locked = overlap("V125 lock", List.of(team, team));
+        assertEquals(locked.getFirst(), locked.getLast());
+        jdbc.update("UPDATE game_shelter_inventory SET quantity=3 WHERE role_id=?", role);
+        var summon = new ShelterService.Command(UUID.randomUUID().toString(), round, 1,
+                ShelterService.Operation.USE_ITEM, List.of(), 0, 0, false, 0, 0, 901604, 0, 0);
+        var stock = shelter.execute(token, summon).state().shop().getFirst();
+        var order = new ShelterService.Command(UUID.randomUUID().toString(), round, 1,
+                ShelterService.Operation.SHOP_BUY, List.of(), 0, 0, false, 0, 0, 0, 0, 1);
+        Callable<ShelterService.Receipt> buy = () -> shelter.execute(token, order);
+        var bought = overlap("V125 buy", List.of(buy, buy));
+        assertEquals(bought.getFirst(), bought.getLast());
+        assertEquals(200000 - stock.cost(), number("SELECT diamonds FROM game_role WHERE id=?", role));
+        assertEquals(3, number("SELECT COUNT(*) FROM game_shelter_receipt WHERE role_id=?", role));
+        assertMysqlCheck("ck_shelter_dose", () -> jdbc.update(
+                "UPDATE game_shelter_inventory SET used_in_round=6 WHERE role_id=? AND item_id=901603", role));
+        assertMysqlCheck("ck_shelter_floor", () -> jdbc.update(
+                "UPDATE game_shelter_progress SET current_floor=201 WHERE role_id=?", role));
+        var duel = new ShelterService.Command(UUID.randomUUID().toString(), round, 1,
+                ShelterService.Operation.CHALLENGE, List.of(), 1, 1, true, 0, 0, 0, 0, 0);
+        var fought = shelter.execute(token, duel);
+        assertNotNull(fought.battleReport());
+        assertEquals(role, shelter.rank(token).own().id());
+        long version = number("SELECT state_revision FROM game_role WHERE id=?", role);
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        var restored = app.getBean(ShelterService.class);
+        assertEquals(fought, restored.execute(token, duel));
+        assertEquals(bought.getFirst(), restored.execute(token, order));
+        assertEquals(locked.getFirst(), restored.execute(token, lock));
+        var different = new ShelterService.Command(order.requestId(), round, 1,
+                ShelterService.Operation.SHOP_BUY, List.of(), 0, 0, false, 0, 0, 0, 0, 2);
+        assertEquals("IDEMPOTENCY_CONFLICT", assertThrows(ResponseStatusException.class,
+                () -> restored.execute(token, different)).getReason());
+        assertEquals(version, number("SELECT state_revision FROM game_role WHERE id=?", role));
+        assertEquals(fought.state(), restored.state(token));
+        System.out.println("[MYSQL-IT] V125 restart; lock, purchase, duel replayed; conflict rejected");
+    }
+
     /** 让同一命令的两个连接实际排队抢锁，换架和遗忘后再跨进程重放旧回执。 */
     @Test @Order(54)
     void talentConcurrentWriteAndRestart() throws Exception {
@@ -1034,6 +1092,7 @@ class MySqlIT {
                 "UPDATE game_talent_shop_slot SET config_id=? WHERE role_id=? AND slot_index=2", config, role));
     }
 
+    /** 真实角色锁下双连接重试抽取与重置。重启后重放旧点亮不能复建已清空的盘面。 */
     @Test @Order(53)
     void astrolabeConcurrentWriteAndRestart() throws Exception {
         var player = player();

@@ -78,6 +78,12 @@ const suites = [
   ["hero-astrolabe-rules-generated", "python", "tools/export_hero_astrolabe_rules.py", "--check"],
   ["hero-talent-rules-generated", "python", "tools/export_hero_talent_rules.py", "--check"],
   ["hero-talent-rules", "python", "tools/test_hero_talent_rules.py"],
+  ["shelter-rules-generated", "python", "tools/export_shelter_rules.py", "--check"],
+  ["shelter-replay-generated", "python", "tools/export_shelter_replay.py", "--check"],
+  ["shelter-controller", "ts", "client/tools/shelter-controller-check.ts"],
+  ["shelter-display", "ts", "client/tools/shelter-display-check.ts"],
+  ["shelter-replay", "ts", "client/tools/shelter-replay-check.ts"],
+  ["shelter-rules", "python", "tools/test_shelter_rules.py"],
   ["commerce-seven-day-target-rules", "python", "tools/test_export_seven_day_target_rules.py"],
   ["first-recharge", "ts", "client/tools/first-recharge-check.ts"],
   ["month-card", "ts", "client/tools/month-card-check.ts"],
@@ -259,7 +265,7 @@ if (selected.some(([, kind]) => kind === "ts")) {
 await mkdir(output, { recursive: true });
 const results = [];
 // 业务 UI 与导航按上线时的顺序读取真实中文语言包；语言装配专项自行构造启动状态。
-const localizedUiSuites = new Set(["gm", "login-presentation", "home-presentation", "item-info-view",
+const localizedUiSuites = new Set(["shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
   "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
   "chat-controller", "feature-navigation", "remake-navigation", "city", "blessing-pool", "account-operations",
   "hero-piece-compose", "item-detail", "reward-binding", "reward-controller", "formation-view", "formation-matrix", "hero-level-quote", "guild-client", "guild-technology-controller", "game-protocol", "game-socket",
@@ -297,7 +303,8 @@ for (const [id, kind, source, ...scriptArgs] of selected) {
       cwd: root,
       env: kind === "python" ? { ...process.env, PYTHONIOENCODING: "utf-8" } : process.env,
       encoding: "utf8",
-      timeout: 120000,
+      // 配置范围套件串行导出多组工作簿，单独预留全量导出时间。
+      timeout: id === "client-config-scope" ? 300000 : 120000,
       maxBuffer: 16 * 1024 * 1024,
     });
     result = { id, passed: run.status === 0 && !run.error, output: (run.stdout || "") + (run.stderr || "") + (run.error ? String(run.error) : "") };

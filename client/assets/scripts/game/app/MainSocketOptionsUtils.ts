@@ -97,6 +97,7 @@ export class MainSocketOptionsUtils {
             case Protocol.RETENTION_CHANGED:
             case Protocol.SEVEN_DAY_TARGET_CHANGED:
             case Protocol.ONLINE_REWARD_CHANGED:
+            case Protocol.SHELTER_CHANGED:
             case Protocol.REWARD_GRANTED:
             case Protocol.COMMERCE_ORDER_FULFILLED:
                 const body = frame.body as ReceiptOwner;
@@ -120,10 +121,15 @@ export class MainSocketOptionsUtils {
         const talentWrite = frame.name === Protocol.HERO_TALENT_LEARN || frame.name === Protocol.HERO_TALENT_UPGRADE
             || frame.name === Protocol.HERO_TALENT_FORGET;
         const talentShopWrite = frame.name === Protocol.TALENT_SHOP_REFRESH || frame.name === Protocol.TALENT_SHOP_BUY;
+        const shelterGrant = frame.name === Protocol.SHELTER_CLAIM_KILL_REWARD || frame.name === Protocol.SHELTER_SHOP_BUY;
+        const shelterWrite = shelterGrant || frame.name === Protocol.SHELTER_LOCK_TEAM || frame.name === Protocol.SHELTER_CHALLENGE
+            || frame.name === Protocol.SHELTER_FLIP_GRID || frame.name === Protocol.SHELTER_COLLECT_GRID
+            || frame.name === Protocol.SHELTER_NEXT_FLOOR || frame.name === Protocol.SHELTER_USE_ITEM;
         if (((frame.name === Protocol.HERO_ADVICE_STATUS
                 || frame.name === Protocol.HERO_PALACE_STATUS || heroPalaceWrite
                 || frame.name === Protocol.ASTROLABE_STATUS || astrolabeWrite
                 || talentWrite || talentShopWrite || frame.name === Protocol.TALENT_SHOP_STATUS
+                || shelterWrite || frame.name === Protocol.SHELTER_STATE || frame.name === Protocol.SHELTER_RANK
                 || frame.name === Protocol.GROWTH_GIFT_STATUS || growthGiftWrite
                 || frame.name === Protocol.SECRET_SHOP_LIST
                 || frame.name === Protocol.SECRET_SHOP_BUY
@@ -150,7 +156,7 @@ export class MainSocketOptionsUtils {
             entry.roleId !== roleId || (entry.notice && entry.notice.roleId !== roleId))) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
-        if ((growthGiftWrite || heroPalaceWrite || astrolabeWrite
+        if ((growthGiftWrite || heroPalaceWrite || astrolabeWrite || shelterGrant
             || frame.name === Protocol.HERO_TALENT_FORGET || frame.name === Protocol.TALENT_SHOP_BUY
             || frame.name === Protocol.HERO_PRAYER_DRAW || frame.name === Protocol.SECRET_SHOP_BUY
             || receipt.actual !== undefined) && receipt.actual?.roleId !== roleId) {
@@ -191,7 +197,7 @@ export class MainSocketOptionsUtils {
         const prophet = frame.name === Protocol.PROPHET_DRAW || frame.name === Protocol.PROPHET_SWAP_BEGIN
             || frame.name === Protocol.PROPHET_SWAP_RESOLVE;
         if ((fundClaim || prophet || growthGiftWrite || heroPalaceWrite || astrolabeWrite || talentShopWrite || frame.name === Protocol.SECRET_SHOP_BUY
-            || frame.name === Protocol.ONLINE_REWARD_CLAIM) && body.state?.roleId !== roleId) {
+            || frame.name === Protocol.ONLINE_REWARD_CLAIM || shelterWrite) && body.state?.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         if (versionedClaim && versionedClaim.rewards.assetRevision !== versionedClaim.assetVersion) {
@@ -199,6 +205,9 @@ export class MainSocketOptionsUtils {
         }
         if (frame.name === Protocol.GUILD_WAR_REWARD_CLAIM && body.claim!.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameGuildWarOwner"));
+        }
+        if (frame.name === Protocol.SHELTER_RANK && body.own?.id !== roleId) {
+            throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         if (frame.name === Protocol.ARENA_RANKING || frame.name === Protocol.ARENA_LIKE) {
             const ranking = frame.name === Protocol.ARENA_LIKE ? body.ranking! : body;

@@ -149,6 +149,7 @@ export class AccountComposition {
         acceptSocialChange: ((frame: GameFrame) => void) | null = null,
         acceptCommerceChange: ((frame: GameFrame) => void) | null = null,
         pauseSession?: () => void,
+        acceptShelterChange?: (frame: GameFrame) => void,
     ): () => void {
         const {model, socket, controller} = account;
         let disconnected = false;
@@ -174,6 +175,9 @@ export class AccountComposition {
                 case Protocol.SEVEN_DAY_TARGET_CHANGED:
                 case Protocol.ONLINE_REWARD_CHANGED:
                     acceptCommerceChange?.(frame);
+                    break;
+                case Protocol.SHELTER_CHANGED:
+                    acceptShelterChange?.(frame);
                     break;
                 case Protocol.GUILD_UPDATED:
                     acceptGuildUpdate?.(frame);

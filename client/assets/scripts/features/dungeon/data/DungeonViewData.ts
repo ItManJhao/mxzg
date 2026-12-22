@@ -26,6 +26,8 @@ export interface DungeonHallArgs {
     readonly openTrial: () => void;
     /** 彩虹圣殿入口打开当前区服实时神位。 */
     readonly openRainbow: () => void;
+    /** 按本服开放表进入月神庇护所。 */
+    readonly openShelter: () => void;
 }
 
 /** 当前列表条目的服务端状态经过页面投影后用于绘制，回调由页面处理。 */

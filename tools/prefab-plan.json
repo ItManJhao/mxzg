@@ -235,6 +235,28 @@
       ]
     },
     {
+      "directory": "bundles/module/shelter/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "月神庇护所棋盘、锁队、单挑、用药、商人、击杀奖励、排行榜及增益与收益概览",
+      "names": [
+        "ShelterDuelView",
+        "ShelterKillRewardView",
+        "ShelterLootCell",
+        "ShelterMedicineView",
+        "ShelterRankCell",
+        "ShelterRankView",
+        "ShelterResultView",
+        "ShelterRosterCell",
+        "ShelterShopCell",
+        "ShelterShopView",
+        "ShelterSummaryView",
+        "ShelterTeamSelectView",
+        "ShelterView"
+      ]
+    },
+    {
       "directory": "bundles/module/talentshop/prefabs",
       "phases": [
         "当前已实现"

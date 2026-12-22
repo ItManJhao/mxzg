@@ -1144,6 +1144,10 @@
         "__expectedType__": "cc.SpriteFrame"
       },
       {
+        "__uuid__": "10f25889-b3ab-5d00-a1aa-6247449b0ada@f9941",
+        "__expectedType__": "cc.SpriteFrame"
+      },
+      {
         "__uuid__": "e1b88c5e-b000-5fba-936b-ec828821353a@f9941",
         "__expectedType__": "cc.SpriteFrame"
       }
@@ -1163,6 +1167,10 @@
       },
       {
         "__uuid__": "c241c7fb-fb8d-5443-8501-d0b32f472752@f9941",
+        "__expectedType__": "cc.SpriteFrame"
+      },
+      {
+        "__uuid__": "10f25889-b3ab-5d00-a1aa-6247449b0ada@f9941",
         "__expectedType__": "cc.SpriteFrame"
       }
     ],

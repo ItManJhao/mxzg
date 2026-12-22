@@ -395,6 +395,31 @@ async function cityPlays(): Promise<void> {
         rainbowArgs.backToHall();
         await settle();
         assert.equal(city.state.opens[13].id, "dungeon-hall");
+        account.replace({ busy: false, error: "", role: { ...role, level: 49 } });
+        assert.equal(city.flow.open("main_dungeon"), true);
+        await settle();
+        assert.equal(city.state.opens.length, 14);
+        assert.equal(city.messages().at(-1), "角色达到 50 级开启月神庇护所");
+        account.replace({ busy: false, error: "", role: { ...role, level: 50 } });
+        (city.state.opens[13].args as { openShelter: () => void }).openShelter();
+        await settle();
+        const shelter = city.state.opens[14];
+        assert.equal(shelter.id, "shelter");
+        for (const id of ["shelter", "shelter-team", "shelter-duel", "shelter-medicine",
+            "shelter-shop", "shelter-kill", "shelter-rank", "shelter-summary", "shelter-result"]) {
+            const ctor = UIRegistry.viewCtorById(id);
+            assert.ok(ctor, "应用启动须登记庇护所入口和子窗 " + id);
+            assert.ok(UIRegistry.viewSpecOf(ctor)!.prefab.startsWith("bundles/module/shelter/prefabs/"));
+        }
+        assert.equal(HomeFeatureNavigation.tabForPage("shelter"), "dungeon");
+        const shelterArgs = shelter.args as { account: AccountModel; backToHall: () => void };
+        assert.equal(shelterArgs.account, account);
+        shelterArgs.backToHall();
+        await settle();
+        assert.equal(city.state.opens[15].id, "dungeon-hall");
+        assert.equal(city.flow.open("main_dungeon"), true);
+        await settle();
+        assert.equal(city.state.opens[16].id, "shelter");
     } finally {
         city.flow.dispose();
     }

@@ -358,6 +358,17 @@ message Frame {
     TalentShopRefreshRequest talent_shop_refresh_request = 348;
     TalentShopBuyRequest talent_shop_buy_request = 349;
     TalentShopReceipt talent_shop_receipt = 350;
+    ShelterState shelter_state = 351;
+    ShelterRankState shelter_rank_state = 352;
+    ShelterLockTeamRequest shelter_lock_team_request = 353;
+    ShelterChallengeRequest shelter_challenge_request = 354;
+    ShelterFlipGridRequest shelter_flip_grid_request = 355;
+    ShelterCollectGridRequest shelter_collect_grid_request = 356;
+    ShelterNextFloorRequest shelter_next_floor_request = 357;
+    ShelterUseItemRequest shelter_use_item_request = 358;
+    ShelterClaimKillRewardRequest shelter_claim_kill_reward_request = 359;
+    ShelterShopBuyRequest shelter_shop_buy_request = 360;
+    ShelterActionReceipt shelter_action_receipt = 361;
   }
 }
 
@@ -4732,4 +4743,154 @@ message TalentShopReceipt {
   required int64 asset_revision = 6;
   optional RewardGrantResult actual = 7;
   required TalentShopState state = 8;
+}
+
+// 月神庇护所。slot 为锁队顺序或守军编号，从 1 开始。剩余血量比例向上取整至万分比。
+message ShelterFighter {
+  required uint32 slot = 1;
+  optional string hero_id = 2;
+  required uint32 template_id = 3;
+  required uint32 star = 4;
+  required uint32 level = 5;
+  required int64 hp = 6;
+  required int64 max_hp = 7;
+  required uint32 hp_rate = 8;
+  required int64 power = 9;
+}
+
+// 仅公开可见状态。未翻开的事件 ID 和隐藏内容不下发，保底计数归服务端。
+message ShelterGrid {
+  required uint32 grid_x = 1;
+  required uint32 grid_y = 2;
+  required bool unlocked = 3;
+  required bool flipped = 4;
+  required bool collected = 5;
+  required uint32 event_id = 6;
+  required uint32 grid_type = 7;
+}
+
+message ShelterBuff {
+  required uint32 attr_id = 1;
+  required uint32 value = 2;
+}
+
+message ShelterStock {
+  required uint32 item_id = 1;
+  required int64 quantity = 2;
+  required uint32 used_in_round = 3;
+}
+
+// 同一配置可重复抽到，以轮内货号限购，cost 是实际钻石扣款。
+message ShelterOffer {
+  required uint32 shop_index = 1;
+  required uint32 config_id = 2;
+  required Item reward = 3;
+  required int64 cost = 4;
+  required uint32 discount = 5;
+  required bool purchased = 6;
+}
+
+message ShelterState {
+  required string role_id = 1;
+  required int64 round_id = 2;
+  required int64 started_at_seconds = 3;
+  required int64 ends_at_seconds = 4;
+  required uint32 max_cleared_floor = 5;
+  required int64 max_cleared_at_seconds = 6;
+  required uint32 start_floor = 7;
+  required uint32 current_floor = 8;
+  required int64 revision = 9;
+  required uint32 win_times = 10;
+  required bool team_locked = 11;
+  repeated ShelterFighter team = 12;
+  repeated ShelterFighter bosses = 13;
+  repeated ShelterGrid grids = 14;
+  repeated ShelterBuff buffs = 15;
+  repeated ShelterStock inventory = 16;
+  repeated ShelterOffer shop = 17;
+  repeated uint32 claimed_kill_rewards = 18;
+  repeated Item earnings = 19;
+  required string map_id = 20;
+}
+
+message ShelterRankState {
+  required string role_id = 1;
+  repeated RankingEntry entries = 2;
+  required RankingEntry own = 3;
+}
+
+message ShelterLockTeamRequest {
+  required string request_id = 1;
+  required int64 expected_round_id = 2;
+  required uint32 expected_floor = 3;
+  repeated string hero_ids = 4;
+}
+
+message ShelterChallengeRequest {
+  required string request_id = 1;
+  required int64 expected_round_id = 2;
+  required uint32 expected_floor = 3;
+  required uint32 hero_slot = 4;
+  required uint32 boss_index = 5;
+  required bool skip_replay = 6;
+}
+
+message ShelterFlipGridRequest {
+  required string request_id = 1;
+  required int64 expected_round_id = 2;
+  required uint32 expected_floor = 3;
+  required uint32 grid_x = 4;
+  required uint32 grid_y = 5;
+}
+
+message ShelterCollectGridRequest {
+  required string request_id = 1;
+  required int64 expected_round_id = 2;
+  required uint32 expected_floor = 3;
+  required uint32 grid_x = 4;
+  required uint32 grid_y = 5;
+}
+
+message ShelterNextFloorRequest {
+  required string request_id = 1;
+  required int64 expected_round_id = 2;
+  required uint32 expected_floor = 3;
+}
+
+message ShelterUseItemRequest {
+  required string request_id = 1;
+  required int64 expected_round_id = 2;
+  required uint32 expected_floor = 3;
+  required uint32 item_id = 4;
+  optional uint32 hero_slot = 5;
+  optional uint32 boss_index = 6;
+}
+
+message ShelterClaimKillRewardRequest {
+  required string request_id = 1;
+  required int64 expected_round_id = 2;
+  required uint32 expected_floor = 3;
+  required uint32 kills = 4;
+}
+
+message ShelterShopBuyRequest {
+  required string request_id = 1;
+  required int64 expected_round_id = 2;
+  required uint32 expected_floor = 3;
+  required uint32 shop_index = 4;
+}
+
+// 原命令冻结回执。跳过仅影响客户端播放，挑战始终返回完整的标准战报。
+message ShelterActionReceipt {
+  required string role_id = 1;
+  required string request_id = 2;
+  required string receipt_id = 3;
+  required string operation = 4;
+  required int64 asset_revision = 5;
+  optional RewardGrantResult actual = 6;
+  optional BattleReplay battle_report = 7;
+  optional Item special_item = 8;
+  optional ShelterBuff buff = 9;
+  required bool skip_replay = 10;
+  required ShelterState state = 11;
 }

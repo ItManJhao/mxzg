@@ -14,6 +14,7 @@ import { DAILY_DUNGEON_REPLAY_ROSTERS } from "../../../game/config/DailyGoldRepl
 import { DREAMLAND_REPLAY_ROSTERS } from "../../../game/config/DreamlandReplayRoster.generated";
 import { GUILD_DUNGEON_REPLAY_ROSTERS } from "../../../game/config/GuildDungeonReplayRoster.generated";
 import { GUILD_WORLD_BOSS_REPLAY_ROSTERS } from "../../../game/config/GuildWorldBossReplayRoster.generated";
+import { SHELTER_REPLAY_GUARDS } from "../../../game/config/ShelterReplayRoster.generated";
 import { TOWER_REPLAY_ROSTERS } from "../../../game/config/TowerReplayRoster.generated";
 import { mxzg } from "../../../game/protocol/GameProtocol.generated";
 import type { GuildWarGoddess } from "../../../game/protocol/Protocol";
@@ -699,6 +700,12 @@ export class BattleReplayUtils {
 
     /** 按战报场景定位同源守军，世界首领使用每日轮换配置，圣殿按实际进化档定位。 */
     private static configuredRoster(scenario: string): readonly (readonly [number, number, number, number])[] | undefined {
+        const shelter = /^shelter:([1-9][0-9]?|1[0-9]{2}|200):([1-5])$/.exec(scenario);
+        if (shelter) {
+            const index = (Number(shelter[1]) - 1) * 5 + Number(shelter[2]) - 1;
+            const [, , template, level, star] = SHELTER_REPLAY_GUARDS[index];
+            return [[6, template, level, star]];
+        }
         const dreamland = /^dreamland:([1-9][0-9]*)$/.exec(scenario);
         if (dreamland) {
             return DREAMLAND_REPLAY_ROSTERS[Number(dreamland[1])];
@@ -739,6 +746,11 @@ export class BattleReplayUtils {
     /** 按同源配置核对冻结的守军；我方沿用出战阵容的通用身份校验。 */
     private static validateConfiguredRoster(scenario: string, roster: readonly BattleReplayUnitData[],
         expected: readonly (readonly [number, number, number, number])[]): void {
+        // 庇护所只允许前排首位单挑，双方可带伤。身份、死亡与复活沿用完整战报校验。
+        if (scenario.startsWith("shelter:") && (roster.length !== 2
+            || !roster.some(unit => unit.faction === 1 && unit.position === 1))) {
+            throw new Error("庇护所单挑人数或站位无效");
+        }
         const enemies = roster.filter(unit => unit.faction === 2);
         if (enemies.length !== expected.length || expected.some(([position, template, level, star]) => {
             const unit = enemies.find(enemy => enemy.position === position);

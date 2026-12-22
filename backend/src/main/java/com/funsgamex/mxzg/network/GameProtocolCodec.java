@@ -35,6 +35,9 @@ public final class GameProtocolCodec {
         "astrolabeResetRequest", "astrolabeActionReceipt",
         "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt",
         "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt",
+        "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest",
+        "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest",
+        "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt",
         "heroPrayerStatusState", "heroPrayerDrawRequest", "heroPrayerDrawReceipt",
         "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt",
         "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt",
@@ -191,6 +194,15 @@ public final class GameProtocolCodec {
                 case "talentShop.status" -> "empty";
                 case "talentShop.refresh" -> "talentShopRefreshRequest";
                 case "talentShop.buy" -> "talentShopBuyRequest";
+                case "shelter.state", "shelter.rank" -> "empty";
+                case "shelter.lockTeam" -> "shelterLockTeamRequest";
+                case "shelter.challenge" -> "shelterChallengeRequest";
+                case "shelter.flipGrid" -> "shelterFlipGridRequest";
+                case "shelter.collectGrid" -> "shelterCollectGridRequest";
+                case "shelter.nextFloor" -> "shelterNextFloorRequest";
+                case "shelter.useItem" -> "shelterUseItemRequest";
+                case "shelter.claimKillReward" -> "shelterClaimKillRewardRequest";
+                case "shelter.shopBuy" -> "shelterShopBuyRequest";
                 case "retention.claim" -> "retentionClaimRequest";
                 case "sevenTarget.claim" -> "sevenDayTargetClaimRequest";
                 case "onlineReward.claim" -> "onlineRewardClaimRequest";
@@ -338,6 +350,7 @@ public final class GameProtocolCodec {
             };
         }
         if (kind.equals("event") && name.equals("state.changed")) return "snapshot";
+        if (kind.equals("event") && name.equals("shelter.changed")) return "shelterState";
         if (kind.equals("event") && name.equals("session.kicked")) return "kicked";
         if (kind.equals("event") && name.equals("reward.granted")) return "rewardNotice";
         if (kind.equals("event") && name.equals("commerce.order.fulfilled")) return "commerceOrderFulfilled";
@@ -423,6 +436,10 @@ public final class GameProtocolCodec {
             case "hero.talent.learn", "hero.talent.upgrade", "hero.talent.forget" -> "heroTalentReceipt";
             case "talentShop.status" -> "talentShopState";
             case "talentShop.refresh", "talentShop.buy" -> "talentShopReceipt";
+            case "shelter.state" -> "shelterState";
+            case "shelter.rank" -> "shelterRankState";
+            case "shelter.lockTeam", "shelter.challenge", "shelter.flipGrid", "shelter.collectGrid",
+                "shelter.nextFloor", "shelter.useItem", "shelter.claimKillReward", "shelter.shopBuy" -> "shelterActionReceipt";
             case "hero.level.upgrade" -> "heroLevelUpgradeReceipt";
             case "hero.level.upgrade.status" -> "heroLevelUpgradeStatus";
             case "hero.stage.advance" -> "heroStageAdvanceReceipt";

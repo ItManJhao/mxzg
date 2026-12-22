@@ -86,6 +86,7 @@ const routes: Readonly<Record<string, { page: string; titleKey: string; tab: Fea
     dreamland: {page: "dreamland", titleKey: "city.dream", tab: "dungeon"},
     trial: {page: "trial", titleKey: "city.trial", tab: "dungeon"},
     rainbow: {page: "rainbow", titleKey: "city.rainbow", tab: "dungeon"},
+    shelter: {page: "shelter", titleKey: "shelter.title", tab: "dungeon"},
     arena: {page: "arena", titleKey: "4313", tab: "arena"},
     tower: {page: "tower", titleKey: "4316", tab: "tower"},
     clan: {page: "guild", titleKey: "city.clan", tab: "clan"},
@@ -113,6 +114,7 @@ const questDestinations: Readonly<Record<string, string | undefined>> = {
     main_infinite: "dreamland",
     main_proving_lang: "trial",
     main_chsd: "rainbow",
+    main_dungeon: "shelter",
     main_friend: "main_friend",
 };
 
@@ -215,6 +217,9 @@ export class HomeFeatureNavigation {
         if (id === "main_chsd") {
             id = "rainbow";
         }
+        if (id === "main_dungeon") {
+            id = "shelter";
+        }
         const route = Object.prototype.hasOwnProperty.call(routes, id) ? routes[id] : undefined;
         if (id !== "city" && !route) {
             return false;
@@ -225,7 +230,8 @@ export class HomeFeatureNavigation {
         if ((id === "dungeon" || id === "clan") && !this.canOpenGatedTab(id)) {
             return !destination;
         }
-        if ((id === "gold-dungeon" || id === "dreamland" || id === "trial" || id === "rainbow" || id === "arena" || id === "tower"
+        if ((id === "gold-dungeon" || id === "dreamland" || id === "trial" || id === "rainbow" || id === "shelter"
+            || id === "arena" || id === "tower"
             || id === "main_black_market" || id === "main_altar" || id === "main_hero_palace" || id === "main_prophet_tree" || id === "main_blessingpool" || id === "smith")
             && !this.canOpenPlay(id)) {
             return !destination;
@@ -264,13 +270,15 @@ export class HomeFeatureNavigation {
         if (id === "dungeon") {
             args = { account: this.host.account, openDailyDungeon: () => this.open("gold-dungeon"),
                 openDreamland: () => this.open("dreamland"), openTrial: () => this.open("trial"),
-                openRainbow: () => this.open("rainbow") };
+                openRainbow: () => this.open("rainbow"), openShelter: () => this.open("shelter") };
         } else if (id === "gold-dungeon") {
             args = { account: this.host.account, backToHall: () => this.open("dungeon"), initialKind: destination?.initialDungeon };
         } else if (id === "dreamland") {
             args = { backToHall: () => this.open("dungeon") };
         } else if (id === "trial") {
             args = { backToHall: () => this.open("dungeon"), openShop: () => this.openTrialShop() };
+        } else if (id === "shelter") {
+            args = { account: this.host.account, backToHall: () => this.open("dungeon") };
         } else if (id === "rainbow") {
             args = { account: this.host.account, backToHall: () => this.open("dungeon"),
                 openArena: () => this.open("arena") };
@@ -480,12 +488,12 @@ export class HomeFeatureNavigation {
     }
 
     /** 玩法与任务入口共用等级读取，梦境和试炼按副本策划的功能编号准入。 */
-    private canOpenPlay(id: "gold-dungeon" | "dreamland" | "trial" | "rainbow" | "arena" | "tower"
+    private canOpenPlay(id: "gold-dungeon" | "dreamland" | "trial" | "rainbow" | "shelter" | "arena" | "tower"
         | "main_black_market" | "main_altar" | "main_hero_palace" | "main_prophet_tree" | "main_blessingpool" | "smith"): boolean {
         const entry = CityNavigationUtils.findNavEntry(id === "gold-dungeon" ? "daily" : id);
         const role = this.host.account?.snapshot.role;
         const dungeonGates: Readonly<Record<string, string | undefined>> = {
-            dreamland: "main_infinite", trial: "main_proving_lang", rainbow: "main_chsd",
+            dreamland: "main_infinite", trial: "main_proving_lang", rainbow: "main_chsd", shelter: "main_dungeon",
         };
         const gateId = dungeonGates[id] ?? entry?.gateId;
         const gate = gateId && ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, gateId);

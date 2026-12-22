@@ -56,6 +56,7 @@ import { QuestController } from "../../features/quest/QuestController";
 import { ChatEvent } from "../../features/chat/utils/ChatEvent";
 import { HeroEvent } from "../../features/hero/utils/HeroEvent";
 import { HeroAstrolabeController } from "../../features/astrolabe/HeroAstrolabeController";
+import { ShelterController } from "../../features/shelter/ShelterController";
 import { BagEvent } from "../../features/bag/utils/BagEvent";
 import { FormationSaveModel } from "../../features/hero/FormationSaveModel";
 import { FormationEvent } from "../../features/hero/utils/FormationEvent";
@@ -158,9 +159,11 @@ export class ApplicationModules {
                 HeroPrayerController.instance.pause();
                 this.heroPalace.pause();
                 HeroAstrolabeController.instance.pause();
+                ShelterController.instance.pause();
                 SecretShopController.instance.pause();
                 GrowthGiftController.instance.pause();
             },
+            frame => ProtocolRouter.instance.dispatch(ShelterController.instance, frame),
         );
         GlobalEvent.instance.on(CommerceEvent.HeroPrayerChanged, this, () => HeroPrayerController.instance.status());
         this.watchMonthCardExpiry();
@@ -365,6 +368,7 @@ export class ApplicationModules {
         if (authenticated || previousLevel !== this.accountModel.snapshot.role?.level) {
             this.heroPalace.sync(this.homeReady, authenticated);
             HeroAstrolabeController.instance.sync(this.homeReady, authenticated);
+            ShelterController.instance.sync(this.homeReady, authenticated);
         }
         if (guildChanged) {
             ChatController.instance.refreshGuildVisibility();
@@ -417,6 +421,7 @@ export class ApplicationModules {
         RankingController.instance.setHomeReady(ready);
         this.heroPalace.sync(ready);
         HeroAstrolabeController.instance.sync(ready);
+        ShelterController.instance.sync(ready);
         FriendController.instance.setHomeReady(ready);
         MailController.instance.setHomeReady(ready);
         ChatController.instance.setHomeReady(ready);

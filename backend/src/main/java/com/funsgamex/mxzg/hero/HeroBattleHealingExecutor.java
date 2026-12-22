@@ -665,9 +665,13 @@ public final class HeroBattleHealingExecutor implements Executor {
             case 142 -> applySoulMark(id, rules.battleSoulMark(id), source.actor(), List.of(target(defender)));
             case 143, 146, 196, 205, 231, 350, 352, 601, 652,
                  156, 157, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 319, 320, 321, 322, 325, 327 -> {
-                var entry = installBuff(from, to, effect.spec(), 0);
-                var definition = new Definition(id, effect.type(), 0, List.of());
-                defender.actor().listen(new Listener(entry.instanceId(), from, definition));
+                int limit = switch (effect.type()) {
+                    case 156, 157 -> effect.value(2);
+                    case 307 -> 1;
+                    default -> 0;
+                };
+                var definition = new Definition(id, effect.type(), 0, List.of(), 0, false, limit);
+                installListener(from, defender.actor(), effect.spec(), definition);
                 return false;
             }
             case 145 -> {
@@ -741,14 +745,14 @@ public final class HeroBattleHealingExecutor implements Executor {
                 return false;
             }
             case 170, 171, 172, 173, 174, 175, 177, 180, 181, 182, 187, 188, 190, 191, 192, 194, 236, 510 -> {
-                var entry = installBuff(from, to, effect.spec(), 0);
+                int limit = effect.type() == 175 || effect.type() == 177 ? effect.value(1) : 0;
                 int event = effect.type() == 510 ? 195 : effect.type();
                 var arts = effect.children().stream().map(art -> new Art(art.targets().artId(),
                     art.sourceType(), !art.targets().selectors().isEmpty())).toList();
                 // Becritical 只响应施加者打出的暴击。其余监听沿原事件上下文分派。
                 var definition = new Definition(id, event, 0, arts, event == 174 ? effect.value(0) : 0,
-                    event == 175 && effect.value(0) == 1, event == 177 ? effect.value(1) : 0);
-                defender.actor().listen(new Listener(entry.instanceId(), from, definition));
+                    event == 175 && effect.value(0) == 1, limit);
+                installListener(from, defender.actor(), effect.spec(), definition);
                 return false;
             }
             // UseLimit 以施法者和效果编号在本场计次，仅成功消费后进入子动作。
@@ -1503,8 +1507,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         }
         transaction(() -> {
             for (var definition : definitions) {
-                var entry = installBuff(unitId, unitId, rules.battleBuff(definition.buffId()), 0);
-                actor.listen(new Listener(entry.instanceId(), unitId, definition));
+                installListener(unitId, actor, rules.battleBuff(definition.buffId()), definition);
             }
             installed.add(key);
         });
@@ -1580,15 +1583,29 @@ public final class HeroBattleHealingExecutor implements Executor {
         if (chance < 1D && !random.hit((int) Math.round(chance * 10000D))) {
             return;
         }
-        var entry = installBuff(sourceId, target.id(), spec, 0);
+        if (spec.type() != 160 && spec.type() != 163 && rules.battlePeriodicRecovery(buffId) == null) {
+            installListener(sourceId, require(target.id()).actor(), spec, rules.battleTrigger(buffId));
+            return;
+        }
+        installBuff(sourceId, target.id(), spec, 0);
         if (spec.type() == 160) {
             var effect = rules.controlAttribute(buffId);
             requireCombat(target.id()).attributes().addBase(effect.attribute(), effect.amount());
         } else if (spec.type() == 163) {
             updateMaximumHealth(sourceId, target.id(), buffId, rules.battleMaximumHealthRate(buffId));
-        } else if (rules.battlePeriodicRecovery(buffId) == null) {
-            require(target.id()).actor().listen(new Listener(entry.instanceId(), sourceId, rules.battleTrigger(buffId)));
         }
+    }
+
+    /** 只恢复限次监听的累计次数。普通战斗、无限次监听和未触发的技能按原规则从零开始。 */
+    private void installListener(int sourceId, Actor actor, HeroBattleBuffState.Spec spec, Definition definition) {
+        int limit = definition.event() == 176 ? rules.battleDamageThreshold(spec.id()).triggerLimit()
+                : definition.triggerLimit();
+        int used = limit > 0 ? actor.passiveUses(spec.id()) : 0;
+        if (limit > 0 && used >= limit) {
+            return;
+        }
+        var entry = installBuff(sourceId, actor.id(), spec, used);
+        actor.listen(new Listener(entry.instanceId(), sourceId, definition, used));
     }
 
     /** 按旧 AttributeInfo 的抵扣额度与取整顺序结算 163，并记录实际上限变更。 */
@@ -2230,7 +2247,9 @@ public final class HeroBattleHealingExecutor implements Executor {
             case 156, 157 -> {
                 if (!canRevive(source) || !random.hit(effect.value(0))) return;
                 reviveTalent(source, effect);
-                if (buffs.get(id).increment(listener.instanceId()) >= effect.value(2)) {
+                long count = buffs.get(id).increment(listener.instanceId());
+                carrier.rememberPassiveUses(effect.buffId(), count);
+                if (count >= effect.value(2)) {
                     removed(id, buffs.get(id).removeInstance(listener.instanceId()), "trigger-limit");
                 }
             }
@@ -2291,6 +2310,7 @@ public final class HeroBattleHealingExecutor implements Executor {
             if (elapsed > 0 && (elapsed == effect.value(2)
                     || random.hit(effect.value(0) + (elapsed - 1) * effect.value(1)))) {
                 reviveTalent(fallen, effect);
+                fallen.actor().rememberPassiveUses(effect.buffId(), 1);
                 removed(id, buffs.get(id).removeInstance(entry.instanceId()), "trigger-limit");
             }
         }
@@ -2417,7 +2437,9 @@ public final class HeroBattleHealingExecutor implements Executor {
         boolean battleContinues = units.values().stream().anyMatch(unit -> unit.faction() != receiver.faction() && unit.hp() > 0);
         var currentBuffs = buffs.get(carrier.id());
         for (int index = 0; index < count; index++) {
-            if (currentBuffs.increment(listener.instanceId()) >= config.triggerLimit()) {
+            long used = currentBuffs.increment(listener.instanceId());
+            carrier.rememberPassiveUses(buffId, used);
+            if (used >= config.triggerLimit()) {
                 removed(carrier.id(), currentBuffs.removeInstance(listener.instanceId()), "trigger-limit");
                 break;
             }

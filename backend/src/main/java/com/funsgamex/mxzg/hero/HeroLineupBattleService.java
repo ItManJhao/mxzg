@@ -69,6 +69,23 @@ public class HeroLineupBattleService {
         return validate(input, battles.runGuildBossFormation(scenario, input, enemy, remainingHealth, decision));
     }
 
+    /** 冻结单英雄独立战斗输入，使用调用方锁内读取的完整名册面板。 */
+    public HeroBattleChapterScenario.Unit shelterHero(HeroProfile hero, HeroEvolutionRules evolution) {
+        return battles.shelterHero(hero, evolution);
+    }
+
+    /** 按真实楼层和守军模板建立独立快照。 */
+    public HeroBattleChapterScenario.Unit shelterGuard(int floor, int template, int level, int star) {
+        return battles.shelterGuard(floor, template, level, star);
+    }
+
+    /** 月神庇护所仅继承双方余血和已成功消耗的限次效果，由战报编码器校验真实战斗结果。 */
+    public HeroBattleChapterScenario.ShelterResult shelter(int floor, int bossIndex,
+            HeroBattleChapterScenario.Unit hero, HeroBattleChapterScenario.Unit boss, Map<Integer, Integer> heroUses,
+            Map<Integer, Integer> bossUses, Random random) {
+        return battles.runShelter(floor, bossIndex, hero, boss, heroUses, bossUses, random);
+    }
+
     /** 永恒梦境开始时冻结攻方阵容，随后不再查询可能已经升级或替换的英雄。 */
     public List<HeroBattleChapterScenario.Unit> freezeDreamlandFormation(HeroBattleInputService.Input input) {
         return battles.freezeDreamlandFormation(input);

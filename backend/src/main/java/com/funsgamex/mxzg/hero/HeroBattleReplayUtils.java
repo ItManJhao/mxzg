@@ -13,6 +13,7 @@ public final class HeroBattleReplayUtils {
         boolean dailyDungeon = report.scenario().matches("dungeon:(gold|experience|hero|fetter|spirit):[1-9][0-9]{0,9}");
         boolean tower = report.scenario().matches("tower:[1-9][0-9]{0,9}");
         boolean dreamland = report.scenario().matches("dreamland:[1-9][0-9]{0,9}");
+        boolean shelter = report.scenario().matches("shelter:(?:[1-9][0-9]?|1[0-9]{2}|200):[1-5]");
         boolean trial = report.scenario().matches("trial:[1-3]:(?:[1235679]|1[01345789])");
         boolean rainbow = report.scenario().matches("rainbow:[1-3]:(?:[1-9][0-9]{0,2}|1000)");
         boolean guildDungeon = report.scenario().matches("guild-dungeon:(?:[1-9][0-9]?|1[0-9]{2}|2[01][0-9]|220)");
@@ -22,14 +23,15 @@ public final class HeroBattleReplayUtils {
         boolean robotArena = report.scenario().matches("arena:(?:[1-9]|1[0-9]|2[0-4])");
         boolean playerArena = report.scenario().matches("arena:pvp:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
         boolean indexed = indexedScenario(report.scenario()) || dailyDungeon || tower || robotArena || playerArena
-                || dreamland || trial || rainbow || guildDungeon || worldBoss || worldBossPlunder || guildWar;
+                || dreamland || shelter || trial || rainbow || guildDungeon || worldBoss || worldBossPlunder || guildWar;
         int maxRounds = robotArena || playerArena ? HeroBattleRoundUtils.ARENA_MAX_ROUNDS
                 : dreamland ? HeroBattleRoundUtils.DREAMLAND_MAX_ROUNDS : HeroBattleRoundUtils.MAX_ROUNDS;
         if ((!indexed && !Set.of("main:1:1:1", "main:1:1:2", "main:1:1:3", "audit:duel", "audit:charm", "audit:charm-death", "audit:teams", "audit:control-teams", "audit:frozen", "audit:nanako", "audit:dark-cutter-bleed", "audit:round-limit").contains(report.scenario()))
             || report.rounds() < 1 || report.rounds() > maxRounds || report.frames().isEmpty()) {
             throw new IllegalArgumentException("战斗回放场景或回合范围无效");
         }
-        var health = trial ? HeroBattleChapterScenario.EntryHealth.TRIAL
+        var health = shelter ? HeroBattleChapterScenario.EntryHealth.SHELTER
+                : trial ? HeroBattleChapterScenario.EntryHealth.TRIAL
                 : guildWar ? HeroBattleChapterScenario.EntryHealth.GUILD_WAR
                 : dreamland ? HeroBattleChapterScenario.EntryHealth.DREAMLAND
                 : HeroBattleChapterScenario.EntryHealth.FRESH;

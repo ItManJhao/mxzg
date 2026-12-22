@@ -1,4 +1,4 @@
-/** 旧版 SlzmLayer 的副本大厅。读取当前角色等级和统一配置包，展示四条入口和各自的奖励预览。 */
+/** 旧版 SlzmLayer 的副本大厅。读取当前角色等级和统一配置包，展示五条入口和各自的奖励预览。 */
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { AccountState } from "../../account/data/AccountModelData";
 import type { DungeonHallArgs, DungeonHallCardData } from "../data/DungeonViewData";
@@ -17,12 +17,13 @@ import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { DungeonHallCardView } from "./DungeonHallCardView";
 
-/** 与旧 SlzmContentLayer 相同的四个入口顺序、条件和原提示语言键。 */
+/** 保留旧 SlzmContentLayer 四卡顺序，月神庇护所沿用太古战场的奖励预览。 */
 const entries = [
     { gate: "main_mission", game: 1, description: 72231, titleKey: "city.daily" },
     { gate: "main_infinite", game: 2, description: 72119, titleKey: "dungeon.hallDream" },
     { gate: "main_proving_lang", game: 3, description: 72120, titleKey: "city.trial" },
     { gate: "main_chsd", game: 4, description: 54307, titleKey: "city.rainbow" },
+    { gate: "main_dungeon", game: 1, description: null, titleKey: "shelter.title" },
 ] as const;
 
 /** 策划表给大厅提供的产物展示，不代表本次真实结算数量。 */
@@ -47,9 +48,9 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
     @property(UITransform) private _panel: UITransform | null = null;
     /** 存放入口卡模板和滚动裁剪的列表。 */
     @property(SuperScroll) private _list: SuperScroll | null = null;
-    /** 四张可用入口图与最后一张旧版预告横幅。 */
+    /** 五张可用入口图与最后一张旧版预告横幅。 */
     @property([SpriteFrame]) private _openArts: SpriteFrame[] = [];
-    /** 四张对应的原锁定入口图。 */
+    /** 五张对应的锁定入口图。 */
     @property([SpriteFrame]) private _lockedArts: SpriteFrame[] = [];
     /** 上次渲染的角色等级，只用于避免资产变化导致列表重复换绑。 */
     private shownLevel = 0;
@@ -59,7 +60,7 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
         super.onOpen(args);
         const model = args?.account;
         if (!model?.snapshot.role || !this._panel || !this._list
-            || this._openArts.length !== 5 || this._lockedArts.length !== 4) {
+            || this._openArts.length !== entries.length + 1 || this._lockedArts.length !== entries.length) {
             throw new Error("副本大厅缺少角色快照或预制体绑定");
         }
         this.shownLevel = 0;
@@ -88,24 +89,27 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
         const cards: DungeonHallCardData[] = entries.map((entry, index) => {
             const gate = config.requireConfig(GlobalConfig.OpenCondition, entry.gate);
             const open = EntryGateUtils.isEntryOpen(gate, level, 0);
-            const preview = rows.find(row => row.game_type === 1 && row.game_id === entry.game);
+            const gameType = entry.gate === "main_dungeon" ? 3 : 1;
+            const preview = rows.find(row => row.game_type === gameType && row.game_id === entry.game);
             if (!preview?.reward_show) {
                 throw new Error(`副本大厅缺少奖励展示配置 ${entry.game}`);
             }
             const rewards = JSON.parse(preview.reward_show) as DungeonHallCardData["rewards"];
-            if (!Array.isArray(rewards) || rewards.length > 4) {
+            if (rewards.length > 4) {
                 throw new Error(`副本大厅奖励展示配置无效 ${entry.game}`);
             }
             return {
                 art: (open ? this._openArts : this._lockedArts)[index],
                 titleKey: entry.titleKey,
-                description: config.requireConfig(GlobalConfig.Language, entry.description).value ?? "",
+                description: entry.description === null ? GlobalI18n.instance.t("shelter.hallTip")
+                    : config.requireConfig(GlobalConfig.Language, entry.description).value ?? "",
                 lockText: open ? "" : lockTemplate.replace("%s", String(gate.level)),
-                reminderPath: open && entry.gate === "main_mission" ? GameRedDotKey.DAILY_DUNGEON : undefined,
+                reminderPath: open && entry.gate === "main_mission" ? GameRedDotKey.DAILY_DUNGEON
+                    : open && entry.gate === "main_dungeon" ? GameRedDotKey.SHELTER : undefined,
                 rewards,
             };
         });
-        cards.push({ art: this._openArts[4], description: "", lockText: "", rewards: [] });
+        cards.push({ art: this._openArts[entries.length], description: "", lockText: "", rewards: [] });
         this.shownLevel = level;
         this._list!.list.setData(cards);
     }
@@ -115,7 +119,7 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
         node.getComponent(DungeonHallCardView)!.render(card, (id, quantity) => this.openReward(id, quantity));
     }
 
-    /** 从大厅打开四条已接通的玩法，最后一张预告横幅没有玩法入口。 */
+    /** 从大厅打开五条已接通的玩法，最后一张预告横幅没有玩法入口。 */
     private selectCard(card: DungeonHallCardData, index: number): void {
         if (index === 0) {
             this.args?.openDailyDungeon();
@@ -131,6 +135,10 @@ export class DungeonHallView extends BaseView<DungeonHallArgs> {
         }
         if (index === 3) {
             this.args?.openRainbow();
+            return;
+        }
+        if (index === 4) {
+            this.args?.openShelter();
         }
     }
 

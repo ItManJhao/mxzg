@@ -102,6 +102,28 @@ export class Protocol {
     public static readonly TALENT_SHOP_REFRESH = "talentShop.refresh";
     /** 购买魔石。 */
     public static readonly TALENT_SHOP_BUY = "talentShop.buy";
+    /** 月神庇护所，查询轮次、锁队、地图及本轮收益。 */
+    public static readonly SHELTER_STATE = "shelter.state";
+    /** 月神庇护所，查询本服前五十名和本人名次。 */
+    public static readonly SHELTER_RANK = "shelter.rank";
+    /** 月神庇护所，锁定本轮出战队伍。 */
+    public static readonly SHELTER_LOCK_TEAM = "shelter.lockTeam";
+    /** 月神庇护所，单挑守军并保存双方续战状态。 */
+    public static readonly SHELTER_CHALLENGE = "shelter.challenge";
+    /** 月神庇护所，翻开已解锁的事件格。 */
+    public static readonly SHELTER_FLIP_GRID = "shelter.flipGrid";
+    /** 月神庇护所，领取已翻开格子的奖励或开箱。 */
+    public static readonly SHELTER_COLLECT_GRID = "shelter.collectGrid";
+    /** 月神庇护所，清场后进入下一层。 */
+    public static readonly SHELTER_NEXT_FLOOR = "shelter.nextFloor";
+    /** 月神庇护所，使用回血药、驱散药或召商券。 */
+    public static readonly SHELTER_USE_ITEM = "shelter.useItem";
+    /** 月神庇护所，领取本轮击杀奖励。 */
+    public static readonly SHELTER_CLAIM_KILL_REWARD = "shelter.claimKillReward";
+    /** 月神庇护所，购买本轮货架商品。 */
+    public static readonly SHELTER_SHOP_BUY = "shelter.shopBuy";
+    /** 月神庇护所，提交后推送当前角色状态。 */
+    public static readonly SHELTER_CHANGED = "shelter.changed";
     /** 消耗金币和英雄经验，将当前英雄提升指定的普通等级数。 */
     public static readonly HERO_LEVEL_UPGRADE = "hero.level.upgrade";
     /** 按原请求编号恢复已提交的普通升级回执。 */
@@ -572,7 +594,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS | typeof Protocol.RETENTION_STATUS
     | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS
     | typeof Protocol.HERO_PRAYER_STATUS | typeof Protocol.HERO_PALACE_STATUS | typeof Protocol.ASTROLABE_STATUS
-    | typeof Protocol.TALENT_SHOP_STATUS;
+    | typeof Protocol.TALENT_SHOP_STATUS | typeof Protocol.SHELTER_STATE | typeof Protocol.SHELTER_RANK;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
 export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protocol.HERO_NORMAL_SUMMON
     | typeof Protocol.HERO_PRAYER_DRAW
@@ -581,6 +603,10 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.ASTROLABE_LIGHT | typeof Protocol.ASTROLABE_RESET
     | typeof Protocol.HERO_TALENT_LEARN | typeof Protocol.HERO_TALENT_UPGRADE | typeof Protocol.HERO_TALENT_FORGET
     | typeof Protocol.TALENT_SHOP_REFRESH | typeof Protocol.TALENT_SHOP_BUY
+    | typeof Protocol.SHELTER_LOCK_TEAM | typeof Protocol.SHELTER_CHALLENGE
+    | typeof Protocol.SHELTER_FLIP_GRID | typeof Protocol.SHELTER_COLLECT_GRID
+    | typeof Protocol.SHELTER_NEXT_FLOOR | typeof Protocol.SHELTER_USE_ITEM
+    | typeof Protocol.SHELTER_CLAIM_KILL_REWARD | typeof Protocol.SHELTER_SHOP_BUY
     | typeof Protocol.HERO_FIRST_SUMMON | typeof Protocol.HERO_FIRST_SUMMON_STATUS
     | typeof Protocol.HERO_FRAGMENT_COMBINE | typeof Protocol.HERO_FRAGMENT_COMBINE_STATUS
     | typeof Protocol.HERO_LEVEL_UPGRADE | typeof Protocol.HERO_LEVEL_UPGRADE_STATUS
@@ -1754,6 +1780,17 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.TALENT_SHOP_STATUS, module: "技能店", description: "查询技能店货架与刷新次数" },
     { name: Protocol.TALENT_SHOP_REFRESH, module: "技能店", description: "刷新技能店货架" },
     { name: Protocol.TALENT_SHOP_BUY, module: "技能店", description: "购买魔石" },
+    { name: Protocol.SHELTER_STATE, module: "月神庇护所", description: "查询轮次、锁队、地图及本轮收益" },
+    { name: Protocol.SHELTER_RANK, module: "月神庇护所", description: "查询本服前五十名和本人名次" },
+    { name: Protocol.SHELTER_LOCK_TEAM, module: "月神庇护所", description: "锁定本轮出战队伍" },
+    { name: Protocol.SHELTER_CHALLENGE, module: "月神庇护所", description: "单挑守军并保存双方续战状态" },
+    { name: Protocol.SHELTER_FLIP_GRID, module: "月神庇护所", description: "翻开已解锁的事件格" },
+    { name: Protocol.SHELTER_COLLECT_GRID, module: "月神庇护所", description: "领取已翻开格子的奖励或开箱" },
+    { name: Protocol.SHELTER_NEXT_FLOOR, module: "月神庇护所", description: "清场后进入下一层" },
+    { name: Protocol.SHELTER_USE_ITEM, module: "月神庇护所", description: "使用回血药、驱散药或召商券" },
+    { name: Protocol.SHELTER_CLAIM_KILL_REWARD, module: "月神庇护所", description: "领取本轮击杀奖励" },
+    { name: Protocol.SHELTER_SHOP_BUY, module: "月神庇护所", description: "购买本轮货架商品" },
+    { name: Protocol.SHELTER_CHANGED, module: "月神庇护所", description: "提交后推送当前角色状态" },
     { name: Protocol.HERO_LEVEL_UPGRADE, module: "英雄", description: "普通英雄升级" },
     { name: Protocol.HERO_LEVEL_UPGRADE_STATUS, module: "英雄", description: "恢复普通升级回执" },
     { name: Protocol.HERO_STAGE_ADVANCE, module: "英雄", description: "强化英雄进阶" },

@@ -78,7 +78,9 @@ public final class HeroBattleEventProcessor {
         private HeroBattleSkillUtils.Skill pendingTransformation;
         /** 175/177监听各实例累计触发次数；移除实例时删除，动作失败恢复。 */
         private final Map<Long, Long> triggerCounts = new HashMap<>();
-        /** 210按本单位与配置ID累计成功次数，失去监听也不重置，根动作失败恢复。 */
+        /** 庇护所额外继承开场限次被动和复活，其他玩法仍按原有单场监听规则。 */
+        private boolean carryPassives;
+        /** 210 和续战被动按本单位与配置 ID 累计，失去监听也不重置，根动作失败恢复。 */
         private final Map<Integer, Integer> effectUses = new HashMap<>();
         /** 死亡优先阻止行动，不能被能量9999绕过。 */
         private boolean dead;
@@ -148,14 +150,26 @@ public final class HeroBattleEventProcessor {
             return true;
         }
 
-        /** 返回永恒梦境续战应继承的成功触发次数，键为稳定的效果配置编号。 */
+        /** 返回续战应继承的成功触发次数，键为稳定的效果配置编号。 */
         Map<Integer, Integer> continuedEffectUses() {
             return Map.copyOf(effectUses);
         }
 
         /** 恢复已有配置的累计触发次数；临时监听和控制仍由本场重新初始化。 */
-        void restoreEffectUses(Map<Integer, Integer> carried) {
+        void restoreEffectUses(Map<Integer, Integer> carried, boolean carryPassives) {
+            this.carryPassives = carryPassives;
             effectUses.putAll(carried);
+        }
+
+        /** 庇护所的被动跨场重新安装时，次数以原效果编号恢复，不能用临时实例号。 */
+        int passiveUses(int buffId) {
+            return carryPassives ? effectUses.getOrDefault(buffId, 0) : 0;
+        }
+
+        void rememberPassiveUses(int buffId, long count) {
+            if (carryPassives) {
+                effectUses.put(buffId, Math.toIntExact(count));
+            }
         }
 
         /** 当前已选技能的主动标志，尚未出手时不能假设为主动。 */
@@ -437,7 +451,12 @@ public final class HeroBattleEventProcessor {
                 // 旧 Becritical 和 BedamageHpMaxmum在super.trigger之后计数，即使战斗结束导致通用动作跳过也会计数。
                 long count = Math.addExact(carrier.triggerCounts.getOrDefault(listener.instanceId(), listener.value()), 1);
                 carrier.triggerCounts.put(listener.instanceId(), count);
-                if (definition.triggerLimit() != 0 && count >= definition.triggerLimit()) executor.triggerExpired(carrier, listener);
+                if (definition.triggerLimit() > 0) {
+                    carrier.rememberPassiveUses(definition.buffId(), count);
+                    if (count >= definition.triggerLimit()) {
+                        executor.triggerExpired(carrier, listener);
+                    }
+                }
             }
             carrier.restore();
         }

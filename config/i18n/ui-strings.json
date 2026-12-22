@@ -16016,5 +16016,597 @@
   "socket.failure.HERO_TALENT_REQUEST_INVALID": {
     "zh-Hans": "天赋操作无效",
     "ja": "天賦の操作が無効です"
+  },
+  "shelter.title": {
+    "zh-Hans": "月神庇护所",
+    "ja": "月神のシェルター"
+  },
+  "shelter.roundStarted": {
+    "zh-Hans": "月神庇护所新一轮已开启，请重新选择队伍。",
+    "ja": "月神のシェルターの新しいラウンドが始まりました。チームを編成してください。"
+  },
+  "shelter.victory": {
+    "zh-Hans": "击败了守军，可以继续探索。",
+    "ja": "守衛を倒しました。探索を続けられます。"
+  },
+  "shelter.defeat": {
+    "zh-Hans": "未能击败守军，双方剩余生命已保留。",
+    "ja": "守衛を倒せませんでした。双方の残りHPは引き継がれます。"
+  },
+  "shelter.hallTip": {
+    "zh-Hans": "击败守军，开宝箱领奖",
+    "ja": "守衛を倒して宝箱を開こう"
+  },
+  "shelter.rules": {
+    "zh-Hans": "玩法说明",
+    "ja": "遊び方"
+  },
+  "shelter.ruleBody": {
+    "zh-Hans": "每两天开启新一轮。选择 1 至 6 名不同英雄，锁队后本轮不能更换。\n\n每场派出一名英雄单挑，15 回合内未获胜则挑战失败。双方保留剩余生命和限次技能的使用次数。\n\n击败四角守军可解锁周围的格子。点亮格翻开事件，再点一次领取。四角全清后才能挑战中央守军。\n\n回血药与驱散药每轮各可使用 5 次。增益只在本轮生效。进入下一层时，本层未领取的事件将消失。\n\n击败第 200 层最后一名守军即为通关。",
+    "ja": "2日ごとに新しいラウンドが始まります。異なる英雄を1～6人選びます。確定後はラウンド終了まで変更できません。\n\n1人ずつ出撃し、15ターン以内に勝てなければ敗北となります。双方の残りHPと回数制限のあるスキルの使用回数は次の戦闘に引き継がれます。\n\n四隅の守衛を倒すと周囲のマスが開放されます。光るマスをタップしてイベントを確認し、もう一度タップして報酬を受け取ります。四隅をすべて倒すと中央の守衛に挑戦できます。\n\n回復薬と退魔薬は各ラウンドでそれぞれ5回まで使用できます。強化はそのラウンド中のみ有効です。次の階に進むと、未回収のイベントは消滅します。\n\n200階の最後の守衛を倒すと踏破となります。"
+  },
+  "shelter.best": {
+    "zh-Hans": "最高通关 [1] 层",
+    "ja": "最高到達 [1]階"
+  },
+  "shelter.timer": {
+    "zh-Hans": "本轮剩余 [1]",
+    "ja": "残り [1]"
+  },
+  "shelter.back": {
+    "zh-Hans": "返回",
+    "ja": "戻る"
+  },
+  "shelter.choose": {
+    "zh-Hans": "选择出战英雄",
+    "ja": "出撃英雄を選択"
+  },
+  "shelter.squad": {
+    "zh-Hans": "出战队伍",
+    "ja": "出撃チーム"
+  },
+  "shelter.squadHp": {
+    "zh-Hans": "生命 [1] / [2]　战力 [3]",
+    "ja": "HP [1] / [2]　戦闘力 [3]"
+  },
+  "shelter.locked": {
+    "zh-Hans": "请先击败相邻的守军",
+    "ja": "隣接する守衛を先に倒してください"
+  },
+  "shelter.flip": {
+    "zh-Hans": "翻开",
+    "ja": "開く"
+  },
+  "shelter.next": {
+    "zh-Hans": "进入下一层",
+    "ja": "次の階へ"
+  },
+  "shelter.nextNote": {
+    "zh-Hans": "进入下一层后，将无法领取本层剩余奖励。确定前往吗？",
+    "ja": "次の階に進むと、この階に残った報酬は受け取れません。進みますか？"
+  },
+  "shelter.cleared": {
+    "zh-Hans": "已通关最高层",
+    "ja": "最上階踏破"
+  },
+  "shelter.kill": {
+    "zh-Hans": "击杀奖励",
+    "ja": "討伐報酬"
+  },
+  "shelter.merchant": {
+    "zh-Hans": "商人",
+    "ja": "商人"
+  },
+  "shelter.found": {
+    "zh-Hans": "发现神秘商人，上架 3 件商品",
+    "ja": "謎の商人を発見！商品が3点追加されました"
+  },
+  "shelter.added": {
+    "zh-Hans": "商人已追加 1 件商品",
+    "ja": "商品が1点追加されました"
+  },
+  "shelter.noKey": {
+    "zh-Hans": "钥匙不足，请先探索其他格子",
+    "ja": "鍵が足りません。他のマスを探索しましょう"
+  },
+  "shelter.keyNote": {
+    "zh-Hans": "消耗 1 把钥匙开启宝箱吗？",
+    "ja": "鍵を1本使って宝箱を開けますか？"
+  },
+  "shelter.keys": {
+    "zh-Hans": "翻开带锁宝箱后，消耗 1 把钥匙即可开启",
+    "ja": "鍵付き宝箱を見つけたら、鍵を1本使って開けられます"
+  },
+  "shelter.left": {
+    "zh-Hans": "剩余 [1]/5",
+    "ja": "残り [1]/5"
+  },
+  "shelter.encounter110": {
+    "zh-Hans": "赢下乱斗，获得战利品！",
+    "ja": "乱闘に勝利！戦利品を獲得！"
+  },
+  "shelter.encounter111": {
+    "zh-Hans": "旅人留下了一份谢礼。",
+    "ja": "旅人からお礼を受け取りました"
+  },
+  "shelter.encounter112": {
+    "zh-Hans": "猜拳获胜，收下奖品吧！",
+    "ja": "じゃんけんに勝利！賞品を獲得！"
+  },
+  "shelter.encounter113": {
+    "zh-Hans": "击退刺客，发现了宝物。",
+    "ja": "刺客を退け、宝物を発見！"
+  },
+  "shelter.encounter114": {
+    "zh-Hans": "击碎骷髅，找到了宝物。",
+    "ja": "骸骨を倒し、宝物を発見！"
+  },
+  "shelter.auto": {
+    "zh-Hans": "一键高战力",
+    "ja": "戦闘力順で編成"
+  },
+  "shelter.lock": {
+    "zh-Hans": "确认锁队",
+    "ja": "編成確定"
+  },
+  "shelter.duel": {
+    "zh-Hans": "单挑准备",
+    "ja": "出撃準備"
+  },
+  "shelter.fight": {
+    "zh-Hans": "发起挑战",
+    "ja": "挑戦"
+  },
+  "shelter.skip": {
+    "zh-Hans": "跳过战斗",
+    "ja": "戦闘スキップ"
+  },
+  "shelter.versus": {
+    "zh-Hans": "对决",
+    "ja": "対決"
+  },
+  "shelter.target": {
+    "zh-Hans": "选择目标",
+    "ja": "対象を選択"
+  },
+  "shelter.use": {
+    "zh-Hans": "确认使用",
+    "ja": "使用する"
+  },
+  "shelter.summon": {
+    "zh-Hans": "召唤商人",
+    "ja": "商人を呼ぶ"
+  },
+  "shelter.emptyShop": {
+    "zh-Hans": "翻开商人格或使用召商券，可追加商品",
+    "ja": "商人のマスを開くか、商人召喚券で商品を追加できます"
+  },
+  "shelter.rank": {
+    "zh-Hans": "本服排行",
+    "ja": "サーバー順位"
+  },
+  "shelter.top": {
+    "zh-Hans": "本服前 50 名　·　最高通关层数",
+    "ja": "サーバー上位50名　·　最高クリア階"
+  },
+  "shelter.summary": {
+    "zh-Hans": "探索概览",
+    "ja": "探索状況"
+  },
+  "shelter.buffs": {
+    "zh-Hans": "本轮增益",
+    "ja": "ラウンド強化"
+  },
+  "shelter.loot": {
+    "zh-Hans": "本轮收益",
+    "ja": "獲得報酬"
+  },
+  "shelter.emptyLoot": {
+    "zh-Hans": "本轮暂无收获",
+    "ja": "まだ報酬がありません"
+  },
+  "shelter.all": {
+    "zh-Hans": "全部",
+    "ja": "すべて"
+  },
+  "shelter.floor": {
+    "zh-Hans": "第 [1] 层",
+    "ja": "[1]階"
+  },
+  "shelter.level": {
+    "zh-Hans": "等级 [1]",
+    "ja": "Lv.[1]"
+  },
+  "shelter.qty": {
+    "zh-Hans": "×[1]",
+    "ja": "×[1]"
+  },
+  "shelter.value": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "shelter.grade": {
+    "zh-Hans": "★[1] Lv.[2]",
+    "ja": "★[1] Lv.[2]"
+  },
+  "shelter.unit": {
+    "zh-Hans": "[1] ★[2] Lv.[3]",
+    "ja": "[1] ★[2] Lv.[3]"
+  },
+  "shelter.hp": {
+    "zh-Hans": "生命 [1]/[2]（[3]）",
+    "ja": "HP [1]/[2]（[3]）"
+  },
+  "shelter.power": {
+    "zh-Hans": "战力 [1]",
+    "ja": "戦闘力 [1]"
+  },
+  "shelter.recommended": {
+    "zh-Hans": "建议战力 [1]",
+    "ja": "推奨戦闘力 [1]"
+  },
+  "shelter.team": {
+    "zh-Hans": "选择出战队伍",
+    "ja": "出撃チーム編成"
+  },
+  "shelter.total": {
+    "zh-Hans": "已选 [1]/6　总战力 [2]",
+    "ja": "選択 [1]/6　総戦闘力 [2]"
+  },
+  "shelter.teamNote": {
+    "zh-Hans": "选择 1 至 6 名不同英雄，锁队后本轮不可更换",
+    "ja": "異なる英雄を1～6人選択。確定後はラウンド中の変更不可"
+  },
+  "shelter.emptyHeroes": {
+    "zh-Hans": "暂无可选英雄",
+    "ja": "選択できる英雄がいません"
+  },
+  "shelter.full": {
+    "zh-Hans": "最多可选择 6 名英雄",
+    "ja": "選択できる英雄は6人までです"
+  },
+  "shelter.confirmTeam": {
+    "zh-Hans": "确定派出这 [1] 名英雄吗？锁队后本轮无法更换。",
+    "ja": "この[1]人で出撃しますか？確定後はラウンド終了まで変更できません。"
+  },
+  "shelter.pick": {
+    "zh-Hans": "请选择一名英雄单挑守军",
+    "ja": "守衛に挑む英雄を1人選んでください"
+  },
+  "shelter.dead": {
+    "zh-Hans": "已阵亡",
+    "ja": "戦闘不能"
+  },
+  "shelter.allDead": {
+    "zh-Hans": "英雄已全部阵亡，可使用驱散药",
+    "ja": "全員が戦闘不能です。退魔薬を使用できます"
+  },
+  "shelter.center": {
+    "zh-Hans": "击败四角守军后才能挑战或驱散中央守军",
+    "ja": "中央の守衛への挑戦・退魔は四隅の守衛を倒すと開放されます"
+  },
+  "shelter.fullHp": {
+    "zh-Hans": "生命值已满",
+    "ja": "HPは満タンです"
+  },
+  "shelter.heal": {
+    "zh-Hans": "回血药",
+    "ja": "回復薬"
+  },
+  "shelter.dispel": {
+    "zh-Hans": "驱散药",
+    "ja": "退魔薬"
+  },
+  "shelter.stock": {
+    "zh-Hans": "持有 [1]　剩余 [2]/5 次",
+    "ja": "所持数 [1]　残り [2]/5回"
+  },
+  "shelter.healNote": {
+    "zh-Hans": "为存活英雄回复最大生命的 50%，不超过上限",
+    "ja": "生存中の英雄を最大HPの50％分回復。最大HPを超えません"
+  },
+  "shelter.dispelNote": {
+    "zh-Hans": "驱散一名守军，计入本轮击杀数",
+    "ja": "守衛を1体退け、討伐数に加算します"
+  },
+  "shelter.none": {
+    "zh-Hans": "道具不足",
+    "ja": "アイテムが足りません"
+  },
+  "shelter.limit": {
+    "zh-Hans": "本轮使用次数已用完",
+    "ja": "このラウンドの使用回数が上限に達しました"
+  },
+  "shelter.noTarget": {
+    "zh-Hans": "暂无可选目标",
+    "ja": "対象がいません"
+  },
+  "shelter.restore": {
+    "zh-Hans": "预计为 [1] 号英雄回复 [2] 点生命",
+    "ja": "[1]番の英雄のHPを[2]回復します"
+  },
+  "shelter.remove": {
+    "zh-Hans": "将驱散 [1] 号守军",
+    "ja": "[1]番の守衛を退けます"
+  },
+  "shelter.kills": {
+    "zh-Hans": "本轮已击杀 [1] 名守军",
+    "ja": "今回の討伐数 [1]体"
+  },
+  "shelter.goal": {
+    "zh-Hans": "击杀 [1] 名",
+    "ja": "[1]体討伐"
+  },
+  "shelter.claimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済み"
+  },
+  "shelter.claim": {
+    "zh-Hans": "领取",
+    "ja": "受け取る"
+  },
+  "shelter.pending": {
+    "zh-Hans": "未达成",
+    "ja": "未達成"
+  },
+  "shelter.unranked": {
+    "zh-Hans": "未上榜",
+    "ja": "圏外"
+  },
+  "shelter.loading": {
+    "zh-Hans": "加载中…",
+    "ja": "読み込み中…"
+  },
+  "shelter.noRank": {
+    "zh-Hans": "暂无上榜记录",
+    "ja": "まだ順位がありません"
+  },
+  "shelter.shop": {
+    "zh-Hans": "神秘商人",
+    "ja": "謎の商人"
+  },
+  "shelter.tickets": {
+    "zh-Hans": "召商券 ×[1]",
+    "ja": "商人召喚券 ×[1]"
+  },
+  "shelter.wallet": {
+    "zh-Hans": "钻石 [1]",
+    "ja": "ダイヤ [1]"
+  },
+  "shelter.confirmBuy": {
+    "zh-Hans": "确定花费 [1] 钻石购买 [2] ×[3] 吗？",
+    "ja": "ダイヤ[1]個で「[2]」×[3]を購入しますか？"
+  },
+  "shelter.discount": {
+    "zh-Hans": "[1]折",
+    "ja": "[1]%OFF"
+  },
+  "shelter.once": {
+    "zh-Hans": "限购 1 次",
+    "ja": "1回限り"
+  },
+  "shelter.sold": {
+    "zh-Hans": "已售罄",
+    "ja": "売り切れ"
+  },
+  "shelter.elem1": {
+    "zh-Hans": "火",
+    "ja": "火"
+  },
+  "shelter.elem2": {
+    "zh-Hans": "水",
+    "ja": "水"
+  },
+  "shelter.elem3": {
+    "zh-Hans": "木",
+    "ja": "木"
+  },
+  "shelter.elem4": {
+    "zh-Hans": "光",
+    "ja": "光"
+  },
+  "shelter.elem5": {
+    "zh-Hans": "暗",
+    "ja": "闇"
+  },
+  "shelter.attr102": {
+    "zh-Hans": "生命 +[1]",
+    "ja": "HP +[1]"
+  },
+  "shelter.attr201": {
+    "zh-Hans": "攻击 +[1]",
+    "ja": "攻撃力 +[1]"
+  },
+  "shelter.attr207": {
+    "zh-Hans": "暴击 +[1]",
+    "ja": "会心率 +[1]"
+  },
+  "shelter.attr270": {
+    "zh-Hans": "最终伤害 +[1]",
+    "ja": "最終ダメージ +[1]"
+  },
+  "shelter.attr291": {
+    "zh-Hans": "减伤 +[1]",
+    "ja": "ダメージ軽減 +[1]"
+  },
+  "shelter.attr202": {
+    "zh-Hans": "防御 +[1]",
+    "ja": "防御力 +[1]"
+  },
+  "shelter.event100": {
+    "zh-Hans": "空格",
+    "ja": "空きマス"
+  },
+  "shelter.event101": {
+    "zh-Hans": "金币",
+    "ja": "金貨"
+  },
+  "shelter.event102": {
+    "zh-Hans": "石堆",
+    "ja": "石の山"
+  },
+  "shelter.event103": {
+    "zh-Hans": "免费宝箱",
+    "ja": "無料宝箱"
+  },
+  "shelter.event104": {
+    "zh-Hans": "钥匙",
+    "ja": "鍵"
+  },
+  "shelter.event105": {
+    "zh-Hans": "带锁宝箱",
+    "ja": "鍵付き宝箱"
+  },
+  "shelter.event106": {
+    "zh-Hans": "增益",
+    "ja": "強化"
+  },
+  "shelter.event107": {
+    "zh-Hans": "回血药",
+    "ja": "回復薬"
+  },
+  "shelter.event108": {
+    "zh-Hans": "神秘商人",
+    "ja": "謎の商人"
+  },
+  "shelter.event109": {
+    "zh-Hans": "召商券",
+    "ja": "商人召喚券"
+  },
+  "shelter.event110": {
+    "zh-Hans": "乱斗",
+    "ja": "乱闘"
+  },
+  "shelter.event111": {
+    "zh-Hans": "对话",
+    "ja": "会話"
+  },
+  "shelter.event112": {
+    "zh-Hans": "猜拳",
+    "ja": "じゃんけん"
+  },
+  "shelter.event113": {
+    "zh-Hans": "刺客",
+    "ja": "刺客"
+  },
+  "shelter.event114": {
+    "zh-Hans": "骷髅",
+    "ja": "骸骨"
+  },
+  "shelter.event115": {
+    "zh-Hans": "驱散药",
+    "ja": "退魔薬"
+  },
+  "socket.failure.SHELTER_BOSS_INVALID": {
+    "zh-Hans": "该守军已不可选",
+    "ja": "この守衛は選択できません"
+  },
+  "socket.failure.SHELTER_BOSS_LOCKED": {
+    "zh-Hans": "请先击败四角守军",
+    "ja": "先に四隅の守衛を倒してください"
+  },
+  "socket.failure.SHELTER_DIAMONDS_INSUFFICIENT": {
+    "zh-Hans": "钻石不足",
+    "ja": "ダイヤが足りません"
+  },
+  "socket.failure.SHELTER_FLOOR_CHANGED": {
+    "zh-Hans": "当前层已变化，正在刷新地图",
+    "ja": "階が変わったため、マップを更新します"
+  },
+  "socket.failure.SHELTER_GRID_INVALID": {
+    "zh-Hans": "该格不存在",
+    "ja": "このマスは存在しません"
+  },
+  "socket.failure.SHELTER_GRID_LOCKED": {
+    "zh-Hans": "请先击败相邻的守军",
+    "ja": "先に隣接する守衛を倒してください"
+  },
+  "socket.failure.SHELTER_GRID_OPEN": {
+    "zh-Hans": "该格已翻开",
+    "ja": "このマスはすでに開いています"
+  },
+  "socket.failure.SHELTER_GRID_UNAVAILABLE": {
+    "zh-Hans": "该格暂无可领取的奖励",
+    "ja": "このマスに受け取れる報酬はありません"
+  },
+  "socket.failure.SHELTER_HERO_INVALID": {
+    "zh-Hans": "该英雄无法出战",
+    "ja": "この英雄は出撃できません"
+  },
+  "socket.failure.SHELTER_HP_FULL": {
+    "zh-Hans": "该英雄的生命值已满",
+    "ja": "この英雄のHPは満タンです"
+  },
+  "socket.failure.SHELTER_ITEM_INSUFFICIENT": {
+    "zh-Hans": "道具不足",
+    "ja": "アイテムが足りません"
+  },
+  "socket.failure.SHELTER_KILL_REWARD_UNAVAILABLE": {
+    "zh-Hans": "该击杀奖励暂不可领取",
+    "ja": "この討伐報酬は受け取れません"
+  },
+  "socket.failure.SHELTER_LOCKED": {
+    "zh-Hans": "角色达到 50 级后开启月神庇护所",
+    "ja": "月神のシェルターはプレイヤーLv.50で開放されます"
+  },
+  "socket.failure.SHELTER_MEDICINE_LIMIT": {
+    "zh-Hans": "本轮药水使用次数已达上限",
+    "ja": "このラウンドの薬の使用回数が上限に達しました"
+  },
+  "socket.failure.SHELTER_NEXT_FLOOR_INVALID": {
+    "zh-Hans": "当前无法进入下一层",
+    "ja": "今は次の階に進めません"
+  },
+  "socket.failure.SHELTER_REQUEST_INVALID": {
+    "zh-Hans": "庇护所操作无效，请刷新后重试",
+    "ja": "シェルターを更新してから、もう一度お試しください"
+  },
+  "socket.failure.SHELTER_ROUND_CHANGED": {
+    "zh-Hans": "新一轮已开启，正在刷新地图",
+    "ja": "新しいラウンドが始まりました。マップを更新します"
+  },
+  "socket.failure.SHELTER_SOLD_OUT": {
+    "zh-Hans": "商品已售罄",
+    "ja": "この商品は売り切れました"
+  },
+  "socket.failure.SHELTER_TEAM_LOCKED": {
+    "zh-Hans": "本轮出战队伍已锁定",
+    "ja": "このラウンドの出撃チームは確定済みです"
+  },
+  "shelter.result": {
+    "zh-Hans": "单挑战果",
+    "ja": "一騎打ちの結果"
+  },
+  "shelter.report": {
+    "zh-Hans": "战报统计",
+    "ja": "戦闘統計"
+  },
+  "shelter.confirm": {
+    "zh-Hans": "确定",
+    "ja": "確認"
+  },
+  "shelter.won": {
+    "zh-Hans": "胜利",
+    "ja": "勝利"
+  },
+  "shelter.lost": {
+    "zh-Hans": "失败",
+    "ja": "敗北"
+  },
+  "shelter.resultHp": {
+    "zh-Hans": "生命 [1] → [2] / [3]",
+    "ja": "HP [1] → [2] / [3]"
+  },
+  "shelter.resultHpChanged": {
+    "zh-Hans": "生命 [1]/[2] → [3]/[4]",
+    "ja": "HP [1]/[2] → [3]/[4]"
+  },
+  "shelter.backResult": {
+    "zh-Hans": "返回战果",
+    "ja": "結果に戻る"
+  },
+  "shelter.stats": {
+    "zh-Hans": "伤害 [1]\n承伤 [2]\n治疗 [3]",
+    "ja": "与ダメージ [1]\n被ダメージ [2]\n回復量 [3]"
   }
 }

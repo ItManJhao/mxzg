@@ -1331,6 +1331,73 @@ function checkHeroPalaceWire(): void {
     }
 }
 
+/** 庇护所读写和主动推送共用角色隔离。榜单允许他人上榜，个人条目只认当前角色。 */
+function checkShelterWire(): void {
+    const roleId = "shelter-role";
+    const heroId = "11111111-1111-4111-8111-111111111111";
+    const requestId = "70000000-3333-4333-8333-333333333351";
+    const query = { version: 1, kind: "request", id: requestId, name: Protocol.SHELTER_STATE, body: {} } as const;
+    const fighter = { slot: 1, templateId: 10304017, star: 1, level: 58, hp: 1, maxHp: 10001, hpRate: 1, power: 30000 };
+    const reward = { itemId: 901401, quantity: 100 };
+    const buff = { attrId: 102, value: 50 };
+    const state = { roleId, roundId: 4_294_967_297, startedAtSeconds: 1_800_028_800, endsAtSeconds: 1_800_201_600,
+        maxClearedFloor: 100, maxClearedAtSeconds: 1_800_028_900, startFloor: 96, currentFloor: 101,
+        revision: 4_294_967_299, winTimes: 25, teamLocked: true, team: [{ ...fighter, heroId }], bosses: [fighter],
+        grids: [{ gridX: 1, gridY: 1, unlocked: true, flipped: false, collected: false, eventId: 0, gridType: 0 }],
+        buffs: [buff], inventory: [{ itemId: 901603, quantity: 2, usedInRound: 1 }],
+        shop: [{ shopIndex: 1, configId: 1, reward, cost: 60, discount: 80, purchased: false }],
+        claimedKillRewards: [5, 10], earnings: [reward], mapId: "map38" };
+    const status = { ...query, kind: "response", ok: true, body: state } as const;
+    const own = { rank: 51, id: roleId, serverId: "local-1", name: "庇护", score: 100,
+        level: 50, headId: 1, borderId: 0, badgeId: 0, leaderName: "" };
+    const rank = { roleId, own, entries: [{ ...own, rank: 1, id: "other", score: 200 }] };
+    const ranking = { ...status, name: Protocol.SHELTER_RANK, body: rank };
+    const changed = { version: 1, kind: "event", name: Protocol.SHELTER_CHANGED, body: state } as const;
+    for (const name of [query.name, ranking.name, changed.name]) {
+        assert.ok(Protocol.findProtocol(name));
+    }
+    roundTrip(query);
+    roundTrip(status);
+    roundTrip({ ...query, name: ranking.name });
+    roundTrip(ranking);
+    roundTrip(changed);
+    checkResponseIdentity(status, roleId, [{ ...state, roleId: "other" }]);
+    checkResponseIdentity(ranking, roleId, [{ ...rank, roleId: "other" }, { ...rank, own: { ...own, id: "other" } }]);
+    assert.equal(MainSocketOptionsUtils.validatePush(changed, roleId), true);
+    assert.throws(() => MainSocketOptionsUtils.validatePush(changed, "other"));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...query, name: changed.name }));
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...changed, name: query.name }));
+
+    const actual = { roleId, items: [], stacks: [], wallet: { goldBefore: 0, goldAfter: 0, diamondsBefore: 0, diamondsAfter: 0 },
+        experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [] }, heroes: [] };
+    const battleReport = { schemaVersion: 1, scenario: "shelter:101:1", outcome: "ATTACKER_WIN", rounds: 1,
+        units: [], phases: [], goddesses: [] };
+    const coord = { gridX: 1, gridY: 1 };
+    const common = { requestId, expectedRoundId: state.roundId, expectedFloor: state.currentFloor };
+    for (const [name, args, extra] of [
+        [Protocol.SHELTER_LOCK_TEAM, { heroIds: [heroId] }, {}],
+        [Protocol.SHELTER_CHALLENGE, { heroSlot: 1, bossIndex: 1, skipReplay: true }, { battleReport }],
+        [Protocol.SHELTER_FLIP_GRID, coord, { buff }],
+        [Protocol.SHELTER_COLLECT_GRID, coord, { specialItem: { itemId: 901602, quantity: 1 } }],
+        [Protocol.SHELTER_NEXT_FLOOR, {}, {}],
+        [Protocol.SHELTER_USE_ITEM, { itemId: 901602, heroSlot: 1 }, {}],
+        [Protocol.SHELTER_USE_ITEM, { itemId: 901603, bossIndex: 5 }, {}],
+        [Protocol.SHELTER_USE_ITEM, { itemId: 901604 }, {}],
+        [Protocol.SHELTER_CLAIM_KILL_REWARD, { kills: 5 }, { actual }],
+        [Protocol.SHELTER_SHOP_BUY, { shopIndex: 1 }, { actual }],
+    ] as const) {
+        assert.ok(Protocol.findProtocol(name));
+        const body = { roleId, requestId, receiptId: "70000000-3333-4333-8333-333333333361", assetRevision: 4_294_967_301,
+            operation: name.slice("shelter.".length).replace(/[A-Z]/g, c => "_" + c).toUpperCase(),
+            skipReplay: name === Protocol.SHELTER_CHALLENGE, state, ...extra };
+        const response = { ...status, name, body };
+        roundTrip({ ...query, name, body: { ...common, ...args } });
+        roundTrip(response);
+        checkResponseIdentity(response, roleId, [{ ...body, roleId: "other" }, { ...body, state: { ...state, roleId: "other" } },
+            { ...body, actual: { ...actual, roleId: "other" } }, ...("actual" in extra ? [{ ...body, actual: undefined }] : [])]);
+    }
+}
+
 /** 技能店版本与英雄天赋槽位独立往返，逐层拒绝跨角色的回执、到账和货架。 */
 function checkTalentWire(): void {
     const roleId = "talent-role";
@@ -2565,6 +2632,7 @@ checkGrowthGiftWire();
 checkHeroPalaceWire();
 checkAstrolabeWire();
 checkTalentWire();
+checkShelterWire();
 checkHeroPrayerWire();
 checkSevenDayTargetWire();
 checkFirstRechargeWire();

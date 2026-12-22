@@ -3093,9 +3093,20 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.talentShopRefreshRequest = null;
       Frame.prototype.talentShopBuyRequest = null;
       Frame.prototype.talentShopReceipt = null;
+      Frame.prototype.shelterState = null;
+      Frame.prototype.shelterRankState = null;
+      Frame.prototype.shelterLockTeamRequest = null;
+      Frame.prototype.shelterChallengeRequest = null;
+      Frame.prototype.shelterFlipGridRequest = null;
+      Frame.prototype.shelterCollectGridRequest = null;
+      Frame.prototype.shelterNextFloorRequest = null;
+      Frame.prototype.shelterUseItemRequest = null;
+      Frame.prototype.shelterClaimKillRewardRequest = null;
+      Frame.prototype.shelterShopBuyRequest = null;
+      Frame.prototype.shelterActionReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4845,6 +4856,61 @@ var mxzg = $root.mxzg = (() => {
             /* id 350, wireType 2 =*/
             2802
           ).fork(), q + 1).ldelim();
+        if (message.shelterState != null && Object.hasOwnProperty.call(message, "shelterState"))
+          $root.mxzg.game.ShelterState.encode(message.shelterState, writer.uint32(
+            /* id 351, wireType 2 =*/
+            2810
+          ).fork(), q + 1).ldelim();
+        if (message.shelterRankState != null && Object.hasOwnProperty.call(message, "shelterRankState"))
+          $root.mxzg.game.ShelterRankState.encode(message.shelterRankState, writer.uint32(
+            /* id 352, wireType 2 =*/
+            2818
+          ).fork(), q + 1).ldelim();
+        if (message.shelterLockTeamRequest != null && Object.hasOwnProperty.call(message, "shelterLockTeamRequest"))
+          $root.mxzg.game.ShelterLockTeamRequest.encode(message.shelterLockTeamRequest, writer.uint32(
+            /* id 353, wireType 2 =*/
+            2826
+          ).fork(), q + 1).ldelim();
+        if (message.shelterChallengeRequest != null && Object.hasOwnProperty.call(message, "shelterChallengeRequest"))
+          $root.mxzg.game.ShelterChallengeRequest.encode(message.shelterChallengeRequest, writer.uint32(
+            /* id 354, wireType 2 =*/
+            2834
+          ).fork(), q + 1).ldelim();
+        if (message.shelterFlipGridRequest != null && Object.hasOwnProperty.call(message, "shelterFlipGridRequest"))
+          $root.mxzg.game.ShelterFlipGridRequest.encode(message.shelterFlipGridRequest, writer.uint32(
+            /* id 355, wireType 2 =*/
+            2842
+          ).fork(), q + 1).ldelim();
+        if (message.shelterCollectGridRequest != null && Object.hasOwnProperty.call(message, "shelterCollectGridRequest"))
+          $root.mxzg.game.ShelterCollectGridRequest.encode(message.shelterCollectGridRequest, writer.uint32(
+            /* id 356, wireType 2 =*/
+            2850
+          ).fork(), q + 1).ldelim();
+        if (message.shelterNextFloorRequest != null && Object.hasOwnProperty.call(message, "shelterNextFloorRequest"))
+          $root.mxzg.game.ShelterNextFloorRequest.encode(message.shelterNextFloorRequest, writer.uint32(
+            /* id 357, wireType 2 =*/
+            2858
+          ).fork(), q + 1).ldelim();
+        if (message.shelterUseItemRequest != null && Object.hasOwnProperty.call(message, "shelterUseItemRequest"))
+          $root.mxzg.game.ShelterUseItemRequest.encode(message.shelterUseItemRequest, writer.uint32(
+            /* id 358, wireType 2 =*/
+            2866
+          ).fork(), q + 1).ldelim();
+        if (message.shelterClaimKillRewardRequest != null && Object.hasOwnProperty.call(message, "shelterClaimKillRewardRequest"))
+          $root.mxzg.game.ShelterClaimKillRewardRequest.encode(message.shelterClaimKillRewardRequest, writer.uint32(
+            /* id 359, wireType 2 =*/
+            2874
+          ).fork(), q + 1).ldelim();
+        if (message.shelterShopBuyRequest != null && Object.hasOwnProperty.call(message, "shelterShopBuyRequest"))
+          $root.mxzg.game.ShelterShopBuyRequest.encode(message.shelterShopBuyRequest, writer.uint32(
+            /* id 360, wireType 2 =*/
+            2882
+          ).fork(), q + 1).ldelim();
+        if (message.shelterActionReceipt != null && Object.hasOwnProperty.call(message, "shelterActionReceipt"))
+          $root.mxzg.game.ShelterActionReceipt.encode(message.shelterActionReceipt, writer.uint32(
+            /* id 361, wireType 2 =*/
+            2890
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -6260,6 +6326,50 @@ var mxzg = $root.mxzg = (() => {
             }
             case 350: {
               message.talentShopReceipt = $root.mxzg.game.TalentShopReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 351: {
+              message.shelterState = $root.mxzg.game.ShelterState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 352: {
+              message.shelterRankState = $root.mxzg.game.ShelterRankState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 353: {
+              message.shelterLockTeamRequest = $root.mxzg.game.ShelterLockTeamRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 354: {
+              message.shelterChallengeRequest = $root.mxzg.game.ShelterChallengeRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 355: {
+              message.shelterFlipGridRequest = $root.mxzg.game.ShelterFlipGridRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 356: {
+              message.shelterCollectGridRequest = $root.mxzg.game.ShelterCollectGridRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 357: {
+              message.shelterNextFloorRequest = $root.mxzg.game.ShelterNextFloorRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 358: {
+              message.shelterUseItemRequest = $root.mxzg.game.ShelterUseItemRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 359: {
+              message.shelterClaimKillRewardRequest = $root.mxzg.game.ShelterClaimKillRewardRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 360: {
+              message.shelterShopBuyRequest = $root.mxzg.game.ShelterShopBuyRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 361: {
+              message.shelterActionReceipt = $root.mxzg.game.ShelterActionReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -9719,6 +9829,116 @@ var mxzg = $root.mxzg = (() => {
               return "talentShopReceipt." + error;
           }
         }
+        if (message.shelterState != null && Object.hasOwnProperty.call(message, "shelterState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ShelterState.verify(message.shelterState, long + 1);
+            if (error)
+              return "shelterState." + error;
+          }
+        }
+        if (message.shelterRankState != null && Object.hasOwnProperty.call(message, "shelterRankState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ShelterRankState.verify(message.shelterRankState, long + 1);
+            if (error)
+              return "shelterRankState." + error;
+          }
+        }
+        if (message.shelterLockTeamRequest != null && Object.hasOwnProperty.call(message, "shelterLockTeamRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ShelterLockTeamRequest.verify(message.shelterLockTeamRequest, long + 1);
+            if (error)
+              return "shelterLockTeamRequest." + error;
+          }
+        }
+        if (message.shelterChallengeRequest != null && Object.hasOwnProperty.call(message, "shelterChallengeRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ShelterChallengeRequest.verify(message.shelterChallengeRequest, long + 1);
+            if (error)
+              return "shelterChallengeRequest." + error;
+          }
+        }
+        if (message.shelterFlipGridRequest != null && Object.hasOwnProperty.call(message, "shelterFlipGridRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ShelterFlipGridRequest.verify(message.shelterFlipGridRequest, long + 1);
+            if (error)
+              return "shelterFlipGridRequest." + error;
+          }
+        }
+        if (message.shelterCollectGridRequest != null && Object.hasOwnProperty.call(message, "shelterCollectGridRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ShelterCollectGridRequest.verify(message.shelterCollectGridRequest, long + 1);
+            if (error)
+              return "shelterCollectGridRequest." + error;
+          }
+        }
+        if (message.shelterNextFloorRequest != null && Object.hasOwnProperty.call(message, "shelterNextFloorRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ShelterNextFloorRequest.verify(message.shelterNextFloorRequest, long + 1);
+            if (error)
+              return "shelterNextFloorRequest." + error;
+          }
+        }
+        if (message.shelterUseItemRequest != null && Object.hasOwnProperty.call(message, "shelterUseItemRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ShelterUseItemRequest.verify(message.shelterUseItemRequest, long + 1);
+            if (error)
+              return "shelterUseItemRequest." + error;
+          }
+        }
+        if (message.shelterClaimKillRewardRequest != null && Object.hasOwnProperty.call(message, "shelterClaimKillRewardRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ShelterClaimKillRewardRequest.verify(message.shelterClaimKillRewardRequest, long + 1);
+            if (error)
+              return "shelterClaimKillRewardRequest." + error;
+          }
+        }
+        if (message.shelterShopBuyRequest != null && Object.hasOwnProperty.call(message, "shelterShopBuyRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ShelterShopBuyRequest.verify(message.shelterShopBuyRequest, long + 1);
+            if (error)
+              return "shelterShopBuyRequest." + error;
+          }
+        }
+        if (message.shelterActionReceipt != null && Object.hasOwnProperty.call(message, "shelterActionReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.ShelterActionReceipt.verify(message.shelterActionReceipt, long + 1);
+            if (error)
+              return "shelterActionReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -11452,6 +11672,61 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.talentShopReceipt))
             throw TypeError(".mxzg.game.Frame.talentShopReceipt: object expected");
           message.talentShopReceipt = $root.mxzg.game.TalentShopReceipt.fromObject(object.talentShopReceipt, long + 1);
+        }
+        if (object.shelterState != null) {
+          if (!$util.isObject(object.shelterState))
+            throw TypeError(".mxzg.game.Frame.shelterState: object expected");
+          message.shelterState = $root.mxzg.game.ShelterState.fromObject(object.shelterState, long + 1);
+        }
+        if (object.shelterRankState != null) {
+          if (!$util.isObject(object.shelterRankState))
+            throw TypeError(".mxzg.game.Frame.shelterRankState: object expected");
+          message.shelterRankState = $root.mxzg.game.ShelterRankState.fromObject(object.shelterRankState, long + 1);
+        }
+        if (object.shelterLockTeamRequest != null) {
+          if (!$util.isObject(object.shelterLockTeamRequest))
+            throw TypeError(".mxzg.game.Frame.shelterLockTeamRequest: object expected");
+          message.shelterLockTeamRequest = $root.mxzg.game.ShelterLockTeamRequest.fromObject(object.shelterLockTeamRequest, long + 1);
+        }
+        if (object.shelterChallengeRequest != null) {
+          if (!$util.isObject(object.shelterChallengeRequest))
+            throw TypeError(".mxzg.game.Frame.shelterChallengeRequest: object expected");
+          message.shelterChallengeRequest = $root.mxzg.game.ShelterChallengeRequest.fromObject(object.shelterChallengeRequest, long + 1);
+        }
+        if (object.shelterFlipGridRequest != null) {
+          if (!$util.isObject(object.shelterFlipGridRequest))
+            throw TypeError(".mxzg.game.Frame.shelterFlipGridRequest: object expected");
+          message.shelterFlipGridRequest = $root.mxzg.game.ShelterFlipGridRequest.fromObject(object.shelterFlipGridRequest, long + 1);
+        }
+        if (object.shelterCollectGridRequest != null) {
+          if (!$util.isObject(object.shelterCollectGridRequest))
+            throw TypeError(".mxzg.game.Frame.shelterCollectGridRequest: object expected");
+          message.shelterCollectGridRequest = $root.mxzg.game.ShelterCollectGridRequest.fromObject(object.shelterCollectGridRequest, long + 1);
+        }
+        if (object.shelterNextFloorRequest != null) {
+          if (!$util.isObject(object.shelterNextFloorRequest))
+            throw TypeError(".mxzg.game.Frame.shelterNextFloorRequest: object expected");
+          message.shelterNextFloorRequest = $root.mxzg.game.ShelterNextFloorRequest.fromObject(object.shelterNextFloorRequest, long + 1);
+        }
+        if (object.shelterUseItemRequest != null) {
+          if (!$util.isObject(object.shelterUseItemRequest))
+            throw TypeError(".mxzg.game.Frame.shelterUseItemRequest: object expected");
+          message.shelterUseItemRequest = $root.mxzg.game.ShelterUseItemRequest.fromObject(object.shelterUseItemRequest, long + 1);
+        }
+        if (object.shelterClaimKillRewardRequest != null) {
+          if (!$util.isObject(object.shelterClaimKillRewardRequest))
+            throw TypeError(".mxzg.game.Frame.shelterClaimKillRewardRequest: object expected");
+          message.shelterClaimKillRewardRequest = $root.mxzg.game.ShelterClaimKillRewardRequest.fromObject(object.shelterClaimKillRewardRequest, long + 1);
+        }
+        if (object.shelterShopBuyRequest != null) {
+          if (!$util.isObject(object.shelterShopBuyRequest))
+            throw TypeError(".mxzg.game.Frame.shelterShopBuyRequest: object expected");
+          message.shelterShopBuyRequest = $root.mxzg.game.ShelterShopBuyRequest.fromObject(object.shelterShopBuyRequest, long + 1);
+        }
+        if (object.shelterActionReceipt != null) {
+          if (!$util.isObject(object.shelterActionReceipt))
+            throw TypeError(".mxzg.game.Frame.shelterActionReceipt: object expected");
+          message.shelterActionReceipt = $root.mxzg.game.ShelterActionReceipt.fromObject(object.shelterActionReceipt, long + 1);
         }
         return message;
       };
@@ -13190,6 +13465,61 @@ var mxzg = $root.mxzg = (() => {
           object.talentShopReceipt = $root.mxzg.game.TalentShopReceipt.toObject(message.talentShopReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "talentShopReceipt";
+        }
+        if (message.shelterState != null && Object.hasOwnProperty.call(message, "shelterState")) {
+          object.shelterState = $root.mxzg.game.ShelterState.toObject(message.shelterState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "shelterState";
+        }
+        if (message.shelterRankState != null && Object.hasOwnProperty.call(message, "shelterRankState")) {
+          object.shelterRankState = $root.mxzg.game.ShelterRankState.toObject(message.shelterRankState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "shelterRankState";
+        }
+        if (message.shelterLockTeamRequest != null && Object.hasOwnProperty.call(message, "shelterLockTeamRequest")) {
+          object.shelterLockTeamRequest = $root.mxzg.game.ShelterLockTeamRequest.toObject(message.shelterLockTeamRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "shelterLockTeamRequest";
+        }
+        if (message.shelterChallengeRequest != null && Object.hasOwnProperty.call(message, "shelterChallengeRequest")) {
+          object.shelterChallengeRequest = $root.mxzg.game.ShelterChallengeRequest.toObject(message.shelterChallengeRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "shelterChallengeRequest";
+        }
+        if (message.shelterFlipGridRequest != null && Object.hasOwnProperty.call(message, "shelterFlipGridRequest")) {
+          object.shelterFlipGridRequest = $root.mxzg.game.ShelterFlipGridRequest.toObject(message.shelterFlipGridRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "shelterFlipGridRequest";
+        }
+        if (message.shelterCollectGridRequest != null && Object.hasOwnProperty.call(message, "shelterCollectGridRequest")) {
+          object.shelterCollectGridRequest = $root.mxzg.game.ShelterCollectGridRequest.toObject(message.shelterCollectGridRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "shelterCollectGridRequest";
+        }
+        if (message.shelterNextFloorRequest != null && Object.hasOwnProperty.call(message, "shelterNextFloorRequest")) {
+          object.shelterNextFloorRequest = $root.mxzg.game.ShelterNextFloorRequest.toObject(message.shelterNextFloorRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "shelterNextFloorRequest";
+        }
+        if (message.shelterUseItemRequest != null && Object.hasOwnProperty.call(message, "shelterUseItemRequest")) {
+          object.shelterUseItemRequest = $root.mxzg.game.ShelterUseItemRequest.toObject(message.shelterUseItemRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "shelterUseItemRequest";
+        }
+        if (message.shelterClaimKillRewardRequest != null && Object.hasOwnProperty.call(message, "shelterClaimKillRewardRequest")) {
+          object.shelterClaimKillRewardRequest = $root.mxzg.game.ShelterClaimKillRewardRequest.toObject(message.shelterClaimKillRewardRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "shelterClaimKillRewardRequest";
+        }
+        if (message.shelterShopBuyRequest != null && Object.hasOwnProperty.call(message, "shelterShopBuyRequest")) {
+          object.shelterShopBuyRequest = $root.mxzg.game.ShelterShopBuyRequest.toObject(message.shelterShopBuyRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "shelterShopBuyRequest";
+        }
+        if (message.shelterActionReceipt != null && Object.hasOwnProperty.call(message, "shelterActionReceipt")) {
+          object.shelterActionReceipt = $root.mxzg.game.ShelterActionReceipt.toObject(message.shelterActionReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "shelterActionReceipt";
         }
         return object;
       };
@@ -131992,6 +132322,3933 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.TalentShopReceipt";
       };
       return TalentShopReceipt;
+    })();
+    game.ShelterFighter = (function() {
+      function ShelterFighter(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterFighter.prototype.slot = 0;
+      ShelterFighter.prototype.heroId = "";
+      ShelterFighter.prototype.templateId = 0;
+      ShelterFighter.prototype.star = 0;
+      ShelterFighter.prototype.level = 0;
+      ShelterFighter.prototype.hp = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterFighter.prototype.maxHp = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterFighter.prototype.hpRate = 0;
+      ShelterFighter.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterFighter.create = function create(properties) {
+        return new ShelterFighter(properties);
+      };
+      ShelterFighter.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.slot);
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          writer.uint32(
+            /* id 2, wireType 2 =*/
+            18
+          ).string(message.heroId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.templateId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.star);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.level);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.hp);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int64(message.maxHp);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).uint32(message.hpRate);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).int64(message.power);
+        return writer;
+      };
+      ShelterFighter.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterFighter();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.slot = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.heroId = reader.string();
+              break;
+            }
+            case 3: {
+              message.templateId = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.star = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.hp = reader.int64();
+              break;
+            }
+            case 7: {
+              message.maxHp = reader.int64();
+              break;
+            }
+            case 8: {
+              message.hpRate = reader.uint32();
+              break;
+            }
+            case 9: {
+              message.power = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "slot"))
+          throw $util.ProtocolError("missing required 'slot'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "star"))
+          throw $util.ProtocolError("missing required 'star'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "hp"))
+          throw $util.ProtocolError("missing required 'hp'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxHp"))
+          throw $util.ProtocolError("missing required 'maxHp'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "hpRate"))
+          throw $util.ProtocolError("missing required 'hpRate'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "power"))
+          throw $util.ProtocolError("missing required 'power'", { instance: message });
+        return message;
+      };
+      ShelterFighter.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.slot))
+          return "slot: integer expected";
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId")) {
+          if (!$util.isString(message.heroId))
+            return "heroId: string expected";
+        }
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isInteger(message.star))
+          return "star: integer expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.hp) && !(message.hp && $util.isInteger(message.hp.low) && $util.isInteger(message.hp.high)))
+          return "hp: integer|Long expected";
+        if (!$util.isInteger(message.maxHp) && !(message.maxHp && $util.isInteger(message.maxHp.low) && $util.isInteger(message.maxHp.high)))
+          return "maxHp: integer|Long expected";
+        if (!$util.isInteger(message.hpRate))
+          return "hpRate: integer expected";
+        if (!$util.isInteger(message.power) && !(message.power && $util.isInteger(message.power.low) && $util.isInteger(message.power.high)))
+          return "power: integer|Long expected";
+        return null;
+      };
+      ShelterFighter.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterFighter)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterFighter: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterFighter();
+        if (object.slot != null)
+          message.slot = object.slot >>> 0;
+        if (object.heroId != null)
+          message.heroId = String(object.heroId);
+        if (object.templateId != null)
+          message.templateId = object.templateId >>> 0;
+        if (object.star != null)
+          message.star = object.star >>> 0;
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.hp != null) {
+          if ($util.Long)
+            message.hp = $util.Long.fromValue(object.hp, false);
+          else if (typeof object.hp === "string")
+            message.hp = parseInt(object.hp, 10);
+          else if (typeof object.hp === "number")
+            message.hp = object.hp;
+          else if (typeof object.hp === "object")
+            message.hp = new $util.LongBits(object.hp.low >>> 0, object.hp.high >>> 0).toNumber();
+        }
+        if (object.maxHp != null) {
+          if ($util.Long)
+            message.maxHp = $util.Long.fromValue(object.maxHp, false);
+          else if (typeof object.maxHp === "string")
+            message.maxHp = parseInt(object.maxHp, 10);
+          else if (typeof object.maxHp === "number")
+            message.maxHp = object.maxHp;
+          else if (typeof object.maxHp === "object")
+            message.maxHp = new $util.LongBits(object.maxHp.low >>> 0, object.maxHp.high >>> 0).toNumber();
+        }
+        if (object.hpRate != null)
+          message.hpRate = object.hpRate >>> 0;
+        if (object.power != null) {
+          if ($util.Long)
+            message.power = $util.Long.fromValue(object.power, false);
+          else if (typeof object.power === "string")
+            message.power = parseInt(object.power, 10);
+          else if (typeof object.power === "number")
+            message.power = object.power;
+          else if (typeof object.power === "object")
+            message.power = new $util.LongBits(object.power.low >>> 0, object.power.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      ShelterFighter.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.slot = 0;
+          object.heroId = "";
+          object.templateId = 0;
+          object.star = 0;
+          object.level = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.hp = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.hp = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.maxHp = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.maxHp = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.hpRate = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.slot != null && Object.hasOwnProperty.call(message, "slot"))
+          object.slot = message.slot;
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          object.heroId = message.heroId;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.star != null && Object.hasOwnProperty.call(message, "star"))
+          object.star = message.star;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.hp != null && Object.hasOwnProperty.call(message, "hp"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.hp = typeof message.hp === "number" ? BigInt(message.hp) : $util.Long.fromBits(message.hp.low >>> 0, message.hp.high >>> 0, false).toBigInt();
+          else if (typeof message.hp === "number")
+            object.hp = options.longs === String ? String(message.hp) : message.hp;
+          else
+            object.hp = options.longs === String ? $util.Long.prototype.toString.call(message.hp) : options.longs === Number ? new $util.LongBits(message.hp.low >>> 0, message.hp.high >>> 0).toNumber() : message.hp;
+        if (message.maxHp != null && Object.hasOwnProperty.call(message, "maxHp"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.maxHp = typeof message.maxHp === "number" ? BigInt(message.maxHp) : $util.Long.fromBits(message.maxHp.low >>> 0, message.maxHp.high >>> 0, false).toBigInt();
+          else if (typeof message.maxHp === "number")
+            object.maxHp = options.longs === String ? String(message.maxHp) : message.maxHp;
+          else
+            object.maxHp = options.longs === String ? $util.Long.prototype.toString.call(message.maxHp) : options.longs === Number ? new $util.LongBits(message.maxHp.low >>> 0, message.maxHp.high >>> 0).toNumber() : message.maxHp;
+        if (message.hpRate != null && Object.hasOwnProperty.call(message, "hpRate"))
+          object.hpRate = message.hpRate;
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.power = typeof message.power === "number" ? BigInt(message.power) : $util.Long.fromBits(message.power.low >>> 0, message.power.high >>> 0, false).toBigInt();
+          else if (typeof message.power === "number")
+            object.power = options.longs === String ? String(message.power) : message.power;
+          else
+            object.power = options.longs === String ? $util.Long.prototype.toString.call(message.power) : options.longs === Number ? new $util.LongBits(message.power.low >>> 0, message.power.high >>> 0).toNumber() : message.power;
+        return object;
+      };
+      ShelterFighter.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterFighter.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterFighter";
+      };
+      return ShelterFighter;
+    })();
+    game.ShelterGrid = (function() {
+      function ShelterGrid(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterGrid.prototype.gridX = 0;
+      ShelterGrid.prototype.gridY = 0;
+      ShelterGrid.prototype.unlocked = false;
+      ShelterGrid.prototype.flipped = false;
+      ShelterGrid.prototype.collected = false;
+      ShelterGrid.prototype.eventId = 0;
+      ShelterGrid.prototype.gridType = 0;
+      ShelterGrid.create = function create(properties) {
+        return new ShelterGrid(properties);
+      };
+      ShelterGrid.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.gridX);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.gridY);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).bool(message.unlocked);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).bool(message.flipped);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).bool(message.collected);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.eventId);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).uint32(message.gridType);
+        return writer;
+      };
+      ShelterGrid.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterGrid();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.gridX = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.gridY = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.unlocked = reader.bool();
+              break;
+            }
+            case 4: {
+              message.flipped = reader.bool();
+              break;
+            }
+            case 5: {
+              message.collected = reader.bool();
+              break;
+            }
+            case 6: {
+              message.eventId = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.gridType = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "gridX"))
+          throw $util.ProtocolError("missing required 'gridX'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "gridY"))
+          throw $util.ProtocolError("missing required 'gridY'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "unlocked"))
+          throw $util.ProtocolError("missing required 'unlocked'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "flipped"))
+          throw $util.ProtocolError("missing required 'flipped'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "collected"))
+          throw $util.ProtocolError("missing required 'collected'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "eventId"))
+          throw $util.ProtocolError("missing required 'eventId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "gridType"))
+          throw $util.ProtocolError("missing required 'gridType'", { instance: message });
+        return message;
+      };
+      ShelterGrid.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.gridX))
+          return "gridX: integer expected";
+        if (!$util.isInteger(message.gridY))
+          return "gridY: integer expected";
+        if (typeof message.unlocked !== "boolean")
+          return "unlocked: boolean expected";
+        if (typeof message.flipped !== "boolean")
+          return "flipped: boolean expected";
+        if (typeof message.collected !== "boolean")
+          return "collected: boolean expected";
+        if (!$util.isInteger(message.eventId))
+          return "eventId: integer expected";
+        if (!$util.isInteger(message.gridType))
+          return "gridType: integer expected";
+        return null;
+      };
+      ShelterGrid.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterGrid)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterGrid: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterGrid();
+        if (object.gridX != null)
+          message.gridX = object.gridX >>> 0;
+        if (object.gridY != null)
+          message.gridY = object.gridY >>> 0;
+        if (object.unlocked != null)
+          message.unlocked = Boolean(object.unlocked);
+        if (object.flipped != null)
+          message.flipped = Boolean(object.flipped);
+        if (object.collected != null)
+          message.collected = Boolean(object.collected);
+        if (object.eventId != null)
+          message.eventId = object.eventId >>> 0;
+        if (object.gridType != null)
+          message.gridType = object.gridType >>> 0;
+        return message;
+      };
+      ShelterGrid.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.gridX = 0;
+          object.gridY = 0;
+          object.unlocked = false;
+          object.flipped = false;
+          object.collected = false;
+          object.eventId = 0;
+          object.gridType = 0;
+        }
+        if (message.gridX != null && Object.hasOwnProperty.call(message, "gridX"))
+          object.gridX = message.gridX;
+        if (message.gridY != null && Object.hasOwnProperty.call(message, "gridY"))
+          object.gridY = message.gridY;
+        if (message.unlocked != null && Object.hasOwnProperty.call(message, "unlocked"))
+          object.unlocked = message.unlocked;
+        if (message.flipped != null && Object.hasOwnProperty.call(message, "flipped"))
+          object.flipped = message.flipped;
+        if (message.collected != null && Object.hasOwnProperty.call(message, "collected"))
+          object.collected = message.collected;
+        if (message.eventId != null && Object.hasOwnProperty.call(message, "eventId"))
+          object.eventId = message.eventId;
+        if (message.gridType != null && Object.hasOwnProperty.call(message, "gridType"))
+          object.gridType = message.gridType;
+        return object;
+      };
+      ShelterGrid.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterGrid.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterGrid";
+      };
+      return ShelterGrid;
+    })();
+    game.ShelterBuff = (function() {
+      function ShelterBuff(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterBuff.prototype.attrId = 0;
+      ShelterBuff.prototype.value = 0;
+      ShelterBuff.create = function create(properties) {
+        return new ShelterBuff(properties);
+      };
+      ShelterBuff.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.attrId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.value);
+        return writer;
+      };
+      ShelterBuff.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterBuff();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.attrId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.value = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "attrId"))
+          throw $util.ProtocolError("missing required 'attrId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "value"))
+          throw $util.ProtocolError("missing required 'value'", { instance: message });
+        return message;
+      };
+      ShelterBuff.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.attrId))
+          return "attrId: integer expected";
+        if (!$util.isInteger(message.value))
+          return "value: integer expected";
+        return null;
+      };
+      ShelterBuff.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterBuff)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterBuff: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterBuff();
+        if (object.attrId != null)
+          message.attrId = object.attrId >>> 0;
+        if (object.value != null)
+          message.value = object.value >>> 0;
+        return message;
+      };
+      ShelterBuff.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.attrId = 0;
+          object.value = 0;
+        }
+        if (message.attrId != null && Object.hasOwnProperty.call(message, "attrId"))
+          object.attrId = message.attrId;
+        if (message.value != null && Object.hasOwnProperty.call(message, "value"))
+          object.value = message.value;
+        return object;
+      };
+      ShelterBuff.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterBuff.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterBuff";
+      };
+      return ShelterBuff;
+    })();
+    game.ShelterStock = (function() {
+      function ShelterStock(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterStock.prototype.itemId = 0;
+      ShelterStock.prototype.quantity = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterStock.prototype.usedInRound = 0;
+      ShelterStock.create = function create(properties) {
+        return new ShelterStock(properties);
+      };
+      ShelterStock.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.itemId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.quantity);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.usedInRound);
+        return writer;
+      };
+      ShelterStock.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterStock();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.itemId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.quantity = reader.int64();
+              break;
+            }
+            case 3: {
+              message.usedInRound = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "itemId"))
+          throw $util.ProtocolError("missing required 'itemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "quantity"))
+          throw $util.ProtocolError("missing required 'quantity'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "usedInRound"))
+          throw $util.ProtocolError("missing required 'usedInRound'", { instance: message });
+        return message;
+      };
+      ShelterStock.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.itemId))
+          return "itemId: integer expected";
+        if (!$util.isInteger(message.quantity) && !(message.quantity && $util.isInteger(message.quantity.low) && $util.isInteger(message.quantity.high)))
+          return "quantity: integer|Long expected";
+        if (!$util.isInteger(message.usedInRound))
+          return "usedInRound: integer expected";
+        return null;
+      };
+      ShelterStock.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterStock)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterStock: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterStock();
+        if (object.itemId != null)
+          message.itemId = object.itemId >>> 0;
+        if (object.quantity != null) {
+          if ($util.Long)
+            message.quantity = $util.Long.fromValue(object.quantity, false);
+          else if (typeof object.quantity === "string")
+            message.quantity = parseInt(object.quantity, 10);
+          else if (typeof object.quantity === "number")
+            message.quantity = object.quantity;
+          else if (typeof object.quantity === "object")
+            message.quantity = new $util.LongBits(object.quantity.low >>> 0, object.quantity.high >>> 0).toNumber();
+        }
+        if (object.usedInRound != null)
+          message.usedInRound = object.usedInRound >>> 0;
+        return message;
+      };
+      ShelterStock.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.itemId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.quantity = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.quantity = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.usedInRound = 0;
+        }
+        if (message.itemId != null && Object.hasOwnProperty.call(message, "itemId"))
+          object.itemId = message.itemId;
+        if (message.quantity != null && Object.hasOwnProperty.call(message, "quantity"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.quantity = typeof message.quantity === "number" ? BigInt(message.quantity) : $util.Long.fromBits(message.quantity.low >>> 0, message.quantity.high >>> 0, false).toBigInt();
+          else if (typeof message.quantity === "number")
+            object.quantity = options.longs === String ? String(message.quantity) : message.quantity;
+          else
+            object.quantity = options.longs === String ? $util.Long.prototype.toString.call(message.quantity) : options.longs === Number ? new $util.LongBits(message.quantity.low >>> 0, message.quantity.high >>> 0).toNumber() : message.quantity;
+        if (message.usedInRound != null && Object.hasOwnProperty.call(message, "usedInRound"))
+          object.usedInRound = message.usedInRound;
+        return object;
+      };
+      ShelterStock.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterStock.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterStock";
+      };
+      return ShelterStock;
+    })();
+    game.ShelterOffer = (function() {
+      function ShelterOffer(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterOffer.prototype.shopIndex = 0;
+      ShelterOffer.prototype.configId = 0;
+      ShelterOffer.prototype.reward = null;
+      ShelterOffer.prototype.cost = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterOffer.prototype.discount = 0;
+      ShelterOffer.prototype.purchased = false;
+      ShelterOffer.create = function create(properties) {
+        return new ShelterOffer(properties);
+      };
+      ShelterOffer.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.shopIndex);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.configId);
+        $root.mxzg.game.Item.encode(message.reward, writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.cost);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.discount);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).bool(message.purchased);
+        return writer;
+      };
+      ShelterOffer.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterOffer();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.shopIndex = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.configId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.reward = $root.mxzg.game.Item.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 4: {
+              message.cost = reader.int64();
+              break;
+            }
+            case 5: {
+              message.discount = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.purchased = reader.bool();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "shopIndex"))
+          throw $util.ProtocolError("missing required 'shopIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "configId"))
+          throw $util.ProtocolError("missing required 'configId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "reward"))
+          throw $util.ProtocolError("missing required 'reward'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "cost"))
+          throw $util.ProtocolError("missing required 'cost'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "discount"))
+          throw $util.ProtocolError("missing required 'discount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "purchased"))
+          throw $util.ProtocolError("missing required 'purchased'", { instance: message });
+        return message;
+      };
+      ShelterOffer.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.shopIndex))
+          return "shopIndex: integer expected";
+        if (!$util.isInteger(message.configId))
+          return "configId: integer expected";
+        {
+          let error = $root.mxzg.game.Item.verify(message.reward, long + 1);
+          if (error)
+            return "reward." + error;
+        }
+        if (!$util.isInteger(message.cost) && !(message.cost && $util.isInteger(message.cost.low) && $util.isInteger(message.cost.high)))
+          return "cost: integer|Long expected";
+        if (!$util.isInteger(message.discount))
+          return "discount: integer expected";
+        if (typeof message.purchased !== "boolean")
+          return "purchased: boolean expected";
+        return null;
+      };
+      ShelterOffer.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterOffer)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterOffer: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterOffer();
+        if (object.shopIndex != null)
+          message.shopIndex = object.shopIndex >>> 0;
+        if (object.configId != null)
+          message.configId = object.configId >>> 0;
+        if (object.reward != null) {
+          if (!$util.isObject(object.reward))
+            throw TypeError(".mxzg.game.ShelterOffer.reward: object expected");
+          message.reward = $root.mxzg.game.Item.fromObject(object.reward, long + 1);
+        }
+        if (object.cost != null) {
+          if ($util.Long)
+            message.cost = $util.Long.fromValue(object.cost, false);
+          else if (typeof object.cost === "string")
+            message.cost = parseInt(object.cost, 10);
+          else if (typeof object.cost === "number")
+            message.cost = object.cost;
+          else if (typeof object.cost === "object")
+            message.cost = new $util.LongBits(object.cost.low >>> 0, object.cost.high >>> 0).toNumber();
+        }
+        if (object.discount != null)
+          message.discount = object.discount >>> 0;
+        if (object.purchased != null)
+          message.purchased = Boolean(object.purchased);
+        return message;
+      };
+      ShelterOffer.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.shopIndex = 0;
+          object.configId = 0;
+          object.reward = null;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.cost = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.cost = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.discount = 0;
+          object.purchased = false;
+        }
+        if (message.shopIndex != null && Object.hasOwnProperty.call(message, "shopIndex"))
+          object.shopIndex = message.shopIndex;
+        if (message.configId != null && Object.hasOwnProperty.call(message, "configId"))
+          object.configId = message.configId;
+        if (message.reward != null && Object.hasOwnProperty.call(message, "reward"))
+          object.reward = $root.mxzg.game.Item.toObject(message.reward, options, q + 1);
+        if (message.cost != null && Object.hasOwnProperty.call(message, "cost"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.cost = typeof message.cost === "number" ? BigInt(message.cost) : $util.Long.fromBits(message.cost.low >>> 0, message.cost.high >>> 0, false).toBigInt();
+          else if (typeof message.cost === "number")
+            object.cost = options.longs === String ? String(message.cost) : message.cost;
+          else
+            object.cost = options.longs === String ? $util.Long.prototype.toString.call(message.cost) : options.longs === Number ? new $util.LongBits(message.cost.low >>> 0, message.cost.high >>> 0).toNumber() : message.cost;
+        if (message.discount != null && Object.hasOwnProperty.call(message, "discount"))
+          object.discount = message.discount;
+        if (message.purchased != null && Object.hasOwnProperty.call(message, "purchased"))
+          object.purchased = message.purchased;
+        return object;
+      };
+      ShelterOffer.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterOffer.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterOffer";
+      };
+      return ShelterOffer;
+    })();
+    game.ShelterState = (function() {
+      function ShelterState(properties) {
+        this.team = [];
+        this.bosses = [];
+        this.grids = [];
+        this.buffs = [];
+        this.inventory = [];
+        this.shop = [];
+        this.claimedKillRewards = [];
+        this.earnings = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterState.prototype.roleId = "";
+      ShelterState.prototype.roundId = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterState.prototype.startedAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterState.prototype.endsAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterState.prototype.maxClearedFloor = 0;
+      ShelterState.prototype.maxClearedAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterState.prototype.startFloor = 0;
+      ShelterState.prototype.currentFloor = 0;
+      ShelterState.prototype.revision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterState.prototype.winTimes = 0;
+      ShelterState.prototype.teamLocked = false;
+      ShelterState.prototype.team = $util.emptyArray;
+      ShelterState.prototype.bosses = $util.emptyArray;
+      ShelterState.prototype.grids = $util.emptyArray;
+      ShelterState.prototype.buffs = $util.emptyArray;
+      ShelterState.prototype.inventory = $util.emptyArray;
+      ShelterState.prototype.shop = $util.emptyArray;
+      ShelterState.prototype.claimedKillRewards = $util.emptyArray;
+      ShelterState.prototype.earnings = $util.emptyArray;
+      ShelterState.prototype.mapId = "";
+      ShelterState.create = function create(properties) {
+        return new ShelterState(properties);
+      };
+      ShelterState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.roundId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.startedAtSeconds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.endsAtSeconds);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.maxClearedFloor);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.maxClearedAtSeconds);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).uint32(message.startFloor);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).uint32(message.currentFloor);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).int64(message.revision);
+        writer.uint32(
+          /* id 10, wireType 0 =*/
+          80
+        ).uint32(message.winTimes);
+        writer.uint32(
+          /* id 11, wireType 0 =*/
+          88
+        ).bool(message.teamLocked);
+        if (message.team != null && message.team.length)
+          for (let i = 0; i < message.team.length; ++i)
+            $root.mxzg.game.ShelterFighter.encode(message.team[i], writer.uint32(
+              /* id 12, wireType 2 =*/
+              98
+            ).fork(), q + 1).ldelim();
+        if (message.bosses != null && message.bosses.length)
+          for (let i = 0; i < message.bosses.length; ++i)
+            $root.mxzg.game.ShelterFighter.encode(message.bosses[i], writer.uint32(
+              /* id 13, wireType 2 =*/
+              106
+            ).fork(), q + 1).ldelim();
+        if (message.grids != null && message.grids.length)
+          for (let i = 0; i < message.grids.length; ++i)
+            $root.mxzg.game.ShelterGrid.encode(message.grids[i], writer.uint32(
+              /* id 14, wireType 2 =*/
+              114
+            ).fork(), q + 1).ldelim();
+        if (message.buffs != null && message.buffs.length)
+          for (let i = 0; i < message.buffs.length; ++i)
+            $root.mxzg.game.ShelterBuff.encode(message.buffs[i], writer.uint32(
+              /* id 15, wireType 2 =*/
+              122
+            ).fork(), q + 1).ldelim();
+        if (message.inventory != null && message.inventory.length)
+          for (let i = 0; i < message.inventory.length; ++i)
+            $root.mxzg.game.ShelterStock.encode(message.inventory[i], writer.uint32(
+              /* id 16, wireType 2 =*/
+              130
+            ).fork(), q + 1).ldelim();
+        if (message.shop != null && message.shop.length)
+          for (let i = 0; i < message.shop.length; ++i)
+            $root.mxzg.game.ShelterOffer.encode(message.shop[i], writer.uint32(
+              /* id 17, wireType 2 =*/
+              138
+            ).fork(), q + 1).ldelim();
+        if (message.claimedKillRewards != null && message.claimedKillRewards.length)
+          for (let i = 0; i < message.claimedKillRewards.length; ++i)
+            writer.uint32(
+              /* id 18, wireType 0 =*/
+              144
+            ).uint32(message.claimedKillRewards[i]);
+        if (message.earnings != null && message.earnings.length)
+          for (let i = 0; i < message.earnings.length; ++i)
+            $root.mxzg.game.Item.encode(message.earnings[i], writer.uint32(
+              /* id 19, wireType 2 =*/
+              154
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 20, wireType 2 =*/
+          162
+        ).string(message.mapId);
+        return writer;
+      };
+      ShelterState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roundId = reader.int64();
+              break;
+            }
+            case 3: {
+              message.startedAtSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.endsAtSeconds = reader.int64();
+              break;
+            }
+            case 5: {
+              message.maxClearedFloor = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.maxClearedAtSeconds = reader.int64();
+              break;
+            }
+            case 7: {
+              message.startFloor = reader.uint32();
+              break;
+            }
+            case 8: {
+              message.currentFloor = reader.uint32();
+              break;
+            }
+            case 9: {
+              message.revision = reader.int64();
+              break;
+            }
+            case 10: {
+              message.winTimes = reader.uint32();
+              break;
+            }
+            case 11: {
+              message.teamLocked = reader.bool();
+              break;
+            }
+            case 12: {
+              if (!(message.team && message.team.length))
+                message.team = [];
+              message.team.push($root.mxzg.game.ShelterFighter.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 13: {
+              if (!(message.bosses && message.bosses.length))
+                message.bosses = [];
+              message.bosses.push($root.mxzg.game.ShelterFighter.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 14: {
+              if (!(message.grids && message.grids.length))
+                message.grids = [];
+              message.grids.push($root.mxzg.game.ShelterGrid.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 15: {
+              if (!(message.buffs && message.buffs.length))
+                message.buffs = [];
+              message.buffs.push($root.mxzg.game.ShelterBuff.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 16: {
+              if (!(message.inventory && message.inventory.length))
+                message.inventory = [];
+              message.inventory.push($root.mxzg.game.ShelterStock.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 17: {
+              if (!(message.shop && message.shop.length))
+                message.shop = [];
+              message.shop.push($root.mxzg.game.ShelterOffer.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 18: {
+              if (!(message.claimedKillRewards && message.claimedKillRewards.length))
+                message.claimedKillRewards = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.claimedKillRewards.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.claimedKillRewards.push(reader.uint32());
+              break;
+            }
+            case 19: {
+              if (!(message.earnings && message.earnings.length))
+                message.earnings = [];
+              message.earnings.push($root.mxzg.game.Item.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 20: {
+              message.mapId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roundId"))
+          throw $util.ProtocolError("missing required 'roundId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "startedAtSeconds"))
+          throw $util.ProtocolError("missing required 'startedAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "endsAtSeconds"))
+          throw $util.ProtocolError("missing required 'endsAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxClearedFloor"))
+          throw $util.ProtocolError("missing required 'maxClearedFloor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxClearedAtSeconds"))
+          throw $util.ProtocolError("missing required 'maxClearedAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "startFloor"))
+          throw $util.ProtocolError("missing required 'startFloor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "currentFloor"))
+          throw $util.ProtocolError("missing required 'currentFloor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "revision"))
+          throw $util.ProtocolError("missing required 'revision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "winTimes"))
+          throw $util.ProtocolError("missing required 'winTimes'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "teamLocked"))
+          throw $util.ProtocolError("missing required 'teamLocked'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "mapId"))
+          throw $util.ProtocolError("missing required 'mapId'", { instance: message });
+        return message;
+      };
+      ShelterState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.roundId) && !(message.roundId && $util.isInteger(message.roundId.low) && $util.isInteger(message.roundId.high)))
+          return "roundId: integer|Long expected";
+        if (!$util.isInteger(message.startedAtSeconds) && !(message.startedAtSeconds && $util.isInteger(message.startedAtSeconds.low) && $util.isInteger(message.startedAtSeconds.high)))
+          return "startedAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.endsAtSeconds) && !(message.endsAtSeconds && $util.isInteger(message.endsAtSeconds.low) && $util.isInteger(message.endsAtSeconds.high)))
+          return "endsAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.maxClearedFloor))
+          return "maxClearedFloor: integer expected";
+        if (!$util.isInteger(message.maxClearedAtSeconds) && !(message.maxClearedAtSeconds && $util.isInteger(message.maxClearedAtSeconds.low) && $util.isInteger(message.maxClearedAtSeconds.high)))
+          return "maxClearedAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.startFloor))
+          return "startFloor: integer expected";
+        if (!$util.isInteger(message.currentFloor))
+          return "currentFloor: integer expected";
+        if (!$util.isInteger(message.revision) && !(message.revision && $util.isInteger(message.revision.low) && $util.isInteger(message.revision.high)))
+          return "revision: integer|Long expected";
+        if (!$util.isInteger(message.winTimes))
+          return "winTimes: integer expected";
+        if (typeof message.teamLocked !== "boolean")
+          return "teamLocked: boolean expected";
+        if (message.team != null && Object.hasOwnProperty.call(message, "team")) {
+          if (!Array.isArray(message.team))
+            return "team: array expected";
+          for (let i = 0; i < message.team.length; ++i) {
+            let error = $root.mxzg.game.ShelterFighter.verify(message.team[i], long + 1);
+            if (error)
+              return "team." + error;
+          }
+        }
+        if (message.bosses != null && Object.hasOwnProperty.call(message, "bosses")) {
+          if (!Array.isArray(message.bosses))
+            return "bosses: array expected";
+          for (let i = 0; i < message.bosses.length; ++i) {
+            let error = $root.mxzg.game.ShelterFighter.verify(message.bosses[i], long + 1);
+            if (error)
+              return "bosses." + error;
+          }
+        }
+        if (message.grids != null && Object.hasOwnProperty.call(message, "grids")) {
+          if (!Array.isArray(message.grids))
+            return "grids: array expected";
+          for (let i = 0; i < message.grids.length; ++i) {
+            let error = $root.mxzg.game.ShelterGrid.verify(message.grids[i], long + 1);
+            if (error)
+              return "grids." + error;
+          }
+        }
+        if (message.buffs != null && Object.hasOwnProperty.call(message, "buffs")) {
+          if (!Array.isArray(message.buffs))
+            return "buffs: array expected";
+          for (let i = 0; i < message.buffs.length; ++i) {
+            let error = $root.mxzg.game.ShelterBuff.verify(message.buffs[i], long + 1);
+            if (error)
+              return "buffs." + error;
+          }
+        }
+        if (message.inventory != null && Object.hasOwnProperty.call(message, "inventory")) {
+          if (!Array.isArray(message.inventory))
+            return "inventory: array expected";
+          for (let i = 0; i < message.inventory.length; ++i) {
+            let error = $root.mxzg.game.ShelterStock.verify(message.inventory[i], long + 1);
+            if (error)
+              return "inventory." + error;
+          }
+        }
+        if (message.shop != null && Object.hasOwnProperty.call(message, "shop")) {
+          if (!Array.isArray(message.shop))
+            return "shop: array expected";
+          for (let i = 0; i < message.shop.length; ++i) {
+            let error = $root.mxzg.game.ShelterOffer.verify(message.shop[i], long + 1);
+            if (error)
+              return "shop." + error;
+          }
+        }
+        if (message.claimedKillRewards != null && Object.hasOwnProperty.call(message, "claimedKillRewards")) {
+          if (!Array.isArray(message.claimedKillRewards))
+            return "claimedKillRewards: array expected";
+          for (let i = 0; i < message.claimedKillRewards.length; ++i)
+            if (!$util.isInteger(message.claimedKillRewards[i]))
+              return "claimedKillRewards: integer[] expected";
+        }
+        if (message.earnings != null && Object.hasOwnProperty.call(message, "earnings")) {
+          if (!Array.isArray(message.earnings))
+            return "earnings: array expected";
+          for (let i = 0; i < message.earnings.length; ++i) {
+            let error = $root.mxzg.game.Item.verify(message.earnings[i], long + 1);
+            if (error)
+              return "earnings." + error;
+          }
+        }
+        if (!$util.isString(message.mapId))
+          return "mapId: string expected";
+        return null;
+      };
+      ShelterState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.roundId != null) {
+          if ($util.Long)
+            message.roundId = $util.Long.fromValue(object.roundId, false);
+          else if (typeof object.roundId === "string")
+            message.roundId = parseInt(object.roundId, 10);
+          else if (typeof object.roundId === "number")
+            message.roundId = object.roundId;
+          else if (typeof object.roundId === "object")
+            message.roundId = new $util.LongBits(object.roundId.low >>> 0, object.roundId.high >>> 0).toNumber();
+        }
+        if (object.startedAtSeconds != null) {
+          if ($util.Long)
+            message.startedAtSeconds = $util.Long.fromValue(object.startedAtSeconds, false);
+          else if (typeof object.startedAtSeconds === "string")
+            message.startedAtSeconds = parseInt(object.startedAtSeconds, 10);
+          else if (typeof object.startedAtSeconds === "number")
+            message.startedAtSeconds = object.startedAtSeconds;
+          else if (typeof object.startedAtSeconds === "object")
+            message.startedAtSeconds = new $util.LongBits(object.startedAtSeconds.low >>> 0, object.startedAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.endsAtSeconds != null) {
+          if ($util.Long)
+            message.endsAtSeconds = $util.Long.fromValue(object.endsAtSeconds, false);
+          else if (typeof object.endsAtSeconds === "string")
+            message.endsAtSeconds = parseInt(object.endsAtSeconds, 10);
+          else if (typeof object.endsAtSeconds === "number")
+            message.endsAtSeconds = object.endsAtSeconds;
+          else if (typeof object.endsAtSeconds === "object")
+            message.endsAtSeconds = new $util.LongBits(object.endsAtSeconds.low >>> 0, object.endsAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.maxClearedFloor != null)
+          message.maxClearedFloor = object.maxClearedFloor >>> 0;
+        if (object.maxClearedAtSeconds != null) {
+          if ($util.Long)
+            message.maxClearedAtSeconds = $util.Long.fromValue(object.maxClearedAtSeconds, false);
+          else if (typeof object.maxClearedAtSeconds === "string")
+            message.maxClearedAtSeconds = parseInt(object.maxClearedAtSeconds, 10);
+          else if (typeof object.maxClearedAtSeconds === "number")
+            message.maxClearedAtSeconds = object.maxClearedAtSeconds;
+          else if (typeof object.maxClearedAtSeconds === "object")
+            message.maxClearedAtSeconds = new $util.LongBits(object.maxClearedAtSeconds.low >>> 0, object.maxClearedAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.startFloor != null)
+          message.startFloor = object.startFloor >>> 0;
+        if (object.currentFloor != null)
+          message.currentFloor = object.currentFloor >>> 0;
+        if (object.revision != null) {
+          if ($util.Long)
+            message.revision = $util.Long.fromValue(object.revision, false);
+          else if (typeof object.revision === "string")
+            message.revision = parseInt(object.revision, 10);
+          else if (typeof object.revision === "number")
+            message.revision = object.revision;
+          else if (typeof object.revision === "object")
+            message.revision = new $util.LongBits(object.revision.low >>> 0, object.revision.high >>> 0).toNumber();
+        }
+        if (object.winTimes != null)
+          message.winTimes = object.winTimes >>> 0;
+        if (object.teamLocked != null)
+          message.teamLocked = Boolean(object.teamLocked);
+        if (object.team) {
+          if (!Array.isArray(object.team))
+            throw TypeError(".mxzg.game.ShelterState.team: array expected");
+          message.team = [];
+          for (let i = 0; i < object.team.length; ++i) {
+            if (!$util.isObject(object.team[i]))
+              throw TypeError(".mxzg.game.ShelterState.team: object expected");
+            message.team[i] = $root.mxzg.game.ShelterFighter.fromObject(object.team[i], long + 1);
+          }
+        }
+        if (object.bosses) {
+          if (!Array.isArray(object.bosses))
+            throw TypeError(".mxzg.game.ShelterState.bosses: array expected");
+          message.bosses = [];
+          for (let i = 0; i < object.bosses.length; ++i) {
+            if (!$util.isObject(object.bosses[i]))
+              throw TypeError(".mxzg.game.ShelterState.bosses: object expected");
+            message.bosses[i] = $root.mxzg.game.ShelterFighter.fromObject(object.bosses[i], long + 1);
+          }
+        }
+        if (object.grids) {
+          if (!Array.isArray(object.grids))
+            throw TypeError(".mxzg.game.ShelterState.grids: array expected");
+          message.grids = [];
+          for (let i = 0; i < object.grids.length; ++i) {
+            if (!$util.isObject(object.grids[i]))
+              throw TypeError(".mxzg.game.ShelterState.grids: object expected");
+            message.grids[i] = $root.mxzg.game.ShelterGrid.fromObject(object.grids[i], long + 1);
+          }
+        }
+        if (object.buffs) {
+          if (!Array.isArray(object.buffs))
+            throw TypeError(".mxzg.game.ShelterState.buffs: array expected");
+          message.buffs = [];
+          for (let i = 0; i < object.buffs.length; ++i) {
+            if (!$util.isObject(object.buffs[i]))
+              throw TypeError(".mxzg.game.ShelterState.buffs: object expected");
+            message.buffs[i] = $root.mxzg.game.ShelterBuff.fromObject(object.buffs[i], long + 1);
+          }
+        }
+        if (object.inventory) {
+          if (!Array.isArray(object.inventory))
+            throw TypeError(".mxzg.game.ShelterState.inventory: array expected");
+          message.inventory = [];
+          for (let i = 0; i < object.inventory.length; ++i) {
+            if (!$util.isObject(object.inventory[i]))
+              throw TypeError(".mxzg.game.ShelterState.inventory: object expected");
+            message.inventory[i] = $root.mxzg.game.ShelterStock.fromObject(object.inventory[i], long + 1);
+          }
+        }
+        if (object.shop) {
+          if (!Array.isArray(object.shop))
+            throw TypeError(".mxzg.game.ShelterState.shop: array expected");
+          message.shop = [];
+          for (let i = 0; i < object.shop.length; ++i) {
+            if (!$util.isObject(object.shop[i]))
+              throw TypeError(".mxzg.game.ShelterState.shop: object expected");
+            message.shop[i] = $root.mxzg.game.ShelterOffer.fromObject(object.shop[i], long + 1);
+          }
+        }
+        if (object.claimedKillRewards) {
+          if (!Array.isArray(object.claimedKillRewards))
+            throw TypeError(".mxzg.game.ShelterState.claimedKillRewards: array expected");
+          message.claimedKillRewards = [];
+          for (let i = 0; i < object.claimedKillRewards.length; ++i)
+            message.claimedKillRewards[i] = object.claimedKillRewards[i] >>> 0;
+        }
+        if (object.earnings) {
+          if (!Array.isArray(object.earnings))
+            throw TypeError(".mxzg.game.ShelterState.earnings: array expected");
+          message.earnings = [];
+          for (let i = 0; i < object.earnings.length; ++i) {
+            if (!$util.isObject(object.earnings[i]))
+              throw TypeError(".mxzg.game.ShelterState.earnings: object expected");
+            message.earnings[i] = $root.mxzg.game.Item.fromObject(object.earnings[i], long + 1);
+          }
+        }
+        if (object.mapId != null)
+          message.mapId = String(object.mapId);
+        return message;
+      };
+      ShelterState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.team = [];
+          object.bosses = [];
+          object.grids = [];
+          object.buffs = [];
+          object.inventory = [];
+          object.shop = [];
+          object.claimedKillRewards = [];
+          object.earnings = [];
+        }
+        if (options.defaults) {
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.roundId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.roundId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.startedAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.startedAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.endsAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.endsAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.maxClearedFloor = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.maxClearedAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.maxClearedAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.startFloor = 0;
+          object.currentFloor = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.revision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.revision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.winTimes = 0;
+          object.teamLocked = false;
+          object.mapId = "";
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.roundId != null && Object.hasOwnProperty.call(message, "roundId"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.roundId = typeof message.roundId === "number" ? BigInt(message.roundId) : $util.Long.fromBits(message.roundId.low >>> 0, message.roundId.high >>> 0, false).toBigInt();
+          else if (typeof message.roundId === "number")
+            object.roundId = options.longs === String ? String(message.roundId) : message.roundId;
+          else
+            object.roundId = options.longs === String ? $util.Long.prototype.toString.call(message.roundId) : options.longs === Number ? new $util.LongBits(message.roundId.low >>> 0, message.roundId.high >>> 0).toNumber() : message.roundId;
+        if (message.startedAtSeconds != null && Object.hasOwnProperty.call(message, "startedAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.startedAtSeconds = typeof message.startedAtSeconds === "number" ? BigInt(message.startedAtSeconds) : $util.Long.fromBits(message.startedAtSeconds.low >>> 0, message.startedAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.startedAtSeconds === "number")
+            object.startedAtSeconds = options.longs === String ? String(message.startedAtSeconds) : message.startedAtSeconds;
+          else
+            object.startedAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.startedAtSeconds) : options.longs === Number ? new $util.LongBits(message.startedAtSeconds.low >>> 0, message.startedAtSeconds.high >>> 0).toNumber() : message.startedAtSeconds;
+        if (message.endsAtSeconds != null && Object.hasOwnProperty.call(message, "endsAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.endsAtSeconds = typeof message.endsAtSeconds === "number" ? BigInt(message.endsAtSeconds) : $util.Long.fromBits(message.endsAtSeconds.low >>> 0, message.endsAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.endsAtSeconds === "number")
+            object.endsAtSeconds = options.longs === String ? String(message.endsAtSeconds) : message.endsAtSeconds;
+          else
+            object.endsAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.endsAtSeconds) : options.longs === Number ? new $util.LongBits(message.endsAtSeconds.low >>> 0, message.endsAtSeconds.high >>> 0).toNumber() : message.endsAtSeconds;
+        if (message.maxClearedFloor != null && Object.hasOwnProperty.call(message, "maxClearedFloor"))
+          object.maxClearedFloor = message.maxClearedFloor;
+        if (message.maxClearedAtSeconds != null && Object.hasOwnProperty.call(message, "maxClearedAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.maxClearedAtSeconds = typeof message.maxClearedAtSeconds === "number" ? BigInt(message.maxClearedAtSeconds) : $util.Long.fromBits(message.maxClearedAtSeconds.low >>> 0, message.maxClearedAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.maxClearedAtSeconds === "number")
+            object.maxClearedAtSeconds = options.longs === String ? String(message.maxClearedAtSeconds) : message.maxClearedAtSeconds;
+          else
+            object.maxClearedAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.maxClearedAtSeconds) : options.longs === Number ? new $util.LongBits(message.maxClearedAtSeconds.low >>> 0, message.maxClearedAtSeconds.high >>> 0).toNumber() : message.maxClearedAtSeconds;
+        if (message.startFloor != null && Object.hasOwnProperty.call(message, "startFloor"))
+          object.startFloor = message.startFloor;
+        if (message.currentFloor != null && Object.hasOwnProperty.call(message, "currentFloor"))
+          object.currentFloor = message.currentFloor;
+        if (message.revision != null && Object.hasOwnProperty.call(message, "revision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.revision = typeof message.revision === "number" ? BigInt(message.revision) : $util.Long.fromBits(message.revision.low >>> 0, message.revision.high >>> 0, false).toBigInt();
+          else if (typeof message.revision === "number")
+            object.revision = options.longs === String ? String(message.revision) : message.revision;
+          else
+            object.revision = options.longs === String ? $util.Long.prototype.toString.call(message.revision) : options.longs === Number ? new $util.LongBits(message.revision.low >>> 0, message.revision.high >>> 0).toNumber() : message.revision;
+        if (message.winTimes != null && Object.hasOwnProperty.call(message, "winTimes"))
+          object.winTimes = message.winTimes;
+        if (message.teamLocked != null && Object.hasOwnProperty.call(message, "teamLocked"))
+          object.teamLocked = message.teamLocked;
+        if (message.team && message.team.length) {
+          object.team = [];
+          for (let j = 0; j < message.team.length; ++j)
+            object.team[j] = $root.mxzg.game.ShelterFighter.toObject(message.team[j], options, q + 1);
+        }
+        if (message.bosses && message.bosses.length) {
+          object.bosses = [];
+          for (let j = 0; j < message.bosses.length; ++j)
+            object.bosses[j] = $root.mxzg.game.ShelterFighter.toObject(message.bosses[j], options, q + 1);
+        }
+        if (message.grids && message.grids.length) {
+          object.grids = [];
+          for (let j = 0; j < message.grids.length; ++j)
+            object.grids[j] = $root.mxzg.game.ShelterGrid.toObject(message.grids[j], options, q + 1);
+        }
+        if (message.buffs && message.buffs.length) {
+          object.buffs = [];
+          for (let j = 0; j < message.buffs.length; ++j)
+            object.buffs[j] = $root.mxzg.game.ShelterBuff.toObject(message.buffs[j], options, q + 1);
+        }
+        if (message.inventory && message.inventory.length) {
+          object.inventory = [];
+          for (let j = 0; j < message.inventory.length; ++j)
+            object.inventory[j] = $root.mxzg.game.ShelterStock.toObject(message.inventory[j], options, q + 1);
+        }
+        if (message.shop && message.shop.length) {
+          object.shop = [];
+          for (let j = 0; j < message.shop.length; ++j)
+            object.shop[j] = $root.mxzg.game.ShelterOffer.toObject(message.shop[j], options, q + 1);
+        }
+        if (message.claimedKillRewards && message.claimedKillRewards.length) {
+          object.claimedKillRewards = [];
+          for (let j = 0; j < message.claimedKillRewards.length; ++j)
+            object.claimedKillRewards[j] = message.claimedKillRewards[j];
+        }
+        if (message.earnings && message.earnings.length) {
+          object.earnings = [];
+          for (let j = 0; j < message.earnings.length; ++j)
+            object.earnings[j] = $root.mxzg.game.Item.toObject(message.earnings[j], options, q + 1);
+        }
+        if (message.mapId != null && Object.hasOwnProperty.call(message, "mapId"))
+          object.mapId = message.mapId;
+        return object;
+      };
+      ShelterState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterState";
+      };
+      return ShelterState;
+    })();
+    game.ShelterRankState = (function() {
+      function ShelterRankState(properties) {
+        this.entries = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterRankState.prototype.roleId = "";
+      ShelterRankState.prototype.entries = $util.emptyArray;
+      ShelterRankState.prototype.own = null;
+      ShelterRankState.create = function create(properties) {
+        return new ShelterRankState(properties);
+      };
+      ShelterRankState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        if (message.entries != null && message.entries.length)
+          for (let i = 0; i < message.entries.length; ++i)
+            $root.mxzg.game.RankingEntry.encode(message.entries[i], writer.uint32(
+              /* id 2, wireType 2 =*/
+              18
+            ).fork(), q + 1).ldelim();
+        $root.mxzg.game.RankingEntry.encode(message.own, writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      ShelterRankState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterRankState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              if (!(message.entries && message.entries.length))
+                message.entries = [];
+              message.entries.push($root.mxzg.game.RankingEntry.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 3: {
+              message.own = $root.mxzg.game.RankingEntry.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "own"))
+          throw $util.ProtocolError("missing required 'own'", { instance: message });
+        return message;
+      };
+      ShelterRankState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (message.entries != null && Object.hasOwnProperty.call(message, "entries")) {
+          if (!Array.isArray(message.entries))
+            return "entries: array expected";
+          for (let i = 0; i < message.entries.length; ++i) {
+            let error = $root.mxzg.game.RankingEntry.verify(message.entries[i], long + 1);
+            if (error)
+              return "entries." + error;
+          }
+        }
+        {
+          let error = $root.mxzg.game.RankingEntry.verify(message.own, long + 1);
+          if (error)
+            return "own." + error;
+        }
+        return null;
+      };
+      ShelterRankState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterRankState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterRankState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterRankState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.entries) {
+          if (!Array.isArray(object.entries))
+            throw TypeError(".mxzg.game.ShelterRankState.entries: array expected");
+          message.entries = [];
+          for (let i = 0; i < object.entries.length; ++i) {
+            if (!$util.isObject(object.entries[i]))
+              throw TypeError(".mxzg.game.ShelterRankState.entries: object expected");
+            message.entries[i] = $root.mxzg.game.RankingEntry.fromObject(object.entries[i], long + 1);
+          }
+        }
+        if (object.own != null) {
+          if (!$util.isObject(object.own))
+            throw TypeError(".mxzg.game.ShelterRankState.own: object expected");
+          message.own = $root.mxzg.game.RankingEntry.fromObject(object.own, long + 1);
+        }
+        return message;
+      };
+      ShelterRankState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.entries = [];
+        if (options.defaults) {
+          object.roleId = "";
+          object.own = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.entries && message.entries.length) {
+          object.entries = [];
+          for (let j = 0; j < message.entries.length; ++j)
+            object.entries[j] = $root.mxzg.game.RankingEntry.toObject(message.entries[j], options, q + 1);
+        }
+        if (message.own != null && Object.hasOwnProperty.call(message, "own"))
+          object.own = $root.mxzg.game.RankingEntry.toObject(message.own, options, q + 1);
+        return object;
+      };
+      ShelterRankState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterRankState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterRankState";
+      };
+      return ShelterRankState;
+    })();
+    game.ShelterLockTeamRequest = (function() {
+      function ShelterLockTeamRequest(properties) {
+        this.heroIds = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterLockTeamRequest.prototype.requestId = "";
+      ShelterLockTeamRequest.prototype.expectedRoundId = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterLockTeamRequest.prototype.expectedFloor = 0;
+      ShelterLockTeamRequest.prototype.heroIds = $util.emptyArray;
+      ShelterLockTeamRequest.create = function create(properties) {
+        return new ShelterLockTeamRequest(properties);
+      };
+      ShelterLockTeamRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.expectedRoundId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.expectedFloor);
+        if (message.heroIds != null && message.heroIds.length)
+          for (let i = 0; i < message.heroIds.length; ++i)
+            writer.uint32(
+              /* id 4, wireType 2 =*/
+              34
+            ).string(message.heroIds[i]);
+        return writer;
+      };
+      ShelterLockTeamRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterLockTeamRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedRoundId = reader.int64();
+              break;
+            }
+            case 3: {
+              message.expectedFloor = reader.uint32();
+              break;
+            }
+            case 4: {
+              if (!(message.heroIds && message.heroIds.length))
+                message.heroIds = [];
+              message.heroIds.push(reader.string());
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedRoundId"))
+          throw $util.ProtocolError("missing required 'expectedRoundId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedFloor"))
+          throw $util.ProtocolError("missing required 'expectedFloor'", { instance: message });
+        return message;
+      };
+      ShelterLockTeamRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedRoundId) && !(message.expectedRoundId && $util.isInteger(message.expectedRoundId.low) && $util.isInteger(message.expectedRoundId.high)))
+          return "expectedRoundId: integer|Long expected";
+        if (!$util.isInteger(message.expectedFloor))
+          return "expectedFloor: integer expected";
+        if (message.heroIds != null && Object.hasOwnProperty.call(message, "heroIds")) {
+          if (!Array.isArray(message.heroIds))
+            return "heroIds: array expected";
+          for (let i = 0; i < message.heroIds.length; ++i)
+            if (!$util.isString(message.heroIds[i]))
+              return "heroIds: string[] expected";
+        }
+        return null;
+      };
+      ShelterLockTeamRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterLockTeamRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterLockTeamRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterLockTeamRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedRoundId != null) {
+          if ($util.Long)
+            message.expectedRoundId = $util.Long.fromValue(object.expectedRoundId, false);
+          else if (typeof object.expectedRoundId === "string")
+            message.expectedRoundId = parseInt(object.expectedRoundId, 10);
+          else if (typeof object.expectedRoundId === "number")
+            message.expectedRoundId = object.expectedRoundId;
+          else if (typeof object.expectedRoundId === "object")
+            message.expectedRoundId = new $util.LongBits(object.expectedRoundId.low >>> 0, object.expectedRoundId.high >>> 0).toNumber();
+        }
+        if (object.expectedFloor != null)
+          message.expectedFloor = object.expectedFloor >>> 0;
+        if (object.heroIds) {
+          if (!Array.isArray(object.heroIds))
+            throw TypeError(".mxzg.game.ShelterLockTeamRequest.heroIds: array expected");
+          message.heroIds = [];
+          for (let i = 0; i < object.heroIds.length; ++i)
+            message.heroIds[i] = String(object.heroIds[i]);
+        }
+        return message;
+      };
+      ShelterLockTeamRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.heroIds = [];
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedRoundId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedRoundId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.expectedFloor = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedRoundId != null && Object.hasOwnProperty.call(message, "expectedRoundId"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedRoundId = typeof message.expectedRoundId === "number" ? BigInt(message.expectedRoundId) : $util.Long.fromBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedRoundId === "number")
+            object.expectedRoundId = options.longs === String ? String(message.expectedRoundId) : message.expectedRoundId;
+          else
+            object.expectedRoundId = options.longs === String ? $util.Long.prototype.toString.call(message.expectedRoundId) : options.longs === Number ? new $util.LongBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0).toNumber() : message.expectedRoundId;
+        if (message.expectedFloor != null && Object.hasOwnProperty.call(message, "expectedFloor"))
+          object.expectedFloor = message.expectedFloor;
+        if (message.heroIds && message.heroIds.length) {
+          object.heroIds = [];
+          for (let j = 0; j < message.heroIds.length; ++j)
+            object.heroIds[j] = message.heroIds[j];
+        }
+        return object;
+      };
+      ShelterLockTeamRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterLockTeamRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterLockTeamRequest";
+      };
+      return ShelterLockTeamRequest;
+    })();
+    game.ShelterChallengeRequest = (function() {
+      function ShelterChallengeRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterChallengeRequest.prototype.requestId = "";
+      ShelterChallengeRequest.prototype.expectedRoundId = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterChallengeRequest.prototype.expectedFloor = 0;
+      ShelterChallengeRequest.prototype.heroSlot = 0;
+      ShelterChallengeRequest.prototype.bossIndex = 0;
+      ShelterChallengeRequest.prototype.skipReplay = false;
+      ShelterChallengeRequest.create = function create(properties) {
+        return new ShelterChallengeRequest(properties);
+      };
+      ShelterChallengeRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.expectedRoundId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.expectedFloor);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.heroSlot);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.bossIndex);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).bool(message.skipReplay);
+        return writer;
+      };
+      ShelterChallengeRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterChallengeRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedRoundId = reader.int64();
+              break;
+            }
+            case 3: {
+              message.expectedFloor = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.heroSlot = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.bossIndex = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.skipReplay = reader.bool();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedRoundId"))
+          throw $util.ProtocolError("missing required 'expectedRoundId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedFloor"))
+          throw $util.ProtocolError("missing required 'expectedFloor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroSlot"))
+          throw $util.ProtocolError("missing required 'heroSlot'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "bossIndex"))
+          throw $util.ProtocolError("missing required 'bossIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skipReplay"))
+          throw $util.ProtocolError("missing required 'skipReplay'", { instance: message });
+        return message;
+      };
+      ShelterChallengeRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedRoundId) && !(message.expectedRoundId && $util.isInteger(message.expectedRoundId.low) && $util.isInteger(message.expectedRoundId.high)))
+          return "expectedRoundId: integer|Long expected";
+        if (!$util.isInteger(message.expectedFloor))
+          return "expectedFloor: integer expected";
+        if (!$util.isInteger(message.heroSlot))
+          return "heroSlot: integer expected";
+        if (!$util.isInteger(message.bossIndex))
+          return "bossIndex: integer expected";
+        if (typeof message.skipReplay !== "boolean")
+          return "skipReplay: boolean expected";
+        return null;
+      };
+      ShelterChallengeRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterChallengeRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterChallengeRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterChallengeRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedRoundId != null) {
+          if ($util.Long)
+            message.expectedRoundId = $util.Long.fromValue(object.expectedRoundId, false);
+          else if (typeof object.expectedRoundId === "string")
+            message.expectedRoundId = parseInt(object.expectedRoundId, 10);
+          else if (typeof object.expectedRoundId === "number")
+            message.expectedRoundId = object.expectedRoundId;
+          else if (typeof object.expectedRoundId === "object")
+            message.expectedRoundId = new $util.LongBits(object.expectedRoundId.low >>> 0, object.expectedRoundId.high >>> 0).toNumber();
+        }
+        if (object.expectedFloor != null)
+          message.expectedFloor = object.expectedFloor >>> 0;
+        if (object.heroSlot != null)
+          message.heroSlot = object.heroSlot >>> 0;
+        if (object.bossIndex != null)
+          message.bossIndex = object.bossIndex >>> 0;
+        if (object.skipReplay != null)
+          message.skipReplay = Boolean(object.skipReplay);
+        return message;
+      };
+      ShelterChallengeRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedRoundId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedRoundId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.expectedFloor = 0;
+          object.heroSlot = 0;
+          object.bossIndex = 0;
+          object.skipReplay = false;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedRoundId != null && Object.hasOwnProperty.call(message, "expectedRoundId"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedRoundId = typeof message.expectedRoundId === "number" ? BigInt(message.expectedRoundId) : $util.Long.fromBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedRoundId === "number")
+            object.expectedRoundId = options.longs === String ? String(message.expectedRoundId) : message.expectedRoundId;
+          else
+            object.expectedRoundId = options.longs === String ? $util.Long.prototype.toString.call(message.expectedRoundId) : options.longs === Number ? new $util.LongBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0).toNumber() : message.expectedRoundId;
+        if (message.expectedFloor != null && Object.hasOwnProperty.call(message, "expectedFloor"))
+          object.expectedFloor = message.expectedFloor;
+        if (message.heroSlot != null && Object.hasOwnProperty.call(message, "heroSlot"))
+          object.heroSlot = message.heroSlot;
+        if (message.bossIndex != null && Object.hasOwnProperty.call(message, "bossIndex"))
+          object.bossIndex = message.bossIndex;
+        if (message.skipReplay != null && Object.hasOwnProperty.call(message, "skipReplay"))
+          object.skipReplay = message.skipReplay;
+        return object;
+      };
+      ShelterChallengeRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterChallengeRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterChallengeRequest";
+      };
+      return ShelterChallengeRequest;
+    })();
+    game.ShelterFlipGridRequest = (function() {
+      function ShelterFlipGridRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterFlipGridRequest.prototype.requestId = "";
+      ShelterFlipGridRequest.prototype.expectedRoundId = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterFlipGridRequest.prototype.expectedFloor = 0;
+      ShelterFlipGridRequest.prototype.gridX = 0;
+      ShelterFlipGridRequest.prototype.gridY = 0;
+      ShelterFlipGridRequest.create = function create(properties) {
+        return new ShelterFlipGridRequest(properties);
+      };
+      ShelterFlipGridRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.expectedRoundId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.expectedFloor);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.gridX);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.gridY);
+        return writer;
+      };
+      ShelterFlipGridRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterFlipGridRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedRoundId = reader.int64();
+              break;
+            }
+            case 3: {
+              message.expectedFloor = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.gridX = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.gridY = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedRoundId"))
+          throw $util.ProtocolError("missing required 'expectedRoundId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedFloor"))
+          throw $util.ProtocolError("missing required 'expectedFloor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "gridX"))
+          throw $util.ProtocolError("missing required 'gridX'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "gridY"))
+          throw $util.ProtocolError("missing required 'gridY'", { instance: message });
+        return message;
+      };
+      ShelterFlipGridRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedRoundId) && !(message.expectedRoundId && $util.isInteger(message.expectedRoundId.low) && $util.isInteger(message.expectedRoundId.high)))
+          return "expectedRoundId: integer|Long expected";
+        if (!$util.isInteger(message.expectedFloor))
+          return "expectedFloor: integer expected";
+        if (!$util.isInteger(message.gridX))
+          return "gridX: integer expected";
+        if (!$util.isInteger(message.gridY))
+          return "gridY: integer expected";
+        return null;
+      };
+      ShelterFlipGridRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterFlipGridRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterFlipGridRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterFlipGridRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedRoundId != null) {
+          if ($util.Long)
+            message.expectedRoundId = $util.Long.fromValue(object.expectedRoundId, false);
+          else if (typeof object.expectedRoundId === "string")
+            message.expectedRoundId = parseInt(object.expectedRoundId, 10);
+          else if (typeof object.expectedRoundId === "number")
+            message.expectedRoundId = object.expectedRoundId;
+          else if (typeof object.expectedRoundId === "object")
+            message.expectedRoundId = new $util.LongBits(object.expectedRoundId.low >>> 0, object.expectedRoundId.high >>> 0).toNumber();
+        }
+        if (object.expectedFloor != null)
+          message.expectedFloor = object.expectedFloor >>> 0;
+        if (object.gridX != null)
+          message.gridX = object.gridX >>> 0;
+        if (object.gridY != null)
+          message.gridY = object.gridY >>> 0;
+        return message;
+      };
+      ShelterFlipGridRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedRoundId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedRoundId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.expectedFloor = 0;
+          object.gridX = 0;
+          object.gridY = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedRoundId != null && Object.hasOwnProperty.call(message, "expectedRoundId"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedRoundId = typeof message.expectedRoundId === "number" ? BigInt(message.expectedRoundId) : $util.Long.fromBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedRoundId === "number")
+            object.expectedRoundId = options.longs === String ? String(message.expectedRoundId) : message.expectedRoundId;
+          else
+            object.expectedRoundId = options.longs === String ? $util.Long.prototype.toString.call(message.expectedRoundId) : options.longs === Number ? new $util.LongBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0).toNumber() : message.expectedRoundId;
+        if (message.expectedFloor != null && Object.hasOwnProperty.call(message, "expectedFloor"))
+          object.expectedFloor = message.expectedFloor;
+        if (message.gridX != null && Object.hasOwnProperty.call(message, "gridX"))
+          object.gridX = message.gridX;
+        if (message.gridY != null && Object.hasOwnProperty.call(message, "gridY"))
+          object.gridY = message.gridY;
+        return object;
+      };
+      ShelterFlipGridRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterFlipGridRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterFlipGridRequest";
+      };
+      return ShelterFlipGridRequest;
+    })();
+    game.ShelterCollectGridRequest = (function() {
+      function ShelterCollectGridRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterCollectGridRequest.prototype.requestId = "";
+      ShelterCollectGridRequest.prototype.expectedRoundId = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterCollectGridRequest.prototype.expectedFloor = 0;
+      ShelterCollectGridRequest.prototype.gridX = 0;
+      ShelterCollectGridRequest.prototype.gridY = 0;
+      ShelterCollectGridRequest.create = function create(properties) {
+        return new ShelterCollectGridRequest(properties);
+      };
+      ShelterCollectGridRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.expectedRoundId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.expectedFloor);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.gridX);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.gridY);
+        return writer;
+      };
+      ShelterCollectGridRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterCollectGridRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedRoundId = reader.int64();
+              break;
+            }
+            case 3: {
+              message.expectedFloor = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.gridX = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.gridY = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedRoundId"))
+          throw $util.ProtocolError("missing required 'expectedRoundId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedFloor"))
+          throw $util.ProtocolError("missing required 'expectedFloor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "gridX"))
+          throw $util.ProtocolError("missing required 'gridX'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "gridY"))
+          throw $util.ProtocolError("missing required 'gridY'", { instance: message });
+        return message;
+      };
+      ShelterCollectGridRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedRoundId) && !(message.expectedRoundId && $util.isInteger(message.expectedRoundId.low) && $util.isInteger(message.expectedRoundId.high)))
+          return "expectedRoundId: integer|Long expected";
+        if (!$util.isInteger(message.expectedFloor))
+          return "expectedFloor: integer expected";
+        if (!$util.isInteger(message.gridX))
+          return "gridX: integer expected";
+        if (!$util.isInteger(message.gridY))
+          return "gridY: integer expected";
+        return null;
+      };
+      ShelterCollectGridRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterCollectGridRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterCollectGridRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterCollectGridRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedRoundId != null) {
+          if ($util.Long)
+            message.expectedRoundId = $util.Long.fromValue(object.expectedRoundId, false);
+          else if (typeof object.expectedRoundId === "string")
+            message.expectedRoundId = parseInt(object.expectedRoundId, 10);
+          else if (typeof object.expectedRoundId === "number")
+            message.expectedRoundId = object.expectedRoundId;
+          else if (typeof object.expectedRoundId === "object")
+            message.expectedRoundId = new $util.LongBits(object.expectedRoundId.low >>> 0, object.expectedRoundId.high >>> 0).toNumber();
+        }
+        if (object.expectedFloor != null)
+          message.expectedFloor = object.expectedFloor >>> 0;
+        if (object.gridX != null)
+          message.gridX = object.gridX >>> 0;
+        if (object.gridY != null)
+          message.gridY = object.gridY >>> 0;
+        return message;
+      };
+      ShelterCollectGridRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedRoundId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedRoundId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.expectedFloor = 0;
+          object.gridX = 0;
+          object.gridY = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedRoundId != null && Object.hasOwnProperty.call(message, "expectedRoundId"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedRoundId = typeof message.expectedRoundId === "number" ? BigInt(message.expectedRoundId) : $util.Long.fromBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedRoundId === "number")
+            object.expectedRoundId = options.longs === String ? String(message.expectedRoundId) : message.expectedRoundId;
+          else
+            object.expectedRoundId = options.longs === String ? $util.Long.prototype.toString.call(message.expectedRoundId) : options.longs === Number ? new $util.LongBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0).toNumber() : message.expectedRoundId;
+        if (message.expectedFloor != null && Object.hasOwnProperty.call(message, "expectedFloor"))
+          object.expectedFloor = message.expectedFloor;
+        if (message.gridX != null && Object.hasOwnProperty.call(message, "gridX"))
+          object.gridX = message.gridX;
+        if (message.gridY != null && Object.hasOwnProperty.call(message, "gridY"))
+          object.gridY = message.gridY;
+        return object;
+      };
+      ShelterCollectGridRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterCollectGridRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterCollectGridRequest";
+      };
+      return ShelterCollectGridRequest;
+    })();
+    game.ShelterNextFloorRequest = (function() {
+      function ShelterNextFloorRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterNextFloorRequest.prototype.requestId = "";
+      ShelterNextFloorRequest.prototype.expectedRoundId = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterNextFloorRequest.prototype.expectedFloor = 0;
+      ShelterNextFloorRequest.create = function create(properties) {
+        return new ShelterNextFloorRequest(properties);
+      };
+      ShelterNextFloorRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.expectedRoundId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.expectedFloor);
+        return writer;
+      };
+      ShelterNextFloorRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterNextFloorRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedRoundId = reader.int64();
+              break;
+            }
+            case 3: {
+              message.expectedFloor = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedRoundId"))
+          throw $util.ProtocolError("missing required 'expectedRoundId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedFloor"))
+          throw $util.ProtocolError("missing required 'expectedFloor'", { instance: message });
+        return message;
+      };
+      ShelterNextFloorRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedRoundId) && !(message.expectedRoundId && $util.isInteger(message.expectedRoundId.low) && $util.isInteger(message.expectedRoundId.high)))
+          return "expectedRoundId: integer|Long expected";
+        if (!$util.isInteger(message.expectedFloor))
+          return "expectedFloor: integer expected";
+        return null;
+      };
+      ShelterNextFloorRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterNextFloorRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterNextFloorRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterNextFloorRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedRoundId != null) {
+          if ($util.Long)
+            message.expectedRoundId = $util.Long.fromValue(object.expectedRoundId, false);
+          else if (typeof object.expectedRoundId === "string")
+            message.expectedRoundId = parseInt(object.expectedRoundId, 10);
+          else if (typeof object.expectedRoundId === "number")
+            message.expectedRoundId = object.expectedRoundId;
+          else if (typeof object.expectedRoundId === "object")
+            message.expectedRoundId = new $util.LongBits(object.expectedRoundId.low >>> 0, object.expectedRoundId.high >>> 0).toNumber();
+        }
+        if (object.expectedFloor != null)
+          message.expectedFloor = object.expectedFloor >>> 0;
+        return message;
+      };
+      ShelterNextFloorRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedRoundId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedRoundId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.expectedFloor = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedRoundId != null && Object.hasOwnProperty.call(message, "expectedRoundId"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedRoundId = typeof message.expectedRoundId === "number" ? BigInt(message.expectedRoundId) : $util.Long.fromBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedRoundId === "number")
+            object.expectedRoundId = options.longs === String ? String(message.expectedRoundId) : message.expectedRoundId;
+          else
+            object.expectedRoundId = options.longs === String ? $util.Long.prototype.toString.call(message.expectedRoundId) : options.longs === Number ? new $util.LongBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0).toNumber() : message.expectedRoundId;
+        if (message.expectedFloor != null && Object.hasOwnProperty.call(message, "expectedFloor"))
+          object.expectedFloor = message.expectedFloor;
+        return object;
+      };
+      ShelterNextFloorRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterNextFloorRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterNextFloorRequest";
+      };
+      return ShelterNextFloorRequest;
+    })();
+    game.ShelterUseItemRequest = (function() {
+      function ShelterUseItemRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterUseItemRequest.prototype.requestId = "";
+      ShelterUseItemRequest.prototype.expectedRoundId = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterUseItemRequest.prototype.expectedFloor = 0;
+      ShelterUseItemRequest.prototype.itemId = 0;
+      ShelterUseItemRequest.prototype.heroSlot = 0;
+      ShelterUseItemRequest.prototype.bossIndex = 0;
+      ShelterUseItemRequest.create = function create(properties) {
+        return new ShelterUseItemRequest(properties);
+      };
+      ShelterUseItemRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.expectedRoundId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.expectedFloor);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.itemId);
+        if (message.heroSlot != null && Object.hasOwnProperty.call(message, "heroSlot"))
+          writer.uint32(
+            /* id 5, wireType 0 =*/
+            40
+          ).uint32(message.heroSlot);
+        if (message.bossIndex != null && Object.hasOwnProperty.call(message, "bossIndex"))
+          writer.uint32(
+            /* id 6, wireType 0 =*/
+            48
+          ).uint32(message.bossIndex);
+        return writer;
+      };
+      ShelterUseItemRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterUseItemRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedRoundId = reader.int64();
+              break;
+            }
+            case 3: {
+              message.expectedFloor = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.itemId = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.heroSlot = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.bossIndex = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedRoundId"))
+          throw $util.ProtocolError("missing required 'expectedRoundId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedFloor"))
+          throw $util.ProtocolError("missing required 'expectedFloor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "itemId"))
+          throw $util.ProtocolError("missing required 'itemId'", { instance: message });
+        return message;
+      };
+      ShelterUseItemRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedRoundId) && !(message.expectedRoundId && $util.isInteger(message.expectedRoundId.low) && $util.isInteger(message.expectedRoundId.high)))
+          return "expectedRoundId: integer|Long expected";
+        if (!$util.isInteger(message.expectedFloor))
+          return "expectedFloor: integer expected";
+        if (!$util.isInteger(message.itemId))
+          return "itemId: integer expected";
+        if (message.heroSlot != null && Object.hasOwnProperty.call(message, "heroSlot")) {
+          if (!$util.isInteger(message.heroSlot))
+            return "heroSlot: integer expected";
+        }
+        if (message.bossIndex != null && Object.hasOwnProperty.call(message, "bossIndex")) {
+          if (!$util.isInteger(message.bossIndex))
+            return "bossIndex: integer expected";
+        }
+        return null;
+      };
+      ShelterUseItemRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterUseItemRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterUseItemRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterUseItemRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedRoundId != null) {
+          if ($util.Long)
+            message.expectedRoundId = $util.Long.fromValue(object.expectedRoundId, false);
+          else if (typeof object.expectedRoundId === "string")
+            message.expectedRoundId = parseInt(object.expectedRoundId, 10);
+          else if (typeof object.expectedRoundId === "number")
+            message.expectedRoundId = object.expectedRoundId;
+          else if (typeof object.expectedRoundId === "object")
+            message.expectedRoundId = new $util.LongBits(object.expectedRoundId.low >>> 0, object.expectedRoundId.high >>> 0).toNumber();
+        }
+        if (object.expectedFloor != null)
+          message.expectedFloor = object.expectedFloor >>> 0;
+        if (object.itemId != null)
+          message.itemId = object.itemId >>> 0;
+        if (object.heroSlot != null)
+          message.heroSlot = object.heroSlot >>> 0;
+        if (object.bossIndex != null)
+          message.bossIndex = object.bossIndex >>> 0;
+        return message;
+      };
+      ShelterUseItemRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedRoundId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedRoundId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.expectedFloor = 0;
+          object.itemId = 0;
+          object.heroSlot = 0;
+          object.bossIndex = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedRoundId != null && Object.hasOwnProperty.call(message, "expectedRoundId"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedRoundId = typeof message.expectedRoundId === "number" ? BigInt(message.expectedRoundId) : $util.Long.fromBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedRoundId === "number")
+            object.expectedRoundId = options.longs === String ? String(message.expectedRoundId) : message.expectedRoundId;
+          else
+            object.expectedRoundId = options.longs === String ? $util.Long.prototype.toString.call(message.expectedRoundId) : options.longs === Number ? new $util.LongBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0).toNumber() : message.expectedRoundId;
+        if (message.expectedFloor != null && Object.hasOwnProperty.call(message, "expectedFloor"))
+          object.expectedFloor = message.expectedFloor;
+        if (message.itemId != null && Object.hasOwnProperty.call(message, "itemId"))
+          object.itemId = message.itemId;
+        if (message.heroSlot != null && Object.hasOwnProperty.call(message, "heroSlot"))
+          object.heroSlot = message.heroSlot;
+        if (message.bossIndex != null && Object.hasOwnProperty.call(message, "bossIndex"))
+          object.bossIndex = message.bossIndex;
+        return object;
+      };
+      ShelterUseItemRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterUseItemRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterUseItemRequest";
+      };
+      return ShelterUseItemRequest;
+    })();
+    game.ShelterClaimKillRewardRequest = (function() {
+      function ShelterClaimKillRewardRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterClaimKillRewardRequest.prototype.requestId = "";
+      ShelterClaimKillRewardRequest.prototype.expectedRoundId = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterClaimKillRewardRequest.prototype.expectedFloor = 0;
+      ShelterClaimKillRewardRequest.prototype.kills = 0;
+      ShelterClaimKillRewardRequest.create = function create(properties) {
+        return new ShelterClaimKillRewardRequest(properties);
+      };
+      ShelterClaimKillRewardRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.expectedRoundId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.expectedFloor);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.kills);
+        return writer;
+      };
+      ShelterClaimKillRewardRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterClaimKillRewardRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedRoundId = reader.int64();
+              break;
+            }
+            case 3: {
+              message.expectedFloor = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.kills = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedRoundId"))
+          throw $util.ProtocolError("missing required 'expectedRoundId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedFloor"))
+          throw $util.ProtocolError("missing required 'expectedFloor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "kills"))
+          throw $util.ProtocolError("missing required 'kills'", { instance: message });
+        return message;
+      };
+      ShelterClaimKillRewardRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedRoundId) && !(message.expectedRoundId && $util.isInteger(message.expectedRoundId.low) && $util.isInteger(message.expectedRoundId.high)))
+          return "expectedRoundId: integer|Long expected";
+        if (!$util.isInteger(message.expectedFloor))
+          return "expectedFloor: integer expected";
+        if (!$util.isInteger(message.kills))
+          return "kills: integer expected";
+        return null;
+      };
+      ShelterClaimKillRewardRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterClaimKillRewardRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterClaimKillRewardRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterClaimKillRewardRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedRoundId != null) {
+          if ($util.Long)
+            message.expectedRoundId = $util.Long.fromValue(object.expectedRoundId, false);
+          else if (typeof object.expectedRoundId === "string")
+            message.expectedRoundId = parseInt(object.expectedRoundId, 10);
+          else if (typeof object.expectedRoundId === "number")
+            message.expectedRoundId = object.expectedRoundId;
+          else if (typeof object.expectedRoundId === "object")
+            message.expectedRoundId = new $util.LongBits(object.expectedRoundId.low >>> 0, object.expectedRoundId.high >>> 0).toNumber();
+        }
+        if (object.expectedFloor != null)
+          message.expectedFloor = object.expectedFloor >>> 0;
+        if (object.kills != null)
+          message.kills = object.kills >>> 0;
+        return message;
+      };
+      ShelterClaimKillRewardRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedRoundId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedRoundId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.expectedFloor = 0;
+          object.kills = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedRoundId != null && Object.hasOwnProperty.call(message, "expectedRoundId"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedRoundId = typeof message.expectedRoundId === "number" ? BigInt(message.expectedRoundId) : $util.Long.fromBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedRoundId === "number")
+            object.expectedRoundId = options.longs === String ? String(message.expectedRoundId) : message.expectedRoundId;
+          else
+            object.expectedRoundId = options.longs === String ? $util.Long.prototype.toString.call(message.expectedRoundId) : options.longs === Number ? new $util.LongBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0).toNumber() : message.expectedRoundId;
+        if (message.expectedFloor != null && Object.hasOwnProperty.call(message, "expectedFloor"))
+          object.expectedFloor = message.expectedFloor;
+        if (message.kills != null && Object.hasOwnProperty.call(message, "kills"))
+          object.kills = message.kills;
+        return object;
+      };
+      ShelterClaimKillRewardRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterClaimKillRewardRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterClaimKillRewardRequest";
+      };
+      return ShelterClaimKillRewardRequest;
+    })();
+    game.ShelterShopBuyRequest = (function() {
+      function ShelterShopBuyRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterShopBuyRequest.prototype.requestId = "";
+      ShelterShopBuyRequest.prototype.expectedRoundId = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterShopBuyRequest.prototype.expectedFloor = 0;
+      ShelterShopBuyRequest.prototype.shopIndex = 0;
+      ShelterShopBuyRequest.create = function create(properties) {
+        return new ShelterShopBuyRequest(properties);
+      };
+      ShelterShopBuyRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.expectedRoundId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.expectedFloor);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.shopIndex);
+        return writer;
+      };
+      ShelterShopBuyRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterShopBuyRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedRoundId = reader.int64();
+              break;
+            }
+            case 3: {
+              message.expectedFloor = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.shopIndex = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedRoundId"))
+          throw $util.ProtocolError("missing required 'expectedRoundId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedFloor"))
+          throw $util.ProtocolError("missing required 'expectedFloor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shopIndex"))
+          throw $util.ProtocolError("missing required 'shopIndex'", { instance: message });
+        return message;
+      };
+      ShelterShopBuyRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedRoundId) && !(message.expectedRoundId && $util.isInteger(message.expectedRoundId.low) && $util.isInteger(message.expectedRoundId.high)))
+          return "expectedRoundId: integer|Long expected";
+        if (!$util.isInteger(message.expectedFloor))
+          return "expectedFloor: integer expected";
+        if (!$util.isInteger(message.shopIndex))
+          return "shopIndex: integer expected";
+        return null;
+      };
+      ShelterShopBuyRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterShopBuyRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterShopBuyRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterShopBuyRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedRoundId != null) {
+          if ($util.Long)
+            message.expectedRoundId = $util.Long.fromValue(object.expectedRoundId, false);
+          else if (typeof object.expectedRoundId === "string")
+            message.expectedRoundId = parseInt(object.expectedRoundId, 10);
+          else if (typeof object.expectedRoundId === "number")
+            message.expectedRoundId = object.expectedRoundId;
+          else if (typeof object.expectedRoundId === "object")
+            message.expectedRoundId = new $util.LongBits(object.expectedRoundId.low >>> 0, object.expectedRoundId.high >>> 0).toNumber();
+        }
+        if (object.expectedFloor != null)
+          message.expectedFloor = object.expectedFloor >>> 0;
+        if (object.shopIndex != null)
+          message.shopIndex = object.shopIndex >>> 0;
+        return message;
+      };
+      ShelterShopBuyRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.expectedRoundId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedRoundId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.expectedFloor = 0;
+          object.shopIndex = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedRoundId != null && Object.hasOwnProperty.call(message, "expectedRoundId"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedRoundId = typeof message.expectedRoundId === "number" ? BigInt(message.expectedRoundId) : $util.Long.fromBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0, false).toBigInt();
+          else if (typeof message.expectedRoundId === "number")
+            object.expectedRoundId = options.longs === String ? String(message.expectedRoundId) : message.expectedRoundId;
+          else
+            object.expectedRoundId = options.longs === String ? $util.Long.prototype.toString.call(message.expectedRoundId) : options.longs === Number ? new $util.LongBits(message.expectedRoundId.low >>> 0, message.expectedRoundId.high >>> 0).toNumber() : message.expectedRoundId;
+        if (message.expectedFloor != null && Object.hasOwnProperty.call(message, "expectedFloor"))
+          object.expectedFloor = message.expectedFloor;
+        if (message.shopIndex != null && Object.hasOwnProperty.call(message, "shopIndex"))
+          object.shopIndex = message.shopIndex;
+        return object;
+      };
+      ShelterShopBuyRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterShopBuyRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterShopBuyRequest";
+      };
+      return ShelterShopBuyRequest;
+    })();
+    game.ShelterActionReceipt = (function() {
+      function ShelterActionReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ShelterActionReceipt.prototype.roleId = "";
+      ShelterActionReceipt.prototype.requestId = "";
+      ShelterActionReceipt.prototype.receiptId = "";
+      ShelterActionReceipt.prototype.operation = "";
+      ShelterActionReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ShelterActionReceipt.prototype.actual = null;
+      ShelterActionReceipt.prototype.battleReport = null;
+      ShelterActionReceipt.prototype.specialItem = null;
+      ShelterActionReceipt.prototype.buff = null;
+      ShelterActionReceipt.prototype.skipReplay = false;
+      ShelterActionReceipt.prototype.state = null;
+      ShelterActionReceipt.create = function create(properties) {
+        return new ShelterActionReceipt(properties);
+      };
+      ShelterActionReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.operation);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.assetRevision);
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual"))
+          $root.mxzg.game.RewardGrantResult.encode(message.actual, writer.uint32(
+            /* id 6, wireType 2 =*/
+            50
+          ).fork(), q + 1).ldelim();
+        if (message.battleReport != null && Object.hasOwnProperty.call(message, "battleReport"))
+          $root.mxzg.game.BattleReplay.encode(message.battleReport, writer.uint32(
+            /* id 7, wireType 2 =*/
+            58
+          ).fork(), q + 1).ldelim();
+        if (message.specialItem != null && Object.hasOwnProperty.call(message, "specialItem"))
+          $root.mxzg.game.Item.encode(message.specialItem, writer.uint32(
+            /* id 8, wireType 2 =*/
+            66
+          ).fork(), q + 1).ldelim();
+        if (message.buff != null && Object.hasOwnProperty.call(message, "buff"))
+          $root.mxzg.game.ShelterBuff.encode(message.buff, writer.uint32(
+            /* id 9, wireType 2 =*/
+            74
+          ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 10, wireType 0 =*/
+          80
+        ).bool(message.skipReplay);
+        $root.mxzg.game.ShelterState.encode(message.state, writer.uint32(
+          /* id 11, wireType 2 =*/
+          90
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      ShelterActionReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ShelterActionReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 3: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 4: {
+              message.operation = reader.string();
+              break;
+            }
+            case 5: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 6: {
+              message.actual = $root.mxzg.game.RewardGrantResult.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 7: {
+              message.battleReport = $root.mxzg.game.BattleReplay.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 8: {
+              message.specialItem = $root.mxzg.game.Item.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 9: {
+              message.buff = $root.mxzg.game.ShelterBuff.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 10: {
+              message.skipReplay = reader.bool();
+              break;
+            }
+            case 11: {
+              message.state = $root.mxzg.game.ShelterState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "operation"))
+          throw $util.ProtocolError("missing required 'operation'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "skipReplay"))
+          throw $util.ProtocolError("missing required 'skipReplay'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      ShelterActionReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isString(message.operation))
+          return "operation: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual")) {
+          let error = $root.mxzg.game.RewardGrantResult.verify(message.actual, long + 1);
+          if (error)
+            return "actual." + error;
+        }
+        if (message.battleReport != null && Object.hasOwnProperty.call(message, "battleReport")) {
+          let error = $root.mxzg.game.BattleReplay.verify(message.battleReport, long + 1);
+          if (error)
+            return "battleReport." + error;
+        }
+        if (message.specialItem != null && Object.hasOwnProperty.call(message, "specialItem")) {
+          let error = $root.mxzg.game.Item.verify(message.specialItem, long + 1);
+          if (error)
+            return "specialItem." + error;
+        }
+        if (message.buff != null && Object.hasOwnProperty.call(message, "buff")) {
+          let error = $root.mxzg.game.ShelterBuff.verify(message.buff, long + 1);
+          if (error)
+            return "buff." + error;
+        }
+        if (typeof message.skipReplay !== "boolean")
+          return "skipReplay: boolean expected";
+        {
+          let error = $root.mxzg.game.ShelterState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        return null;
+      };
+      ShelterActionReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ShelterActionReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ShelterActionReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ShelterActionReceipt();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.operation != null)
+          message.operation = String(object.operation);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.actual != null) {
+          if (!$util.isObject(object.actual))
+            throw TypeError(".mxzg.game.ShelterActionReceipt.actual: object expected");
+          message.actual = $root.mxzg.game.RewardGrantResult.fromObject(object.actual, long + 1);
+        }
+        if (object.battleReport != null) {
+          if (!$util.isObject(object.battleReport))
+            throw TypeError(".mxzg.game.ShelterActionReceipt.battleReport: object expected");
+          message.battleReport = $root.mxzg.game.BattleReplay.fromObject(object.battleReport, long + 1);
+        }
+        if (object.specialItem != null) {
+          if (!$util.isObject(object.specialItem))
+            throw TypeError(".mxzg.game.ShelterActionReceipt.specialItem: object expected");
+          message.specialItem = $root.mxzg.game.Item.fromObject(object.specialItem, long + 1);
+        }
+        if (object.buff != null) {
+          if (!$util.isObject(object.buff))
+            throw TypeError(".mxzg.game.ShelterActionReceipt.buff: object expected");
+          message.buff = $root.mxzg.game.ShelterBuff.fromObject(object.buff, long + 1);
+        }
+        if (object.skipReplay != null)
+          message.skipReplay = Boolean(object.skipReplay);
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.ShelterActionReceipt.state: object expected");
+          message.state = $root.mxzg.game.ShelterState.fromObject(object.state, long + 1);
+        }
+        return message;
+      };
+      ShelterActionReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.requestId = "";
+          object.receiptId = "";
+          object.operation = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.actual = null;
+          object.battleReport = null;
+          object.specialItem = null;
+          object.buff = null;
+          object.skipReplay = false;
+          object.state = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.operation != null && Object.hasOwnProperty.call(message, "operation"))
+          object.operation = message.operation;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.actual != null && Object.hasOwnProperty.call(message, "actual"))
+          object.actual = $root.mxzg.game.RewardGrantResult.toObject(message.actual, options, q + 1);
+        if (message.battleReport != null && Object.hasOwnProperty.call(message, "battleReport"))
+          object.battleReport = $root.mxzg.game.BattleReplay.toObject(message.battleReport, options, q + 1);
+        if (message.specialItem != null && Object.hasOwnProperty.call(message, "specialItem"))
+          object.specialItem = $root.mxzg.game.Item.toObject(message.specialItem, options, q + 1);
+        if (message.buff != null && Object.hasOwnProperty.call(message, "buff"))
+          object.buff = $root.mxzg.game.ShelterBuff.toObject(message.buff, options, q + 1);
+        if (message.skipReplay != null && Object.hasOwnProperty.call(message, "skipReplay"))
+          object.skipReplay = message.skipReplay;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.ShelterState.toObject(message.state, options, q + 1);
+        return object;
+      };
+      ShelterActionReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ShelterActionReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ShelterActionReceipt";
+      };
+      return ShelterActionReceipt;
     })();
     return game;
   })();

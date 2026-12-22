@@ -22,7 +22,7 @@ export class DungeonHallCardView extends Component {
     @property(UIStateSwitch) private _cardState: UIStateSwitch = null!;
     /** 原等级开启文案。 */
     @property(Label) private _lockLabel: Label | null = null;
-    /** 日常副本卡右上角的红点锚点，预告卡无需绑定。 */
+    /** 玩法卡右上角的红点锚点，预告卡无需绑定。 */
     @property(Node) private _reminderAnchor: Node | null = null;
     /** 按奖励配置顺序绑定的四张道具图。 */
     @property([Sprite]) private _rewardIcons: Sprite[] = [];
@@ -44,6 +44,7 @@ export class DungeonHallCardView extends Component {
             this.bindReminder();
         }
         this._cardArt!.spriteFrame = card.art;
+        this._cardArt!.grayscale = card.titleKey === "shelter.title" && !!card.lockText;
         if (card.titleKey) {
             this._title.setKey(card.titleKey);
         }
