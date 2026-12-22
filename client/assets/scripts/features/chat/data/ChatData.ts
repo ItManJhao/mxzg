@@ -40,7 +40,23 @@ export interface ChatOverviewData {
     readonly conversations: readonly ChatConversationData[];
 }
 
-/** 冻结发送时身份资料的纯文本消息，服务器公告带通知编号；时间以 Unix 秒表示。 */
+/** 分享凭据和展示摘要按消息冻结。卡片本身不含可复用的原战报入口或英雄实例号。 */
+export type ChatShareCard = {
+    readonly shareId: string;
+    readonly shareType: "VIDEO";
+    readonly videoType: number;
+    readonly attacker: { readonly name: string };
+    readonly defender: { readonly name: string };
+} | {
+    readonly shareId: string;
+    readonly shareType: "HERO";
+    readonly templateId: number;
+    readonly star: number;
+    readonly level: number;
+    readonly power: number;
+};
+
+/** 冻结发送时身份的消息，普通正文、服务器公告和可选的分享摘要共用同一历史。 */
 export interface ChatMessage {
     readonly id: string;
     readonly roleId: string;
@@ -54,6 +70,7 @@ export interface ChatMessage {
     readonly serverId?: string;
     readonly noticeId?: number;
     readonly noticeArgs?: readonly string[];
+    readonly share?: ChatShareCard;
 }
 
 /** 服务端的单页记录及当前角色在频道中的阅读状态。 */

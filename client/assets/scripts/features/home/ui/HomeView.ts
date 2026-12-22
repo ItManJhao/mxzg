@@ -222,6 +222,7 @@ export class HomeView extends BaseView implements IHomeView {
                     openPrivilegeShop: () => this.actions?.openFeature("privilege-shop"),
                     openWorldBoss: () => this.actions?.openFeature("act_clan_boss"),
                     openGuildWar: () => this.actions?.openFeature("act_clan_gvg"),
+                    openVideo: () => this.actions?.openFeature("video-hall"),
                     openMore: () => this.actions?.openFeature("more"),
                     openMail: () => this.actions?.openFeature("mail"),
                     openFriend: () => this.actions?.openFeature("main_friend"),

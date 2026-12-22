@@ -13,6 +13,7 @@ import com.funsgamex.mxzg.lineup.Lineup;
 import com.funsgamex.mxzg.lineup.MainFormationCommandService;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
+import com.funsgamex.mxzg.video.VideoService;
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
@@ -40,6 +41,8 @@ class ArenaServiceTest {
     @Autowired private DevelopmentLoginService login;
     /** 挑战、购买和重试的生产入口。 */
     @Autowired private ArenaService arena;
+    /** 验证竞技场与录像馆走相互独立的查询权限。 */
+    @Autowired private VideoService video;
     /** 验证真人结算实际反映到正式的区服积分榜。 */
     @Autowired private ArenaSeasonService season;
     /** 使用和 VIP 相同的权威参与查询。 */
@@ -242,6 +245,18 @@ class ArenaServiceTest {
         assertEquals(990, counterattack.state().score());
         assertEquals(defendRecord, counterattack.state().history().get(1));
         assertEquals(counterattack, arena.challenge(defender.token(), retryId, 0, attacker.id()));
+        var hall = video.hall(attacker.token(), 1).entries();
+        assertEquals(1, hall.size());
+        assertEquals(win.replay(), video.replay(defender.token(), hall.getFirst().entryId(), null).battleReport());
+        var firstOwn = video.personal(attacker.token(), 1).entries();
+        var secondOwn = video.personal(defender.token(), 1).entries();
+        assertEquals(1, firstOwn.size());
+        assertEquals(1, secondOwn.size());
+        assertEquals(hall.getFirst().replayId(), firstOwn.getFirst().replayId());
+        String privateId = secondOwn.getFirst().entryId();
+        assertEquals(counterattack.replay(), video.replay(defender.token(), privateId, null).battleReport());
+        assertFailure("VIDEO_ENTRY_NOT_FOUND", () -> video.replay(attacker.token(), privateId, null));
+        assertFailure("VIDEO_ENTRY_NOT_FOUND", () -> video.replay(remote.token(), hall.getFirst().entryId(), null));
         var wonDefense = arena.current(attacker.token()).history().getFirst();
         assertTrue(wonDefense.defense());
         assertTrue(wonDefense.won());
@@ -257,7 +272,7 @@ class ArenaServiceTest {
     /** 24 组原阵容都能运行真实战斗，历史返回最后 20 场且不裁剪幂等回执。 */
     @Test
     void allConfiguredBotsPlayAndHistoryIsBounded() {
-        var player = player(8);
+        var player = player(18);
         deploy(player, 10101001, 1, 1);
         arena.current(player.token());
         assertEquals(20, arena.buyTickets(player.token(), id(), 24).spentDiamonds() / 24);
@@ -275,6 +290,8 @@ class ArenaServiceTest {
             }
         }
         assertEquals(24, repository.settledChallenges(player.id()));
+        assertTrue(video.personal(player.token(), 1).entries().isEmpty());
+        assertTrue(video.hall(player.token(), 1).entries().isEmpty());
         assertEquals(20, arena.current(player.token()).history().size());
         assertEquals(first, arena.challenge(player.token(), first.requestId(), first.record().opponentId()));
     }

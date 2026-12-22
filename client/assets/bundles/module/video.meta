@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "d2663d7c-81e1-5e1a-b1e9-101e8da73e53",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "video",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

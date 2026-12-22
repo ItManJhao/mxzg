@@ -19,6 +19,8 @@ import com.funsgamex.mxzg.protocol.GameProtocol.GuildWorldBossReceipt;
 import com.funsgamex.mxzg.protocol.GameProtocol.GuildWorldBossState;
 import com.funsgamex.mxzg.protocol.GameProtocol.MailEntry;
 import com.funsgamex.mxzg.time.GameClock;
+import com.funsgamex.mxzg.video.VideoRecorder;
+import com.funsgamex.mxzg.video.VideoSummary.Participant;
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -43,6 +45,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
     "spring.datasource.url=jdbc:h2:mem:guild_world_boss_socket;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
@@ -91,6 +95,9 @@ class GuildWorldBossSocketTest {
     @Autowired private JdbcTemplate jdbc;
     /** 按阶段推进上海自然日，测试退出时会恢复真实时间。 */
     @Autowired private GameClock clock;
+    /** 在隔离测试事务复用真实掠夺战报压满列表，不额外改变世界首领计分。 */
+    @Autowired private VideoRecorder videos;
+    @Autowired private PlatformTransactionManager transactions;
 
     /** 仅在测试内持有的认证身份及真实持有英雄。 */
     private record Player(String id, String credential, String heroId) {}
@@ -197,6 +204,7 @@ class GuildWorldBossSocketTest {
             assertChallenge(third, attacker.id(), 3, second.getState().getPoints(), second.getState().getTotalDamage());
             attackPeer.rejects("GUILD_WORLD_BOSS_ATTEMPTS", CHALLENGE,
                     frame -> frame.setGuildWorldBossBattleCommand(command(third.getState(), attackFormation)));
+            assertEquals(0L, jdbc.queryForObject("SELECT COUNT(*) FROM game_video_replay", Long.class));
 
             at(13, 59);
             attackPeer.rejects("GUILD_WORLD_BOSS_PHASE", OPPONENTS, GuildWorldBossSocketTest::empty);
@@ -224,6 +232,7 @@ class GuildWorldBossSocketTest {
                     .map(GameProtocol.BattleReplayUnit::getLevel).toList());
             assertSameSettlement(plunder, hit(attackPeer, PLUNDER, raid));
             assertHistoryAndReplay(attackPeer, defensePeer, outsidePeer, attacker.id(), defender.id(), plunder);
+            assertVideoPlunder(attackPeer, defensePeer, attacker.id(), defender.id(), plunder);
 
             at(19, 59);
             assertEquals(0, rankMail(attackPeer).size());
@@ -251,6 +260,47 @@ class GuildWorldBossSocketTest {
         } finally {
             clock.reset();
         }
+    }
+
+    /** 两个同组异服角色只有攻方入馆，守方虽能读原私有记录，仍不能借录像馆跨服读取。 */
+    private void assertVideoPlunder(Peer attacker, Peer defender, String first, String second,
+                                    GuildWorldBossReceipt original) throws Exception {
+        var query = GameProtocol.VideoHallRequest.newBuilder().setVideoType(2).build();
+        var hall = attacker.success("video.hall", frame -> frame.setVideoHallRequest(query)).getVideoHallState();
+        assertEquals(1, hall.getEntriesCount());
+        var row = hall.getEntries(0);
+        assertEquals(2, row.getVideoType());
+        assertEquals(first, row.getAttacker().getRoleId());
+        assertEquals(second, row.getDefender().getRoleId());
+        var own = attacker.success("video.personal", frame -> frame.setVideoPersonalRequest(
+                GameProtocol.VideoPersonalRequest.newBuilder().setKind(1))).getVideoPersonalState();
+        assertEquals(1, own.getEntriesCount());
+        assertEquals(row.getReplayId(), own.getEntries(0).getReplayId());
+        var replay = GameProtocol.VideoReplayRequest.newBuilder().setEntryId(row.getEntryId()).build();
+        assertEquals(original.getReplay(), attacker.success("video.replay", frame -> frame.setVideoReplayRequest(replay))
+                .getVideoReplayState().getBattleReport());
+        assertEquals(0, defender.success("video.hall", frame -> frame.setVideoHallRequest(query))
+                .getVideoHallState().getEntriesCount());
+        defender.rejects("VIDEO_ENTRY_NOT_FOUND", "video.replay", frame -> frame.setVideoReplayRequest(replay));
+
+        // 同一对角色的掠夺不应用竞技场过滤。用同一秒的 30 条新入列覆盖首条，验证顺序和回收。
+        var from = participant(row.getAttacker());
+        var to = participant(row.getDefender());
+        new TransactionTemplate(transactions).executeWithoutResult(status -> {
+            for (int index = 0; index < 30; index++) {
+                videos.plunder("local-1", from, to, original.getReplay(), row.getWon(), row.getCreatedAtSeconds());
+            }
+        });
+        var full = attacker.success("video.hall", frame -> frame.setVideoHallRequest(query)).getVideoHallState();
+        assertEquals(30, full.getEntriesCount());
+        assertTrue(full.getEntriesList().stream().noneMatch(item -> row.getReplayId().equals(item.getReplayId())));
+        assertEquals(30L, jdbc.queryForObject("SELECT COUNT(*) FROM game_video_replay", Long.class));
+    }
+
+    /** 从真实回包提取本场已冻结的角色资料。 */
+    private static Participant participant(GameProtocol.VideoParticipant player) {
+        return new Participant(player.getRoleId(), player.getName(), player.getLevel(), player.getAvatarId(),
+                player.getBorderId(), player.hasPower() ? Math.toIntExact(player.getPower()) : null);
     }
 
     /** 两个开发区服和一个外组服使用各自的权威开服时间；二服先模拟待开放。 */
@@ -629,6 +679,9 @@ class GuildWorldBossSocketTest {
             assertEquals("response", response.getKind());
             assertEquals(name, response.getName());
             assertEquals(frame.getId(), response.getId());
+            if ("video.replay".equals(name) && response.getOk()) {
+                VideoSocketFrames.sample("video.replay-plunder", frame.build().toByteArray(), response.toByteArray());
+            }
             return response;
         }
 

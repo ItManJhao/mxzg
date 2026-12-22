@@ -15,13 +15,17 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
+import tools.jackson.databind.ObjectMapper;
 
 @Repository
 class ChatRepository {
-    /** 历史页面、单条回执及系统记录使用同一冻结字段。 */
-    private static final String MESSAGE_COLUMNS = """
-            m.id, m.sender_id, m.sender_name, m.avatar_id, m.border_id, m.sender_level,
-            m.content, m.sent_at_seconds, m.channel_type, m.server_id, m.notice_id
+    /** 消息号一对一关联卡片，仅投影同服同房间的摘要。翻页不逐条查库，也不读取镜像或战报。 */
+    private static final String MESSAGE_QUERY = """
+            SELECT m.id, m.sender_id, m.sender_name, m.avatar_id, m.border_id, m.sender_level,
+                   m.content, m.sent_at_seconds, m.channel_type, m.server_id, m.notice_id, s.summary_json
+            FROM game_chat_message m LEFT JOIN game_chat_share s
+              ON s.chat_message_id=m.id AND s.server_id=m.server_id AND s.sender_role_id=m.sender_id
+             AND s.scope_id=m.room_key AND s.channel=m.channel_type AND ?=1
             """;
 
     /** 读取当前房间，同时应用接收方屏蔽关系与频道可见时间。 */
@@ -34,6 +38,7 @@ class ChatRepository {
     /** 事务连接供应分页、游标和发送回执的读写。 */
     private final JdbcTemplate jdbc;
     private final NamedParameterJdbcTemplate namedJdbc;
+    private final ObjectMapper json;
 
     /** 原操作绑定房间和摘要，记录超出正文时间窗口后仍可验证重试。 */
     record Receipt(long messageId, ChatRoom room, String contentHash) {}
@@ -42,9 +47,10 @@ class ChatRepository {
     record Counters(long oldestId, long latestId, int unreadCount) {}
 
     /** 复用应用数据源的事务连接。 */
-    ChatRepository(JdbcTemplate jdbc, NamedParameterJdbcTemplate namedJdbc) {
+    ChatRepository(JdbcTemplate jdbc, NamedParameterJdbcTemplate namedJdbc, ObjectMapper json) {
         this.jdbc = jdbc;
         this.namedJdbc = namedJdbc;
+        this.json = json;
     }
 
     /** 读取同服公会身份，缺少成员关系时返回空。 */
@@ -121,9 +127,9 @@ class ChatRepository {
 
     /** 重试仍可读出当前房间留存期内的原消息及冻结资料。 */
     Message message(ChatRoom room, long id, long since) {
-        var messages = jdbc.query("SELECT " + MESSAGE_COLUMNS + " FROM game_chat_message m"
+        var messages = jdbc.query(MESSAGE_QUERY
                         + " WHERE m.channel_type=? AND m.room_key=? AND m.id=? AND m.sent_at_seconds>=?",
-                ChatRepository::messageRow, room.channel().wireId(), room.key(), id, since);
+                this::messageRow, 0, room.channel().wireId(), room.key(), id, since);
         return withNoticeArgs(messages).stream().findFirst().orElse(null);
     }
 
@@ -198,8 +204,8 @@ class ChatRepository {
                 message.sentAtSeconds(), room.channel().wireId(), room.key());
     }
 
-    /** 在房间锁内裁剪按时间或数量超出当前频道保留窗口的消息。 */
-    void trim(ChatRoom room, long since) {
+    /** 在房间锁内裁剪。仅系统和私聊按日期清理，允许分享的世界和公会均按条数留存。 */
+    List<String> trim(ChatRoom room, long since) {
         int channel = room.channel().wireId();
         if (since > 0) {
             jdbc.update("DELETE FROM game_chat_message WHERE channel_type=? AND room_key=? AND sent_at_seconds<?",
@@ -208,26 +214,52 @@ class ChatRepository {
         var oldest = jdbc.query("""
                 SELECT id FROM game_chat_message WHERE channel_type=? AND room_key=? ORDER BY id DESC LIMIT 1 OFFSET ?
                 """, (row, index) -> row.getLong(1), channel, room.key(), room.channel().retention() - 1);
-        if (!oldest.isEmpty()) {
-            jdbc.update("DELETE FROM game_chat_message WHERE channel_type=? AND room_key=? AND id<?",
-                    channel, room.key(), oldest.getFirst());
+        if (oldest.isEmpty()) {
+            return List.of();
         }
+        long retainedFrom = oldest.getFirst();
+        List<String> replayIds = List.of();
+        if (room.channel() == ChatChannel.WORLD || room.channel() == ChatChannel.GUILD) {
+            // 在分享行被外键级联删除前收集原有引用，仅复查这一批战报，重复分享同一战报只通知一次。
+            replayIds = jdbc.query("""
+                    SELECT DISTINCT s.replay_id FROM game_chat_message m
+                    JOIN game_chat_share s ON s.chat_message_id=m.id
+                    WHERE m.channel_type=? AND m.room_key=? AND m.id<? AND s.replay_id IS NOT NULL
+                    ORDER BY s.replay_id
+                    """, (row, index) -> row.getString(1), channel, room.key(), retainedFrom);
+        }
+        jdbc.update("DELETE FROM game_chat_message WHERE channel_type=? AND room_key=? AND id<?",
+                channel, room.key(), retainedFrom);
+        return replayIds;
+    }
+
+    /** 公会解散时同步释放全部分享，世界频道和其他公会不受影响。 */
+    List<String> clearShares(String server, ChatRoom room) {
+        var ids = jdbc.queryForList("""
+                SELECT DISTINCT replay_id FROM game_chat_share
+                WHERE server_id=? AND channel=? AND scope_id=? AND replay_id IS NOT NULL
+                """, String.class, server, room.channel().wireId(), room.key());
+        jdbc.update("DELETE FROM game_chat_share WHERE server_id=? AND channel=? AND scope_id=?",
+                server, room.channel().wireId(), room.key());
+        return ids;
     }
 
     /** 最近和往前分页倒序取一页；恢复补读从当前游标正序取。 */
-    List<Message> page(ChatRoom room, String roleId, long since, long afterId, long beforeId, int pageSize) {
-        String query = "SELECT " + MESSAGE_COLUMNS + " FROM game_chat_message m WHERE " + VISIBLE;
+    List<Message> page(ChatRoom room, String roleId, long since, long afterId, long beforeId, int pageSize,
+                       boolean includeShares) {
+        String query = MESSAGE_QUERY + " WHERE " + VISIBLE;
+        int cards = includeShares ? 1 : 0;
         int channel = room.channel().wireId();
         if (afterId > 0) {
             return withNoticeArgs(jdbc.query(query + " AND m.id>? ORDER BY m.id ASC LIMIT ?",
-                    ChatRepository::messageRow, channel, room.key(), since, roleId, afterId, pageSize));
+                    this::messageRow, cards, channel, room.key(), since, roleId, afterId, pageSize));
         }
         if (beforeId > 0) {
             return withNoticeArgs(jdbc.query(query + " AND m.id<? ORDER BY m.id DESC LIMIT ?",
-                    ChatRepository::messageRow, channel, room.key(), since, roleId, beforeId, pageSize).reversed());
+                    this::messageRow, cards, channel, room.key(), since, roleId, beforeId, pageSize).reversed());
         }
         return withNoticeArgs(jdbc.query(query + " ORDER BY m.id DESC LIMIT ?",
-                ChatRepository::messageRow, channel, room.key(), since, roleId, pageSize).reversed());
+                this::messageRow, cards, channel, room.key(), since, roleId, pageSize).reversed());
     }
 
     /** 只为本页已授权的公告批量读取参数，历史公告没有参数行时正文保持原样。 */
@@ -280,7 +312,12 @@ class ChatRepository {
         return !jdbc.query("""
                 SELECT r.message_id FROM game_chat_receipt r WHERE r.channel_type=? AND r.room_key=? AND r.message_id=?
                     AND NOT EXISTS (SELECT 1 FROM game_chat_message m WHERE m.id=r.message_id AND m.sent_at_seconds>=?)
-                """, (row, index) -> row.getLong(1), room.channel().wireId(), room.key(), id, since).isEmpty();
+                UNION ALL
+                SELECT v.chat_message_id FROM game_video_share_receipt v
+                WHERE v.channel=? AND v.scope_id=? AND v.chat_message_id=?
+                    AND NOT EXISTS (SELECT 1 FROM game_chat_message m WHERE m.id=v.chat_message_id)
+                """, (row, index) -> row.getLong(1), room.channel().wireId(), room.key(), id, since,
+                room.channel().wireId(), room.key(), id).isEmpty();
     }
 
     /** 在角色锁内单调推进指定房间的已读，不修改其余频道或资产状态。 */
@@ -295,11 +332,13 @@ class ChatRepository {
     }
 
     /** 将冻结资料映射为回包记录，系统消息的角色号留空。 */
-    private static Message messageRow(ResultSet row, int index) throws SQLException {
+    private Message messageRow(ResultSet row, int index) throws SQLException {
         String sender = row.getString("sender_id");
+        String summary = row.getString("summary_json");
         return new Message(row.getLong("id"), sender == null ? "" : sender, row.getString("sender_name"),
                 row.getInt("avatar_id"), row.getInt("border_id"), row.getInt("sender_level"),
                 row.getString("content"), row.getLong("sent_at_seconds"), ChatChannel.fromWire(row.getInt("channel_type")),
-                row.getString("server_id"), row.getInt("notice_id"), List.of());
+                row.getString("server_id"), row.getInt("notice_id"), List.of(),
+                summary == null ? null : json.readTree(summary));
     }
 }

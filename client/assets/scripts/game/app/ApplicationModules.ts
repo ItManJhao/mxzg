@@ -56,6 +56,7 @@ import { QuestController } from "../../features/quest/QuestController";
 import { ChatEvent } from "../../features/chat/utils/ChatEvent";
 import { HeroEvent } from "../../features/hero/utils/HeroEvent";
 import { HeroAstrolabeController } from "../../features/astrolabe/HeroAstrolabeController";
+import { VideoController } from "../../features/video/VideoController";
 import { ShelterController } from "../../features/shelter/ShelterController";
 import { BagEvent } from "../../features/bag/utils/BagEvent";
 import { FormationSaveModel } from "../../features/hero/FormationSaveModel";
@@ -160,6 +161,7 @@ export class ApplicationModules {
                 this.heroPalace.pause();
                 HeroAstrolabeController.instance.pause();
                 ShelterController.instance.pause();
+                VideoController.instance.pause();
                 SecretShopController.instance.pause();
                 GrowthGiftController.instance.pause();
             },
@@ -358,6 +360,7 @@ export class ApplicationModules {
         const guildChanged = previousGuild !== this.accountModel.snapshot.role?.guildName;
         if (authenticated) {
             GuildWorldBossController.instance.resetCitySchedule();
+            VideoController.instance.resume();
         }
         GuildController.instance.refreshRoleState(authenticated, guildChanged);
         if (authenticated || guildChanged) {
@@ -370,10 +373,25 @@ export class ApplicationModules {
             HeroAstrolabeController.instance.sync(this.homeReady, authenticated);
             ShelterController.instance.sync(this.homeReady, authenticated);
         }
-        if (guildChanged) {
+        // 跨过分享门槛必须补读原有文本历史，仅增量读取会漏掉旧卡片。
+        const level = this.accountModel.snapshot.role?.level;
+        const store = ProjectConfigStore.instance;
+        const gate = previousLevel !== undefined && previousLevel !== level && store.getPackageVersion()
+            ? store.getConfig(GlobalConfig.OpenCondition, "main_video_studio") : undefined;
+        const accessChanged = gate && EntryGateUtils.isEntryOpen(gate, previousLevel!, 0)
+            !== EntryGateUtils.isEntryOpen(gate, level ?? 0, 0);
+        if (guildChanged || accessChanged) {
+            VideoController.instance.accessChanged();
+        }
+        if (accessChanged) {
+            ChatController.instance.refreshVisibility();
+        } else if (guildChanged) {
             ChatController.instance.refreshGuildVisibility();
-        } else if (authenticated || previousLevel !== this.accountModel.snapshot.role?.level) {
+        } else if (authenticated || previousLevel !== level) {
             ChatController.instance.refresh();
+        }
+        if (authenticated || guildChanged) {
+            GlobalEvent.instance.emit(ChatEvent.SharesRefresh, undefined);
         }
         if (authenticated) {
             MarketController.instance.reloadVisible();

@@ -51,6 +51,7 @@ import { OnlineRewardController } from "../../features/onlinereward/OnlineReward
 import { QuestController } from "../../features/quest/QuestController";
 import { RainbowController } from "../../features/rainbow/RainbowController";
 import { HeroAstrolabeController } from "../../features/astrolabe/HeroAstrolabeController";
+import { VideoController } from "../../features/video/VideoController";
 import { ShelterController } from "../../features/shelter/ShelterController";
 import { HeroPalaceController } from "../../features/heropalace/HeroPalaceController";
 import { RankingController } from "../../features/ranking/RankingController";
@@ -122,6 +123,7 @@ export class FeatureSessions {
             start(TrialShopController.instance, operations, rewards),
             start(RainbowController.instance, operations),
             start(ShelterController.instance, operations, model, restore),
+            start(VideoController.instance, operations, model),
             start(TowerController.instance, operations, rewards),
             start(ArenaController.instance, operations, rewards),
             start(GuildController.instance, operations, model),

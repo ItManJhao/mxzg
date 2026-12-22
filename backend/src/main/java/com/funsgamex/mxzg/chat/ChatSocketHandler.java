@@ -110,7 +110,7 @@ public class ChatSocketHandler implements GameMessageHandler {
         return body;
     }
 
-    /** 交付可见房间的显示资料、正文及公告模板参数。系统发送人编号为空。 */
+    /** 普通文本和公告保持原字段，仅授权历史中的分享消息携带卡片摘要。 */
     private static Map<String, Object> chatMessage(ChatService.Message message) {
         Map<String, Object> body = new LinkedHashMap<>(Map.of("id", Long.toString(message.id()),
             "roleId", message.roleId(), "name", message.name(),
@@ -122,6 +122,9 @@ public class ChatSocketHandler implements GameMessageHandler {
         }
         if (!message.noticeArgs().isEmpty()) {
             body.put("noticeArgs", message.noticeArgs());
+        }
+        if (message.share() != null) {
+            body.put("share", message.share());
         }
         return body;
     }

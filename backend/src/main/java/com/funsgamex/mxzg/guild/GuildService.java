@@ -34,6 +34,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class GuildService {
+    /** 末位成员退出后，通知聊天模块释放不再可见的分享。 */
+    public record GuildDisbanded(String serverId, String guildId) {}
+
     /** 旧公会列表一次展示十项。 */
     private static final int PAGE_SIZE = 10;
     /** 公会名称与完整搜索文本的实际字符串长度上限。 */
@@ -321,6 +324,7 @@ public class GuildService {
         guilds.leave(guild.id(), actor.id(), Math.addExact(now, rules.rejoinSeconds));
         if (onlyMember) {
             affected.addAll(guilds.removeGuild(guild.id()));
+            events.publishEvent(new GuildDisbanded(actor.serverId(), guild.id()));
         } else {
             affected.addAll(guilds.memberIds(guild.id()));
         }

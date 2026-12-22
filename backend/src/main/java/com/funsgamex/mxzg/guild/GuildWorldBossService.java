@@ -35,6 +35,8 @@ import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.server.ServerCatalog;
 import com.funsgamex.mxzg.time.GameClock;
+import com.funsgamex.mxzg.video.VideoRecorder;
+import com.funsgamex.mxzg.video.VideoSummary.Participant;
 import com.google.protobuf.InvalidProtocolBufferException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -161,6 +163,7 @@ public class GuildWorldBossService {
     private final MailService mail;
     /** 全部活动日和时间边界从服务端统一时钟读取。 */
     private final GameClock clock;
+    private final VideoRecorder videos;
     /** 冻结防守输入的完整性校验不依赖旧角色的当前资料。 */
     private final RewardReceiptPayloads payloads;
     /** 序列化同引擎的不可变战斗输入及属性。 */
@@ -174,9 +177,10 @@ public class GuildWorldBossService {
                           MainFormationStateService formationUnlocks, MainFormationRules formations, HeroRepository heroes,
                           HeroBattleInputService inputs, HeroLineupBattleService battles, HeroMainPowerService powers,
                           MailService mail, GameClock clock, RewardReceiptPayloads payloads, ObjectMapper mapper,
-                          ApplicationEventPublisher events, HeroOccupancy occupancy) {
+                          ApplicationEventPublisher events, HeroOccupancy occupancy, VideoRecorder videos) {
         this.guildAccess = guildAccess;
         this.occupancy = occupancy;
+        this.videos = videos;
         this.guilds = guilds;
         this.repository = repository;
         this.rules = rules;
@@ -655,6 +659,7 @@ public class GuildWorldBossService {
         var affected = new HashSet<>(guilds.memberIds(access.guild().id()));
         if (plunder) {
             affected.addAll(guilds.memberIds(target.guildId()));
+            videos.plunder(actor.serverId(), participant(actor), participant(target.profile()), replay, won, now);
             affected.add(target.profile().roleId());
         }
         affected.add(actor.roleId());
@@ -710,6 +715,11 @@ public class GuildWorldBossService {
         return new HistoryEntry(row.battleId(), other.name(), attack, attack ? row.won() : !row.won(),
                 attack ? row.addedPoints() : -row.addedPoints(), row.foughtAt(), other.roleId(), other.serverId(), other.power(),
                 other.level(), other.avatarId(), other.frameId());
+    }
+
+    /** 录像列表沿用掠夺时的攻守快照。 */
+    private static Participant participant(Profile source) {
+        return new Participant(source.roleId(), source.name(), source.level(), source.avatarId(), source.frameId(), source.power());
     }
 
     /** 保存实际出战时外显身份和队伍评分。 */

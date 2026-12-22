@@ -129,6 +129,10 @@ export class MainSocketOptionsUtils {
                 || frame.name === Protocol.HERO_PALACE_STATUS || heroPalaceWrite
                 || frame.name === Protocol.ASTROLABE_STATUS || astrolabeWrite
                 || talentWrite || talentShopWrite || frame.name === Protocol.TALENT_SHOP_STATUS
+                || frame.name === Protocol.VIDEO_HALL || frame.name === Protocol.VIDEO_PERSONAL
+                || frame.name === Protocol.VIDEO_REPLAY || frame.name === Protocol.HERO_SHARE_DETAIL
+                || frame.name === Protocol.VIDEO_KEEP || frame.name === Protocol.VIDEO_UNKEEP
+                || frame.name === Protocol.VIDEO_SHARE || frame.name === Protocol.HERO_SHARE
                 || shelterWrite || frame.name === Protocol.SHELTER_STATE || frame.name === Protocol.SHELTER_RANK
                 || frame.name === Protocol.GROWTH_GIFT_STATUS || growthGiftWrite
                 || frame.name === Protocol.SECRET_SHOP_LIST

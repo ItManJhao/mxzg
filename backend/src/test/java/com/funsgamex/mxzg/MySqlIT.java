@@ -66,6 +66,7 @@ import com.funsgamex.mxzg.smith.SmithUpgradeService;
 import com.funsgamex.mxzg.spirit.SpiritInventoryService;
 import com.funsgamex.mxzg.time.GameClock;
 import com.funsgamex.mxzg.vip.VipService;
+import com.funsgamex.mxzg.video.VideoService;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.nio.file.*;
@@ -438,7 +439,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V125，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V126，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -450,7 +451,16 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("125", appliedMigrations().getLast());
+        assertEquals("126", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_video_replay"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_video_hall"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_video_role_entry"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_chat_share"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_video_share_receipt"));
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()
+                AND TABLE_NAME='game_video_replay' AND COLUMN_NAME='replay_bytes' AND DATA_TYPE='mediumblob'
+                """));
         assertEquals(0, number("SELECT COUNT(*) FROM game_shelter_progress"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_shelter_receipt"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_talent"));
@@ -951,6 +961,106 @@ class MySqlIT {
                 app.removeApplicationListener(listener);
             }
         }
+    }
+
+    /** 与 H2 共用真实结算、权限、镜像与三类裁尾场景，再让不同角色并发争用即将过期的榜尾。 */
+    @Test @Order(56)
+    void videoRetentionAndCompetingReferences() throws Exception {
+        new VideoServiceTest.Scenario(app).permissions();
+        new VideoServiceTest.Scenario(app).sharing();
+        var fixture = new VideoServiceTest.Scenario(app);
+        fixture.retention();
+        var video = fixture.video;
+        String token = fixture.a.token();
+        var oldest = video.hall(token, 1).entries().getLast();
+        var kept = video.personal(token, 2).entries().getLast();
+        assertEquals(oldest.replayId(), kept.replayId());
+        video.unkeep(token, UUID.randomUUID().toString(), kept.entryId());
+        String other = fixture.player(fixture.server, 18).token();
+        var arena = app.getBean(com.funsgamex.mxzg.arena.ArenaService.class);
+        Callable<String> prune = () -> arena.challenge(token, UUID.randomUUID().toString(),
+                0, oldest.defender().roleId()).record().battleId();
+        Callable<String> keep = () -> acceptedBeforeTrim(() -> video.keep(fixture.b.token(),
+                UUID.randomUUID().toString(), oldest.entryId()).entryId());
+        Callable<String> share = () -> acceptedBeforeTrim(() -> video.shareVideo(other,
+                UUID.randomUUID().toString(), oldest.entryId(), 2).shareId());
+        var results = overlap("V126 trim/keep/share", List.of(prune, keep, share));
+        assertFalse(video.hall(token, 1).entries().contains(oldest));
+        assertTrue(video.personal(token, 1).entries().stream().noneMatch(row -> row.replayId().equals(oldest.replayId())));
+        if (results.get(1) != null) {
+            assertEquals(oldest.replayId(), video.replay(fixture.b.token(), results.get(1), null).summary().replayId());
+        }
+        if (results.get(2) != null) {
+            assertEquals(oldest.replayId(), video.replay(token, null, results.get(2)).summary().replayId());
+        }
+        boolean retained = results.get(1) != null || results.get(2) != null;
+        assertEquals(retained ? 1 : 0, number("SELECT COUNT(*) FROM game_video_replay WHERE replay_id=?", oldest.replayId()));
+        assertEquals(results.get(2) == null ? 0 : 1, number(
+                "SELECT COUNT(*) FROM game_chat_share WHERE replay_id=?", oldest.replayId()));
+    }
+
+    /** 榜尾先被移除只允许入口已失效，其他错误和锁超时仍中止测试。 */
+    private static String acceptedBeforeTrim(Callable<String> call) throws Exception {
+        try {
+            return call.call();
+        } catch (ResponseStatusException expired) {
+            assertEquals("VIDEO_ENTRY_NOT_FOUND", expired.getReason());
+            return null;
+        }
+    }
+
+    /** 同一请求同时到达，四类业务均只提交一次；关闭数据库并重启后仍能精确恢复，不重复发消息。 */
+    @Test @Order(57)
+    void videoConcurrentWriteAndRestart() throws Exception {
+        var fixture = new VideoServiceTest.Scenario(app);
+        var video = fixture.video;
+        var row = fixture.fight(fixture.b);
+        String role = fixture.a.id();
+        String token = fixture.a.token();
+        String hero = fixture.a.hero();
+        String keepId = UUID.randomUUID().toString();
+        String battleId = UUID.randomUUID().toString();
+        String heroId = UUID.randomUUID().toString();
+        String unkeepId = UUID.randomUUID().toString();
+        var kept = simultaneousVideo("keep", () -> video.keep(token, keepId, row.entryId()));
+        assertEquals(1, video.personal(token, 2).entries().size());
+        assertMysqlCheck("ck_video_entry_kind", () -> jdbc.update(
+                "UPDATE game_video_role_entry SET kind=3 WHERE entry_id=?", kept.entryId()));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update("""
+                INSERT INTO game_video_role_entry(entry_id,role_id,kind,replay_id,created_at_seconds)
+                VALUES (?,?,2,?,?)
+                """, UUID.randomUUID().toString(), role, row.replayId(), row.createdAtSeconds()));
+        var battle = simultaneousVideo("share", () -> video.shareVideo(token, battleId, kept.entryId(), 2));
+        var mirror = simultaneousVideo("hero", () -> video.shareHero(token, heroId, hero, 2));
+        var removed = simultaneousVideo("unkeep", () -> video.unkeep(token, unkeepId, kept.entryId()));
+        var detail = video.heroDetail(fixture.b.token(), mirror.shareId());
+        var replay = video.replay(fixture.b.token(), null, battle.shareId());
+        assertMysqlCheck("ck_chat_share_scope", () -> jdbc.update(
+                "UPDATE game_chat_share SET channel=6 WHERE share_id=?", battle.shareId()));
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        var restored = app.getBean(VideoService.class);
+        assertEquals(kept, restored.keep(token, keepId, row.entryId()));
+        assertEquals(battle, restored.shareVideo(token, battleId, kept.entryId(), 2));
+        assertEquals(mirror, restored.shareHero(token, heroId, hero, 2));
+        assertEquals(removed, restored.unkeep(token, unkeepId, kept.entryId()));
+        assertTrue(restored.personal(token, 2).entries().isEmpty());
+        assertEquals(detail, restored.heroDetail(fixture.b.token(), mirror.shareId()));
+        assertEquals(replay, restored.replay(fixture.b.token(), null, battle.shareId()));
+        assertEquals(4, number("SELECT COUNT(*) FROM game_video_share_receipt WHERE role_id=?", role));
+        assertEquals(2, number("SELECT COUNT(*) FROM game_chat_share WHERE sender_role_id=?", role));
+        assertEquals(2, app.getBean(ChatService.class).history(fixture.b.id(), 0, 0).messages().size());
+        assertEquals("IDEMPOTENCY_CONFLICT", assertThrows(ResponseStatusException.class,
+                () -> restored.shareVideo(token, battleId, kept.entryId(), 3)).getReason());
+        System.out.println("[MYSQL-IT] V126 restart; four persisted receipts, two cards and one shared replay");
+    }
+
+    private VideoService.Receipt simultaneousVideo(String label, Callable<VideoService.Receipt> write) throws Exception {
+        var receipts = overlap("V126 " + label, List.of(write, write));
+        assertEquals(receipts.getFirst(), receipts.getLast());
+        return receipts.getFirst();
     }
 
     /** 庇护所对同一角色真正竞争行锁，验证双写、冻结重放及数据库重启。 */

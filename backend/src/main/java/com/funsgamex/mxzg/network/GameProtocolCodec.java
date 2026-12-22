@@ -35,6 +35,9 @@ public final class GameProtocolCodec {
         "astrolabeResetRequest", "astrolabeActionReceipt",
         "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt",
         "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt",
+        "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState",
+        "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState",
+        "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt",
         "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest",
         "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest",
         "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt",
@@ -194,6 +197,14 @@ public final class GameProtocolCodec {
                 case "talentShop.status" -> "empty";
                 case "talentShop.refresh" -> "talentShopRefreshRequest";
                 case "talentShop.buy" -> "talentShopBuyRequest";
+                case "video.hall" -> "videoHallRequest";
+                case "video.personal" -> "videoPersonalRequest";
+                case "video.replay" -> "videoReplayRequest";
+                case "hero.share.detail" -> "heroShareDetailRequest";
+                case "video.keep" -> "videoKeepRequest";
+                case "video.unkeep" -> "videoUnkeepRequest";
+                case "video.share" -> "videoShareRequest";
+                case "hero.share" -> "heroShareRequest";
                 case "shelter.state", "shelter.rank" -> "empty";
                 case "shelter.lockTeam" -> "shelterLockTeamRequest";
                 case "shelter.challenge" -> "shelterChallengeRequest";
@@ -436,6 +447,11 @@ public final class GameProtocolCodec {
             case "hero.talent.learn", "hero.talent.upgrade", "hero.talent.forget" -> "heroTalentReceipt";
             case "talentShop.status" -> "talentShopState";
             case "talentShop.refresh", "talentShop.buy" -> "talentShopReceipt";
+            case "video.hall" -> "videoHallState";
+            case "video.personal" -> "videoPersonalState";
+            case "video.replay" -> "videoReplayState";
+            case "hero.share.detail" -> "heroShareDetailState";
+            case "video.keep", "video.unkeep", "video.share", "hero.share" -> "videoShareReceipt";
             case "shelter.state" -> "shelterState";
             case "shelter.rank" -> "shelterRankState";
             case "shelter.lockTeam", "shelter.challenge", "shelter.flipGrid", "shelter.collectGrid",

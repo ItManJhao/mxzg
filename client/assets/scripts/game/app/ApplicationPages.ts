@@ -71,6 +71,16 @@ import "../../features/dreamland/ui/DreamlandView";
 import "../../features/trial/ui/TrialView";
 import "../../features/trial/ui/TrialShopView";
 import "../../features/rainbow/ui/RainbowView";
+import { VideoController } from "../../features/video/VideoController";
+import { VideoEvent } from "../../features/video/utils/VideoEvent";
+import { ChatEvent } from "../../features/chat/utils/ChatEvent";
+import { ChatController } from "../../features/chat/ChatController";
+import { VideoBattleStage } from "../../features/video/ui/VideoBattleStage";
+import { HeroShareDetailView } from "../../features/video/ui/HeroShareDetailView";
+import "../../features/video/ui/VideoHallView";
+import "../../features/video/ui/VideoPersonalView";
+import "../../features/video/ui/VideoShareChannelView";
+import "../../features/hero/ui/HeroSettingsDialog";
 import "../../features/shelter/ui/ShelterView";
 import "../../features/dungeon/ui/GoldDungeonView";
 import "../../features/arena/ui/ArenaView";
@@ -355,6 +365,36 @@ export class ApplicationPages {
         };
         ui.install(this.navigation, {showToast: context.showToast});
         this.unregister = [
+            GlobalEvent.instance.on(HeroEvent.ShareRequested, this, source => {
+                if (authorized() && this.features.canOpenVideo()) {
+                    void ui.openById("video-share-channel", source).catch(() => {});
+                }
+            }),
+            GlobalEvent.instance.on(ChatEvent.ShareVerdict, this, ({ shareId, show, active }) => {
+                VideoController.instance.verdict(shareId, show, active);
+            }),
+            GlobalEvent.instance.on(ChatEvent.ShareRequested, this, ({ shareId, shareType, senderName, owner }) => {
+                if (authorized() && this.features.canOpenVideo()) {
+                    if (shareType === "VIDEO") {
+                        VideoController.instance.playShared(shareId, owner);
+                    } else {
+                        VideoController.instance.heroDetail(shareId, senderName, owner);
+                    }
+                }
+            }),
+            GlobalEvent.instance.on(VideoEvent.SHARED, this, () => ChatController.instance.refresh()),
+            GlobalEvent.instance.on(VideoEvent.DETAIL, this, owner => {
+                const video = VideoController.instance;
+                const snapshot = video.model.detail;
+                void ui.openChild(owner, HeroShareDetailView).catch(() => {
+                    if (snapshot === video.model.detail) {
+                        video.clearDetail();
+                    }
+                });
+            }),
+            GlobalEvent.instance.on(VideoEvent.REPLAY, this, ({ owner, bytes, videoType }) => {
+                void VideoBattleStage.play(owner, bytes, videoType);
+            }),
             GlobalEvent.instance.on(HeroEvent.StarUpdated, this, receipt => {
                 const roleId = model.snapshot.role?.id;
                 if (receipt && roleId && receipt.toStar >= 6) {

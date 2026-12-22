@@ -38,6 +38,8 @@ export interface CityChromeOpenArgs {
         readonly openWorldBoss?: () => void;
         /** 转交活动日打开公会战的意图。 */
         readonly openGuildWar?: () => void;
+        /** 打开本服录像馆。 */
+        readonly openVideo: () => void;
         readonly openMore: () => void;
         readonly openMail: () => void;
         /** 打开好友、礼物、申请和黑名单。 */

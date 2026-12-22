@@ -369,6 +369,19 @@ message Frame {
     ShelterClaimKillRewardRequest shelter_claim_kill_reward_request = 359;
     ShelterShopBuyRequest shelter_shop_buy_request = 360;
     ShelterActionReceipt shelter_action_receipt = 361;
+    VideoHallRequest video_hall_request = 362;
+    VideoHallState video_hall_state = 363;
+    VideoPersonalRequest video_personal_request = 364;
+    VideoPersonalState video_personal_state = 365;
+    VideoReplayRequest video_replay_request = 366;
+    VideoReplayState video_replay_state = 367;
+    HeroShareDetailRequest hero_share_detail_request = 368;
+    HeroShareDetailState hero_share_detail_state = 369;
+    VideoKeepRequest video_keep_request = 370;
+    VideoUnkeepRequest video_unkeep_request = 371;
+    VideoShareRequest video_share_request = 372;
+    HeroShareRequest hero_share_request = 373;
+    VideoShareReceipt video_share_receipt = 374;
   }
 }
 
@@ -662,6 +675,7 @@ message ChatMessage {
   optional uint32 notice_id = 11;
   // 公告模板占位参数按顺序传输。没有参数的历史公告仍保留原始 text。
   repeated string notice_args = 12;
+  optional ChatShareCard share = 13;
 }
 
 message ChatHistory {
@@ -4893,4 +4907,99 @@ message ShelterActionReceipt {
   optional ShelterBuff buff = 9;
   required bool skip_replay = 10;
   required ShelterState state = 11;
+}
+
+// 录像馆保留旧版分类号，列表只传摘要。聊天卡只携带引用与发送时的展示信息。
+message VideoParticipant {
+  required string role_id = 1;
+  required string name = 2;
+  optional uint32 level = 3;
+  optional uint32 avatar_id = 4;
+  optional uint32 border_id = 5;
+  optional int64 power = 6;
+}
+
+message ChatShareCard {
+  required string share_id = 1;
+  required string share_type = 2; // VIDEO / HERO
+  optional uint32 video_type = 3;
+  optional VideoParticipant attacker = 4;
+  optional VideoParticipant defender = 5;
+  optional uint32 template_id = 6;
+  optional uint32 star = 7;
+  optional uint32 level = 8;
+  optional int64 power = 9;
+}
+
+message VideoSummary {
+  optional string entry_id = 1; // 仅列表条目可用，分享不授予原列表权限。
+  required string replay_id = 2;
+  required uint32 video_type = 3;
+  required string scenario = 4;
+  required VideoParticipant attacker = 5;
+  required VideoParticipant defender = 6;
+  required bool won = 7;
+  required uint64 created_at_seconds = 8;
+}
+
+message VideoHallRequest { required uint32 video_type = 1; }
+message VideoHallState {
+  required string role_id = 1;
+  required uint32 video_type = 2;
+  repeated uint32 enabled_types = 3;
+  repeated VideoSummary entries = 4;
+}
+
+message VideoPersonalRequest { required uint32 kind = 1; } // 1 个人记录，2 收藏。
+message VideoPersonalState {
+  required string role_id = 1;
+  required uint32 kind = 2;
+  repeated VideoSummary entries = 3;
+}
+
+// 列表入口与分享入口二选一，服务端分别校验当前权限。
+message VideoReplayRequest {
+  optional string entry_id = 1;
+  optional string share_id = 2;
+}
+message VideoReplayState {
+  required string role_id = 1;
+  required VideoSummary summary = 2;
+  required BattleReplay battle_report = 3;
+}
+
+message HeroShareDetailRequest { required string share_id = 1; }
+// role_id 为查看者，sender_role_id 与下列英雄属性取发送时镜像。
+message HeroShareDetailState {
+  required string role_id = 1;
+  required string share_id = 2;
+  required string sender_role_id = 3;
+  required Hero hero = 4;
+  repeated HeroSoulSkill skills = 5;
+  repeated GodEquipmentItem god_equipment = 6;
+  repeated HeroArtifactItem artifacts = 7;
+  repeated HeroArtifactSlot artifact_slots = 8;
+  repeated GodEquipmentAttribute attributes = 9;
+}
+
+message VideoKeepRequest { required string request_id = 1; required string entry_id = 2; }
+message VideoUnkeepRequest { required string request_id = 1; required string entry_id = 2; }
+message VideoShareRequest {
+  required string request_id = 1;
+  required string entry_id = 2;
+  required uint32 channel = 3;
+}
+message HeroShareRequest {
+  required string request_id = 1;
+  required string hero_id = 2;
+  required uint32 channel = 3;
+}
+
+message VideoShareReceipt {
+  required string role_id = 1;
+  required string request_id = 2;
+  required string action = 3;
+  optional string entry_id = 4;
+  optional string share_id = 5;
+  optional string chat_message_id = 6;
 }

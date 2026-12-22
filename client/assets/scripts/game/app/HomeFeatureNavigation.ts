@@ -170,13 +170,18 @@ export class HomeFeatureNavigation {
 
     /** 转交主城入口与任务跳转；满女神 VIP 后底栏进入培养，保留原返回路径。 */
     open(id: string, destination?: FeatureDestinationArgs): boolean {
-        if (id === "main_talent_shop") {
+        if (id === "main_talent_shop" || id === "video-hall") {
             if (this.disposed || !this.host.authorized()) {
                 return false;
             }
-            void this.ui.openById("talent-shop").catch(error => {
+            const video = id === "video-hall";
+            if (video && !this.canOpenVideo()) {
+                // 主城点击已反馈等级条件，不能再由首页兜底显示暂停提示。
+                return !destination;
+            }
+            void this.ui.openById(video ? "video-hall" : "talent-shop").catch(error => {
                 if (!GlobalUI.isOpenCancelled(error) && !GlobalUI.isFailureReported(error)) {
-                    this.host.notice(GlobalI18n.instance.t("city.retry", GlobalI18n.instance.t("talentShop.title")));
+                    this.host.notice(GlobalI18n.instance.t("city.retry", GlobalI18n.instance.t(video ? "video.title" : "talentShop.title")));
                 }
             });
             return true;
@@ -503,6 +508,16 @@ export class HomeFeatureNavigation {
         }
         if (!EntryGateUtils.isEntryOpen(gate, role.level, 0)) {
             this.host.notice(GlobalI18n.instance.t("city.levelGate", gate.level, GlobalI18n.instance.t(routes[id].titleKey)));
+            return false;
+        }
+        return true;
+    }
+
+    /** 录像馆与英雄分享共用配置表的开放条件，不切换主城底栏。 */
+    public canOpenVideo(): boolean {
+        const gate = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, "main_video_studio");
+        if (!EntryGateUtils.isEntryOpen(gate, this.host.account?.snapshot.role?.level ?? 0, 0)) {
+            this.host.notice(GlobalI18n.instance.t("city.levelGate", gate.level, GlobalI18n.instance.t("video.title")));
             return false;
         }
         return true;

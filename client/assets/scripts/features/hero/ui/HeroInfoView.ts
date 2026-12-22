@@ -18,7 +18,7 @@ import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { HeroRosterEvent } from "../utils/HeroRosterEvent";
 import { HeroRosterModel } from "../HeroRosterModel";
-import { HeroRosterController } from "../HeroRosterController";
+import { HeroSettingsDialog } from "./HeroSettingsDialog";
 import type { OwnedHeroData } from "../data/HeroSnapshotData";
 import { HeroEquipmentController } from "../HeroEquipmentController";
 import { HeroArtifactController } from "../HeroArtifactController";
@@ -345,22 +345,12 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         }
     }
 
-    /** 从当前快照读取锁定状态，将确认后的设值交给名册控制器。 */
+    /** 将当前英雄实例交给设置菜单，锁定和分享均不改变详情布局。 */
     private openSettings(): void {
         const hero = this.currentHero();
         if (hero) {
-            const locked = hero.locked;
-            void GlobalUI.instance.openChild(this, ConfirmView, {
-                title: GlobalI18n.instance.t("hero.detail.settingsTitle"),
-                message: locked === undefined ? GlobalI18n.instance.t("hero.detail.lockSync") : locked ? GlobalI18n.instance.t("hero.detail.currentlyLocked") : GlobalI18n.instance.t("hero.detail.willProtect"),
-                confirmText: locked === undefined ? undefined : locked ? GlobalI18n.instance.t("hero.detail.unlock") : GlobalI18n.instance.t("hero.detail.lock"),
-                showCancel: locked !== undefined,
-                onConfirm: () => {
-                    if (locked !== undefined && !this.closed && this.selectedId === hero.id) {
-                        HeroRosterController.instance.setLocked(hero.id, !locked);
-                    }
-                },
-            }).catch(() => { /* GlobalUI 报告开窗失败。 */ });
+            void GlobalUI.instance.openChild(this, HeroSettingsDialog, { heroId: hero.id })
+                .catch(() => { /* GlobalUI 报告开窗失败。 */ });
         }
     }
 

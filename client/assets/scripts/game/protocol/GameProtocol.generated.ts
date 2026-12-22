@@ -3104,9 +3104,22 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.shelterClaimKillRewardRequest = null;
       Frame.prototype.shelterShopBuyRequest = null;
       Frame.prototype.shelterActionReceipt = null;
+      Frame.prototype.videoHallRequest = null;
+      Frame.prototype.videoHallState = null;
+      Frame.prototype.videoPersonalRequest = null;
+      Frame.prototype.videoPersonalState = null;
+      Frame.prototype.videoReplayRequest = null;
+      Frame.prototype.videoReplayState = null;
+      Frame.prototype.heroShareDetailRequest = null;
+      Frame.prototype.heroShareDetailState = null;
+      Frame.prototype.videoKeepRequest = null;
+      Frame.prototype.videoUnkeepRequest = null;
+      Frame.prototype.videoShareRequest = null;
+      Frame.prototype.heroShareRequest = null;
+      Frame.prototype.videoShareReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -4911,6 +4924,71 @@ var mxzg = $root.mxzg = (() => {
             /* id 361, wireType 2 =*/
             2890
           ).fork(), q + 1).ldelim();
+        if (message.videoHallRequest != null && Object.hasOwnProperty.call(message, "videoHallRequest"))
+          $root.mxzg.game.VideoHallRequest.encode(message.videoHallRequest, writer.uint32(
+            /* id 362, wireType 2 =*/
+            2898
+          ).fork(), q + 1).ldelim();
+        if (message.videoHallState != null && Object.hasOwnProperty.call(message, "videoHallState"))
+          $root.mxzg.game.VideoHallState.encode(message.videoHallState, writer.uint32(
+            /* id 363, wireType 2 =*/
+            2906
+          ).fork(), q + 1).ldelim();
+        if (message.videoPersonalRequest != null && Object.hasOwnProperty.call(message, "videoPersonalRequest"))
+          $root.mxzg.game.VideoPersonalRequest.encode(message.videoPersonalRequest, writer.uint32(
+            /* id 364, wireType 2 =*/
+            2914
+          ).fork(), q + 1).ldelim();
+        if (message.videoPersonalState != null && Object.hasOwnProperty.call(message, "videoPersonalState"))
+          $root.mxzg.game.VideoPersonalState.encode(message.videoPersonalState, writer.uint32(
+            /* id 365, wireType 2 =*/
+            2922
+          ).fork(), q + 1).ldelim();
+        if (message.videoReplayRequest != null && Object.hasOwnProperty.call(message, "videoReplayRequest"))
+          $root.mxzg.game.VideoReplayRequest.encode(message.videoReplayRequest, writer.uint32(
+            /* id 366, wireType 2 =*/
+            2930
+          ).fork(), q + 1).ldelim();
+        if (message.videoReplayState != null && Object.hasOwnProperty.call(message, "videoReplayState"))
+          $root.mxzg.game.VideoReplayState.encode(message.videoReplayState, writer.uint32(
+            /* id 367, wireType 2 =*/
+            2938
+          ).fork(), q + 1).ldelim();
+        if (message.heroShareDetailRequest != null && Object.hasOwnProperty.call(message, "heroShareDetailRequest"))
+          $root.mxzg.game.HeroShareDetailRequest.encode(message.heroShareDetailRequest, writer.uint32(
+            /* id 368, wireType 2 =*/
+            2946
+          ).fork(), q + 1).ldelim();
+        if (message.heroShareDetailState != null && Object.hasOwnProperty.call(message, "heroShareDetailState"))
+          $root.mxzg.game.HeroShareDetailState.encode(message.heroShareDetailState, writer.uint32(
+            /* id 369, wireType 2 =*/
+            2954
+          ).fork(), q + 1).ldelim();
+        if (message.videoKeepRequest != null && Object.hasOwnProperty.call(message, "videoKeepRequest"))
+          $root.mxzg.game.VideoKeepRequest.encode(message.videoKeepRequest, writer.uint32(
+            /* id 370, wireType 2 =*/
+            2962
+          ).fork(), q + 1).ldelim();
+        if (message.videoUnkeepRequest != null && Object.hasOwnProperty.call(message, "videoUnkeepRequest"))
+          $root.mxzg.game.VideoUnkeepRequest.encode(message.videoUnkeepRequest, writer.uint32(
+            /* id 371, wireType 2 =*/
+            2970
+          ).fork(), q + 1).ldelim();
+        if (message.videoShareRequest != null && Object.hasOwnProperty.call(message, "videoShareRequest"))
+          $root.mxzg.game.VideoShareRequest.encode(message.videoShareRequest, writer.uint32(
+            /* id 372, wireType 2 =*/
+            2978
+          ).fork(), q + 1).ldelim();
+        if (message.heroShareRequest != null && Object.hasOwnProperty.call(message, "heroShareRequest"))
+          $root.mxzg.game.HeroShareRequest.encode(message.heroShareRequest, writer.uint32(
+            /* id 373, wireType 2 =*/
+            2986
+          ).fork(), q + 1).ldelim();
+        if (message.videoShareReceipt != null && Object.hasOwnProperty.call(message, "videoShareReceipt"))
+          $root.mxzg.game.VideoShareReceipt.encode(message.videoShareReceipt, writer.uint32(
+            /* id 374, wireType 2 =*/
+            2994
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -6370,6 +6448,58 @@ var mxzg = $root.mxzg = (() => {
             }
             case 361: {
               message.shelterActionReceipt = $root.mxzg.game.ShelterActionReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 362: {
+              message.videoHallRequest = $root.mxzg.game.VideoHallRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 363: {
+              message.videoHallState = $root.mxzg.game.VideoHallState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 364: {
+              message.videoPersonalRequest = $root.mxzg.game.VideoPersonalRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 365: {
+              message.videoPersonalState = $root.mxzg.game.VideoPersonalState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 366: {
+              message.videoReplayRequest = $root.mxzg.game.VideoReplayRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 367: {
+              message.videoReplayState = $root.mxzg.game.VideoReplayState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 368: {
+              message.heroShareDetailRequest = $root.mxzg.game.HeroShareDetailRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 369: {
+              message.heroShareDetailState = $root.mxzg.game.HeroShareDetailState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 370: {
+              message.videoKeepRequest = $root.mxzg.game.VideoKeepRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 371: {
+              message.videoUnkeepRequest = $root.mxzg.game.VideoUnkeepRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 372: {
+              message.videoShareRequest = $root.mxzg.game.VideoShareRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 373: {
+              message.heroShareRequest = $root.mxzg.game.HeroShareRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 374: {
+              message.videoShareReceipt = $root.mxzg.game.VideoShareReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -9939,6 +10069,136 @@ var mxzg = $root.mxzg = (() => {
               return "shelterActionReceipt." + error;
           }
         }
+        if (message.videoHallRequest != null && Object.hasOwnProperty.call(message, "videoHallRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.VideoHallRequest.verify(message.videoHallRequest, long + 1);
+            if (error)
+              return "videoHallRequest." + error;
+          }
+        }
+        if (message.videoHallState != null && Object.hasOwnProperty.call(message, "videoHallState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.VideoHallState.verify(message.videoHallState, long + 1);
+            if (error)
+              return "videoHallState." + error;
+          }
+        }
+        if (message.videoPersonalRequest != null && Object.hasOwnProperty.call(message, "videoPersonalRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.VideoPersonalRequest.verify(message.videoPersonalRequest, long + 1);
+            if (error)
+              return "videoPersonalRequest." + error;
+          }
+        }
+        if (message.videoPersonalState != null && Object.hasOwnProperty.call(message, "videoPersonalState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.VideoPersonalState.verify(message.videoPersonalState, long + 1);
+            if (error)
+              return "videoPersonalState." + error;
+          }
+        }
+        if (message.videoReplayRequest != null && Object.hasOwnProperty.call(message, "videoReplayRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.VideoReplayRequest.verify(message.videoReplayRequest, long + 1);
+            if (error)
+              return "videoReplayRequest." + error;
+          }
+        }
+        if (message.videoReplayState != null && Object.hasOwnProperty.call(message, "videoReplayState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.VideoReplayState.verify(message.videoReplayState, long + 1);
+            if (error)
+              return "videoReplayState." + error;
+          }
+        }
+        if (message.heroShareDetailRequest != null && Object.hasOwnProperty.call(message, "heroShareDetailRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroShareDetailRequest.verify(message.heroShareDetailRequest, long + 1);
+            if (error)
+              return "heroShareDetailRequest." + error;
+          }
+        }
+        if (message.heroShareDetailState != null && Object.hasOwnProperty.call(message, "heroShareDetailState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroShareDetailState.verify(message.heroShareDetailState, long + 1);
+            if (error)
+              return "heroShareDetailState." + error;
+          }
+        }
+        if (message.videoKeepRequest != null && Object.hasOwnProperty.call(message, "videoKeepRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.VideoKeepRequest.verify(message.videoKeepRequest, long + 1);
+            if (error)
+              return "videoKeepRequest." + error;
+          }
+        }
+        if (message.videoUnkeepRequest != null && Object.hasOwnProperty.call(message, "videoUnkeepRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.VideoUnkeepRequest.verify(message.videoUnkeepRequest, long + 1);
+            if (error)
+              return "videoUnkeepRequest." + error;
+          }
+        }
+        if (message.videoShareRequest != null && Object.hasOwnProperty.call(message, "videoShareRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.VideoShareRequest.verify(message.videoShareRequest, long + 1);
+            if (error)
+              return "videoShareRequest." + error;
+          }
+        }
+        if (message.heroShareRequest != null && Object.hasOwnProperty.call(message, "heroShareRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroShareRequest.verify(message.heroShareRequest, long + 1);
+            if (error)
+              return "heroShareRequest." + error;
+          }
+        }
+        if (message.videoShareReceipt != null && Object.hasOwnProperty.call(message, "videoShareReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.VideoShareReceipt.verify(message.videoShareReceipt, long + 1);
+            if (error)
+              return "videoShareReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -11727,6 +11987,71 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.shelterActionReceipt))
             throw TypeError(".mxzg.game.Frame.shelterActionReceipt: object expected");
           message.shelterActionReceipt = $root.mxzg.game.ShelterActionReceipt.fromObject(object.shelterActionReceipt, long + 1);
+        }
+        if (object.videoHallRequest != null) {
+          if (!$util.isObject(object.videoHallRequest))
+            throw TypeError(".mxzg.game.Frame.videoHallRequest: object expected");
+          message.videoHallRequest = $root.mxzg.game.VideoHallRequest.fromObject(object.videoHallRequest, long + 1);
+        }
+        if (object.videoHallState != null) {
+          if (!$util.isObject(object.videoHallState))
+            throw TypeError(".mxzg.game.Frame.videoHallState: object expected");
+          message.videoHallState = $root.mxzg.game.VideoHallState.fromObject(object.videoHallState, long + 1);
+        }
+        if (object.videoPersonalRequest != null) {
+          if (!$util.isObject(object.videoPersonalRequest))
+            throw TypeError(".mxzg.game.Frame.videoPersonalRequest: object expected");
+          message.videoPersonalRequest = $root.mxzg.game.VideoPersonalRequest.fromObject(object.videoPersonalRequest, long + 1);
+        }
+        if (object.videoPersonalState != null) {
+          if (!$util.isObject(object.videoPersonalState))
+            throw TypeError(".mxzg.game.Frame.videoPersonalState: object expected");
+          message.videoPersonalState = $root.mxzg.game.VideoPersonalState.fromObject(object.videoPersonalState, long + 1);
+        }
+        if (object.videoReplayRequest != null) {
+          if (!$util.isObject(object.videoReplayRequest))
+            throw TypeError(".mxzg.game.Frame.videoReplayRequest: object expected");
+          message.videoReplayRequest = $root.mxzg.game.VideoReplayRequest.fromObject(object.videoReplayRequest, long + 1);
+        }
+        if (object.videoReplayState != null) {
+          if (!$util.isObject(object.videoReplayState))
+            throw TypeError(".mxzg.game.Frame.videoReplayState: object expected");
+          message.videoReplayState = $root.mxzg.game.VideoReplayState.fromObject(object.videoReplayState, long + 1);
+        }
+        if (object.heroShareDetailRequest != null) {
+          if (!$util.isObject(object.heroShareDetailRequest))
+            throw TypeError(".mxzg.game.Frame.heroShareDetailRequest: object expected");
+          message.heroShareDetailRequest = $root.mxzg.game.HeroShareDetailRequest.fromObject(object.heroShareDetailRequest, long + 1);
+        }
+        if (object.heroShareDetailState != null) {
+          if (!$util.isObject(object.heroShareDetailState))
+            throw TypeError(".mxzg.game.Frame.heroShareDetailState: object expected");
+          message.heroShareDetailState = $root.mxzg.game.HeroShareDetailState.fromObject(object.heroShareDetailState, long + 1);
+        }
+        if (object.videoKeepRequest != null) {
+          if (!$util.isObject(object.videoKeepRequest))
+            throw TypeError(".mxzg.game.Frame.videoKeepRequest: object expected");
+          message.videoKeepRequest = $root.mxzg.game.VideoKeepRequest.fromObject(object.videoKeepRequest, long + 1);
+        }
+        if (object.videoUnkeepRequest != null) {
+          if (!$util.isObject(object.videoUnkeepRequest))
+            throw TypeError(".mxzg.game.Frame.videoUnkeepRequest: object expected");
+          message.videoUnkeepRequest = $root.mxzg.game.VideoUnkeepRequest.fromObject(object.videoUnkeepRequest, long + 1);
+        }
+        if (object.videoShareRequest != null) {
+          if (!$util.isObject(object.videoShareRequest))
+            throw TypeError(".mxzg.game.Frame.videoShareRequest: object expected");
+          message.videoShareRequest = $root.mxzg.game.VideoShareRequest.fromObject(object.videoShareRequest, long + 1);
+        }
+        if (object.heroShareRequest != null) {
+          if (!$util.isObject(object.heroShareRequest))
+            throw TypeError(".mxzg.game.Frame.heroShareRequest: object expected");
+          message.heroShareRequest = $root.mxzg.game.HeroShareRequest.fromObject(object.heroShareRequest, long + 1);
+        }
+        if (object.videoShareReceipt != null) {
+          if (!$util.isObject(object.videoShareReceipt))
+            throw TypeError(".mxzg.game.Frame.videoShareReceipt: object expected");
+          message.videoShareReceipt = $root.mxzg.game.VideoShareReceipt.fromObject(object.videoShareReceipt, long + 1);
         }
         return message;
       };
@@ -13520,6 +13845,71 @@ var mxzg = $root.mxzg = (() => {
           object.shelterActionReceipt = $root.mxzg.game.ShelterActionReceipt.toObject(message.shelterActionReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "shelterActionReceipt";
+        }
+        if (message.videoHallRequest != null && Object.hasOwnProperty.call(message, "videoHallRequest")) {
+          object.videoHallRequest = $root.mxzg.game.VideoHallRequest.toObject(message.videoHallRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "videoHallRequest";
+        }
+        if (message.videoHallState != null && Object.hasOwnProperty.call(message, "videoHallState")) {
+          object.videoHallState = $root.mxzg.game.VideoHallState.toObject(message.videoHallState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "videoHallState";
+        }
+        if (message.videoPersonalRequest != null && Object.hasOwnProperty.call(message, "videoPersonalRequest")) {
+          object.videoPersonalRequest = $root.mxzg.game.VideoPersonalRequest.toObject(message.videoPersonalRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "videoPersonalRequest";
+        }
+        if (message.videoPersonalState != null && Object.hasOwnProperty.call(message, "videoPersonalState")) {
+          object.videoPersonalState = $root.mxzg.game.VideoPersonalState.toObject(message.videoPersonalState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "videoPersonalState";
+        }
+        if (message.videoReplayRequest != null && Object.hasOwnProperty.call(message, "videoReplayRequest")) {
+          object.videoReplayRequest = $root.mxzg.game.VideoReplayRequest.toObject(message.videoReplayRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "videoReplayRequest";
+        }
+        if (message.videoReplayState != null && Object.hasOwnProperty.call(message, "videoReplayState")) {
+          object.videoReplayState = $root.mxzg.game.VideoReplayState.toObject(message.videoReplayState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "videoReplayState";
+        }
+        if (message.heroShareDetailRequest != null && Object.hasOwnProperty.call(message, "heroShareDetailRequest")) {
+          object.heroShareDetailRequest = $root.mxzg.game.HeroShareDetailRequest.toObject(message.heroShareDetailRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroShareDetailRequest";
+        }
+        if (message.heroShareDetailState != null && Object.hasOwnProperty.call(message, "heroShareDetailState")) {
+          object.heroShareDetailState = $root.mxzg.game.HeroShareDetailState.toObject(message.heroShareDetailState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroShareDetailState";
+        }
+        if (message.videoKeepRequest != null && Object.hasOwnProperty.call(message, "videoKeepRequest")) {
+          object.videoKeepRequest = $root.mxzg.game.VideoKeepRequest.toObject(message.videoKeepRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "videoKeepRequest";
+        }
+        if (message.videoUnkeepRequest != null && Object.hasOwnProperty.call(message, "videoUnkeepRequest")) {
+          object.videoUnkeepRequest = $root.mxzg.game.VideoUnkeepRequest.toObject(message.videoUnkeepRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "videoUnkeepRequest";
+        }
+        if (message.videoShareRequest != null && Object.hasOwnProperty.call(message, "videoShareRequest")) {
+          object.videoShareRequest = $root.mxzg.game.VideoShareRequest.toObject(message.videoShareRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "videoShareRequest";
+        }
+        if (message.heroShareRequest != null && Object.hasOwnProperty.call(message, "heroShareRequest")) {
+          object.heroShareRequest = $root.mxzg.game.HeroShareRequest.toObject(message.heroShareRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroShareRequest";
+        }
+        if (message.videoShareReceipt != null && Object.hasOwnProperty.call(message, "videoShareReceipt")) {
+          object.videoShareReceipt = $root.mxzg.game.VideoShareReceipt.toObject(message.videoShareReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "videoShareReceipt";
         }
         return object;
       };
@@ -20908,6 +21298,7 @@ var mxzg = $root.mxzg = (() => {
       ChatMessage.prototype.serverId = "";
       ChatMessage.prototype.noticeId = 0;
       ChatMessage.prototype.noticeArgs = $util.emptyArray;
+      ChatMessage.prototype.share = null;
       ChatMessage.create = function create(properties) {
         return new ChatMessage(properties);
       };
@@ -20971,6 +21362,11 @@ var mxzg = $root.mxzg = (() => {
               /* id 12, wireType 2 =*/
               98
             ).string(message.noticeArgs[i]);
+        if (message.share != null && Object.hasOwnProperty.call(message, "share"))
+          $root.mxzg.game.ChatShareCard.encode(message.share, writer.uint32(
+            /* id 13, wireType 2 =*/
+            106
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       ChatMessage.decode = function decode(reader, length, error, long) {
@@ -21046,6 +21442,10 @@ var mxzg = $root.mxzg = (() => {
               message.noticeArgs.push(reader.string());
               break;
             }
+            case 13: {
+              message.share = $root.mxzg.game.ChatShareCard.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -21116,6 +21516,11 @@ var mxzg = $root.mxzg = (() => {
             if (!$util.isString(message.noticeArgs[i]))
               return "noticeArgs: string[] expected";
         }
+        if (message.share != null && Object.hasOwnProperty.call(message, "share")) {
+          let error = $root.mxzg.game.ChatShareCard.verify(message.share, long + 1);
+          if (error)
+            return "share." + error;
+        }
         return null;
       };
       ChatMessage.fromObject = function fromObject(object, long) {
@@ -21165,6 +21570,11 @@ var mxzg = $root.mxzg = (() => {
           for (let i = 0; i < object.noticeArgs.length; ++i)
             message.noticeArgs[i] = String(object.noticeArgs[i]);
         }
+        if (object.share != null) {
+          if (!$util.isObject(object.share))
+            throw TypeError(".mxzg.game.ChatMessage.share: object expected");
+          message.share = $root.mxzg.game.ChatShareCard.fromObject(object.share, long + 1);
+        }
         return message;
       };
       ChatMessage.toObject = function toObject(message, options, q) {
@@ -21193,6 +21603,7 @@ var mxzg = $root.mxzg = (() => {
           object.channel = 2;
           object.serverId = "";
           object.noticeId = 0;
+          object.share = null;
         }
         if (message.id != null && Object.hasOwnProperty.call(message, "id"))
           object.id = message.id;
@@ -21226,6 +21637,8 @@ var mxzg = $root.mxzg = (() => {
           for (let j = 0; j < message.noticeArgs.length; ++j)
             object.noticeArgs[j] = message.noticeArgs[j];
         }
+        if (message.share != null && Object.hasOwnProperty.call(message, "share"))
+          object.share = $root.mxzg.game.ChatShareCard.toObject(message.share, options, q + 1);
         return object;
       };
       ChatMessage.prototype.toJSON = function toJSON() {
@@ -136249,6 +136662,3006 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.ShelterActionReceipt";
       };
       return ShelterActionReceipt;
+    })();
+    game.VideoParticipant = (function() {
+      function VideoParticipant(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      VideoParticipant.prototype.roleId = "";
+      VideoParticipant.prototype.name = "";
+      VideoParticipant.prototype.level = 0;
+      VideoParticipant.prototype.avatarId = 0;
+      VideoParticipant.prototype.borderId = 0;
+      VideoParticipant.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      VideoParticipant.create = function create(properties) {
+        return new VideoParticipant(properties);
+      };
+      VideoParticipant.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.name);
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          writer.uint32(
+            /* id 3, wireType 0 =*/
+            24
+          ).uint32(message.level);
+        if (message.avatarId != null && Object.hasOwnProperty.call(message, "avatarId"))
+          writer.uint32(
+            /* id 4, wireType 0 =*/
+            32
+          ).uint32(message.avatarId);
+        if (message.borderId != null && Object.hasOwnProperty.call(message, "borderId"))
+          writer.uint32(
+            /* id 5, wireType 0 =*/
+            40
+          ).uint32(message.borderId);
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          writer.uint32(
+            /* id 6, wireType 0 =*/
+            48
+          ).int64(message.power);
+        return writer;
+      };
+      VideoParticipant.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.VideoParticipant();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.name = reader.string();
+              break;
+            }
+            case 3: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.avatarId = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.borderId = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.power = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "name"))
+          throw $util.ProtocolError("missing required 'name'", { instance: message });
+        return message;
+      };
+      VideoParticipant.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.name))
+          return "name: string expected";
+        if (message.level != null && Object.hasOwnProperty.call(message, "level")) {
+          if (!$util.isInteger(message.level))
+            return "level: integer expected";
+        }
+        if (message.avatarId != null && Object.hasOwnProperty.call(message, "avatarId")) {
+          if (!$util.isInteger(message.avatarId))
+            return "avatarId: integer expected";
+        }
+        if (message.borderId != null && Object.hasOwnProperty.call(message, "borderId")) {
+          if (!$util.isInteger(message.borderId))
+            return "borderId: integer expected";
+        }
+        if (message.power != null && Object.hasOwnProperty.call(message, "power")) {
+          if (!$util.isInteger(message.power) && !(message.power && $util.isInteger(message.power.low) && $util.isInteger(message.power.high)))
+            return "power: integer|Long expected";
+        }
+        return null;
+      };
+      VideoParticipant.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.VideoParticipant)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.VideoParticipant: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.VideoParticipant();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.name != null)
+          message.name = String(object.name);
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.avatarId != null)
+          message.avatarId = object.avatarId >>> 0;
+        if (object.borderId != null)
+          message.borderId = object.borderId >>> 0;
+        if (object.power != null) {
+          if ($util.Long)
+            message.power = $util.Long.fromValue(object.power, false);
+          else if (typeof object.power === "string")
+            message.power = parseInt(object.power, 10);
+          else if (typeof object.power === "number")
+            message.power = object.power;
+          else if (typeof object.power === "object")
+            message.power = new $util.LongBits(object.power.low >>> 0, object.power.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      VideoParticipant.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.name = "";
+          object.level = 0;
+          object.avatarId = 0;
+          object.borderId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.name != null && Object.hasOwnProperty.call(message, "name"))
+          object.name = message.name;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.avatarId != null && Object.hasOwnProperty.call(message, "avatarId"))
+          object.avatarId = message.avatarId;
+        if (message.borderId != null && Object.hasOwnProperty.call(message, "borderId"))
+          object.borderId = message.borderId;
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.power = typeof message.power === "number" ? BigInt(message.power) : $util.Long.fromBits(message.power.low >>> 0, message.power.high >>> 0, false).toBigInt();
+          else if (typeof message.power === "number")
+            object.power = options.longs === String ? String(message.power) : message.power;
+          else
+            object.power = options.longs === String ? $util.Long.prototype.toString.call(message.power) : options.longs === Number ? new $util.LongBits(message.power.low >>> 0, message.power.high >>> 0).toNumber() : message.power;
+        return object;
+      };
+      VideoParticipant.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      VideoParticipant.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.VideoParticipant";
+      };
+      return VideoParticipant;
+    })();
+    game.ChatShareCard = (function() {
+      function ChatShareCard(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      ChatShareCard.prototype.shareId = "";
+      ChatShareCard.prototype.shareType = "";
+      ChatShareCard.prototype.videoType = 0;
+      ChatShareCard.prototype.attacker = null;
+      ChatShareCard.prototype.defender = null;
+      ChatShareCard.prototype.templateId = 0;
+      ChatShareCard.prototype.star = 0;
+      ChatShareCard.prototype.level = 0;
+      ChatShareCard.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      ChatShareCard.create = function create(properties) {
+        return new ChatShareCard(properties);
+      };
+      ChatShareCard.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.shareId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.shareType);
+        if (message.videoType != null && Object.hasOwnProperty.call(message, "videoType"))
+          writer.uint32(
+            /* id 3, wireType 0 =*/
+            24
+          ).uint32(message.videoType);
+        if (message.attacker != null && Object.hasOwnProperty.call(message, "attacker"))
+          $root.mxzg.game.VideoParticipant.encode(message.attacker, writer.uint32(
+            /* id 4, wireType 2 =*/
+            34
+          ).fork(), q + 1).ldelim();
+        if (message.defender != null && Object.hasOwnProperty.call(message, "defender"))
+          $root.mxzg.game.VideoParticipant.encode(message.defender, writer.uint32(
+            /* id 5, wireType 2 =*/
+            42
+          ).fork(), q + 1).ldelim();
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          writer.uint32(
+            /* id 6, wireType 0 =*/
+            48
+          ).uint32(message.templateId);
+        if (message.star != null && Object.hasOwnProperty.call(message, "star"))
+          writer.uint32(
+            /* id 7, wireType 0 =*/
+            56
+          ).uint32(message.star);
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          writer.uint32(
+            /* id 8, wireType 0 =*/
+            64
+          ).uint32(message.level);
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          writer.uint32(
+            /* id 9, wireType 0 =*/
+            72
+          ).int64(message.power);
+        return writer;
+      };
+      ChatShareCard.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.ChatShareCard();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.shareId = reader.string();
+              break;
+            }
+            case 2: {
+              message.shareType = reader.string();
+              break;
+            }
+            case 3: {
+              message.videoType = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.attacker = $root.mxzg.game.VideoParticipant.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 5: {
+              message.defender = $root.mxzg.game.VideoParticipant.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 6: {
+              message.templateId = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.star = reader.uint32();
+              break;
+            }
+            case 8: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 9: {
+              message.power = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "shareId"))
+          throw $util.ProtocolError("missing required 'shareId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shareType"))
+          throw $util.ProtocolError("missing required 'shareType'", { instance: message });
+        return message;
+      };
+      ChatShareCard.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.shareId))
+          return "shareId: string expected";
+        if (!$util.isString(message.shareType))
+          return "shareType: string expected";
+        if (message.videoType != null && Object.hasOwnProperty.call(message, "videoType")) {
+          if (!$util.isInteger(message.videoType))
+            return "videoType: integer expected";
+        }
+        if (message.attacker != null && Object.hasOwnProperty.call(message, "attacker")) {
+          let error = $root.mxzg.game.VideoParticipant.verify(message.attacker, long + 1);
+          if (error)
+            return "attacker." + error;
+        }
+        if (message.defender != null && Object.hasOwnProperty.call(message, "defender")) {
+          let error = $root.mxzg.game.VideoParticipant.verify(message.defender, long + 1);
+          if (error)
+            return "defender." + error;
+        }
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId")) {
+          if (!$util.isInteger(message.templateId))
+            return "templateId: integer expected";
+        }
+        if (message.star != null && Object.hasOwnProperty.call(message, "star")) {
+          if (!$util.isInteger(message.star))
+            return "star: integer expected";
+        }
+        if (message.level != null && Object.hasOwnProperty.call(message, "level")) {
+          if (!$util.isInteger(message.level))
+            return "level: integer expected";
+        }
+        if (message.power != null && Object.hasOwnProperty.call(message, "power")) {
+          if (!$util.isInteger(message.power) && !(message.power && $util.isInteger(message.power.low) && $util.isInteger(message.power.high)))
+            return "power: integer|Long expected";
+        }
+        return null;
+      };
+      ChatShareCard.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.ChatShareCard)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.ChatShareCard: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.ChatShareCard();
+        if (object.shareId != null)
+          message.shareId = String(object.shareId);
+        if (object.shareType != null)
+          message.shareType = String(object.shareType);
+        if (object.videoType != null)
+          message.videoType = object.videoType >>> 0;
+        if (object.attacker != null) {
+          if (!$util.isObject(object.attacker))
+            throw TypeError(".mxzg.game.ChatShareCard.attacker: object expected");
+          message.attacker = $root.mxzg.game.VideoParticipant.fromObject(object.attacker, long + 1);
+        }
+        if (object.defender != null) {
+          if (!$util.isObject(object.defender))
+            throw TypeError(".mxzg.game.ChatShareCard.defender: object expected");
+          message.defender = $root.mxzg.game.VideoParticipant.fromObject(object.defender, long + 1);
+        }
+        if (object.templateId != null)
+          message.templateId = object.templateId >>> 0;
+        if (object.star != null)
+          message.star = object.star >>> 0;
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.power != null) {
+          if ($util.Long)
+            message.power = $util.Long.fromValue(object.power, false);
+          else if (typeof object.power === "string")
+            message.power = parseInt(object.power, 10);
+          else if (typeof object.power === "number")
+            message.power = object.power;
+          else if (typeof object.power === "object")
+            message.power = new $util.LongBits(object.power.low >>> 0, object.power.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      ChatShareCard.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.shareId = "";
+          object.shareType = "";
+          object.videoType = 0;
+          object.attacker = null;
+          object.defender = null;
+          object.templateId = 0;
+          object.star = 0;
+          object.level = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.shareId != null && Object.hasOwnProperty.call(message, "shareId"))
+          object.shareId = message.shareId;
+        if (message.shareType != null && Object.hasOwnProperty.call(message, "shareType"))
+          object.shareType = message.shareType;
+        if (message.videoType != null && Object.hasOwnProperty.call(message, "videoType"))
+          object.videoType = message.videoType;
+        if (message.attacker != null && Object.hasOwnProperty.call(message, "attacker"))
+          object.attacker = $root.mxzg.game.VideoParticipant.toObject(message.attacker, options, q + 1);
+        if (message.defender != null && Object.hasOwnProperty.call(message, "defender"))
+          object.defender = $root.mxzg.game.VideoParticipant.toObject(message.defender, options, q + 1);
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.star != null && Object.hasOwnProperty.call(message, "star"))
+          object.star = message.star;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.power = typeof message.power === "number" ? BigInt(message.power) : $util.Long.fromBits(message.power.low >>> 0, message.power.high >>> 0, false).toBigInt();
+          else if (typeof message.power === "number")
+            object.power = options.longs === String ? String(message.power) : message.power;
+          else
+            object.power = options.longs === String ? $util.Long.prototype.toString.call(message.power) : options.longs === Number ? new $util.LongBits(message.power.low >>> 0, message.power.high >>> 0).toNumber() : message.power;
+        return object;
+      };
+      ChatShareCard.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      ChatShareCard.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.ChatShareCard";
+      };
+      return ChatShareCard;
+    })();
+    game.VideoSummary = (function() {
+      function VideoSummary(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      VideoSummary.prototype.entryId = "";
+      VideoSummary.prototype.replayId = "";
+      VideoSummary.prototype.videoType = 0;
+      VideoSummary.prototype.scenario = "";
+      VideoSummary.prototype.attacker = null;
+      VideoSummary.prototype.defender = null;
+      VideoSummary.prototype.won = false;
+      VideoSummary.prototype.createdAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      VideoSummary.create = function create(properties) {
+        return new VideoSummary(properties);
+      };
+      VideoSummary.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        if (message.entryId != null && Object.hasOwnProperty.call(message, "entryId"))
+          writer.uint32(
+            /* id 1, wireType 2 =*/
+            10
+          ).string(message.entryId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.replayId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.videoType);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.scenario);
+        $root.mxzg.game.VideoParticipant.encode(message.attacker, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.VideoParticipant.encode(message.defender, writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).bool(message.won);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).uint64(message.createdAtSeconds);
+        return writer;
+      };
+      VideoSummary.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.VideoSummary();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.entryId = reader.string();
+              break;
+            }
+            case 2: {
+              message.replayId = reader.string();
+              break;
+            }
+            case 3: {
+              message.videoType = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.scenario = reader.string();
+              break;
+            }
+            case 5: {
+              message.attacker = $root.mxzg.game.VideoParticipant.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 6: {
+              message.defender = $root.mxzg.game.VideoParticipant.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 7: {
+              message.won = reader.bool();
+              break;
+            }
+            case 8: {
+              message.createdAtSeconds = reader.uint64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "replayId"))
+          throw $util.ProtocolError("missing required 'replayId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "videoType"))
+          throw $util.ProtocolError("missing required 'videoType'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "scenario"))
+          throw $util.ProtocolError("missing required 'scenario'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "attacker"))
+          throw $util.ProtocolError("missing required 'attacker'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "defender"))
+          throw $util.ProtocolError("missing required 'defender'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "won"))
+          throw $util.ProtocolError("missing required 'won'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "createdAtSeconds"))
+          throw $util.ProtocolError("missing required 'createdAtSeconds'", { instance: message });
+        return message;
+      };
+      VideoSummary.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (message.entryId != null && Object.hasOwnProperty.call(message, "entryId")) {
+          if (!$util.isString(message.entryId))
+            return "entryId: string expected";
+        }
+        if (!$util.isString(message.replayId))
+          return "replayId: string expected";
+        if (!$util.isInteger(message.videoType))
+          return "videoType: integer expected";
+        if (!$util.isString(message.scenario))
+          return "scenario: string expected";
+        {
+          let error = $root.mxzg.game.VideoParticipant.verify(message.attacker, long + 1);
+          if (error)
+            return "attacker." + error;
+        }
+        {
+          let error = $root.mxzg.game.VideoParticipant.verify(message.defender, long + 1);
+          if (error)
+            return "defender." + error;
+        }
+        if (typeof message.won !== "boolean")
+          return "won: boolean expected";
+        if (!$util.isInteger(message.createdAtSeconds) && !(message.createdAtSeconds && $util.isInteger(message.createdAtSeconds.low) && $util.isInteger(message.createdAtSeconds.high)))
+          return "createdAtSeconds: integer|Long expected";
+        return null;
+      };
+      VideoSummary.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.VideoSummary)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.VideoSummary: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.VideoSummary();
+        if (object.entryId != null)
+          message.entryId = String(object.entryId);
+        if (object.replayId != null)
+          message.replayId = String(object.replayId);
+        if (object.videoType != null)
+          message.videoType = object.videoType >>> 0;
+        if (object.scenario != null)
+          message.scenario = String(object.scenario);
+        if (object.attacker != null) {
+          if (!$util.isObject(object.attacker))
+            throw TypeError(".mxzg.game.VideoSummary.attacker: object expected");
+          message.attacker = $root.mxzg.game.VideoParticipant.fromObject(object.attacker, long + 1);
+        }
+        if (object.defender != null) {
+          if (!$util.isObject(object.defender))
+            throw TypeError(".mxzg.game.VideoSummary.defender: object expected");
+          message.defender = $root.mxzg.game.VideoParticipant.fromObject(object.defender, long + 1);
+        }
+        if (object.won != null)
+          message.won = Boolean(object.won);
+        if (object.createdAtSeconds != null) {
+          if ($util.Long)
+            message.createdAtSeconds = $util.Long.fromValue(object.createdAtSeconds, true);
+          else if (typeof object.createdAtSeconds === "string")
+            message.createdAtSeconds = parseInt(object.createdAtSeconds, 10);
+          else if (typeof object.createdAtSeconds === "number")
+            message.createdAtSeconds = object.createdAtSeconds;
+          else if (typeof object.createdAtSeconds === "object")
+            message.createdAtSeconds = new $util.LongBits(object.createdAtSeconds.low >>> 0, object.createdAtSeconds.high >>> 0).toNumber(true);
+        }
+        return message;
+      };
+      VideoSummary.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.entryId = "";
+          object.replayId = "";
+          object.videoType = 0;
+          object.scenario = "";
+          object.attacker = null;
+          object.defender = null;
+          object.won = false;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.createdAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.createdAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.entryId != null && Object.hasOwnProperty.call(message, "entryId"))
+          object.entryId = message.entryId;
+        if (message.replayId != null && Object.hasOwnProperty.call(message, "replayId"))
+          object.replayId = message.replayId;
+        if (message.videoType != null && Object.hasOwnProperty.call(message, "videoType"))
+          object.videoType = message.videoType;
+        if (message.scenario != null && Object.hasOwnProperty.call(message, "scenario"))
+          object.scenario = message.scenario;
+        if (message.attacker != null && Object.hasOwnProperty.call(message, "attacker"))
+          object.attacker = $root.mxzg.game.VideoParticipant.toObject(message.attacker, options, q + 1);
+        if (message.defender != null && Object.hasOwnProperty.call(message, "defender"))
+          object.defender = $root.mxzg.game.VideoParticipant.toObject(message.defender, options, q + 1);
+        if (message.won != null && Object.hasOwnProperty.call(message, "won"))
+          object.won = message.won;
+        if (message.createdAtSeconds != null && Object.hasOwnProperty.call(message, "createdAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.createdAtSeconds = typeof message.createdAtSeconds === "number" ? BigInt(message.createdAtSeconds) : $util.Long.fromBits(message.createdAtSeconds.low >>> 0, message.createdAtSeconds.high >>> 0, true).toBigInt();
+          else if (typeof message.createdAtSeconds === "number")
+            object.createdAtSeconds = options.longs === String ? String(message.createdAtSeconds) : message.createdAtSeconds;
+          else
+            object.createdAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.createdAtSeconds) : options.longs === Number ? new $util.LongBits(message.createdAtSeconds.low >>> 0, message.createdAtSeconds.high >>> 0).toNumber(true) : message.createdAtSeconds;
+        return object;
+      };
+      VideoSummary.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      VideoSummary.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.VideoSummary";
+      };
+      return VideoSummary;
+    })();
+    game.VideoHallRequest = (function() {
+      function VideoHallRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      VideoHallRequest.prototype.videoType = 0;
+      VideoHallRequest.create = function create(properties) {
+        return new VideoHallRequest(properties);
+      };
+      VideoHallRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.videoType);
+        return writer;
+      };
+      VideoHallRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.VideoHallRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.videoType = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "videoType"))
+          throw $util.ProtocolError("missing required 'videoType'", { instance: message });
+        return message;
+      };
+      VideoHallRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.videoType))
+          return "videoType: integer expected";
+        return null;
+      };
+      VideoHallRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.VideoHallRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.VideoHallRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.VideoHallRequest();
+        if (object.videoType != null)
+          message.videoType = object.videoType >>> 0;
+        return message;
+      };
+      VideoHallRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.videoType = 0;
+        if (message.videoType != null && Object.hasOwnProperty.call(message, "videoType"))
+          object.videoType = message.videoType;
+        return object;
+      };
+      VideoHallRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      VideoHallRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.VideoHallRequest";
+      };
+      return VideoHallRequest;
+    })();
+    game.VideoHallState = (function() {
+      function VideoHallState(properties) {
+        this.enabledTypes = [];
+        this.entries = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      VideoHallState.prototype.roleId = "";
+      VideoHallState.prototype.videoType = 0;
+      VideoHallState.prototype.enabledTypes = $util.emptyArray;
+      VideoHallState.prototype.entries = $util.emptyArray;
+      VideoHallState.create = function create(properties) {
+        return new VideoHallState(properties);
+      };
+      VideoHallState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.videoType);
+        if (message.enabledTypes != null && message.enabledTypes.length)
+          for (let i = 0; i < message.enabledTypes.length; ++i)
+            writer.uint32(
+              /* id 3, wireType 0 =*/
+              24
+            ).uint32(message.enabledTypes[i]);
+        if (message.entries != null && message.entries.length)
+          for (let i = 0; i < message.entries.length; ++i)
+            $root.mxzg.game.VideoSummary.encode(message.entries[i], writer.uint32(
+              /* id 4, wireType 2 =*/
+              34
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      VideoHallState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.VideoHallState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.videoType = reader.uint32();
+              break;
+            }
+            case 3: {
+              if (!(message.enabledTypes && message.enabledTypes.length))
+                message.enabledTypes = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.enabledTypes.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.enabledTypes.push(reader.uint32());
+              break;
+            }
+            case 4: {
+              if (!(message.entries && message.entries.length))
+                message.entries = [];
+              message.entries.push($root.mxzg.game.VideoSummary.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "videoType"))
+          throw $util.ProtocolError("missing required 'videoType'", { instance: message });
+        return message;
+      };
+      VideoHallState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.videoType))
+          return "videoType: integer expected";
+        if (message.enabledTypes != null && Object.hasOwnProperty.call(message, "enabledTypes")) {
+          if (!Array.isArray(message.enabledTypes))
+            return "enabledTypes: array expected";
+          for (let i = 0; i < message.enabledTypes.length; ++i)
+            if (!$util.isInteger(message.enabledTypes[i]))
+              return "enabledTypes: integer[] expected";
+        }
+        if (message.entries != null && Object.hasOwnProperty.call(message, "entries")) {
+          if (!Array.isArray(message.entries))
+            return "entries: array expected";
+          for (let i = 0; i < message.entries.length; ++i) {
+            let error = $root.mxzg.game.VideoSummary.verify(message.entries[i], long + 1);
+            if (error)
+              return "entries." + error;
+          }
+        }
+        return null;
+      };
+      VideoHallState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.VideoHallState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.VideoHallState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.VideoHallState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.videoType != null)
+          message.videoType = object.videoType >>> 0;
+        if (object.enabledTypes) {
+          if (!Array.isArray(object.enabledTypes))
+            throw TypeError(".mxzg.game.VideoHallState.enabledTypes: array expected");
+          message.enabledTypes = [];
+          for (let i = 0; i < object.enabledTypes.length; ++i)
+            message.enabledTypes[i] = object.enabledTypes[i] >>> 0;
+        }
+        if (object.entries) {
+          if (!Array.isArray(object.entries))
+            throw TypeError(".mxzg.game.VideoHallState.entries: array expected");
+          message.entries = [];
+          for (let i = 0; i < object.entries.length; ++i) {
+            if (!$util.isObject(object.entries[i]))
+              throw TypeError(".mxzg.game.VideoHallState.entries: object expected");
+            message.entries[i] = $root.mxzg.game.VideoSummary.fromObject(object.entries[i], long + 1);
+          }
+        }
+        return message;
+      };
+      VideoHallState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.enabledTypes = [];
+          object.entries = [];
+        }
+        if (options.defaults) {
+          object.roleId = "";
+          object.videoType = 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.videoType != null && Object.hasOwnProperty.call(message, "videoType"))
+          object.videoType = message.videoType;
+        if (message.enabledTypes && message.enabledTypes.length) {
+          object.enabledTypes = [];
+          for (let j = 0; j < message.enabledTypes.length; ++j)
+            object.enabledTypes[j] = message.enabledTypes[j];
+        }
+        if (message.entries && message.entries.length) {
+          object.entries = [];
+          for (let j = 0; j < message.entries.length; ++j)
+            object.entries[j] = $root.mxzg.game.VideoSummary.toObject(message.entries[j], options, q + 1);
+        }
+        return object;
+      };
+      VideoHallState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      VideoHallState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.VideoHallState";
+      };
+      return VideoHallState;
+    })();
+    game.VideoPersonalRequest = (function() {
+      function VideoPersonalRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      VideoPersonalRequest.prototype.kind = 0;
+      VideoPersonalRequest.create = function create(properties) {
+        return new VideoPersonalRequest(properties);
+      };
+      VideoPersonalRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.kind);
+        return writer;
+      };
+      VideoPersonalRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.VideoPersonalRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.kind = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "kind"))
+          throw $util.ProtocolError("missing required 'kind'", { instance: message });
+        return message;
+      };
+      VideoPersonalRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.kind))
+          return "kind: integer expected";
+        return null;
+      };
+      VideoPersonalRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.VideoPersonalRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.VideoPersonalRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.VideoPersonalRequest();
+        if (object.kind != null)
+          message.kind = object.kind >>> 0;
+        return message;
+      };
+      VideoPersonalRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.kind = 0;
+        if (message.kind != null && Object.hasOwnProperty.call(message, "kind"))
+          object.kind = message.kind;
+        return object;
+      };
+      VideoPersonalRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      VideoPersonalRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.VideoPersonalRequest";
+      };
+      return VideoPersonalRequest;
+    })();
+    game.VideoPersonalState = (function() {
+      function VideoPersonalState(properties) {
+        this.entries = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      VideoPersonalState.prototype.roleId = "";
+      VideoPersonalState.prototype.kind = 0;
+      VideoPersonalState.prototype.entries = $util.emptyArray;
+      VideoPersonalState.create = function create(properties) {
+        return new VideoPersonalState(properties);
+      };
+      VideoPersonalState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.kind);
+        if (message.entries != null && message.entries.length)
+          for (let i = 0; i < message.entries.length; ++i)
+            $root.mxzg.game.VideoSummary.encode(message.entries[i], writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      VideoPersonalState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.VideoPersonalState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.kind = reader.uint32();
+              break;
+            }
+            case 3: {
+              if (!(message.entries && message.entries.length))
+                message.entries = [];
+              message.entries.push($root.mxzg.game.VideoSummary.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "kind"))
+          throw $util.ProtocolError("missing required 'kind'", { instance: message });
+        return message;
+      };
+      VideoPersonalState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.kind))
+          return "kind: integer expected";
+        if (message.entries != null && Object.hasOwnProperty.call(message, "entries")) {
+          if (!Array.isArray(message.entries))
+            return "entries: array expected";
+          for (let i = 0; i < message.entries.length; ++i) {
+            let error = $root.mxzg.game.VideoSummary.verify(message.entries[i], long + 1);
+            if (error)
+              return "entries." + error;
+          }
+        }
+        return null;
+      };
+      VideoPersonalState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.VideoPersonalState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.VideoPersonalState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.VideoPersonalState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.kind != null)
+          message.kind = object.kind >>> 0;
+        if (object.entries) {
+          if (!Array.isArray(object.entries))
+            throw TypeError(".mxzg.game.VideoPersonalState.entries: array expected");
+          message.entries = [];
+          for (let i = 0; i < object.entries.length; ++i) {
+            if (!$util.isObject(object.entries[i]))
+              throw TypeError(".mxzg.game.VideoPersonalState.entries: object expected");
+            message.entries[i] = $root.mxzg.game.VideoSummary.fromObject(object.entries[i], long + 1);
+          }
+        }
+        return message;
+      };
+      VideoPersonalState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.entries = [];
+        if (options.defaults) {
+          object.roleId = "";
+          object.kind = 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.kind != null && Object.hasOwnProperty.call(message, "kind"))
+          object.kind = message.kind;
+        if (message.entries && message.entries.length) {
+          object.entries = [];
+          for (let j = 0; j < message.entries.length; ++j)
+            object.entries[j] = $root.mxzg.game.VideoSummary.toObject(message.entries[j], options, q + 1);
+        }
+        return object;
+      };
+      VideoPersonalState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      VideoPersonalState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.VideoPersonalState";
+      };
+      return VideoPersonalState;
+    })();
+    game.VideoReplayRequest = (function() {
+      function VideoReplayRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      VideoReplayRequest.prototype.entryId = "";
+      VideoReplayRequest.prototype.shareId = "";
+      VideoReplayRequest.create = function create(properties) {
+        return new VideoReplayRequest(properties);
+      };
+      VideoReplayRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        if (message.entryId != null && Object.hasOwnProperty.call(message, "entryId"))
+          writer.uint32(
+            /* id 1, wireType 2 =*/
+            10
+          ).string(message.entryId);
+        if (message.shareId != null && Object.hasOwnProperty.call(message, "shareId"))
+          writer.uint32(
+            /* id 2, wireType 2 =*/
+            18
+          ).string(message.shareId);
+        return writer;
+      };
+      VideoReplayRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.VideoReplayRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.entryId = reader.string();
+              break;
+            }
+            case 2: {
+              message.shareId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        return message;
+      };
+      VideoReplayRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (message.entryId != null && Object.hasOwnProperty.call(message, "entryId")) {
+          if (!$util.isString(message.entryId))
+            return "entryId: string expected";
+        }
+        if (message.shareId != null && Object.hasOwnProperty.call(message, "shareId")) {
+          if (!$util.isString(message.shareId))
+            return "shareId: string expected";
+        }
+        return null;
+      };
+      VideoReplayRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.VideoReplayRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.VideoReplayRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.VideoReplayRequest();
+        if (object.entryId != null)
+          message.entryId = String(object.entryId);
+        if (object.shareId != null)
+          message.shareId = String(object.shareId);
+        return message;
+      };
+      VideoReplayRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.entryId = "";
+          object.shareId = "";
+        }
+        if (message.entryId != null && Object.hasOwnProperty.call(message, "entryId"))
+          object.entryId = message.entryId;
+        if (message.shareId != null && Object.hasOwnProperty.call(message, "shareId"))
+          object.shareId = message.shareId;
+        return object;
+      };
+      VideoReplayRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      VideoReplayRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.VideoReplayRequest";
+      };
+      return VideoReplayRequest;
+    })();
+    game.VideoReplayState = (function() {
+      function VideoReplayState(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      VideoReplayState.prototype.roleId = "";
+      VideoReplayState.prototype.summary = null;
+      VideoReplayState.prototype.battleReport = null;
+      VideoReplayState.create = function create(properties) {
+        return new VideoReplayState(properties);
+      };
+      VideoReplayState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        $root.mxzg.game.VideoSummary.encode(message.summary, writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).fork(), q + 1).ldelim();
+        $root.mxzg.game.BattleReplay.encode(message.battleReport, writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      VideoReplayState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.VideoReplayState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.summary = $root.mxzg.game.VideoSummary.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 3: {
+              message.battleReport = $root.mxzg.game.BattleReplay.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "summary"))
+          throw $util.ProtocolError("missing required 'summary'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "battleReport"))
+          throw $util.ProtocolError("missing required 'battleReport'", { instance: message });
+        return message;
+      };
+      VideoReplayState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        {
+          let error = $root.mxzg.game.VideoSummary.verify(message.summary, long + 1);
+          if (error)
+            return "summary." + error;
+        }
+        {
+          let error = $root.mxzg.game.BattleReplay.verify(message.battleReport, long + 1);
+          if (error)
+            return "battleReport." + error;
+        }
+        return null;
+      };
+      VideoReplayState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.VideoReplayState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.VideoReplayState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.VideoReplayState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.summary != null) {
+          if (!$util.isObject(object.summary))
+            throw TypeError(".mxzg.game.VideoReplayState.summary: object expected");
+          message.summary = $root.mxzg.game.VideoSummary.fromObject(object.summary, long + 1);
+        }
+        if (object.battleReport != null) {
+          if (!$util.isObject(object.battleReport))
+            throw TypeError(".mxzg.game.VideoReplayState.battleReport: object expected");
+          message.battleReport = $root.mxzg.game.BattleReplay.fromObject(object.battleReport, long + 1);
+        }
+        return message;
+      };
+      VideoReplayState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.summary = null;
+          object.battleReport = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.summary != null && Object.hasOwnProperty.call(message, "summary"))
+          object.summary = $root.mxzg.game.VideoSummary.toObject(message.summary, options, q + 1);
+        if (message.battleReport != null && Object.hasOwnProperty.call(message, "battleReport"))
+          object.battleReport = $root.mxzg.game.BattleReplay.toObject(message.battleReport, options, q + 1);
+        return object;
+      };
+      VideoReplayState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      VideoReplayState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.VideoReplayState";
+      };
+      return VideoReplayState;
+    })();
+    game.HeroShareDetailRequest = (function() {
+      function HeroShareDetailRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroShareDetailRequest.prototype.shareId = "";
+      HeroShareDetailRequest.create = function create(properties) {
+        return new HeroShareDetailRequest(properties);
+      };
+      HeroShareDetailRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.shareId);
+        return writer;
+      };
+      HeroShareDetailRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroShareDetailRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.shareId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "shareId"))
+          throw $util.ProtocolError("missing required 'shareId'", { instance: message });
+        return message;
+      };
+      HeroShareDetailRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.shareId))
+          return "shareId: string expected";
+        return null;
+      };
+      HeroShareDetailRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroShareDetailRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroShareDetailRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroShareDetailRequest();
+        if (object.shareId != null)
+          message.shareId = String(object.shareId);
+        return message;
+      };
+      HeroShareDetailRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.shareId = "";
+        if (message.shareId != null && Object.hasOwnProperty.call(message, "shareId"))
+          object.shareId = message.shareId;
+        return object;
+      };
+      HeroShareDetailRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroShareDetailRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroShareDetailRequest";
+      };
+      return HeroShareDetailRequest;
+    })();
+    game.HeroShareDetailState = (function() {
+      function HeroShareDetailState(properties) {
+        this.skills = [];
+        this.godEquipment = [];
+        this.artifacts = [];
+        this.artifactSlots = [];
+        this.attributes = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroShareDetailState.prototype.roleId = "";
+      HeroShareDetailState.prototype.shareId = "";
+      HeroShareDetailState.prototype.senderRoleId = "";
+      HeroShareDetailState.prototype.hero = null;
+      HeroShareDetailState.prototype.skills = $util.emptyArray;
+      HeroShareDetailState.prototype.godEquipment = $util.emptyArray;
+      HeroShareDetailState.prototype.artifacts = $util.emptyArray;
+      HeroShareDetailState.prototype.artifactSlots = $util.emptyArray;
+      HeroShareDetailState.prototype.attributes = $util.emptyArray;
+      HeroShareDetailState.create = function create(properties) {
+        return new HeroShareDetailState(properties);
+      };
+      HeroShareDetailState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.shareId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.senderRoleId);
+        $root.mxzg.game.Hero.encode(message.hero, writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).fork(), q + 1).ldelim();
+        if (message.skills != null && message.skills.length)
+          for (let i = 0; i < message.skills.length; ++i)
+            $root.mxzg.game.HeroSoulSkill.encode(message.skills[i], writer.uint32(
+              /* id 5, wireType 2 =*/
+              42
+            ).fork(), q + 1).ldelim();
+        if (message.godEquipment != null && message.godEquipment.length)
+          for (let i = 0; i < message.godEquipment.length; ++i)
+            $root.mxzg.game.GodEquipmentItem.encode(message.godEquipment[i], writer.uint32(
+              /* id 6, wireType 2 =*/
+              50
+            ).fork(), q + 1).ldelim();
+        if (message.artifacts != null && message.artifacts.length)
+          for (let i = 0; i < message.artifacts.length; ++i)
+            $root.mxzg.game.HeroArtifactItem.encode(message.artifacts[i], writer.uint32(
+              /* id 7, wireType 2 =*/
+              58
+            ).fork(), q + 1).ldelim();
+        if (message.artifactSlots != null && message.artifactSlots.length)
+          for (let i = 0; i < message.artifactSlots.length; ++i)
+            $root.mxzg.game.HeroArtifactSlot.encode(message.artifactSlots[i], writer.uint32(
+              /* id 8, wireType 2 =*/
+              66
+            ).fork(), q + 1).ldelim();
+        if (message.attributes != null && message.attributes.length)
+          for (let i = 0; i < message.attributes.length; ++i)
+            $root.mxzg.game.GodEquipmentAttribute.encode(message.attributes[i], writer.uint32(
+              /* id 9, wireType 2 =*/
+              74
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      HeroShareDetailState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroShareDetailState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.shareId = reader.string();
+              break;
+            }
+            case 3: {
+              message.senderRoleId = reader.string();
+              break;
+            }
+            case 4: {
+              message.hero = $root.mxzg.game.Hero.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 5: {
+              if (!(message.skills && message.skills.length))
+                message.skills = [];
+              message.skills.push($root.mxzg.game.HeroSoulSkill.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 6: {
+              if (!(message.godEquipment && message.godEquipment.length))
+                message.godEquipment = [];
+              message.godEquipment.push($root.mxzg.game.GodEquipmentItem.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 7: {
+              if (!(message.artifacts && message.artifacts.length))
+                message.artifacts = [];
+              message.artifacts.push($root.mxzg.game.HeroArtifactItem.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 8: {
+              if (!(message.artifactSlots && message.artifactSlots.length))
+                message.artifactSlots = [];
+              message.artifactSlots.push($root.mxzg.game.HeroArtifactSlot.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 9: {
+              if (!(message.attributes && message.attributes.length))
+                message.attributes = [];
+              message.attributes.push($root.mxzg.game.GodEquipmentAttribute.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shareId"))
+          throw $util.ProtocolError("missing required 'shareId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "senderRoleId"))
+          throw $util.ProtocolError("missing required 'senderRoleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "hero"))
+          throw $util.ProtocolError("missing required 'hero'", { instance: message });
+        return message;
+      };
+      HeroShareDetailState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.shareId))
+          return "shareId: string expected";
+        if (!$util.isString(message.senderRoleId))
+          return "senderRoleId: string expected";
+        {
+          let error = $root.mxzg.game.Hero.verify(message.hero, long + 1);
+          if (error)
+            return "hero." + error;
+        }
+        if (message.skills != null && Object.hasOwnProperty.call(message, "skills")) {
+          if (!Array.isArray(message.skills))
+            return "skills: array expected";
+          for (let i = 0; i < message.skills.length; ++i) {
+            let error = $root.mxzg.game.HeroSoulSkill.verify(message.skills[i], long + 1);
+            if (error)
+              return "skills." + error;
+          }
+        }
+        if (message.godEquipment != null && Object.hasOwnProperty.call(message, "godEquipment")) {
+          if (!Array.isArray(message.godEquipment))
+            return "godEquipment: array expected";
+          for (let i = 0; i < message.godEquipment.length; ++i) {
+            let error = $root.mxzg.game.GodEquipmentItem.verify(message.godEquipment[i], long + 1);
+            if (error)
+              return "godEquipment." + error;
+          }
+        }
+        if (message.artifacts != null && Object.hasOwnProperty.call(message, "artifacts")) {
+          if (!Array.isArray(message.artifacts))
+            return "artifacts: array expected";
+          for (let i = 0; i < message.artifacts.length; ++i) {
+            let error = $root.mxzg.game.HeroArtifactItem.verify(message.artifacts[i], long + 1);
+            if (error)
+              return "artifacts." + error;
+          }
+        }
+        if (message.artifactSlots != null && Object.hasOwnProperty.call(message, "artifactSlots")) {
+          if (!Array.isArray(message.artifactSlots))
+            return "artifactSlots: array expected";
+          for (let i = 0; i < message.artifactSlots.length; ++i) {
+            let error = $root.mxzg.game.HeroArtifactSlot.verify(message.artifactSlots[i], long + 1);
+            if (error)
+              return "artifactSlots." + error;
+          }
+        }
+        if (message.attributes != null && Object.hasOwnProperty.call(message, "attributes")) {
+          if (!Array.isArray(message.attributes))
+            return "attributes: array expected";
+          for (let i = 0; i < message.attributes.length; ++i) {
+            let error = $root.mxzg.game.GodEquipmentAttribute.verify(message.attributes[i], long + 1);
+            if (error)
+              return "attributes." + error;
+          }
+        }
+        return null;
+      };
+      HeroShareDetailState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroShareDetailState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroShareDetailState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroShareDetailState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.shareId != null)
+          message.shareId = String(object.shareId);
+        if (object.senderRoleId != null)
+          message.senderRoleId = String(object.senderRoleId);
+        if (object.hero != null) {
+          if (!$util.isObject(object.hero))
+            throw TypeError(".mxzg.game.HeroShareDetailState.hero: object expected");
+          message.hero = $root.mxzg.game.Hero.fromObject(object.hero, long + 1);
+        }
+        if (object.skills) {
+          if (!Array.isArray(object.skills))
+            throw TypeError(".mxzg.game.HeroShareDetailState.skills: array expected");
+          message.skills = [];
+          for (let i = 0; i < object.skills.length; ++i) {
+            if (!$util.isObject(object.skills[i]))
+              throw TypeError(".mxzg.game.HeroShareDetailState.skills: object expected");
+            message.skills[i] = $root.mxzg.game.HeroSoulSkill.fromObject(object.skills[i], long + 1);
+          }
+        }
+        if (object.godEquipment) {
+          if (!Array.isArray(object.godEquipment))
+            throw TypeError(".mxzg.game.HeroShareDetailState.godEquipment: array expected");
+          message.godEquipment = [];
+          for (let i = 0; i < object.godEquipment.length; ++i) {
+            if (!$util.isObject(object.godEquipment[i]))
+              throw TypeError(".mxzg.game.HeroShareDetailState.godEquipment: object expected");
+            message.godEquipment[i] = $root.mxzg.game.GodEquipmentItem.fromObject(object.godEquipment[i], long + 1);
+          }
+        }
+        if (object.artifacts) {
+          if (!Array.isArray(object.artifacts))
+            throw TypeError(".mxzg.game.HeroShareDetailState.artifacts: array expected");
+          message.artifacts = [];
+          for (let i = 0; i < object.artifacts.length; ++i) {
+            if (!$util.isObject(object.artifacts[i]))
+              throw TypeError(".mxzg.game.HeroShareDetailState.artifacts: object expected");
+            message.artifacts[i] = $root.mxzg.game.HeroArtifactItem.fromObject(object.artifacts[i], long + 1);
+          }
+        }
+        if (object.artifactSlots) {
+          if (!Array.isArray(object.artifactSlots))
+            throw TypeError(".mxzg.game.HeroShareDetailState.artifactSlots: array expected");
+          message.artifactSlots = [];
+          for (let i = 0; i < object.artifactSlots.length; ++i) {
+            if (!$util.isObject(object.artifactSlots[i]))
+              throw TypeError(".mxzg.game.HeroShareDetailState.artifactSlots: object expected");
+            message.artifactSlots[i] = $root.mxzg.game.HeroArtifactSlot.fromObject(object.artifactSlots[i], long + 1);
+          }
+        }
+        if (object.attributes) {
+          if (!Array.isArray(object.attributes))
+            throw TypeError(".mxzg.game.HeroShareDetailState.attributes: array expected");
+          message.attributes = [];
+          for (let i = 0; i < object.attributes.length; ++i) {
+            if (!$util.isObject(object.attributes[i]))
+              throw TypeError(".mxzg.game.HeroShareDetailState.attributes: object expected");
+            message.attributes[i] = $root.mxzg.game.GodEquipmentAttribute.fromObject(object.attributes[i], long + 1);
+          }
+        }
+        return message;
+      };
+      HeroShareDetailState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.skills = [];
+          object.godEquipment = [];
+          object.artifacts = [];
+          object.artifactSlots = [];
+          object.attributes = [];
+        }
+        if (options.defaults) {
+          object.roleId = "";
+          object.shareId = "";
+          object.senderRoleId = "";
+          object.hero = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.shareId != null && Object.hasOwnProperty.call(message, "shareId"))
+          object.shareId = message.shareId;
+        if (message.senderRoleId != null && Object.hasOwnProperty.call(message, "senderRoleId"))
+          object.senderRoleId = message.senderRoleId;
+        if (message.hero != null && Object.hasOwnProperty.call(message, "hero"))
+          object.hero = $root.mxzg.game.Hero.toObject(message.hero, options, q + 1);
+        if (message.skills && message.skills.length) {
+          object.skills = [];
+          for (let j = 0; j < message.skills.length; ++j)
+            object.skills[j] = $root.mxzg.game.HeroSoulSkill.toObject(message.skills[j], options, q + 1);
+        }
+        if (message.godEquipment && message.godEquipment.length) {
+          object.godEquipment = [];
+          for (let j = 0; j < message.godEquipment.length; ++j)
+            object.godEquipment[j] = $root.mxzg.game.GodEquipmentItem.toObject(message.godEquipment[j], options, q + 1);
+        }
+        if (message.artifacts && message.artifacts.length) {
+          object.artifacts = [];
+          for (let j = 0; j < message.artifacts.length; ++j)
+            object.artifacts[j] = $root.mxzg.game.HeroArtifactItem.toObject(message.artifacts[j], options, q + 1);
+        }
+        if (message.artifactSlots && message.artifactSlots.length) {
+          object.artifactSlots = [];
+          for (let j = 0; j < message.artifactSlots.length; ++j)
+            object.artifactSlots[j] = $root.mxzg.game.HeroArtifactSlot.toObject(message.artifactSlots[j], options, q + 1);
+        }
+        if (message.attributes && message.attributes.length) {
+          object.attributes = [];
+          for (let j = 0; j < message.attributes.length; ++j)
+            object.attributes[j] = $root.mxzg.game.GodEquipmentAttribute.toObject(message.attributes[j], options, q + 1);
+        }
+        return object;
+      };
+      HeroShareDetailState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroShareDetailState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroShareDetailState";
+      };
+      return HeroShareDetailState;
+    })();
+    game.VideoKeepRequest = (function() {
+      function VideoKeepRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      VideoKeepRequest.prototype.requestId = "";
+      VideoKeepRequest.prototype.entryId = "";
+      VideoKeepRequest.create = function create(properties) {
+        return new VideoKeepRequest(properties);
+      };
+      VideoKeepRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.entryId);
+        return writer;
+      };
+      VideoKeepRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.VideoKeepRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.entryId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "entryId"))
+          throw $util.ProtocolError("missing required 'entryId'", { instance: message });
+        return message;
+      };
+      VideoKeepRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.entryId))
+          return "entryId: string expected";
+        return null;
+      };
+      VideoKeepRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.VideoKeepRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.VideoKeepRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.VideoKeepRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.entryId != null)
+          message.entryId = String(object.entryId);
+        return message;
+      };
+      VideoKeepRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.entryId = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.entryId != null && Object.hasOwnProperty.call(message, "entryId"))
+          object.entryId = message.entryId;
+        return object;
+      };
+      VideoKeepRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      VideoKeepRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.VideoKeepRequest";
+      };
+      return VideoKeepRequest;
+    })();
+    game.VideoUnkeepRequest = (function() {
+      function VideoUnkeepRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      VideoUnkeepRequest.prototype.requestId = "";
+      VideoUnkeepRequest.prototype.entryId = "";
+      VideoUnkeepRequest.create = function create(properties) {
+        return new VideoUnkeepRequest(properties);
+      };
+      VideoUnkeepRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.entryId);
+        return writer;
+      };
+      VideoUnkeepRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.VideoUnkeepRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.entryId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "entryId"))
+          throw $util.ProtocolError("missing required 'entryId'", { instance: message });
+        return message;
+      };
+      VideoUnkeepRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.entryId))
+          return "entryId: string expected";
+        return null;
+      };
+      VideoUnkeepRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.VideoUnkeepRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.VideoUnkeepRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.VideoUnkeepRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.entryId != null)
+          message.entryId = String(object.entryId);
+        return message;
+      };
+      VideoUnkeepRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.entryId = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.entryId != null && Object.hasOwnProperty.call(message, "entryId"))
+          object.entryId = message.entryId;
+        return object;
+      };
+      VideoUnkeepRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      VideoUnkeepRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.VideoUnkeepRequest";
+      };
+      return VideoUnkeepRequest;
+    })();
+    game.VideoShareRequest = (function() {
+      function VideoShareRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      VideoShareRequest.prototype.requestId = "";
+      VideoShareRequest.prototype.entryId = "";
+      VideoShareRequest.prototype.channel = 0;
+      VideoShareRequest.create = function create(properties) {
+        return new VideoShareRequest(properties);
+      };
+      VideoShareRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.entryId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.channel);
+        return writer;
+      };
+      VideoShareRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.VideoShareRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.entryId = reader.string();
+              break;
+            }
+            case 3: {
+              message.channel = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "entryId"))
+          throw $util.ProtocolError("missing required 'entryId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "channel"))
+          throw $util.ProtocolError("missing required 'channel'", { instance: message });
+        return message;
+      };
+      VideoShareRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.entryId))
+          return "entryId: string expected";
+        if (!$util.isInteger(message.channel))
+          return "channel: integer expected";
+        return null;
+      };
+      VideoShareRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.VideoShareRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.VideoShareRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.VideoShareRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.entryId != null)
+          message.entryId = String(object.entryId);
+        if (object.channel != null)
+          message.channel = object.channel >>> 0;
+        return message;
+      };
+      VideoShareRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.entryId = "";
+          object.channel = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.entryId != null && Object.hasOwnProperty.call(message, "entryId"))
+          object.entryId = message.entryId;
+        if (message.channel != null && Object.hasOwnProperty.call(message, "channel"))
+          object.channel = message.channel;
+        return object;
+      };
+      VideoShareRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      VideoShareRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.VideoShareRequest";
+      };
+      return VideoShareRequest;
+    })();
+    game.HeroShareRequest = (function() {
+      function HeroShareRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroShareRequest.prototype.requestId = "";
+      HeroShareRequest.prototype.heroId = "";
+      HeroShareRequest.prototype.channel = 0;
+      HeroShareRequest.create = function create(properties) {
+        return new HeroShareRequest(properties);
+      };
+      HeroShareRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.heroId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.channel);
+        return writer;
+      };
+      HeroShareRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroShareRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.heroId = reader.string();
+              break;
+            }
+            case 3: {
+              message.channel = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroId"))
+          throw $util.ProtocolError("missing required 'heroId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "channel"))
+          throw $util.ProtocolError("missing required 'channel'", { instance: message });
+        return message;
+      };
+      HeroShareRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.heroId))
+          return "heroId: string expected";
+        if (!$util.isInteger(message.channel))
+          return "channel: integer expected";
+        return null;
+      };
+      HeroShareRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroShareRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroShareRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroShareRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.heroId != null)
+          message.heroId = String(object.heroId);
+        if (object.channel != null)
+          message.channel = object.channel >>> 0;
+        return message;
+      };
+      HeroShareRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.heroId = "";
+          object.channel = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          object.heroId = message.heroId;
+        if (message.channel != null && Object.hasOwnProperty.call(message, "channel"))
+          object.channel = message.channel;
+        return object;
+      };
+      HeroShareRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroShareRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroShareRequest";
+      };
+      return HeroShareRequest;
+    })();
+    game.VideoShareReceipt = (function() {
+      function VideoShareReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      VideoShareReceipt.prototype.roleId = "";
+      VideoShareReceipt.prototype.requestId = "";
+      VideoShareReceipt.prototype.action = "";
+      VideoShareReceipt.prototype.entryId = "";
+      VideoShareReceipt.prototype.shareId = "";
+      VideoShareReceipt.prototype.chatMessageId = "";
+      VideoShareReceipt.create = function create(properties) {
+        return new VideoShareReceipt(properties);
+      };
+      VideoShareReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.action);
+        if (message.entryId != null && Object.hasOwnProperty.call(message, "entryId"))
+          writer.uint32(
+            /* id 4, wireType 2 =*/
+            34
+          ).string(message.entryId);
+        if (message.shareId != null && Object.hasOwnProperty.call(message, "shareId"))
+          writer.uint32(
+            /* id 5, wireType 2 =*/
+            42
+          ).string(message.shareId);
+        if (message.chatMessageId != null && Object.hasOwnProperty.call(message, "chatMessageId"))
+          writer.uint32(
+            /* id 6, wireType 2 =*/
+            50
+          ).string(message.chatMessageId);
+        return writer;
+      };
+      VideoShareReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.VideoShareReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 3: {
+              message.action = reader.string();
+              break;
+            }
+            case 4: {
+              message.entryId = reader.string();
+              break;
+            }
+            case 5: {
+              message.shareId = reader.string();
+              break;
+            }
+            case 6: {
+              message.chatMessageId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "action"))
+          throw $util.ProtocolError("missing required 'action'", { instance: message });
+        return message;
+      };
+      VideoShareReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.action))
+          return "action: string expected";
+        if (message.entryId != null && Object.hasOwnProperty.call(message, "entryId")) {
+          if (!$util.isString(message.entryId))
+            return "entryId: string expected";
+        }
+        if (message.shareId != null && Object.hasOwnProperty.call(message, "shareId")) {
+          if (!$util.isString(message.shareId))
+            return "shareId: string expected";
+        }
+        if (message.chatMessageId != null && Object.hasOwnProperty.call(message, "chatMessageId")) {
+          if (!$util.isString(message.chatMessageId))
+            return "chatMessageId: string expected";
+        }
+        return null;
+      };
+      VideoShareReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.VideoShareReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.VideoShareReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.VideoShareReceipt();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.action != null)
+          message.action = String(object.action);
+        if (object.entryId != null)
+          message.entryId = String(object.entryId);
+        if (object.shareId != null)
+          message.shareId = String(object.shareId);
+        if (object.chatMessageId != null)
+          message.chatMessageId = String(object.chatMessageId);
+        return message;
+      };
+      VideoShareReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.requestId = "";
+          object.action = "";
+          object.entryId = "";
+          object.shareId = "";
+          object.chatMessageId = "";
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.action != null && Object.hasOwnProperty.call(message, "action"))
+          object.action = message.action;
+        if (message.entryId != null && Object.hasOwnProperty.call(message, "entryId"))
+          object.entryId = message.entryId;
+        if (message.shareId != null && Object.hasOwnProperty.call(message, "shareId"))
+          object.shareId = message.shareId;
+        if (message.chatMessageId != null && Object.hasOwnProperty.call(message, "chatMessageId"))
+          object.chatMessageId = message.chatMessageId;
+        return object;
+      };
+      VideoShareReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      VideoShareReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.VideoShareReceipt";
+      };
+      return VideoShareReceipt;
     })();
     return game;
   })();

@@ -80,6 +80,8 @@ const suites = [
   ["hero-talent-rules", "python", "tools/test_hero_talent_rules.py"],
   ["shelter-rules-generated", "python", "tools/export_shelter_rules.py", "--check"],
   ["shelter-replay-generated", "python", "tools/export_shelter_replay.py", "--check"],
+  ["video-controller", "ts", "client/tools/video-controller-check.ts"],
+  ["video-display", "ts", "client/tools/video-display-check.ts"],
   ["shelter-controller", "ts", "client/tools/shelter-controller-check.ts"],
   ["shelter-display", "ts", "client/tools/shelter-display-check.ts"],
   ["shelter-replay", "ts", "client/tools/shelter-replay-check.ts"],
@@ -265,7 +267,8 @@ if (selected.some(([, kind]) => kind === "ts")) {
 await mkdir(output, { recursive: true });
 const results = [];
 // 业务 UI 与导航按上线时的顺序读取真实中文语言包；语言装配专项自行构造启动状态。
-const localizedUiSuites = new Set(["shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
+const localizedUiSuites = new Set(["video-controller", "video-display",
+  "shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
   "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
   "chat-controller", "feature-navigation", "remake-navigation", "city", "blessing-pool", "account-operations",
   "hero-piece-compose", "item-detail", "reward-binding", "reward-controller", "formation-view", "formation-matrix", "hero-level-quote", "guild-client", "guild-technology-controller", "game-protocol", "game-socket",

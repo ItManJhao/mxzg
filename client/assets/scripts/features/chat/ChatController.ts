@@ -11,6 +11,7 @@ import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import { CHAT_CHANNEL_IDS, Protocol, type ProtocolName } from "../../game/protocol/Protocol";
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
+import { BusyRetryUtils } from "../account/utils/BusyRetryUtils";
 import type { AccountOperations } from "../account/AccountOperations";
 import { ChatModel } from "./ChatModel";
 import { SYSTEM_HISTORY_LIMIT } from "./data/ChatModelData";
@@ -370,11 +371,9 @@ export class ChatController extends BaseController {
                 this.pullNext();
             }
         };
-        void this.operations.deliver(protocol, this.syncFields(sync), frame => {
-            if (this.activeSync === sync && !sync.obsolete) {
-                ProtocolRouter.instance.dispatch(this, frame);
-            }
-        }, error => this.onSyncFailed(sync, error)).then(finish, finish);
+        BusyRetryUtils.deliver(this.operations, protocol, this.syncFields(sync),
+            () => this.activeSync === sync && !sync.obsolete,
+            frame => ProtocolRouter.instance.dispatch(this, frame), error => this.onSyncFailed(sync, error), finish);
     }
 
     /** 本服世界兼容旧请求，其他频道携带真实编号，私聊额外携带对方角色 ID。 */

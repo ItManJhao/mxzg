@@ -235,6 +235,22 @@
       ]
     },
     {
+      "directory": "bundles/module/video/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "本服录像馆、个人记录和收藏、分享频道选择、英雄只读镜像",
+      "names": [
+        "HeroShareCell",
+        "HeroShareDetailView",
+        "VideoBattleStage",
+        "VideoEntryCell",
+        "VideoHallView",
+        "VideoPersonalView",
+        "VideoShareChannelView"
+      ]
+    },
+    {
       "directory": "bundles/module/shelter/prefabs",
       "phases": [
         "当前已实现"
@@ -401,6 +417,7 @@
         "HeroIconCellView",
         "HeroIllustrationView",
         "HeroInfoView",
+        "HeroSettingsDialog",
         "HeroListView",
         "HeroPrayerView",
         "HeroSkillView",

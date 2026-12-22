@@ -777,6 +777,9 @@ class GameSocketTest {
         final java.io.ByteArrayOutputStream fragments = new java.io.ByteArrayOutputStream();
         WebSocket socket;
         String connectionId;
+        /** 只截取指定业务应答的原始帧，推送与认证凭证不会进入导出样本。 */
+        private volatile String sampleId;
+        private byte[] sampledResponse;
 
         /** 建立真实本机连接，限定握手等待时间。 */
         Peer() {
@@ -791,7 +794,14 @@ class GameSocketTest {
         @Override public CompletionStage<?> onBinary(WebSocket socket, ByteBuffer data, boolean last) {
             byte[] part = new byte[data.remaining()]; data.get(part); fragments.writeBytes(part);
             if (last) {
-                try { messages.add(GameProtocolCodec.decode(fragments.toByteArray())); }
+                try {
+                    byte[] bytes = fragments.toByteArray();
+                    var frame = GameProtocolCodec.decode(bytes);
+                    if (sampleId != null && sampleId.equals(frame.path("id").asString())) {
+                        sampledResponse = bytes;
+                    }
+                    messages.add(frame);
+                }
                 catch (Exception error) { closed.completeExceptionally(error); }
                 fragments.reset();
             }
@@ -812,6 +822,26 @@ class GameSocketTest {
             Map<String, Object> frame = new LinkedHashMap<>(Map.of("version", 1, "kind", "request", "name", name, "id", id, "body", body));
             if (connectionId != null) frame.put("connectionId", connectionId);
             return exchange(name, id, GameProtocolCodec.encode(frame));
+        }
+
+        /** 以已认证连接发出业务请求，分别留存成功与复用请求号修改参数的冲突样本。 */
+        JsonNode video(String name, Object body, boolean conflict) throws Exception {
+            String id = UUID.randomUUID().toString();
+            byte[] bytes = GameProtocolCodec.encode(Map.of("version", 1, "kind", "request", "name", name,
+                    "id", id, "connectionId", connectionId, "body", body));
+            sampleId = id;
+            try {
+                var result = exchange(name, id, bytes);
+                assertEquals(!conflict, result.path("ok").asBoolean(), () -> result.path("error").toString());
+                if (conflict) {
+                    assertEquals("IDEMPOTENCY_CONFLICT", result.path("error").path("code").asString());
+                }
+                VideoSocketFrames.sample(name + (conflict ? "-conflict" : ""), bytes, sampledResponse);
+                return result.path("body");
+            } finally {
+                sampleId = null;
+                sampledResponse = null;
+            }
         }
 
         /** 同一连接可发送本地编码或 TypeScript 生成的二进制请求。 */
@@ -937,7 +967,7 @@ class GameSocketTest {
         var defender = arenaPlayer(server);
         String attackerId = attacker.role().id();
         String defenderId = defender.role().id();
-        arenaFormation(attacker, 10104004, 100, 4);
+        String attackingHero = arenaFormation(attacker, 10104004, 100, 4);
         String defendingHero = arenaFormation(defender, 10101001, 1, 1);
         try (var first = new Peer(); var second = new Peer()) {
             assertTrue(first.authenticate(attacker.session().accessToken()).path("ok").asBoolean());
@@ -975,7 +1005,88 @@ class GameSocketTest {
             assertEquals(result, arenaBody(first, "arena.challenge", challenge));
             assertEquals(1010, arenaBody(first, "arena.ranking", Map.of()).path("own").path("score").asInt());
             assertFalse(arenaBody(first, "arena.season", Map.of()).path("chests").isEmpty());
+            assertVideoAndShare(first, second, attackingHero, attackerId, defenderId, result.path("replay"));
         }
+    }
+
+    /** 已落地的同一场真人竞技分别从大厅、收藏和世界分享读取，核对聊天推送和接收方归属。 */
+    private void assertVideoAndShare(Peer sender, Peer reader, String hero, String attacker, String defender,
+                                     JsonNode original) throws Exception {
+        var hall = sender.video("video.hall", Map.of("videoType", 1), false);
+        assertEquals(List.of(1, 2), hall.path("enabledTypes").valueStream().map(JsonNode::asInt).toList());
+        assertEquals(1, hall.path("entries").size());
+        var entry = hall.path("entries").path(0);
+        assertEquals(attacker, entry.path("attacker").path("roleId").asString());
+        assertEquals(defender, entry.path("defender").path("roleId").asString());
+        var personal = sender.video("video.personal", Map.of("kind", 1), false).path("entries");
+        assertEquals(1, personal.size());
+        assertEquals(entry.path("replayId"), personal.path(0).path("replayId"));
+        String source = entry.path("entryId").asString();
+        String own = personal.path(0).path("entryId").asString();
+        assertNotEquals(source, own);
+        assertEquals(original, sender.video("video.replay", Map.of("entryId", source), false).path("battleReport"));
+
+        var keep = videoWrite(sender, "video.keep", attacker, "entryId", source, false);
+        var video = videoWrite(sender, "video.share", attacker, "entryId", keep.path("entryId").asString(), true);
+        reader.event("chat.changed");
+        var mirror = videoWrite(sender, "hero.share", attacker, "heroId", hero, true);
+        reader.event("chat.changed");
+        videoWrite(sender, "video.unkeep", attacker, "entryId", keep.path("entryId").asString(), false);
+        var history = reader.video("chat.history", Map.of("channel", 2), false).path("messages");
+        assertEquals(2, history.size());
+        var battleCard = history.path(0).path("share");
+        var heroCard = history.path(1).path("share");
+        assertEquals("VIDEO", battleCard.path("shareType").asString());
+        assertEquals(video.path("shareId"), battleCard.path("shareId"));
+        assertEquals(1, battleCard.path("videoType").asInt());
+        assertEquals("HERO", heroCard.path("shareType").asString());
+        assertEquals(mirror.path("shareId"), heroCard.path("shareId"));
+        assertEquals(10104004, heroCard.path("templateId").asInt());
+        var shared = arenaBody(reader, "video.replay", Map.of("shareId", video.path("shareId").asString()));
+        assertEquals(defender, shared.path("roleId").asString());
+        assertEquals(original, shared.path("battleReport"));
+        var detail = reader.video("hero.share.detail", Map.of("shareId", mirror.path("shareId").asString()), false);
+        assertEquals(defender, detail.path("roleId").asString());
+        assertEquals(attacker, detail.path("senderRoleId").asString());
+        assertEquals(hero, detail.path("hero").path("id").asString());
+        assertOversizedReplay(reader, entry);
+    }
+
+    /** 隔离库临时构造超过整帧上限的有效 Protobuf，拒绝后原连接仍可读列表。 */
+    private void assertOversizedReplay(Peer reader, JsonNode entry) throws Exception {
+        String replayId = entry.path("replayId").asString();
+        byte[] original = jdbc.queryForObject(
+                "SELECT replay_bytes FROM game_video_replay WHERE replay_id=?", byte[].class, replayId);
+        byte[] enlarged = GameProtocol.BattleReplay.parseFrom(original).toBuilder()
+                .setAttackerName("a".repeat(GameProtocolCodec.FRAME_LIMIT)).build().toByteArray();
+        String replace = "UPDATE game_video_replay SET replay_bytes=?,replay_hash=? WHERE replay_id=?";
+        var digest = java.security.MessageDigest.getInstance("SHA-256");
+        try {
+            jdbc.update(replace, enlarged, HexFormat.of().formatHex(digest.digest(enlarged)), replayId);
+            var refused = reader.request("video.replay", Map.of("entryId", entry.path("entryId").asString()));
+            assertFalse(refused.path("ok").asBoolean());
+            assertEquals("VIDEO_REPORT_TOO_LARGE", refused.path("error").path("code").asString());
+            assertEquals(entry, arenaBody(reader, "video.hall", Map.of("videoType", 1)).path("entries").path(0));
+        } finally {
+            jdbc.update(replace, original, HexFormat.of().formatHex(digest.digest(original)), replayId);
+        }
+    }
+
+    /** 对同一请求号先原参重试再改参，重放应先于频道冷却、收藏状态和英雄归属检查。 */
+    private JsonNode videoWrite(Peer peer, String name, String role, String field, String source, boolean share)
+            throws Exception {
+        String requestId = UUID.randomUUID().toString();
+        Map<String, Object> body = new HashMap<>(Map.of("requestId", requestId, field, source));
+        if (share) {
+            body.put("channel", 2);
+        }
+        var receipt = peer.video(name, body, false);
+        assertEquals(requestId, receipt.path("requestId").asString());
+        assertEquals(role, receipt.path("roleId").asString());
+        assertEquals(receipt, arenaBody(peer, name, body));
+        body.put(field, UUID.randomUUID().toString());
+        peer.video(name, body, true);
+        return receipt;
     }
 
     /** 建立隔离区服的角色，复用登录及主线初始化来生成同真实连接一致的持久状态。 */

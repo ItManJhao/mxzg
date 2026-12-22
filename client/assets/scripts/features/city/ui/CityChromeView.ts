@@ -514,7 +514,7 @@ export class CityChromeView extends BaseView<CityChromeOpenArgs> {
         if (actions.openHeroAdvice) {
             this.bindEntryClick(this.requireNode(this.heroAdviceButton, "BtnHeroRecommend"), actions.openHeroAdvice);
         }
-        this.bindEntryClick(this.requireNode(this.btnReplay, "BtnReplay"), actions.openMore);
+        this.bindEntryClick(this.requireNode(this.btnReplay, "BtnReplay"), actions.openVideo);
         const friend = this.requireNode(this.btnFriend, "BtnFriend");
         this.bindEntryClick(friend, actions.openFriend ?? actions.openMore);
         if (actions.openFriend) {

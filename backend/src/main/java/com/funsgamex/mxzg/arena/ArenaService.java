@@ -30,6 +30,7 @@ import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
+import com.funsgamex.mxzg.video.VideoRecorder;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -78,6 +79,7 @@ public class ArenaService {
     private final AssetSyncService sync;
     /** 提供同一操作的计次、结算及回执时间。 */
     private final GameClock clock;
+    private final VideoRecorder videos;
     /** 消费成功的新结算回执及真实竞技场积分，由任务领域同步刷新。 */
     private final ApplicationEventPublisher events;
     /** 按机器人编号缓存与战场配置同源的静态展示数据。 */
@@ -149,9 +151,10 @@ public class ArenaService {
                  RewardGrantService grants, AssetSyncService sync, GameClock clock, ApplicationEventPublisher events,
                  HeroBattleInputService battleInputs, MainFormationStateService formations,
                  MainFormationRules formationRules, HeroRepository heroes, ArenaSeasonService season,
-                 HeroOccupancy occupancy) {
+                 HeroOccupancy occupancy, VideoRecorder videos) {
         this.sessions = sessions;
         this.occupancy = occupancy;
+        this.videos = videos;
         this.roles = roles;
         this.repository = repository;
         this.rules = rules;
@@ -277,6 +280,7 @@ public class ArenaService {
             var defensive = new History(record.battleId(), 0, role.nickname(), !won, -defenderLoss,
                     record.settledAtSeconds(), role.id(), true);
             repository.saveDefenseHistory(defender.id(), defensive);
+            videos.arena(role, defender, replay, won, now.getEpochSecond());
             events.publishEvent(new QuestProgressEvent(defender.id(), QuestMetric.ARENA_SCORE));
         }
         season.recordRanks(role.serverId(), role.id(), defender == null ? null : defender.id());

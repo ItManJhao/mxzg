@@ -16608,5 +16608,305 @@
   "shelter.stats": {
     "zh-Hans": "伤害 [1]\n承伤 [2]\n治疗 [3]",
     "ja": "与ダメージ [1]\n被ダメージ [2]\n回復量 [3]"
+  },
+  "chat.shareArena": {
+    "zh-Hans": "竞技场",
+    "ja": "競技場"
+  },
+  "chat.sharePlunder": {
+    "zh-Hans": "世界首领掠夺",
+    "ja": "世界ボス略奪"
+  },
+  "chat.shareWatch": {
+    "zh-Hans": "观看战报",
+    "ja": "リプレイを見る"
+  },
+  "chat.shareInspect": {
+    "zh-Hans": "查看详情",
+    "ja": "詳細を見る"
+  },
+  "chat.shareWin": {
+    "zh-Hans": "进攻方胜利",
+    "ja": "攻撃側の勝利"
+  },
+  "chat.shareLoss": {
+    "zh-Hans": "进攻方战败",
+    "ja": "攻撃側の敗北"
+  },
+  "chat.shareAttack": {
+    "zh-Hans": "攻　[1]",
+    "ja": "攻　[1]"
+  },
+  "chat.shareDefense": {
+    "zh-Hans": "守　[1]",
+    "ja": "守　[1]"
+  },
+  "chat.shareHeroLevel": {
+    "zh-Hans": "[1]★　Lv.[2]",
+    "ja": "[1]★　Lv.[2]"
+  },
+  "chat.shareHeroPower": {
+    "zh-Hans": "战力 [1]",
+    "ja": "戦力 [1]"
+  },
+  "video.title": {
+    "zh-Hans": "录像馆",
+    "ja": "映像館"
+  },
+  "video.arena": {
+    "zh-Hans": "竞技场",
+    "ja": "競技場"
+  },
+  "video.plunder": {
+    "zh-Hans": "世界首领掠夺",
+    "ja": "世界ボス略奪"
+  },
+  "video.personal": {
+    "zh-Hans": "个人记录与收藏",
+    "ja": "個人履歴とお気に入り"
+  },
+  "video.history": {
+    "zh-Hans": "我的记录",
+    "ja": "個人履歴"
+  },
+  "video.favorites": {
+    "zh-Hans": "我的收藏",
+    "ja": "お気に入り"
+  },
+  "video.share": {
+    "zh-Hans": "分享",
+    "ja": "シェア"
+  },
+  "video.world": {
+    "zh-Hans": "世界频道",
+    "ja": "世界チャット"
+  },
+  "video.guild": {
+    "zh-Hans": "公会频道",
+    "ja": "ギルドチャット"
+  },
+  "video.already": {
+    "zh-Hans": "已收藏此录像",
+    "ja": "お気に入りに登録済みです"
+  },
+  "video.play": {
+    "zh-Hans": "播放",
+    "ja": "再生"
+  },
+  "video.keep": {
+    "zh-Hans": "收藏",
+    "ja": "お気に入り"
+  },
+  "video.unkeep": {
+    "zh-Hans": "取消收藏",
+    "ja": "登録解除"
+  },
+  "video.kept": {
+    "zh-Hans": "已收藏",
+    "ja": "登録済み"
+  },
+  "video.empty": {
+    "zh-Hans": "暂无录像",
+    "ja": "映像がありません"
+  },
+  "video.level": {
+    "zh-Hans": "Lv.[1]",
+    "ja": "Lv.[1]"
+  },
+  "video.power": {
+    "zh-Hans": "战力 [1]",
+    "ja": "戦力 [1]"
+  },
+  "video.win": {
+    "zh-Hans": "胜利",
+    "ja": "勝利"
+  },
+  "video.lose": {
+    "zh-Hans": "失败",
+    "ja": "敗北"
+  },
+  "video.value": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "video.limit": {
+    "zh-Hans": "当前条数 [1] / 30",
+    "ja": "件数 [1] / 30"
+  },
+  "video.shareTitle": {
+    "zh-Hans": "分享到聊天",
+    "ja": "チャットでシェア"
+  },
+  "video.requireGuild": {
+    "zh-Hans": "请先加入公会",
+    "ja": "ギルドへの加入が必要です"
+  },
+  "video.settings.title": {
+    "zh-Hans": "英雄设置",
+    "ja": "英雄設定"
+  },
+  "video.settings.share": {
+    "zh-Hans": "分享到聊天",
+    "ja": "チャットでシェア"
+  },
+  "video.detail.title": {
+    "zh-Hans": "英雄详情",
+    "ja": "英雄詳細"
+  },
+  "video.detail.sender": {
+    "zh-Hans": "分享者　[1]",
+    "ja": "シェアした人　[1]"
+  },
+  "video.detail.identity": {
+    "zh-Hans": "[1]　[2]★　Lv.[3]",
+    "ja": "[1]　[2]★　Lv.[3]"
+  },
+  "video.detail.growth": {
+    "zh-Hans": "阶级 [1]　[2]",
+    "ja": "ランク [1]　[2]"
+  },
+  "video.detail.evolved": {
+    "zh-Hans": "进化形态 [1]　Lv.[2]",
+    "ja": "進化形態 [1]　Lv.[2]"
+  },
+  "video.detail.original": {
+    "zh-Hans": "未进化",
+    "ja": "未進化"
+  },
+  "video.detail.power": {
+    "zh-Hans": "战力　[1]",
+    "ja": "戦力　[1]"
+  },
+  "video.detail.text": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "video.detail.skills": {
+    "zh-Hans": "技能与属性",
+    "ja": "スキル・能力値"
+  },
+  "video.detail.loadout": {
+    "zh-Hans": "装备与天赋",
+    "ja": "装備・天賦"
+  },
+  "video.detail.readOnly": {
+    "zh-Hans": "分享快照（仅只读展示）",
+    "ja": "シェア時の記録（閲覧専用）"
+  },
+  "video.detail.extra": {
+    "zh-Hans": "附加属性",
+    "ja": "追加能力"
+  },
+  "video.detail.base": {
+    "zh-Hans": "基础属性",
+    "ja": "基本能力"
+  },
+  "video.detail.gear": {
+    "zh-Hans": "装备",
+    "ja": "装備"
+  },
+  "video.detail.soul": {
+    "zh-Hans": "附魂 Lv.[1]",
+    "ja": "魂付与 Lv.[1]"
+  },
+  "video.detail.soulSkill": {
+    "zh-Hans": "附魂技能",
+    "ja": "魂スキル"
+  },
+  "video.detail.gem": {
+    "zh-Hans": "宝石",
+    "ja": "宝石"
+  },
+  "video.detail.slot": {
+    "zh-Hans": "槽位 [1]",
+    "ja": "スロット [1]"
+  },
+  "video.detail.divine": {
+    "zh-Hans": "神装",
+    "ja": "神装"
+  },
+  "video.detail.modifier": {
+    "zh-Hans": "神装词条",
+    "ja": "神装効果"
+  },
+  "video.detail.star": {
+    "zh-Hans": "[1]★",
+    "ja": "[1]★"
+  },
+  "video.detail.artifact": {
+    "zh-Hans": "圣器",
+    "ja": "聖器"
+  },
+  "video.detail.openSlot": {
+    "zh-Hans": "已激活 · 未穿戴",
+    "ja": "解放済み・未装備"
+  },
+  "video.detail.talent": {
+    "zh-Hans": "天赋",
+    "ja": "天賦"
+  },
+  "video.detail.skill": {
+    "zh-Hans": "技能",
+    "ja": "スキル"
+  },
+  "video.detail.level": {
+    "zh-Hans": "Lv.[1]",
+    "ja": "Lv.[1]"
+  },
+  "video.detail.unknownSkill": {
+    "zh-Hans": "技能 [1]",
+    "ja": "スキル [1]"
+  },
+  "video.detail.unknownStat": {
+    "zh-Hans": "属性 [1]",
+    "ja": "能力 [1]"
+  },
+  "video.detail.none": {
+    "zh-Hans": "无",
+    "ja": "なし"
+  },
+  "video.saved": {
+    "zh-Hans": "已加入我的收藏",
+    "ja": "お気に入りに登録しました"
+  },
+  "video.removed": {
+    "zh-Hans": "已取消收藏",
+    "ja": "お気に入りから削除しました"
+  },
+  "video.sent": {
+    "zh-Hans": "已分享到聊天",
+    "ja": "チャットにシェアしました"
+  },
+  "video.coolHero": {
+    "zh-Hans": "英雄分享需间隔 5 秒",
+    "ja": "英雄のシェアは5秒に1回までです"
+  },
+  "video.coolBattle": {
+    "zh-Hans": "战报分享需间隔 10 秒",
+    "ja": "戦闘記録のシェアは10秒に1回までです"
+  },
+  "video.expired": {
+    "zh-Hans": "分享已过期或无权查看",
+    "ja": "シェアの期限切れ、または閲覧権限がありません"
+  },
+  "video.gone": {
+    "zh-Hans": "录像已失效，请刷新列表",
+    "ja": "この映像は無効です。一覧を更新してください"
+  },
+  "video.tooLarge": {
+    "zh-Hans": "战报过大，无法播放",
+    "ja": "戦闘記録が大きすぎるため再生できません"
+  },
+  "video.heroGone": {
+    "zh-Hans": "英雄已不存在，无法分享",
+    "ja": "この英雄はすでにいないためシェアできません"
+  },
+  "video.retry": {
+    "zh-Hans": "读取或操作失败，请稍后重试",
+    "ja": "通信に失敗しました。しばらくしてから再試行してください"
+  },
+  "video.locked": {
+    "zh-Hans": "18 级开启录像馆与分享",
+    "ja": "映像館とシェアはLv.18で解放されます"
   }
 }

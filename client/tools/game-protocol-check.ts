@@ -4,8 +4,8 @@
 import {strict as assert} from "node:assert";
 import {createRequire} from "node:module";
 import {runInNewContext} from "node:vm";
-import {readFileSync, readdirSync, writeFileSync} from "node:fs";
-import {join} from "node:path";
+import {mkdirSync, readFileSync, readdirSync, writeFileSync} from "node:fs";
+import {join, resolve} from "node:path";
 import { MainSocketOptionsUtils } from "../assets/scripts/game/app/MainSocketOptionsUtils";
 import { GameProtocolCodecUtils, GAME_FRAME_LIMIT, type GameFrame } from "../assets/scripts/game/protocol/GameProtocolCodecUtils";
 import { CHAT_CHANNEL_IDS, Protocol, type RainbowHistory, type RainbowSettlement, type RainbowState,
@@ -823,6 +823,12 @@ function checkChatWire(): void {
     const legacy = { version: 1, kind: "response", name: Protocol.CHAT_HISTORY, ok: true,
         body: { ...page, messages: [legacyMessage] } } as const;
     assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(legacy)), response);
+    const attacker = { roleId, name: "录像攻方", level: 18, avatarId: 1, borderId: 0, power: 18888 };
+    const defender = { ...attacker, roleId: requestId, name: "录像守方" };
+    const video = { shareId: requestId, shareType: "VIDEO", videoType: 1, attacker, defender };
+    const hero = { shareId: roleId, shareType: "HERO", templateId: 10304017, star: 5, level: 50, power: 18888 };
+    roundTrip({ ...response, body: { ...page, messages: [message, { ...message, id: "9007199254740994", share: video },
+        { ...message, id: "9007199254740995", share: hero }], latestId: "9007199254740995" } });
     roundTrip({ ...request, name: Protocol.CHAT_SEND, body: { requestId, text } });
     roundTrip({ ...response, name: Protocol.CHAT_SEND, body: { requestId, message } });
     roundTrip({ ...request, name: Protocol.CHAT_READ, body: { throughId: id } });
@@ -1329,6 +1335,123 @@ function checkHeroPalaceWire(): void {
             { ...receipt, state: { ...receipt.state, roleId: "other" } },
         ]);
     }
+}
+
+/** 录像列表允许出现其他角色，英雄镜像属于发送者。八个回应的顶层 roleId 只能是当前查看者。 */
+function checkVideoShareWire(): void {
+    const roleId = "00000000-0000-4000-8000-000000000000";
+    const requestId = "11111111-1111-4111-8111-111111111111";
+    const shareId = "22222222-2222-4222-8222-222222222222";
+    const hero = { id: "33333333-3333-4333-8333-333333333333", templateId: 10304017, level: 50, star: 5 };
+    const entries = Array.from({ length: 30 }, (_, index) => {
+        const peer = "44444444-4444-4444-8444-" + String(index + 1).padStart(12, "0");
+        return { entryId: String(100 + index), replayId: String(200 + index), videoType: 1, scenario: "arena:pvp:" + peer,
+            attacker: { roleId, name: "攻方", power: 4_294_967_297 }, defender: { roleId: peer, name: "守方" },
+            won: true, createdAtSeconds: 1_800_028_800 - index };
+    });
+    const summary = entries[0];
+    const entryId = summary.entryId;
+    const battleReport = { schemaVersion: 1, scenario: summary.scenario, outcome: "ATTACKER_WIN", rounds: 1,
+        units: [], phases: [], goddesses: [] };
+    const detail = { shareId, senderRoleId: summary.defender.roleId, hero, skills: [{ skillId: 10001, level: 2 }],
+        godEquipment: [], artifacts: [], artifactSlots: [], attributes: [{ type: 1, value: 4_294_967_299 }] };
+    const request = { version: 1, kind: "request", id: requestId } as const;
+    const receipt = { requestId, entryId };
+    const share = { requestId, shareId, chatMessageId: "9007199254740993" };
+    roundTrip({ ...request, name: Protocol.VIDEO_REPLAY, body: { shareId } });
+    assert.throws(() => GameProtocolCodecUtils.encodeGameFrame({ ...request, kind: "response", ok: true,
+        name: Protocol.VIDEO_REPLAY, body: { roleId, summary, battleReport: { ...battleReport,
+            attackerName: "a".repeat(GAME_FRAME_LIMIT) } } }), /协议帧超限/);
+    let rejected = 0;
+    for (const [name, args, result] of [
+        [Protocol.VIDEO_HALL, { videoType: 1 }, { videoType: 1, enabledTypes: [1, 2], entries }],
+        [Protocol.VIDEO_PERSONAL, { kind: 2 }, { kind: 2, entries }],
+        [Protocol.VIDEO_REPLAY, { entryId }, { summary, battleReport }],
+        [Protocol.HERO_SHARE_DETAIL, { shareId }, detail],
+        [Protocol.VIDEO_KEEP, receipt, { ...receipt, action: Protocol.VIDEO_KEEP }],
+        [Protocol.VIDEO_UNKEEP, receipt, { ...receipt, action: Protocol.VIDEO_UNKEEP }],
+        [Protocol.VIDEO_SHARE, { ...receipt, channel: 2 }, { ...share, action: Protocol.VIDEO_SHARE }],
+        [Protocol.HERO_SHARE, { requestId, heroId: hero.id, channel: 3 }, { ...share, action: Protocol.HERO_SHARE }],
+    ] as const) {
+        assert.ok(Protocol.findProtocol(name));
+        const response = { ...request, name, kind: "response", ok: true, body: { roleId, ...result } };
+        roundTrip({ ...request, name, body: args });
+        roundTrip(response);
+        // 换号后旧连接的回包不得投递给列表中的任何一位对手。另测缺失归属，避免只依赖通用可选字段检查。
+        const frame = GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(response));
+        MainSocketOptionsUtils.validateResponse(frame, roleId);
+        assert.throws(() => MainSocketOptionsUtils.validateResponse({ ...frame, body: result }, roleId), /角色/);
+        for (const { defender } of entries) {
+            assert.throws(() => MainSocketOptionsUtils.validateResponse(frame, defender.roleId), /角色/);
+            rejected++;
+        }
+    }
+    assert.equal(rejected, 240);
+    console.log('Video/share: 8 protocols, 240 cross-role and 8 missing-owner replies rejected');
+    const directory = process.env.MXZG_VIDEO_FRAMES;
+    if (directory) {
+        checkVideoJavaFrames(directory, process.env.MXZG_VIDEO_TS_FRAMES);
+    }
+}
+
+/** 读取隔离库 WebSocket 样本，完整验证两种原始战报，并将 TS 重编码帧交回 Java 逐条复核。 */
+function checkVideoJavaFrames(directory: string, output?: string): void {
+    if (output) {
+        assert.notEqual(resolve(directory), resolve(output));
+        mkdirSync(output, { recursive: true });
+    }
+    const names = [Protocol.VIDEO_HALL, Protocol.VIDEO_PERSONAL, Protocol.VIDEO_REPLAY, Protocol.HERO_SHARE_DETAIL,
+        Protocol.VIDEO_KEEP, Protocol.VIDEO_UNKEEP, Protocol.VIDEO_SHARE, Protocol.HERO_SHARE, Protocol.CHAT_HISTORY];
+    const writes = [Protocol.VIDEO_KEEP, Protocol.VIDEO_UNKEEP, Protocol.VIDEO_SHARE, Protocol.HERO_SHARE];
+    const cases = [...names, "video.replay-plunder", ...writes.map(name => name + "-conflict")];
+    let maxFrameBytes = 0;
+    for (const sample of cases) {
+        const name = sample.replace(/-(?:plunder|conflict)$/, "");
+        const read = (kind: string) => {
+            const file = sample + "-" + kind + ".pb";
+            const bytes = readFileSync(join(directory, file));
+            maxFrameBytes = Math.max(maxFrameBytes, bytes.byteLength);
+            assert.ok(bytes.byteLength <= GAME_FRAME_LIMIT);
+            const frame = GameProtocolCodecUtils.decodeGameFrame(bytes);
+            assert.equal(frame.kind, kind);
+            assert.equal(frame.name, name);
+            const encoded = GameProtocolCodecUtils.encodeGameFrame(frame);
+            assert.deepEqual(GameProtocolCodecUtils.decodeGameFrame(encoded), frame);
+            if (output) {
+                writeFileSync(join(output, file), new Uint8Array(encoded));
+            }
+            return frame;
+        };
+        const request = read("request");
+        const reply = read("response");
+        assert.equal(reply.id, request.id);
+        if (sample.endsWith("-conflict")) {
+            assert.equal(reply.ok, false);
+            assert.equal((reply.error as { code: string }).code, "IDEMPOTENCY_CONFLICT");
+            continue;
+        }
+        assert.equal(reply.ok, true);
+        if (name === Protocol.CHAT_HISTORY) {
+            const { messages } = reply.body as { messages: { share?: { shareType: string } }[] };
+            assert.deepEqual(new Set(messages.flatMap(m => m.share ? [m.share.shareType] : [])), new Set(["VIDEO", "HERO"]));
+            continue;
+        }
+        const { roleId } = reply.body as { roleId: string };
+        assert.ok(roleId);
+        MainSocketOptionsUtils.validateResponse(reply, roleId);
+        assert.throws(() => MainSocketOptionsUtils.validateResponse(reply, "wrong-role"), /角色/);
+        if (name === Protocol.VIDEO_REPLAY) {
+            const { summary, battleReport } = reply.body as { summary: { scenario: string; videoType: number }; battleReport: object };
+            const replay = BattleReplayUtils.parse(BattleReplayUtils.encodeVerified(battleReport));
+            const plunder = sample.endsWith("-plunder");
+            assert.equal(summary.videoType, plunder ? 2 : 1);
+            assert.equal(replay.scenario, summary.scenario);
+            assert.match(replay.scenario, plunder ? /^world-boss-plunder:/ : /^arena:pvp:/);
+            assert.equal(replay.maxRounds, plunder ? 15 : 20);
+            console.log(sample, "encodeVerified PASS, response bytes", GameProtocolCodecUtils.encodeGameFrame(reply).byteLength);
+        }
+    }
+    console.log('Video/share Java ↔ TS:', cases.length * 2, 'frames, max bytes', maxFrameBytes);
 }
 
 /** 庇护所读写和主动推送共用角色隔离。榜单允许他人上榜，个人条目只认当前角色。 */
@@ -2633,6 +2756,7 @@ checkHeroPalaceWire();
 checkAstrolabeWire();
 checkTalentWire();
 checkShelterWire();
+checkVideoShareWire();
 checkHeroPrayerWire();
 checkSevenDayTargetWire();
 checkFirstRechargeWire();

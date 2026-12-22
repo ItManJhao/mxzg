@@ -1,4 +1,4 @@
-/** 英雄养成的装备、升星、宝石、神器与神装变更通知。 */
+/** 英雄养成的装备、升星、宝石、神器与神装变更通知及分享入口。 */
 import type { EquipmentReceipt, HeroStarReceipt, JewelReceipt } from "../data/HeroControllerData";
 
 export const HeroEvent = {
@@ -6,6 +6,7 @@ export const HeroEvent = {
     EquipmentUpdated: "hero-equipment:updated",
     GodEquipmentUpdated: "hero-god-equipment:updated",
     JewelUpdated: "hero-jewel:updated",
+    ShareRequested: "hero.shareRequested",
     StarUpdated: "hero.star.updated",
     StarResultClosed: "hero.star.resultClosed",
 } as const;
@@ -20,6 +21,8 @@ declare module "../../../kernel/framework/GlobalEvent" {
         [HeroEvent.GodEquipmentUpdated]: undefined;
         /** 宝石操作开始或失败时为空，成功时携带本次回执。 */
         [HeroEvent.JewelUpdated]: JewelReceipt | undefined;
+        /** 点击英雄分享，由应用层检查开放等级并打开频道选择。 */
+        [HeroEvent.ShareRequested]: { readonly heroId: string };
         [HeroEvent.StarUpdated]: HeroStarReceipt | undefined;
         [HeroEvent.StarResultClosed]: undefined;
     }

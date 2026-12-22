@@ -420,6 +420,17 @@ async function cityPlays(): Promise<void> {
         assert.equal(city.flow.open("main_dungeon"), true);
         await settle();
         assert.equal(city.state.opens[16].id, "shelter");
+
+        // 低等级点击也要标记为已处理，避免 HomePageBinding 再弹出通用暂停提示。
+        account.replace({ busy: false, error: "", role: { ...role, level: 17 } });
+        assert.equal(city.flow.open("video-hall"), true);
+        assert.equal(city.messages().at(-1), "角色达到 18 级开启录像馆");
+        assert.equal(city.state.opens.length, 17);
+        account.replace({ busy: false, error: "", role: { ...role, level: 18 } });
+        assert.equal(city.flow.open("video-hall"), true);
+        await settle();
+        assert.equal(city.state.opens[17].id, "video-hall");
+        assert.equal(HomeFeatureNavigation.tabForPage("video-hall"), null);
     } finally {
         city.flow.dispose();
     }

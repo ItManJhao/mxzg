@@ -102,6 +102,22 @@ export class Protocol {
     public static readonly TALENT_SHOP_REFRESH = "talentShop.refresh";
     /** 购买魔石。 */
     public static readonly TALENT_SHOP_BUY = "talentShop.buy";
+    /** 录像馆与分享，查看本服已开放分类与最新公共录像。 */
+    public static readonly VIDEO_HALL = "video.hall";
+    /** 录像馆与分享，查询个人对战记录或收藏。 */
+    public static readonly VIDEO_PERSONAL = "video.personal";
+    /** 录像馆与分享，按列表条目或分享卡读取单场战报。 */
+    public static readonly VIDEO_REPLAY = "video.replay";
+    /** 录像馆与分享，查看分享时的英雄镜像。 */
+    public static readonly HERO_SHARE_DETAIL = "hero.share.detail";
+    /** 录像馆与分享，收藏可见录像。 */
+    public static readonly VIDEO_KEEP = "video.keep";
+    /** 录像馆与分享，移除本人的录像收藏。 */
+    public static readonly VIDEO_UNKEEP = "video.unkeep";
+    /** 录像馆与分享，分享录像到本服世界或公会频道。 */
+    public static readonly VIDEO_SHARE = "video.share";
+    /** 录像馆与分享，分享本人的英雄到本服世界或公会频道。 */
+    public static readonly HERO_SHARE = "hero.share";
     /** 月神庇护所，查询轮次、锁队、地图及本轮收益。 */
     public static readonly SHELTER_STATE = "shelter.state";
     /** 月神庇护所，查询本服前五十名和本人名次。 */
@@ -594,7 +610,8 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS | typeof Protocol.RETENTION_STATUS
     | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS
     | typeof Protocol.HERO_PRAYER_STATUS | typeof Protocol.HERO_PALACE_STATUS | typeof Protocol.ASTROLABE_STATUS
-    | typeof Protocol.TALENT_SHOP_STATUS | typeof Protocol.SHELTER_STATE | typeof Protocol.SHELTER_RANK;
+    | typeof Protocol.TALENT_SHOP_STATUS | typeof Protocol.SHELTER_STATE | typeof Protocol.SHELTER_RANK
+    | typeof Protocol.VIDEO_HALL | typeof Protocol.VIDEO_PERSONAL | typeof Protocol.VIDEO_REPLAY | typeof Protocol.HERO_SHARE_DETAIL;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
 export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protocol.HERO_NORMAL_SUMMON
     | typeof Protocol.HERO_PRAYER_DRAW
@@ -603,6 +620,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.ASTROLABE_LIGHT | typeof Protocol.ASTROLABE_RESET
     | typeof Protocol.HERO_TALENT_LEARN | typeof Protocol.HERO_TALENT_UPGRADE | typeof Protocol.HERO_TALENT_FORGET
     | typeof Protocol.TALENT_SHOP_REFRESH | typeof Protocol.TALENT_SHOP_BUY
+    | typeof Protocol.VIDEO_KEEP | typeof Protocol.VIDEO_UNKEEP | typeof Protocol.VIDEO_SHARE | typeof Protocol.HERO_SHARE
     | typeof Protocol.SHELTER_LOCK_TEAM | typeof Protocol.SHELTER_CHALLENGE
     | typeof Protocol.SHELTER_FLIP_GRID | typeof Protocol.SHELTER_COLLECT_GRID
     | typeof Protocol.SHELTER_NEXT_FLOOR | typeof Protocol.SHELTER_USE_ITEM
@@ -1780,6 +1798,14 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.TALENT_SHOP_STATUS, module: "技能店", description: "查询技能店货架与刷新次数" },
     { name: Protocol.TALENT_SHOP_REFRESH, module: "技能店", description: "刷新技能店货架" },
     { name: Protocol.TALENT_SHOP_BUY, module: "技能店", description: "购买魔石" },
+    { name: Protocol.VIDEO_HALL, module: "录像馆与分享", description: "查看本服已开放分类与最新公共录像" },
+    { name: Protocol.VIDEO_PERSONAL, module: "录像馆与分享", description: "查询个人对战记录或收藏" },
+    { name: Protocol.VIDEO_REPLAY, module: "录像馆与分享", description: "按列表条目或分享卡读取单场战报" },
+    { name: Protocol.HERO_SHARE_DETAIL, module: "录像馆与分享", description: "查看分享时的英雄镜像" },
+    { name: Protocol.VIDEO_KEEP, module: "录像馆与分享", description: "收藏可见录像" },
+    { name: Protocol.VIDEO_UNKEEP, module: "录像馆与分享", description: "移除本人的录像收藏" },
+    { name: Protocol.VIDEO_SHARE, module: "录像馆与分享", description: "分享录像到本服世界或公会频道" },
+    { name: Protocol.HERO_SHARE, module: "录像馆与分享", description: "分享本人的英雄到本服世界或公会频道" },
     { name: Protocol.SHELTER_STATE, module: "月神庇护所", description: "查询轮次、锁队、地图及本轮收益" },
     { name: Protocol.SHELTER_RANK, module: "月神庇护所", description: "查询本服前五十名和本人名次" },
     { name: Protocol.SHELTER_LOCK_TEAM, module: "月神庇护所", description: "锁定本轮出战队伍" },

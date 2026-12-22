@@ -2,6 +2,7 @@
  * 主城六频道聊天窗口。根据 ChatModel 展示当前会话，发言、历史和已读交给 ChatController。
  * Prefab 保存页签、输入栏、表情和三个裁切列表，窗口只保留草稿及好友侧栏的展示选择。
  */
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import type { ChatFriendItem, ChatMessageLine, ChatWorldViewArgs } from "../data/ChatViewData";
@@ -27,6 +28,7 @@ import { ChatFriendCell } from "./ChatFriendCell";
 import { ChatNoticeUtils } from "../utils/ChatNoticeUtils";
 import { ChatNoticeLink } from "./ChatNoticeLink";
 import { ChatWorldCell } from "./ChatWorldCell";
+import { ChatShareUtils } from "../utils/ChatShareUtils";
 import { ChatEvent } from "../utils/ChatEvent";
 
 const { ccclass, property } = _decorator;
@@ -131,6 +133,8 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
     private dots: RedDotBinding[] = [];
     /** 本轮窗口的原策划发言最低等级，首次打开时从配置读取。 */
     private sendLevel = 0;
+    /** 同录像馆入口读取开放等级，普通聊天不依赖是否可打开分享。 */
+    private shareLevel = 0;
     /** 单行编辑允许的 UTF‑16 单元数，打开窗口时读取原策划长度。 */
     private draftLimit = 0;
 
@@ -195,6 +199,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
             throw new Error("聊天发言配置不完整");
         }
         this.sendLevel = level;
+        this.shareLevel = ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, "main_video_studio")!.level;
         this.draftLimit = limit;
     }
 
@@ -251,6 +256,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
             rows.list.node.on(ChatNoticeLink.OPEN, this.followNotice, this);
             rows.node.on(ScrollView.EventType.SCROLL_ENDED, () => this.onScrollEnd(rows), this);
         }
+        this.rows!.list.node.on(ChatWorldCell.OPEN_SHARE, this.openShare, this);
         const friends = this.friendRows!.list.node;
         this.bindScroll(this.friendRows!, this.renderFriend, this.selectFriend);
         friends.on(ChatFriendCell.DISMISS, this.dismissFriend, this);
@@ -265,6 +271,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
             }
         });
         this.onEvent(ChatEvent.Updated, this.render);
+        this.onEvent(ChatEvent.SharesRefresh, this.refreshShares);
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, this.fitChatPanel));
     }
 
@@ -361,7 +368,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         const previous = this.rendered;
         const sameScope = this.renderedKey === key;
         if (!sameScope || messages.length !== previous.length
-            || messages.some((message, index) => message.id !== previous[index].message.id)) {
+            || messages.some((message, index) => message !== previous[index].message)) {
             this.renderMessages(messages, key, sameScope ? previous : []);
         }
         this.refreshControls();
@@ -374,8 +381,8 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         const followLatest = previous.length === 0 || this.nearEnd();
         const head = previous[0]?.message.id;
         const offsetBefore = head ? rows.list.centeredOffset(0).y : 0;
-        const reuse = new Map(previous.map(line => [line.message.id, line]));
-        this.rendered = messages.map(message => reuse.get(message.id) ?? this.measureMessage(message));
+        const reuse = new Map(previous.map(line => [line.message, line]));
+        this.rendered = messages.map(message => reuse.get(message) ?? this.measureMessage(message));
         this.renderedKey = key;
         rows.list.setData(this.rendered, undefined, this.rendered.map(line => line.height));
         const oldHead = head ? messages.findIndex(message => message.id === head) : -1;
@@ -389,6 +396,11 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
 
     /** 用透明的同字体 RichText 测实际宽高，短消息气泡贴合文字，长消息安全换行。 */
     private measureMessage(message: ChatMessage): ChatMessageLine {
+        const own = this.args?.account.snapshot.role?.id === message.roleId;
+        const share = ChatShareUtils.card(message, this.roleLevel(), this.shareLevel);
+        if (share) {
+            return { message, own, share, text: "", notice: false, width: BODY_WIDTH.public, height: 168 };
+        }
         const measure = this.measureText!;
         const bounds = measure.getComponent(UITransform)!;
         const text = this.formatMessage(message);
@@ -399,8 +411,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         const width = Math.max(1, Math.min(maxWidth, Math.ceil(bounds.width) + 1));
         measure.maxWidth = width;
         const height = notice ? Math.max(49, Math.ceil(bounds.height) + 20) : Math.max(81, Math.ceil(bounds.height) + 54);
-        return { message, text, width, height, notice,
-            own: this.args?.account.snapshot.role?.id === message.roleId };
+        return { message, text, width, height, notice, own };
     }
 
     /** 只为服务端系统公告拼接受控链接，玩家正文始终当普通文字转义。 */
@@ -423,10 +434,41 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         }
     }
 
-    /** 由复用格子绘制当前条目的角色、正文和表情。 */
-    private renderCell(node: Node, line: ChatMessageLine): void {
-        node.getComponent(ChatWorldCell)!.paint(line, this.emojiAtlas!);
+    /** 当前展示行发起查看，权限始终交给应用装配向服务端重查。 */
+    private openShare(line: ChatMessageLine): void {
+        if (this.opened && line.share && this.rendered.includes(line)) {
+            const { shareId, shareType } = line.share;
+            GlobalEvent.instance.emit(ChatEvent.ShareRequested, { owner: this, shareId, shareType, senderName: line.message.name });
+        }
     }
+
+    /** 由复用格子绘制当前条目的角色、正文和表情。 */
+    private renderCell(node: Node, line: ChatMessageLine, index: number): void {
+        const visible = line.share?.shareType === "VIDEO" ? () => this.shareVisible(line, index) : undefined;
+        node.getComponent(ChatWorldCell)!.paint(line, this.emojiAtlas!, visible);
+    }
+
+    /** 利用列表提供的居中偏移判断该行与视口是否相交，排除上下各一行的预加载缓冲。 */
+    private shareVisible(line: ChatMessageLine, index: number): boolean {
+        if (!this.opened || this.rendered[index] !== line || this.currentRows() !== this.rows) {
+            return false;
+        }
+        const rows = this.rows!;
+        const height = rows.list.node.parent!.getComponent(UITransform)!.height;
+        const distance = rows.list.centeredOffset(index).y - rows.readPosition().y;
+        return Math.abs(distance) < (height + line.height) / 2;
+    }
+
+    /** 重连或滚动停止后只补可见战报，不重排消息或改变滚动位置。 */
+    private refreshShares = (): void => {
+        if (this.opened && (this.channel === "world" || this.channel === "guild")) {
+            for (const cell of this.rows!.list.node.children) {
+                if (cell.activeInHierarchy) {
+                    cell.getComponent(ChatWorldCell)?.refreshShare();
+                }
+            }
+        }
+    };
 
     /** 绑定好友会话格，空项作为打开好友列表的加号。 */
     private renderFriend(node: Node, peer: ChatFriendItem | null): void {
@@ -493,6 +535,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         if (!this.opened || rows !== this.currentRows()) {
             return;
         }
+        this.refreshShares();
         if (rows.readPosition().y < EDGE_DISTANCE && rows.getMaxScrollOffset().y > EDGE_DISTANCE) {
             ChatController.instance.loadOlder();
         }
@@ -506,6 +549,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
     private toLatest = (): void => {
         const rows = this.currentRows();
         rows.restorePosition(new Vec2(0, rows.getMaxScrollOffset().y));
+        this.refreshShares();
         this.readLatest();
         this.refreshControls();
     };

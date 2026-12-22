@@ -2,6 +2,22 @@
 
 [准入清单](../tools/prefab-plan.json)记录参与检查的预制体，[结构与验收报告](prefab-review.json)记录资源指纹、组件绑定及已验画面范围。[人工验收记录](../config/prefab-acceptance.json)按原始 SHA256 绑定视觉与 Inspector 签收，旧签收归 `supersededEntries`。结构报告的 SHA256 按 LF 规范文本生成。改动节点、缩进或 BOM 后需重新核对对应指纹。
 
+## 新梦境换皮规格
+
+旧皮开发期继续使用 `640×1280`，现有 300 份 Prefab 不随规格发布改尺寸。后续新视觉与 L3/L1 换皮采用 `750×1334` 工程设计分辨率，核心 UI、文字和可点击区域放在这块安全区内。主城、战斗、加载、登录等全屏长背景按 `750×1720` 画满出血区，折叠屏和平板可左右扩展到 `960×1720`。背景等比铺满，边缘允许裁切，禁止上下涂黑边。长屏手机按宽适配（`fitWidth`），短屏和平板按高适配（`fitHeight`）。在运行时依据实际安全区动态避让刘海、微信胶囊和底部 Home 条，背景始终延伸到屏幕边缘。
+
+换皮期继续使用独立的 `bundles/module/<模块>/` 和共享的 `bundles/resources/`，禁止跨模块引用私图。按方案 A 分仓，特效和图标默认全项目复用。
+
+| 位置 | 资源与加载约定 |
+| --- | --- |
+| `bundles/module/<模块>/prefabs/` | 模块 Prefab |
+| `bundles/module/<模块>/ui/` | 仅常驻静态 UI 小图。换皮起内置 1 个 `.pac` 自动图集，控制在 `1024×1024` 或 `2048×2048` 内。禁止大背景、平铺 `TILED` 图和特效序列帧 |
+| `bundles/module/<模块>/bg/` 或 `bundles/resources/maps/` | `750×1720` 全屏长背景，按需加载，不进 `.pac` |
+| `bundles/resources/effects/` | 统一收纳 `shader/`、`common/<特效>/`、`battle/{hit,status,stage,skill}/<特效>/`、`ui/<领域>/<特效>/`。模块不自建 `fx/`，特效 `.pac` 仅置于末级独立特效目录，按需加载，禁止顶层总图集 |
+| `bundles/resources/icons/` | 公共图标固定为 `item/`、`border/`、`hero/`、`head/`、`skill/`，统一经 `GameAssetPathUtils.ts` 生成路径 |
+
+换皮时同步清理零引用的历史序列帧。先核对 Prefab、动画轨道、动态加载路径和资源索引，保留仍在使用的 UUID。
+
 ## 静态编辑与视口
 
 修改静态布局直接编辑对应完整 Prefab，保留使用中的资产 UUID 与绑定。背景、纸面和列表容器保存为静态节点，HeroBoard 只保留容器和 Widget。固定布局由 Widget 维护，ViewportScale 按可用宽度统一缩放 target。外根 fitVisibleRoot 负责桥接 LiveShell 视口，适配由这一层统一完成。

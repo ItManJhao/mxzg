@@ -4,6 +4,7 @@
  */
 package com.funsgamex.mxzg.chat;
 
+import com.funsgamex.mxzg.guild.GuildService.GuildDisbanded;
 import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
@@ -16,12 +17,14 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
 
 @Service
 public class ChatService {
@@ -42,7 +45,7 @@ public class ChatService {
     /** 冻结展示资料。系统消息无角色发送者，应用层交付空角色编号。 */
     public record Message(long id, String roleId, String name, int avatarId, int borderId, int level,
                           String text, long sentAtSeconds, ChatChannel channel, String serverId, int noticeId,
-                          List<String> noticeArgs) {
+                          List<String> noticeArgs, JsonNode share) {
         /** 固定占位顺序，避免调用方修改已发布公告。 */
         public Message {
             noticeArgs = List.copyOf(noticeArgs);
@@ -51,13 +54,13 @@ public class ChatService {
         /** 在插入后填写数据库分配的消息编号，发送资料与正文保持原样。 */
         Message identified(long number) {
             return new Message(number, roleId, name, avatarId, borderId, level, text, sentAtSeconds, channel, serverId,
-                    noticeId, noticeArgs);
+                    noticeId, noticeArgs, share);
         }
 
         /** 补齐历史页中按消息编号批量读取的公告参数。 */
         Message withNoticeArgs(List<String> args) {
             return new Message(id, roleId, name, avatarId, borderId, level, text, sentAtSeconds, channel, serverId,
-                    noticeId, args);
+                    noticeId, args, share);
         }
     }
 
@@ -121,7 +124,9 @@ public class ChatService {
             return new History(List.of(), 0, 0, 0, false, false, false, channel, peerRoleId, null);
         }
         long since = cutoff(channel);
-        List<Message> page = chat.page(room, roleId, since, afterId, beforeId, PAGE_SIZE);
+        // 低等级仍可读旧聊天和分享回退文案，达到本服分享门槛后才交付可点击的卡片。
+        boolean allowed = canSend(role, channel);
+        List<Message> page = chat.page(room, roleId, since, afterId, beforeId, PAGE_SIZE, allowed);
         long current = chat.readThroughId(room, roleId);
         var counters = chat.counters(room, roleId, since, current);
         boolean hasMore = page.isEmpty() ? afterId > 0 && counters.oldestId() > 0
@@ -129,7 +134,7 @@ public class ChatService {
         boolean hasNewer = page.isEmpty() ? beforeId > 0 && counters.latestId() > 0
                 : counters.latestId() > page.getLast().id();
         return new History(page, counters.latestId(), current, counters.unreadCount(),
-                hasMore, hasNewer, canSend(role, channel), channel, peerRoleId, room.key());
+                hasMore, hasNewer, allowed, channel, peerRoleId, room.key());
     }
 
     /** 按持久权限计算六个页签与当前仍有效的近期会话。 */
@@ -192,14 +197,82 @@ public class ChatService {
             }
         }
 
-        var basics = role.basics();
-        var draft = new Message(0, roleId, role.nickname(), basics.headId(), basics.borderId(), role.level(),
-                publicText, now, channel, role.serverId(), 0, List.of());
-        var sent = draft.identified(chat.insertMessage(room, draft));
+        var sent = insertFromRole(role, room, publicText, now);
         chat.saveReceipt(room, requestId, fingerprint, sent);
-        chat.trim(room, since);
+        trim(room, role.serverId(), since);
         events.publishEvent(audience(room, role, peerRoleId));
         return sent;
+    }
+
+    /** 分享服务以消息号绑定冻结卡片，范围键由聊天鉴权决定。 */
+    public record SharedMessage(long messageId, String scopeId, long sentAtSeconds) {}
+
+    /** 分享只接受本服世界或公会，未知编号也不能回退到默认频道。 */
+    public static ChatChannel shareChannel(int channel) {
+        if (channel == ChatChannel.WORLD.wireId()) {
+            return ChatChannel.WORLD;
+        }
+        if (channel == ChatChannel.GUILD.wireId()) {
+            return ChatChannel.GUILD;
+        }
+        throw rejected("SHARE_CHANNEL_INVALID");
+    }
+
+    /**
+     * 调用方在角色锁内完成分享专属限频、幂等及内容校验，提供固定回退文案。
+     * 在同一事务落聊天消息，调用方随后写卡片和分享回执；任一步失败都不会通知或留半条消息。
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public SharedMessage publishShare(RoleProfile role, int channel, String text) {
+        ChatChannel target = shareChannel(channel);
+        if (!canSend(role, target)) {
+            throw rejected("CHAT_LEVEL_REQUIRED");
+        }
+        ChatRoom room = room(role, target, null);
+        if (room == null) {
+            throw rejected("SHARE_CHANNEL_UNAVAILABLE");
+        }
+        chat.lockChannel(room);
+        long now = clock.epochSeconds();
+        var sent = insertFromRole(role, room, text, now);
+        trim(room, role.serverId(), cutoff(target));
+        events.publishEvent(audience(room, role, null));
+        return new SharedMessage(sent.id(), room.key(), now);
+    }
+
+    /** 读取分享时复查当前会籍、房间、拉黑关系和历史留存，旧卡片编号本身不授予访问权。 */
+    public boolean canViewShare(RoleProfile role, int channel, String scopeId, long messageId) {
+        ChatChannel target = shareChannel(channel);
+        ChatRoom room = room(role, target, null);
+        return room != null && room.key().equals(scopeId) && canSend(role, target)
+                && chat.visible(room, role.id(), cutoff(target), messageId);
+    }
+
+    /** 在已锁定的房间使用当前持久角色资料，普通发言和分享共用同一消息序列。 */
+    private Message insertFromRole(RoleProfile role, ChatRoom room, String text, long now) {
+        var basics = role.basics();
+        var draft = new Message(0, role.id(), role.nickname(), basics.headId(), basics.borderId(), role.level(),
+                text, now, room.channel(), role.serverId(), 0, List.of(), null);
+        return draft.identified(chat.insertMessage(room, draft));
+    }
+
+    /** 文本、公告和分享都可能挤出旧卡片。外键随正文解绑，录像服务在裁尾事务提交前复查孤件。 */
+    private void trim(ChatRoom room, String serverId, long since) {
+        notifyTrim(serverId, chat.trim(room, since));
+    }
+
+    /** 解散后的房间不会再自然裁尾。只释放该房间的卡片，保留原有文本及回执。 */
+    @EventListener
+    public void onGuildDisbanded(GuildDisbanded event) {
+        var room = new ChatRoom(ChatChannel.GUILD, event.guildId());
+        chat.lockChannel(room);
+        notifyTrim(event.serverId(), chat.clearShares(event.serverId(), room));
+    }
+
+    private void notifyTrim(String serverId, List<String> replayIds) {
+        if (!replayIds.isEmpty()) {
+            events.publishEvent(new ChatSharesTrimmed(serverId, replayIds));
+        }
     }
 
     /** 旧调用按世界频道确认，只推进本服的持久水位。 */
@@ -271,9 +344,9 @@ public class ChatService {
         var room = new ChatRoom(channel, key);
         chat.lockChannel(room);
         var draft = new Message(0, "", "系统", 0, 0, 0, text.strip(), clock.epochSeconds(), channel, serverId,
-                noticeId, noticeArgs);
+                noticeId, noticeArgs, null);
         var sent = draft.identified(chat.insertMessage(room, draft));
-        chat.trim(room, cutoff(channel));
+        trim(room, serverId, cutoff(channel));
         events.publishEvent(channel == ChatChannel.GUILD
                 ? new ChatChanged(Set.of(), chat.guildAudience(guildId, ""))
                 : new ChatChanged(Set.of(serverId), Set.of()));
