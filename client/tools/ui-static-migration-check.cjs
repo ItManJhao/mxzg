@@ -7,6 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
+const { assertAutoAtlas } = require('./auto-atlas.cjs');
 const { resolveUiImage } = require('./ui-image-evidence.cjs');
 const { bundleInfo, resolveAssetPath, resolveBundleFile } = require('../../tools/bundle-paths.cjs');
 // 前置范围检查合并每批独立addedPrefabs证据（含本批HeroRewardView），不回写旧迁移清单。
@@ -127,9 +128,10 @@ function checkMigration(manifest) {
         activeReferences += [...currentPrefabText.values()].filter(text => text.includes(row.uuid)).length;
         archivedReferences += row.references.filter(prefab => !currentPrefabs.has(resolveAssetPath(prefab, { optional: true }))).length;
     }
-    const atlas = JSON.parse(fs.readFileSync(resolveAssetPath(manifest.atlas + '.meta')));
-    assert.equal(atlas.importer, 'auto-atlas');
-    assert.equal(atlas.userData.allowRotation, false);
+    assert.equal(resolveAssetPath(manifest.atlas, { optional: true }), null);
+    assert.equal(resolveAssetPath(manifest.atlas + '.meta', { optional: true }), null);
+    const module = path.basename(path.dirname(path.dirname(manifest.atlas)));
+    assertAutoAtlas(resolveBundleFile(module + '/ui/' + module[0].toUpperCase() + module.slice(1) + 'UiAtlas.pac'));
     console.log(manifest.atlas + '：' + manifest.rows.length + '张原图/meta、' + activeReferences
         + '处实际现用绑定通过；' + archivedReferences + '处历史页面引用仅归档，不作为当前功能准入');
 }
@@ -150,8 +152,17 @@ console.log('英雄/战斗动态资源路径保留。');
 /** 验证背包整包迁移保持内容不变，并绑定Creator远程配置；不将静态校验当作网络验收。 */
 function checkBagBundle() {
     const manifest = JSON.parse(fs.readFileSync(path.join(root, 'docs/validation/bag-remote-migration-20261111.json')));
+    // 旧空包图集与其参数身份一并退役。只承接这两条历史记录，图片继续逐文件比对。
+    const retired = new Map([
+        ['client/assets/bundles/bag/atlas/BagAtlas.pac', '099cd2a3b925864f6de886503071fa4a7dfb2352f527c87323c934e23fff5ccf'],
+        ['client/assets/bundles/bag/atlas/BagAtlas.pac.meta', 'dcf7bd8792658be99e9d9f60d4a4dfbdd1e146cf6e533e90423f059ea39a6419'],
+    ]);
     for (const row of manifest.rows) {
-        if (row.path.endsWith('.prefab')) {
+        if (retired.has(row.path)) {
+            assert.equal(row.sha256, retired.get(row.path));
+            assert.equal(resolveAssetPath(row.path, { optional: true }), null);
+            retired.delete(row.path);
+        } else if (row.path.endsWith('.prefab')) {
             const retained = currentPrefabs.get(resolveAssetPath(row.path));
             assert(retained, row.path + ' 不属于当前入口依赖');
             const meta = JSON.parse(fs.readFileSync(resolveAssetPath(row.path + '.meta')));
@@ -161,6 +172,9 @@ function checkBagBundle() {
         }
         assert(!fs.existsSync(path.join(root, row.oldPath)), row.oldPath + ' 遗留重复文件');
     }
+    assert.equal(retired.size, 0, '背包旧图集退役证据不完整');
+    const atlas = assertAutoAtlas(resolveBundleFile('bag/ui/BagUiAtlas.pac'));
+    assert.notEqual(atlas.uuid, '8cc7ff49-2460-48ce-9295-80d4dcec50bb', '新图集不可复用旧 UUID');
     const meta = bundleInfo('bag').meta;
     assert.equal(meta.userData.bundleName, 'bag');
     const settings = JSON.parse(fs.readFileSync(path.join(root, 'client/settings/v2/packages/builder.json')));

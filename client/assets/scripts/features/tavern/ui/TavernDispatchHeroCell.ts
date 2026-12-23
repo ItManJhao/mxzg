@@ -2,6 +2,7 @@
  * 咖啡馆英雄头像格。只绘制当前英雄和选择勾，选择事件由虚拟列表交给派遣窗。
  * 已选槽位复用相同的头像、品质和星级样式。
  */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import type { OwnedHeroData } from "../../hero/data/HeroSnapshotData";
@@ -50,7 +51,7 @@ export class TavernDispatchHeroCell extends Component {
             return;
         }
         const rarity = hero.star >= 10 ? 5 : Math.min(4, Math.max(1, hero.star - 1));
-        GlobalRes.setSprite(frame.node, `common/ui/other_rare-${rarity}`);
+        GlobalRes.setSprite(frame.node, GameAssetPathUtils.chrome("other_rare-" + rarity));
         const face = HeroCatalog.find(hero.templateId)?.icon;
         GlobalRes.setSprite(portrait.node, face ? [face, HERO_FACE_FALLBACK] : HERO_FACE_FALLBACK);
     }

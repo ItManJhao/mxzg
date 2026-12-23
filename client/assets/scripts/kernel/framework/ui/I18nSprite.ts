@@ -47,13 +47,7 @@ export class I18nSprite extends Component {
         const load = (paths: string[]) => Promise.all(paths.map(path => GlobalRes.getSpriteFrame(owner, path)));
         for (const template of GlobalI18n.instance.spritePaths(pathTemplate)) {
             const paths = pathsFor(template);
-            // 已载入的 Bundle 可直接确认缺帧，其他 Bundle 交给原资源入口加载。
-            const available = paths.every(path => {
-                const source = ResourceAssetsUtils.sprite(path);
-                const bundle = assetManager.getBundle(source.bundle);
-                return !bundle || !!bundle.getInfoWithPath(source.loadPath, SpriteFrame);
-            });
-            if (available) {
+            if (paths.every(I18nSprite.hasFrame)) {
                 try {
                     return await load(paths);
                 } catch (error) {
@@ -79,11 +73,19 @@ export class I18nSprite extends Component {
     protected onDisable(): void { this.release(); }
     protected onDestroy(): void { this.release(); }
 
+    /** 仅跳过已加载包索引中缺失的语言帧，未加载的包仍由资源入口按需加载。 */
+    private static hasFrame(path: string): boolean {
+        const source = ResourceAssetsUtils.sprite(path);
+        const bundle = assetManager.getBundle(source.bundle);
+        return !bundle || !!bundle.getInfoWithPath(source.loadPath, SpriteFrame);
+    }
+
     private refresh(): void {
         const i18n = GlobalI18n.instance;
         if (!this.frameCount && this.pathTemplate && i18n.locale) {
-            const paths = i18n.spritePaths(this.pathTemplate);
+            let paths = i18n.spritePaths(this.pathTemplate);
             if (this.fallbackPath) {
+                paths = paths.filter(I18nSprite.hasFrame);
                 paths.push(this.fallbackPath);
             }
             GlobalRes.setSprite(this.node, paths, () => this.enabledInHierarchy);

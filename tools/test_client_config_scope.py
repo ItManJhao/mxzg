@@ -73,7 +73,7 @@ class ClientConfigScopeTests(unittest.TestCase):
         self.assertEqual([row["jump_info"]["event_arg"] for row in strong],
                          ["main_hero"] * 4 + ["main_fetter", "main_clan", "main_hero"])
         for row in strong:
-            self.assertTrue(bundle_asset_path("common", "ui/" + row["icon"] + ".png").is_file())
+            self.assertTrue(bundle_asset_path("common", "ui/chrome/" + row["icon"] + ".png").is_file())
         resources = table("getstrongsource")
         self.assertEqual([row["item"] for row in resources["rows"]],
                          [900001, 900002, 900102, 20005000, 900101, 2000003, 901301, 901501])

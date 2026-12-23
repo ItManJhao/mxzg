@@ -165,7 +165,7 @@ export class BagItemCatalog {
         const category = this.category(place);
         const name = row?.name === undefined ? GlobalI18n.instance.t("bag.unknownItem", id)
             : config.getConfig(GlobalConfig.Language, Number(row.name))?.value || GlobalI18n.instance.t("bag.unknownItem", id);
-        const icon = BagItemCatalog.iconSource(row) || GameAssetPathUtils.ui("common", "backpack_spr-default");
+        const icon = BagItemCatalog.iconSource(row) || GameAssetPathUtils.sharedControl("backpack_spr-default");
         const rare = typeof row?.rare_mark === "number" ? Math.min(6, Math.max(0, row.rare_mark)) : 0;
         const originalDescription = row?.content === undefined ? GlobalI18n.instance.t("bag.noConfiguredDescription")
             : config.getConfig(GlobalConfig.Language, Number(row.content))?.value || GlobalI18n.instance.t("bag.noConfiguredDescription");
@@ -177,7 +177,7 @@ export class BagItemCatalog {
             body: description,
             richBody: ItemDetailUtils.richText(originalDescription),
             icon,
-            fallback: GameAssetPathUtils.ui("common", "backpack_spr-default"),
+            fallback: GameAssetPathUtils.sharedControl("backpack_spr-default"),
             frame: GameAssetPathUtils.qualityFrame(rare),
             category,
             hiddenInBag: place === 0,

@@ -5543,8 +5543,8 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "pathTemplate": "battle/atlas/battle-detail-lang_spr-result-win-{locale}",
-    "fallbackPath": "battle/atlas/battle-detail-lang_spr-result-win",
+    "pathTemplate": "battle/ui/battle-detail-lang_spr-result-win-{locale}",
+    "fallbackPath": "battle/ui/battle-detail-lang_spr-result-win",
     "frameCount": 0,
     "_id": ""
   },
@@ -5558,8 +5558,8 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "pathTemplate": "battle/atlas/battle-detail-lang_spr-result-win-{locale}",
-    "fallbackPath": "battle/atlas/battle-detail-lang_spr-result-win",
+    "pathTemplate": "battle/ui/battle-detail-lang_spr-result-win-{locale}",
+    "fallbackPath": "battle/ui/battle-detail-lang_spr-result-win",
     "frameCount": 0,
     "_id": ""
   },

@@ -78,7 +78,7 @@ export class GoddessSelectCell extends Component {
         const banner = GoddessPresentationUtils.banner(entry.type);
         this.banner!.configure(banner + "-{locale}", banner);
         if (entry.unlocked) {
-            GlobalRes.setSprite(this.selectButton!.node, GameAssetPathUtils.ui("common",
+            GlobalRes.setSprite(this.selectButton!.node, GameAssetPathUtils.sharedControl(
                 selected ? "button_btn-orange-4" : "button_btn-green-3"), current);
         }
     }

@@ -11,17 +11,31 @@ const relocated = new Map([
 ]);
 for (const image of [
     'bag/atlas/backpack-info_spr-line.png', 'hero/atlas/hero-info_spr-name-bg-1.png',
+    'common/item-atlas/backpack_spr-select.png', 'common/atlas/backpack_item-frame-1.png',
+    'common/atlas/button_btn-green-big-1.png', 'common/atlas/button_btn-old-1.png',
+    'common/atlas/button_btn-src.png', 'common/ui/button_btn-close-1.png',
     'bag/ui/backpack-info_spr-attr-220.png', 'bag/ui/backpack-info_spr-attr-223.png',
     'bag/ui/backpack-info_spr-attr-224.png', 'bag/ui/backpack_spr-frame.png', 'bag/ui/backpack_shop-sp.png',
 ]) {
     relocated.set(image, 'common/ui/shared-controls/' + image.split('/').pop());
 }
 
+relocated.set('common/atlas/button_btn-orange-big-1.png', 'common/ui/bootstrap-chrome/button_btn-orange-big-1.png');
+for (const image of [
+    'common/atlas/other_kuang.png', 'common/atlas/win-bg_block-bg-24.png',
+    ...Array.from({ length: 6 }, (_, index) => 'common/ui/other_rare-' + (index + 1) + '.png'),
+    'common/ui/other_star-0.png', 'common/ui/other_star-1.png',
+]) {
+    relocated.set(image, 'common/ui/chrome/' + image.split('/').pop());
+}
+
 /** 兼容两代物理目录记录，发现旧址副本时直接失败，实际文件内容和 UUID 仍由调用方逐条核对。 */
 function resolveUiImage(recorded) {
     const relative = recorded.replace(/^client\/assets\/bundles\/(?:module\/)?/, '');
     const image = relative.replace(/\.meta$/, '');
-    const target = relocated.get(image);
+    // 英雄名条已在上次迁入 shared-controls，优先采用逐图记录。
+    const target = relocated.get(image) || (/^(?:battle|hero)\/atlas\/[^/]+\.png$/.test(image)
+        ? image.replace('/atlas/', '/ui/') : null);
     if (!target) {
         return resolveAssetPath(recorded);
     }

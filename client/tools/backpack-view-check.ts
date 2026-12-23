@@ -298,7 +298,7 @@ function checkPrefabBindings(): void {
     && shardDotUi.__type__ === "cc.UITransform" && shardDotUi._contentSize.width === 23 && shardDotUi._contentSize.height === 23
     && shardDot._lpos.x === 43.2 && shardDot._lpos.y === 43.2, "碎片格只保存原红点尺寸和偏移");
   const slotPlate = "5e56f13c-937b-4e86-a0d7-b8abb2aa05fb@f9941";
-  const selectMeta = JSON.parse(read("client/assets/bundles/module/common/item-atlas/backpack_spr-select.png.meta"));
+  const selectMeta = JSON.parse(read("client/assets/bundles/module/common/ui/shared-controls/backpack_spr-select.png.meta"));
   const selectFrame = selectMeta.subMetas.f9941.uuid;
   const slot = spriteFrameOf(cellData, idOf(cell.comp.frame)!);
   const selection = spriteFrameOf(cellData, idOf(cell.comp.selectMark)!);

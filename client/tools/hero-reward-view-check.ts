@@ -132,12 +132,13 @@ function checkStatic(): void {
     const evidence = read("docs/validation/hero-reward-assets-20261117.json");
     assert.equal(evidence.files.length, 34);
     for (const file of evidence.files) {
-        // 同一份历史清单含共用金色揭幕、专用紫色揭幕、循环帧、光效和未移动的底座。
+        // 同一份历史清单含共用金色揭幕、专用紫色揭幕、循环帧、光效和转入常驻图集的底座。
         const current = file.path
             .replace("module/common/ui/reward-effect2_jin-", "resources/effects/common/hero-gold/reward-effect2_jin-")
             .replace("module/common/ui/reward-effect2_zi-", "resources/effects/ui/reward/hero-purple/reward-effect2_zi-")
             .replace(/module\/common\/ui\/reward-effect_(jin|zi)-xun-/, "resources/effects/ui/reward/$1-loop/reward-effect_$1-xun-")
-            .replace("module/common/ui/prophet-tree_light.png", "resources/effects/common/hero-halo/prophet-tree_light.png");
+            .replace("module/common/ui/prophet-tree_light.png", "resources/effects/common/hero-halo/prophet-tree_light.png")
+            .replace("module/common/ui/prophet-tree_seat.png", "module/common/ui/chrome/prophet-tree_seat.png");
         assert.equal(createHash("sha256").update(readFileSync(current)).digest("hex"), file.sha256);
         assert.equal(read(current + ".meta").uuid, file.imageUuid);
     }

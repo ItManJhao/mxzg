@@ -79,7 +79,7 @@ function checkPrefab(): void {
     assert.deepEqual(ribbon._children.map((child: any) => objects[child.__id__]._name), ["RewardTitle"]);
     const [ribbonTransform, ribbonSprite] = ribbon._components.map((ref: any) => objects[ref.__id__]);
     assert.equal(ribbonSprite.__type__, "cc.Sprite");
-    const ribbonAsset = "client/assets/bundles/module/common/ui/win-bg_title-bar-2.png";
+    const ribbonAsset = "client/assets/bundles/module/common/ui/chrome/win-bg_title-bar-2.png";
     assert(existsSync(ribbonAsset));
     assert.equal(ribbonSprite._spriteFrame.__uuid__, read(ribbonAsset + ".meta").subMetas.f9941.uuid);
     assert.equal(ribbon._lpos.y, 235);

@@ -1,7 +1,7 @@
 /** 验证语言判定、启动包键序与完整性、异步重载边界和声明式组件生命周期。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { Label, Node } from "cc";
+import { assetManager, Label, Node } from "cc";
 import { strFromU8, strToU8, unzipSync } from "fflate";
 import {
     GlobalI18n, type I18nBootData, type I18nManifest, type I18nOptions,
@@ -244,6 +244,24 @@ async function checkComponents(): Promise<void> {
         assert.equal(calls[2], null, "销毁时释放节点赋图与在途资源");
         await i18n.initialize({ urlLocale: "ja" });
         assert.equal(calls.length, 3, "销毁后不再为旧节点加载");
+        const getBundle = assetManager.getBundle;
+        const banner = node.addComponent(I18nSprite);
+        try {
+            assetManager.getBundle = () => ({
+                getInfoWithPath: (path: string) => path === "ui/title-en/spriteFrame" ? {} : null,
+            });
+            banner.pathTemplate = "panel/ui/title-{locale}";
+            banner.fallbackPath = "panel/ui/title";
+            banner["onEnable"]();
+            assert.deepEqual(calls[3], ["panel/ui/title-en", "panel/ui/title"], "图集只尝试存在的语种帧，保留原图回退");
+            banner.pathTemplate = "panel/ui/missing-{locale}";
+            banner.fallbackPath = "panel/ui/original";
+            banner["refresh"]();
+            assert.deepEqual(calls[4], ["panel/ui/original"], "所有变体均无索引时直接加载原帧");
+        } finally {
+            banner["onDestroy"]();
+            assetManager.getBundle = getBundle;
+        }
     } finally {
         GlobalRes.setSprite = setSprite;
         i18n.reset();

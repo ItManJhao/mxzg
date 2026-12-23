@@ -4368,8 +4368,8 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "pathTemplate": "common/ui/artifacts_jihuo1-{locale}",
-    "fallbackPath": "common/ui/artifacts_jihuo1",
+    "pathTemplate": "common/ui/gear/artifacts_jihuo1-{locale}",
+    "fallbackPath": "common/ui/gear/artifacts_jihuo1",
     "frameCount": 0,
     "_id": ""
   },
@@ -4383,8 +4383,8 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "pathTemplate": "common/ui/artifacts_tips1-{locale}",
-    "fallbackPath": "common/ui/artifacts_tips1",
+    "pathTemplate": "common/ui/gear/artifacts_tips1-{locale}",
+    "fallbackPath": "common/ui/gear/artifacts_tips1",
     "frameCount": 0,
     "_id": ""
   },

@@ -6,7 +6,9 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
-const { resolveAssetPath, resolveBundleFile } = require('../../tools/bundle-paths.cjs');
+const { bundleRoot, resolveAssetPath, resolveBundleFile } = require('../../tools/bundle-paths.cjs');
+const { resolveUiImage } = require('./ui-image-evidence.cjs');
+const { assertAutoAtlas } = require('./auto-atlas.cjs');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'docs/validation/common-static-migration-20261110.json')));
 /** 历史迁移证据中的旧页面已按当前范围退役；只允许跳过本批有明确删除记录的引用。 */
 const cleanup = JSON.parse(fs.readFileSync(path.join(root, 'docs/validation/current-resource-scope-cleanup-20261111.json')));
@@ -22,8 +24,9 @@ function hash(file) {
 
 assert.equal(manifest.rows.length, 7);
 for (const row of manifest.rows) {
-    const file = resolveAssetPath(row.path);
-    const restored = restoredImages.find(image => path.resolve(root, image.path) === file && image.changed);
+    const file = resolveUiImage(row.path);
+    const restored = restoredImages.find(image => image.changed && path.basename(image.path) === row.name
+        && resolveUiImage(image.path) === file);
     if (restored) {
         assert.equal(restored.beforeFileSha256, row.imageSha256, '公共图像素修正必须承接原迁移基线');
         assert.equal(restored.uuid, row.uuid.split('@')[0], '公共图像素修正保持原图片UUID');
@@ -44,11 +47,29 @@ for (const row of manifest.rows) {
     }
 }
 for (const name of ['button_btn-close-1', 'win-bg_block-bg-5', 'backpack_spr-default', 'button_btn-tab-23', 'button_btn-tab-24', ...Array.from({ length: 7 }, (_, index) => 'other_rare-' + index)]) {
-    resolveBundleFile('common/ui/' + name + '.png');
+    const group = /^(?:button|backpack)_/.test(name) ? 'shared-controls' : 'chrome';
+    resolveBundleFile('common/ui/' + group + '/' + name + '.png');
 }
-const atlas = JSON.parse(fs.readFileSync(resolveAssetPath(manifest.atlas + '.meta')));
-assert.equal(atlas.importer, 'auto-atlas');
-assert.equal(atlas.userData.allowRotation, false);
+assert.equal(resolveAssetPath(manifest.atlas, { optional: true }), null);
+assert.equal(resolveAssetPath(manifest.atlas + '.meta', { optional: true }), null);
+const groups = {
+    'bootstrap-chrome': 'BootstrapChromeAtlas', 'shared-controls': 'SharedControlsAtlas',
+    chrome: 'ChromeAtlas', gear: 'GearAtlas',
+};
+const ui = path.join(bundleRoot('common'), 'ui');
+const entries = fs.readdirSync(ui, { withFileTypes: true });
+assert.deepEqual(entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort(), Object.keys(groups).sort());
+assert(!entries.some(entry => entry.isFile() && /\.(?:png|webp|jpe?g|pac)$/i.test(entry.name)), 'common/ui 根目录禁止留散图和父图集');
+for (const [group, atlas] of Object.entries(groups)) {
+    const file = resolveBundleFile('common/ui/' + group + '/' + atlas + '.pac');
+    assertAutoAtlas(file, group === 'bootstrap-chrome' ? 1024 : 2048);
+}
+const bootImages = fs.readdirSync(path.join(ui, 'bootstrap-chrome'), { recursive: true })
+    .filter(file => /\.(?:png|webp|jpe?g)$/i.test(file));
+assert.deepEqual(bootImages.sort(), [
+    'button_btn-orange-big-1.png', 'button_btn-orange-big-2.png', 'loading_progress-bg.png',
+    'loading_progress.png', 'loading_spr-bg-2.png', 'loading_spr-progress-1.png', 'loading_text-bg.png',
+].sort(), '启动图集只保留已核准的七张首屏图');
 console.log('common静态迁移通过：7张原图/meta、跨模块原UUID绑定、登录和动态路径保留。');
 
 // 发布包检查复用同一引用核验；只检查，不能替代实际浏览器画面验收。

@@ -1,6 +1,4 @@
 {
   "version": 1,
-  "entries": [
-    {"rule": "R04", "kind": "startup-page", "source": "bundles/module/bootstrap/prefabs/LoadingLayer.prefab", "target": "bundles/module/common/atlas/CommonAtlas.pac", "slot": "", "page": "1ee88ed1af09c7ab24f994b6d7a06ff88f666bfdd5626fa2c306a17a2ce4bb0d", "fingerprint": "c5ca02e7c3f19a2b14eee17b3e3e4b4c8ff1bb88bb401d42916c6f84361c382c", "wave": "W5", "reason": "启动层提升 common 历史图集，拆分后收回"}
-  ]
+  "entries": []
 }

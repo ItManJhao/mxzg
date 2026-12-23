@@ -32,15 +32,15 @@ async function checkWorkshopPrefab(): Promise<void> {
     const back = nodeOf(owner.backButton);
     const source = nodeOf(owner.jewelSource);
     const cases = [
-        [back, "BackButton", "BackCaption", "button_btn-blue-4", "shop.back", 132, 51],
-        [source, "JewelSource", "SourceCaption", "win-bg_title-bar-6", "smith.jewelSource", 81, 24],
+        [back, "BackButton", "BackCaption", "shared-controls", "button_btn-blue-4", "shop.back", 132, 51],
+        [source, "JewelSource", "SourceCaption", "chrome", "win-bg_title-bar-6", "smith.jewelSource", 81, 24],
     ] as const;
-    for (const [node, buttonName, captionName, asset, key, width, height] of cases) {
+    for (const [node, buttonName, captionName, group, asset, key, width, height] of cases) {
         assert.equal(node._name, buttonName);
         const components = node._components.map(ref => rows[ref.__id__]);
         const size = components.find(component => component.__type__ === "cc.UITransform")._contentSize;
         assert.deepEqual([size.width, size.height], [width, height]);
-        const meta = JSON.parse(readFileSync(`client/assets/bundles/module/common/ui/${asset}.png.meta`, "utf8"));
+        const meta = JSON.parse(readFileSync(`client/assets/bundles/module/common/ui/${group}/${asset}.png.meta`, "utf8"));
         const art = components.find(component => component.__type__ === "cc.Sprite");
         assert.equal(art._spriteFrame?.__uuid__, meta.uuid + "@f9941", "按钮使用现有无字底图");
         assert.equal(components.find(component => component.__type__ === "cc.Button").clickEvents.length, 0);

@@ -440,7 +440,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             this.reminderAt(this.artifactReminderAnchors[index])?.setVisible(HeroArtifactUtils.reminder(hero, slot, state,
                 itemId => controller.balance(itemId), roster.heroes));
             this.artifactIcons[index].active = !locked;
-            const emptyIcon = GameAssetPathUtils.ui("common", index === 0 ? "artifacts_jiezhi" : "artifacts_xianglian");
+            const emptyIcon = GameAssetPathUtils.gear(index === 0 ? "artifacts_jiezhi" : "artifacts_xianglian");
             GlobalRes.setSprite(this.artifactIcons[index], locked ? null : item ? GameAssetPathUtils.item(item.templateId) : emptyIcon);
             const rarity = item && ProjectConfigStore.instance.getConfig(GlobalConfig.Item, item.templateId)?.rare_mark;
             this.artifactFrames[index].active = rarity !== undefined;
@@ -802,7 +802,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         }
         const config = ProjectConfigStore.instance;
         const items = hero.equipment ? HeroEquipmentUtils.readHeroEquipment(hero.equipment.items, config) : undefined;
-        const empty = [1, 2, 3, 4].map(slot => GameAssetPathUtils.ui("common", "other_spr-equip-" + slot));
+        const empty = [1, 2, 3, 4].map(slot => GameAssetPathUtils.chrome("other_spr-equip-" + slot));
         this.equipmentIcons.forEach((icon, index) => {
             const item = items?.find(row => row.slot === index + 1);
             const frame = this.equipmentFrames[index];

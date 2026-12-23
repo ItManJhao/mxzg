@@ -555,7 +555,7 @@ function checkSharedRedDotPrefab(): void {
     const transform = component(data, "cc.UITransform");
     assert(transform._contentSize?.width === 28 && transform._contentSize.height === 28, "公共红点保留原尺寸");
     assert(transform._anchorPoint?.x === 0.5 && transform._anchorPoint.y === 0.5, "公共红点保留居中锚点");
-    const source = metaUuid("client/assets/bundles/module/common/ui/other_spr-reddot-1.png.meta");
+    const source = metaUuid("client/assets/bundles/module/common/ui/chrome/other_spr-reddot-1.png.meta");
     assert(component(data, "cc.Sprite")._spriteFrame?.__uuid__ === `${source}@f9941`, "公共红点使用原贴图");
 }
 

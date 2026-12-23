@@ -62,6 +62,10 @@ function checkSharedUiPaths(): void {
         assert.equal(actual, expected);
         resolveBundleFile(actual + ".png");
     };
+    verify(GameAssetPathUtils.sharedControl("button_btn-tab-24"), shared + "button_btn-tab-24");
+    verify(GameAssetPathUtils.chrome("other_rare-4"), "common/ui/chrome/other_rare-4");
+    verify(GameAssetPathUtils.gear("artifacts_jihuo1"), "common/ui/gear/artifacts_jihuo1");
+    verify(GameAssetPathUtils.ui("hero", "hero-info_btn-add"), "hero/ui/hero-info_btn-add");
     for (const id of [101, 220, 223, 224]) {
         verify(GameAssetPathUtils.attributeIcon(id), shared + "backpack-info_spr-attr-" + id);
     }
@@ -135,7 +139,7 @@ function checkSharedItemIcons(): void {
     assert.equal(BagItemCatalog.iconSource(undefined), null);
     assert.equal(BagItemCatalog.iconSource({ idx: 1, icon: "../unknown" } as any), null);
     for (let quality = 0; quality <= 6; quality++) {
-        assert.equal(GameAssetPathUtils.qualityFrame(quality), "common/ui/other_rare-" + quality);
+        assert.equal(GameAssetPathUtils.qualityFrame(quality), "common/ui/chrome/other_rare-" + quality);
     }
     assert.equal(GameAssetPathUtils.qualityFrame(NaN), GameAssetPathUtils.qualityFrame(0));
 }
@@ -225,7 +229,7 @@ async function checkUnifiedSpriteEntry(): Promise<void> {
     const image = owner.addComponent(Sprite);
     const prepared = ResourceAssetsUtils.createAssetScope();
     const physical = ResourceAssetsUtils.createAssetScope();
-    const descriptor = ResourceAssetsUtils.describe("common", "ui/other_rare-4", "SpriteFrame");
+    const descriptor = ResourceAssetsUtils.describe("common", "ui/chrome/other_rare-4", "SpriteFrame");
     const preload = prepared.load(descriptor);
     const displayed = GlobalRes.getSpriteFrame(owner, "bundles/module/common/" + descriptor.path);
     const physicalLoad = physical.loadPath("bundles/module/common/" + descriptor.loadPath, "SpriteFrame");
@@ -425,11 +429,11 @@ async function main(): Promise<void> {
     let requests = 0, retained = 0, released = 0;
     const callbacks: Array<(error: Error | null, asset?: unknown) => void> = [];
     resources.load = (path: string, _type: unknown, callback: (error: Error | null, asset?: unknown) => void) => {
-        assert.equal(path, "common/ui/button_btn-tab-24/spriteFrame");
+        assert.equal(path, "common/ui/shared-controls/button_btn-tab-24/spriteFrame");
         requests++; callbacks.push(callback);
     };
     const asset = { addRef: () => { retained++; }, decRef: () => { released++; } };
-    const a = ResourceAssetsUtils.createAssetScope(), b = ResourceAssetsUtils.createAssetScope(), descriptor = ResourceAssetsUtils.describe("common", "ui/button_btn-tab-24", "SpriteFrame");
+    const a = ResourceAssetsUtils.createAssetScope(), b = ResourceAssetsUtils.createAssetScope(), descriptor = ResourceAssetsUtils.describe("common", "ui/shared-controls/button_btn-tab-24", "SpriteFrame");
     const first = a.load(descriptor), shared = b.loadPath(descriptor.bundle + "/" + descriptor.loadPath, "SpriteFrame");
     await flush(); assert.equal(requests, 1, "目录UUID与动态路径解析为同一类型/路径，不重复持有");
     a.dispose(); const cancelled = assert.rejects(first, ResourceScopeClosed);

@@ -100,7 +100,7 @@ export class RolePersonalChoiceUtils {
     /** 形象和英雄展示复用旧英雄格的星级品质色。 */
     public static heroFrame(star: number): string {
         const quality = star >= 10 ? 5 : star >= 5 ? 4 : star >= 4 ? 3 : star >= 3 ? 2 : star > 0 ? 1 : 0;
-        return GameAssetPathUtils.ui("common", "other_rare-" + quality);
+        return GameAssetPathUtils.chrome("other_rare-" + quality);
     }
 
     /** 根据原英雄格星段选择金星、进阶星和高星徽章。 */
@@ -110,7 +110,7 @@ export class RolePersonalChoiceUtils {
         }
         return {
             count: star <= 5 ? star : star - 5,
-            icon: GameAssetPathUtils.ui("common", "other_star-" + (star > 5 ? 1 : 0)),
+            icon: GameAssetPathUtils.chrome("other_star-" + (star > 5 ? 1 : 0)),
         };
     }
 

@@ -17,6 +17,16 @@ export class GameAssetPathUtils {
         return GameAssetPathUtils.ui("common", "shared-controls/" + name);
     }
 
+    /** 公共面板、星级和品质标识使用常驻窗口图集。 */
+    public static chrome(name: string): string {
+        return GameAssetPathUtils.ui("common", "chrome/" + name);
+    }
+
+    /** 神装、圣器和符文使用独立装备图集。 */
+    public static gear(name: string): string {
+        return GameAssetPathUtils.ui("common", "gear/" + name);
+    }
+
     /** 装备详情和物品提示共用同组属性图。 */
     public static attributeIcon(id: number): string {
         return GameAssetPathUtils.sharedControl("backpack-info_spr-attr-" + id);
@@ -99,7 +109,7 @@ export class GameAssetPathUtils {
     /** 品质 0 至 6 对应公共品质框，非法品质回退到 0。 */
     public static qualityFrame(quality: number): string {
         const value = Number.isInteger(quality) && quality >= 0 && quality <= 6 ? quality : 0;
-        return GameAssetPathUtils.ui("common", "other_rare-" + value);
+        return GameAssetPathUtils.chrome("other_rare-" + value);
     }
 
     /** 按物品配置图标后缀生成路径，允许配置共图。 */

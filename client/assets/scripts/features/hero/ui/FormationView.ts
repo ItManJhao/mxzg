@@ -573,7 +573,7 @@ export class FormationView extends BaseView<FormationRequest> {
         plus.active = selected === 0;
         const appearance = GoddessModel.instance.snapshot?.goddesses.find(goddess => goddess.type === selected)?.skin ?? 1;
         const skin = GoddessPresentationUtils.skinType(selected, appearance);
-        GlobalRes.setSprite(button.node, GameAssetPathUtils.portrait(skin) ?? "hero/atlas/hero-info_btn-add",
+        GlobalRes.setSprite(button.node, GameAssetPathUtils.portrait(skin) ?? GameAssetPathUtils.ui("hero", "hero-info_btn-add"),
             () => !this.closed && this.selectedGoddess === selected);
     }
 

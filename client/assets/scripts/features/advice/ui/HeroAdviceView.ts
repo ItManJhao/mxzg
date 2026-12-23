@@ -1,4 +1,5 @@
 /** 主城与召唤共用的四签攻略窗。评分归 Model，当前英雄、展开项和属性选择只在显示期保留。 */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -143,7 +144,7 @@ export class HeroAdviceView extends BaseView<HeroAdviceViewArgs> {
         this.total.string = score.text;
         this.fill.fillRange = score.ratio;
         this.strength.list.setData(HeroAdviceUtils.strength(hero), (node, { row, score }) => {
-            node.getComponent(AdviceActionCell)!.render(row, "common/ui/" + row.icon,
+            node.getComponent(AdviceActionCell)!.render(row, GameAssetPathUtils.chrome(row.icon),
                 "advice.go", () => this.go(row.jump_info.event_arg), score);
         });
     }

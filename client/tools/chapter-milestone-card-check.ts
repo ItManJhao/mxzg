@@ -37,7 +37,7 @@ function staticBindings(): void {
     assert(!objects.some((row: any) => row.pathTemplate?.includes("chapter-reward-lang_")));
     assert.deepEqual(component.tipFrames.map((asset: any) => asset.__uuid__), expectedArt);
     const claimBackground = JSON.parse(readFileSync(
-        "client/assets/bundles/module/common/ui/button_btn-green-1.png.meta", "utf8")).subMetas.f9941.uuid;
+        "client/assets/bundles/module/common/ui/shared-controls/button_btn-green-1.png.meta", "utf8")).subMetas.f9941.uuid;
     assert.equal(objects[component.claimArtwork.__id__]._spriteFrame.__uuid__, claimBackground);
     assert.equal(objects[component.progressTip.__id__].__type__, "cc.RichText");
     assert.equal(objects[objects[component.claimButton.__id__].node.__id__]._active, false);
@@ -54,7 +54,7 @@ function staticBindings(): void {
     assert.equal(objects[main.milestoneCard.__id__], component);
     const frame = objects.find((row: any) => row.__type__ === "cc.Node" && row._name === "MilestoneOriginalFrame");
     const sprite = frame._components.map((ref: any) => objects[ref.__id__]).find((row: any) => row.__type__ === "cc.Sprite");
-    const meta = JSON.parse(readFileSync("client/assets/bundles/module/battle/atlas/chapter-reward_spr-item-bg-1.png.meta", "utf8"));
+    const meta = JSON.parse(readFileSync("client/assets/bundles/module/battle/ui/chapter-reward_spr-item-bg-1.png.meta", "utf8"));
     assert.equal(sprite._spriteFrame.__uuid__, meta.uuid + "@f9941");
     assert.equal(sprite._color.a, 86);
     assert.equal(meta.subMetas.f9941.userData.rawWidth, 150);

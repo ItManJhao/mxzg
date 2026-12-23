@@ -50,8 +50,8 @@ const start = component(prefab, node(prefab, "StartGame"), "cc.Button");
 const serverCell = read("bundles/module/login/prefabs/ServerCellView.prefab");
 const selectedMark = component(serverCell, node(serverCell, "spr_best"), "cc.Sprite");
 assert.equal(selectedMark._spriteFrame.__uuid__,
-  read("bundles/module/common/ui/setting_spr-check-1.png.meta").uuid + "@f9941", "所选区服以无字对勾标记");
-const startSprite = (state: number) => read("bundles/module/common/ui/button_btn-yellow-big-" + state + ".png.meta").uuid + "@f9941";
+  read("bundles/module/common/ui/chrome/setting_spr-check-1.png.meta").uuid + "@f9941", "所选区服以无字对勾标记");
+const startSprite = (state: number) => read("bundles/module/common/ui/shared-controls/button_btn-yellow-big-" + state + ".png.meta").uuid + "@f9941";
 assert.equal(start._transition, 2);
 for (const key of ["_normalSprite", "_pressedSprite", "_hoverSprite", "_disabledSprite"]) {
   assert.equal(start[key].__uuid__, startSprite(key === "_pressedSprite" ? 2 : 1));
@@ -107,7 +107,10 @@ const panel = node(prefab, "DeveloperPanel");
 assert.equal(panel._active, true);
 assert.equal(prefab[panel._parent.__id__], node(prefab, "LoginControls"));
 assert(!prefab.some(row => ["Profile", "RestoreSession", "ClearSession"].includes(row._name)));
-const frameUuid = (file: string) => read(`bundles/module/common/ui/${file}.png.meta`).subMetas.f9941.uuid;
+const frameUuid = (file: string) => {
+  const group = file.startsWith("button_") ? "shared-controls" : "chrome";
+  return read("bundles/module/common/ui/" + group + "/" + file + ".png.meta").subMetas.f9941.uuid;
+};
 const inputFrame = node(prefab, "AccountInputFrame");
 for (const [host, art] of [[panel, "win-bg_cell-bg-6"], [inputFrame, "rename_spr-bg-2"]]) {
   const sprite = component(prefab, host, "cc.Sprite");

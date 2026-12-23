@@ -607,6 +607,9 @@ class Governance:
             details = dict(pack=pack, uuid=self.ids.get(pack), roots=sorted(roots & sources),
                            members=[(file, self.ids.get(file)) for file in images], edges=sorted(edges))
             self.startup.append(details)
+            # 首包使用整组成员时没有夹带。仅引用图集本身不能证明图中的帧都用到了。
+            if reachable.issuperset(images):
+                continue
             first = details["roots"][0]
             source = first + ".meta" if first in self.folders else first
             self.issue("R04", "startup-page", source, pack, page=digest(details))

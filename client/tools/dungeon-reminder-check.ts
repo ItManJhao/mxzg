@@ -444,7 +444,7 @@ function checkStageCellReuse(): void {
     const rules = page[view._rulesButton.__id__];
     const rulesNode = page[rules.node.__id__];
     const rulesComponents = rulesNode._components.map((ref: { __id__: number }) => page[ref.__id__]);
-    const buttonFrame = JSON.parse(readFileSync("client/assets/bundles/module/common/ui/button_btn-info-4.png.meta", "utf8"));
+    const buttonFrame = JSON.parse(readFileSync("client/assets/bundles/module/common/ui/shared-controls/button_btn-info-4.png.meta", "utf8"));
     const rulesTransform = rulesComponents.find((row: { __type__: string }) => row.__type__ === "cc.UITransform");
     assert.equal(rules.__type__, "cc.Button");
     assert.equal(rulesComponents.find((row: { __type__: string }) => row.__type__ === "cc.Sprite")._spriteFrame.__uuid__,

@@ -166,7 +166,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
         if (data.activated) {
             this.details!.string = data.item && template ? HeroArtifactUtils.description(template, equipped)
                 : GlobalI18n.instance.t("heroGrowth.artifact.pickEquipped");
-            GlobalRes.setSprite(this.icon, face?.icon ?? GameAssetPathUtils.ui("common", this.args!.slot === 1
+            GlobalRes.setSprite(this.icon, face?.icon ?? GameAssetPathUtils.gear(this.args!.slot === 1
                 ? "artifacts_jiezhi" : "artifacts_xianglian"));
             GlobalRes.setSprite(this.iconFrame, face?.frame ?? GameAssetPathUtils.qualityFrame(0));
             const quality = templateId ? ProjectConfigStore.instance.getConfig(GlobalConfig.Item, templateId)?.rare_mark : undefined;
@@ -193,7 +193,7 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
 
     /** 激活标记保留每个部位的原美术，存在语种资源时优先显示对应版本。 */
     private artwork(node: Node, name: string): void {
-        const path = GameAssetPathUtils.ui("common", name);
+        const path = GameAssetPathUtils.gear(name);
         node.getComponent(I18nSprite)!.configure(path + "-{locale}", path);
     }
 

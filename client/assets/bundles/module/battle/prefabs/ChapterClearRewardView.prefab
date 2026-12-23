@@ -1518,8 +1518,8 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "pathTemplate": "common/ui/lang-1_banner-{locale}",
-    "fallbackPath": "common/ui/lang-1_banner",
+    "pathTemplate": "common/ui/chrome/lang-1_banner-{locale}",
+    "fallbackPath": "common/ui/chrome/lang-1_banner",
     "frameCount": 0,
     "_id": ""
   }

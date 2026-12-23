@@ -189,9 +189,35 @@ class GovernanceTest(unittest.TestCase):
         self.put("bundles/resources/icons/hero/hero-icon_1.png")
         self.assertCountEqual(["module-fx"] + ["ui-icon"] * 3, self.kinds("R04"))
 
+    def test_shared_page_is_safe_when_every_member_is_reachable(self):
+        self.pac(self.atlas)
+        first = self.put(self.atlas + "/first.png")
+        second = self.put(self.atlas + "/second.png")
+        nested = self.put("nested.prefab", [{"__uuid__": second}])
+        self.put(self.boot, [{"__uuid__": first}])
+        self.put("scenes/MainScene.scene", [{"__uuid__": nested}])
+        report = self.report()
+        self.assertEqual([], report["findings"])
+        self.assertEqual(1, len(report["startupPages"]))
+
+    def test_one_unreachable_frame_blocks_an_otherwise_pure_page(self):
+        self.pac(self.atlas)
+        refs = [{"__uuid__": self.put(f"{self.atlas}/boot-{index}.png")} for index in range(7)]
+        self.put(self.boot, refs)
+        self.assertEqual([], self.kinds("R04"))
+        self.put(self.atlas + "/business.png")
+        self.assertEqual(["startup-page"], self.kinds("R04"))
+
+    def test_direct_atlas_reference_does_not_imply_member_usage(self):
+        pack = self.pac(self.atlas)
+        self.put(self.atlas + "/business.png")
+        self.put(self.boot, [{"__uuid__": pack}])
+        self.assertEqual(["startup-page"], self.kinds("R04"))
+
     def test_page_debt_is_bound_to_transitive_source_and_every_member(self):
         self.pac(self.atlas)
         image = self.put(self.atlas + "/shared.png")
+        self.put(self.atlas + "/unused.png")
         ref = {"__uuid__": image}
         nested = self.put("nested.prefab", [ref])
         self.put(self.boot, [{"__uuid__": nested}])
@@ -306,6 +332,7 @@ class GovernanceTest(unittest.TestCase):
     def test_bootstrap_bundle_meta_reaches_atlas_member(self):
         self.pac(self.atlas)
         image = self.put(self.atlas + "/shared.png")
+        self.put(self.atlas + "/unused.png")
         self.put("bundles/module/bootstrap", None, userData={"bundleFilterConfig": [{"assets": [image]}]})
         self.assertEqual(["startup-page"], self.kinds("R04"))
 

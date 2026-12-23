@@ -123,7 +123,7 @@ export class HeroShareDisplayUtils {
             category: category ?? i18n.t("video.detail.skill"),
             title: name || i18n.t("video.detail.unknownSkill", id),
             value: i18n.t("video.detail.level", level),
-            icon: basic ? GameAssetPathUtils.ui("common", "res-icon_attack-1") : GameAssetPathUtils.skill(iconId),
+            icon: basic ? GameAssetPathUtils.sharedControl("res-icon_attack-1") : GameAssetPathUtils.skill(iconId),
         };
     }
 

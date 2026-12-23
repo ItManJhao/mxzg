@@ -28,7 +28,7 @@ async function main(): Promise<void> {
     const bag = ResourceAssetsUtils.describe("bag", "prefabs/BagView", "Prefab", "bundles/module/bag/prefabs/BagView");
     const detail = ResourceAssetsUtils.describe("bag", "prefabs/BagInfoView", "Prefab", "bundles/module/bag/prefabs/BagInfoView");
     const spine = ResourceAssetsUtils.describe("spine", "jiemian", "SkeletonData");
-    const icon = ResourceAssetsUtils.describe("common", "ui/other_rare-4", "SpriteFrame");
+    const icon = ResourceAssetsUtils.describe("common", "ui/chrome/other_rare-4", "SpriteFrame");
     const uuid: ResourceDescriptor = {
         bundle: "main", path: "fixture-frame", assetPath: "fixture-frame",
         loadPath: "", type: "SpriteFrame", uuid: "fixture-frame-uuid",
@@ -146,7 +146,7 @@ async function main(): Promise<void> {
     const before = requests.length;
     await stopped.prepareBackground(async () => { stopped.stopBackground(); }, () => true, 1);
     assert.equal(requests.length, before, "停止后不继续排队，也不读取全目录索引");
-    const deferredImage = ResourceAssetsUtils.describe("common", "ui/other_rare-6", "SpriteFrame");
+    const deferredImage = ResourceAssetsUtils.describe("common", "ui/chrome/other_rare-6", "SpriteFrame");
     assert(!requests.includes(deferredImage.bundle + ":" + deferredImage.loadPath), "未配置资源不提前加载");
     const demand = ResourceAssetsUtils.createAssetScope();
     await demand.load(deferredImage);

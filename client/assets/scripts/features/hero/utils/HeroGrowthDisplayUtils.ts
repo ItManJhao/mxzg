@@ -34,7 +34,7 @@ export class HeroGrowthDisplayUtils {
             const purple = star > 5;
             return {
                 count: purple ? star - 5 : star,
-                frame: purple ? "common/ui/other_star-1" : "common/ui/other_star-0",
+                frame: GameAssetPathUtils.chrome(purple ? "other_star-1" : "other_star-0"),
                 badge: null,
                 number: null,
                 awakened: false,

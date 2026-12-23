@@ -7,13 +7,45 @@ const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const root = path.resolve(__dirname, '../..');
 const { resolveUiImage } = require('./ui-image-evidence.cjs');
-const { bundleRoot, resolveBundleFile } = require('../../tools/bundle-paths.cjs');
+const { assertAutoAtlas } = require('./auto-atlas.cjs');
+const { bundleEntries, bundleRoot, resolveBundleFile } = require('../../tools/bundle-paths.cjs');
 // 按旧图集复原的明确增量，不改写原迁移时的字节基线。
 const equipmentImages = JSON.parse(fs.readFileSync(path.join(root,
     'docs/validation/equipment-detail-assets-20261114.json'), 'utf8')).resources;
-const directory = path.join(bundleRoot('bag'), 'atlas');
-const pac = JSON.parse(fs.readFileSync(path.join(directory, 'BagAtlas.pac'), 'utf8'));
-assert.equal(pac.__type__, 'cc.SpriteAtlas');
+// 五个旧目录、目录 meta 与旧图集身份必须同时退出。
+const retired = [
+    ['bag', 'atlas', '8cc7ff49-2460-48ce-9295-80d4dcec50bb'],
+    ['battle', 'atlas', '982a6747-8cca-4c5c-b255-684e63b46aab'],
+    ['hero', 'atlas', '50c9acf5-55a8-4c04-9dab-f7bc5041482f'],
+    ['common', 'atlas', 'fc2ea4e2-1c05-4284-b97b-d9a385e28910'],
+    ['common', 'item-atlas', '8d289a8a-fcee-437b-a579-de8290002490'],
+];
+const ids = new Set();
+for (const [owner, folder, uuid] of retired) {
+    const old = path.join(bundleRoot(owner), folder);
+    assert(!fs.existsSync(old) && !fs.existsSync(old + '.meta'), '旧图集目录残留：' + old);
+    ids.add(uuid);
+}
+for (const bundle of bundleEntries().filter(item => item.assetPath.startsWith('bundles/module/'))) {
+    const ui = path.join(bundle.directory, 'ui');
+    const files = filesIn(bundle.directory);
+    const packs = files.filter(file => file.endsWith('.pac'));
+    const images = files.filter(file => file.startsWith(ui + path.sep) && /\.(?:png|webp|jpe?g)$/i.test(file));
+    if (bundle.name === 'common') {
+        assert.equal(packs.length, 4, 'common 需要独立的首屏组与三个业务组');
+    } else if (images.length < 2) {
+        assert.deepEqual(packs, [], bundle.name + ' 不打空图集或单图集');
+    } else {
+        const name = bundle.name[0].toUpperCase() + bundle.name.slice(1) + 'UiAtlas.pac';
+        assert.deepEqual(packs, [path.join(ui, name)], bundle.name + ' 静态 UI 需使用独立图集');
+    }
+    for (const file of packs) {
+        const { uuid } = assertAutoAtlas(file);
+        assert(!ids.has(uuid), '沿用旧图集或重复 UUID：' + file);
+        ids.add(uuid);
+    }
+}
+const directory = path.join(bundleRoot('bag'), 'ui');
 assert(!fs.existsSync(path.join(root, 'client/assets/bundles/module/bag/ui/atlas')),
     '静态界面图不应同时保留在 resources 中');
 for (const [name, prefab, originalUuid, originalHash] of [
@@ -24,7 +56,7 @@ for (const [name, prefab, originalUuid, originalHash] of [
 ]) {
     const owner = prefab === 'BagItemView' ? 'common' : 'bag';
     // 页面归属与公共原图分开核对，保持原背包分割线的像素修复证据。
-    const imageDirectory = path.join(bundleRoot('common'), owner === 'common' ? 'item-atlas' : 'ui/shared-controls');
+    const imageDirectory = path.join(bundleRoot('common'), 'ui/shared-controls');
     const meta = JSON.parse(fs.readFileSync(path.join(imageDirectory, name + '.png.meta'), 'utf8'));
     assert.equal(meta.uuid, originalUuid, '保留图片 UUID');
     assert.equal(meta.subMetas.f9941.uuid, originalUuid + '@f9941', '保留帧 UUID');
@@ -49,7 +81,7 @@ assert(fs.readFileSync(path.join(root, 'client/assets/bundles/module/bag/prefabs
     .includes(backgroundMeta.subMetas.f9941.uuid), '背包背景依然由预制体绑定加载');
 console.log('自动图集原图、UUID、预制体绑定及物品边界检查通过；构建合图另验');
 
-/** 递归读取构建文件；只检查，不删除原图或修改构建清单。 */
+/** 递归读取源文件或构建文件；只检查，不删除原图或修改构建清单。 */
 function filesIn(directoryPath) {
     return fs.readdirSync(directoryPath, { withFileTypes: true }).flatMap(entry => {
         const file = path.join(directoryPath, entry.name);

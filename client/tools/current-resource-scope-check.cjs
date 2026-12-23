@@ -12,6 +12,7 @@ const { bundleEntries, resolveAssetPath, resolveBundleFile } = require('../../to
 const { currentEffectFile, originalEffectRelative } = require('./effects-evidence.cjs');
 const root = path.resolve(__dirname, '../..');
 const { resolveUiImage } = require('./ui-image-evidence.cjs');
+const { assertAutoAtlas } = require('./auto-atlas.cjs');
 const assets = path.join(root, 'client/assets');
 const evidence = JSON.parse(fs.readFileSync(path.join(root, 'docs/validation/current-resource-scope-cleanup-20261111.json'), 'utf8'));
 // 旧15包清理证据保持历史原样；Bundle范围合并此前获准的effects独立包增量。
@@ -101,12 +102,28 @@ function effectEvidence(file, expectedHash) {
 function effectsSnapshot(directory, rootMeta, approvedChanges = new Map()) {
     const historical = [];
     const moved = [];
+    const atlases = [];
     for (const file of files(directory)) {
         const relative = path.relative(directory, file).replaceAll('\\', '/');
+        // W5 只剥离已核对的独立末级图集。其余图片、目录、meta 全量进入既有快照。
+        if (relative.endsWith('/FxAtlas.pac')) {
+            const { uuid, size } = assertAutoAtlas(file);
+            atlases.push([relative, uuid, size]);
+            continue;
+        }
+        if (relative.endsWith('/FxAtlas.pac.meta')) {
+            assert(fs.existsSync(file.slice(0, -5)), '图集缺失：' + file);
+            continue;
+        }
         const previous = originalEffectRelative(relative);
         const row = { file, relative: previous || relative, ...effectEvidence(file, approvedChanges.get(previous)?.after.sha256) };
         (previous ? historical : moved).push(row);
     }
+    // 固定路径、主 UUID、尺寸档位，其他参数由 assertAutoAtlas 逐项校验。
+    atlases.sort((a, b) => compareUtf8(a[0], b[0]));
+    assert.equal(atlases.length, 313);
+    assert.equal(crypto.createHash('sha256').update(JSON.stringify(atlases)).digest('hex'),
+        '0a77f6d3bf1b7c4a13760ad29fcc2003562ee3da9fd1f6aa271741c5d4266a64', 'W5 特效自动图集的路径、UUID 或尺寸变化');
     // 12 个模块转入的 895 对资源和 88 份新目录 meta 单列冻结，不允许未知文件借归仓漏检。
     const additions = summarizeEffects(moved, null);
     assert.equal(additions.files, 1878);
@@ -344,4 +361,4 @@ assert.equal(bundleEntries().filter(entry => entry.meta.userData.bundleConfigID 
     effectsMove.bundleInventory.after.remoteBundles + enabledModules.length, '远程资源包范围与已启用模块不符');
 const roster = read(resolveBundleFile('hero/prefabs/HeroListView.prefab'));
 assert(!roster.some(row => row._name === 'btn_permanent_skin'), '未实现皮肤商店的隐藏资源依赖不可恢复');
-console.log(`当前资源范围通过：${actualBundles.length}包/${actualPrefabs.length}Prefab/${viewPrefabs.size}独立View、原UUID、全部序列化引用及${effectsChanges.size}项有据特效增量、W3转入1878份文件；虚拟还原${effectsMove.snapshot.after.files}份原特效整树/UUID摘要。实际下载和构建另验。`);
+console.log(`当前资源范围通过：${actualBundles.length}包/${actualPrefabs.length}Prefab/${viewPrefabs.size}独立View、原UUID、全部序列化引用及${effectsChanges.size}项有据特效增量、W3转入1878份文件、W5末级特效图集313组；虚拟还原${effectsMove.snapshot.after.files}份原特效整树/UUID摘要。实际下载和构建另验。`);

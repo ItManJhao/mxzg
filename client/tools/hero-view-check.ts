@@ -239,7 +239,7 @@ function checkPrefab(): void {
   ] as const) {
     const frames = cell.comp[field] as { __uuid__: string }[];
     assert(frames.length === count && frames.every((frame, index) => frame.__uuid__
-      === metaUuid(`client/assets/bundles/module/common/ui/${resource}-${index}.png.meta`) + "@f9941"),
+      === metaUuid(`client/assets/bundles/module/common/ui/chrome/${resource}-${index}.png.meta`) + "@f9941"),
       "名册使用原版品质框及亮色星级资源");
   }
   const creationData = loadPrefab("client/assets/bundles/module/hero/prefabs/HeroCreationCellView.prefab");

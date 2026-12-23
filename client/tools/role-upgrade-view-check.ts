@@ -121,8 +121,8 @@ function checkPrefab(): void {
     assert(title.some((row: any) => row.langKey === "reward.levelUpTitle" && row.shrink));
     assert(!title.some((row: any) => row.__type__ === "cc.Sprite" || row.pathTemplate));
     const expected = ["resources/maps/ui/map-bg-result-1",
-        "module/common/ui/win-bg_text-bg", "module/common/ui/shared-controls/reward-layer_spr-arrow",
-        "module/common/ui/win-bg_block-bg-15", "module/common/ui/shared-controls/main-city_btn-login-8"];
+        "module/common/ui/chrome/win-bg_text-bg", "module/common/ui/shared-controls/reward-layer_spr-arrow",
+        "module/common/ui/chrome/win-bg_block-bg-15", "module/common/ui/shared-controls/main-city_btn-login-8"];
     for (const path of expected) {
         const meta = read("client/assets/bundles/" + path + ".png.meta");
         const frame = Object.values(meta.subMetas).find((entry: any) => entry.importer === "sprite-frame") as any;

@@ -1,4 +1,5 @@
 /** 铁匠铺配方、筛选器和预览共用的物品格。格子只绑定当前列表数据，不持有库存。 */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import type { SmithItemFaceData } from "../data/SmithViewData";
 import { _decorator, Component, Node } from "cc";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
@@ -44,7 +45,7 @@ export class SmithItemCell extends Component {
         item.frame!.active = face.plainIcon !== true;
         for (const star of item.shardStars) {
             if (star.active) {
-                GlobalRes.setSprite(star, jewelStars?.frame ?? "common/ui/other_star-0");
+                GlobalRes.setSprite(star, jewelStars?.frame ?? GameAssetPathUtils.chrome("other_star-0"));
             }
         }
     }

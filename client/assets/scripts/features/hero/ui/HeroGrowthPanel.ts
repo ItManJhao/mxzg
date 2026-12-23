@@ -274,7 +274,7 @@ export class HeroGrowthPanel extends Component {
             const row = skill && HeroTalentUtils.get(skill.skillType, skill.level);
             const icon = this.talentIcons[index];
             const path = locked ? "hero/ui/hero-info_spr-lock" : row
-                ? GameAssetPathUtils.skill(row.skillType + row.level - 1) : "common/ui/other_spr-add-1";
+                ? GameAssetPathUtils.skill(row.skillType + row.level - 1) : GameAssetPathUtils.chrome("other_spr-add-1");
             GlobalRes.setSprite(icon.node, path, () => this.hero === hero && this.tab === 4);
             icon.node.setScale(row ? 1 : 0.62, row ? 1 : 0.62, 1);
             this.talentNames[index].string = locked ? GlobalI18n.instance.t("heroTalent.locked", star)
