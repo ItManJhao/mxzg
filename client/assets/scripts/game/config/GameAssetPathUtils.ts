@@ -7,6 +7,55 @@ export class GameAssetPathUtils {
         return module + "/ui/" + name;
     }
 
+    /** 背景按原模块或 common 独立加载，不参与 UI 小图集。 */
+    public static bg(module: string, name: string): string {
+        return module + "/bg/" + name;
+    }
+
+    /** 多个玩法共用的控件与启动页图集分开存放。 */
+    public static sharedControl(name: string): string {
+        return GameAssetPathUtils.ui("common", "shared-controls/" + name);
+    }
+
+    /** 装备详情和物品提示共用同组属性图。 */
+    public static attributeIcon(id: number): string {
+        return GameAssetPathUtils.sharedControl("backpack-info_spr-attr-" + id);
+    }
+
+    /** 高星数字 1 至 3 为公共控件，4、5 仍在背包。 */
+    public static starNumber(digit: number): string {
+        const name = "backpack_lbl-star-" + digit;
+        return digit <= 3 ? GameAssetPathUtils.sharedControl(name) : GameAssetPathUtils.ui("bag", name);
+    }
+
+    /** 神器框只有 0、1、3 三档被其他窗口复用。 */
+    public static artifactFrame(rarity: number): string {
+        const name = "backpack_rare-" + rarity;
+        return rarity === 0 || rarity === 1 || rarity === 3
+            ? GameAssetPathUtils.sharedControl(name) : GameAssetPathUtils.ui("bag", name);
+    }
+
+    /** 第一套阵型图标与公会战共用，其余保留英雄包归属。 */
+    public static formationIcon(id: number): string {
+        const name = "hero-select_spr-matrix-2-" + id;
+        return id === 1 ? GameAssetPathUtils.sharedControl(name) : GameAssetPathUtils.ui("hero", name);
+    }
+
+    /** 主城建筑、活动和升级预告按实际文件名寻址，候选图各自决定归属。 */
+    public static cityIcon(name: string): string {
+        switch (name) {
+            case "main-city_btn-friend-1":
+            case "main-city_btn-login-8":
+            case "main-city_btn-task-1":
+            case "main-city_icon-main_altar":
+            case "main-city_up-main_smith_shop":
+            case "main-city_up-main_summon":
+                return GameAssetPathUtils.sharedControl(name);
+            default:
+                return GameAssetPathUtils.ui("home", name);
+        }
+    }
+
     /** 特效入口只给出逻辑地址。直接使用 loadPath 加载图片时再补一次 /spriteFrame。 */
     public static effectShader(name: string): string {
         return "effects/shader/" + name;

@@ -166,7 +166,7 @@ export class CityMapLayoutUtils {
 
     /** 生成主城建筑图标候选路径，不加载或修改资源。 */
     public static buildingIconCandidates(atom: string): string[] {
-        return ["home/ui/main-city_icon-" + atom];
+        return [GameAssetPathUtils.cityIcon("main-city_icon-" + atom)];
     }
 
     /** config path 是老 plist 名。解帧文件是 main-city_<文件名>；没有就改用 icon-<atom>。 */
@@ -174,9 +174,9 @@ export class CityMapLayoutUtils {
         const out: string[] = [];
         const base = CityMapLayoutUtils.fileBase(configPath || "");
         if (base) {
-            out.push("home/ui/main-city_" + base);
+            out.push(GameAssetPathUtils.cityIcon("main-city_" + base));
         }
-        const byAtom = "home/ui/main-city_icon-" + atom;
+        const byAtom = GameAssetPathUtils.cityIcon("main-city_icon-" + atom);
         if (out.indexOf(byAtom) < 0) {
             out.push(byAtom);
         }

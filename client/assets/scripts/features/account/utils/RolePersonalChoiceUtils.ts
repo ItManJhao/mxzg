@@ -106,7 +106,7 @@ export class RolePersonalChoiceUtils {
     /** 根据原英雄格星段选择金星、进阶星和高星徽章。 */
     public static heroStarMarkers(star: number): { count: number; icon: string } {
         if (star >= 10) {
-            return { count: 1, icon: GameAssetPathUtils.ui("bag", "backpack_spr-star-bg-2") };
+            return { count: 1, icon: GameAssetPathUtils.sharedControl("backpack_spr-star-bg-2") };
         }
         return {
             count: star <= 5 ? star : star - 5,

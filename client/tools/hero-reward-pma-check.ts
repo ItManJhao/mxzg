@@ -14,15 +14,26 @@ const { currentEffectFile } = require(process.cwd() + "/client/tools/effects-evi
 /** 当前同源PNG/slot与旧引擎输入证据，不引入运行时资源清单。 */
 const evidence = JSON.parse(readFileSync("docs/validation/hero-reward-pma-20261117.json", "utf8"));
 
+const shaderFile = "client/assets/bundles/resources/effects/shader/legacy-spine-pma.effect";
+
+/** 此 shader 和对应 meta 的签收文本使用 LF。只还原 Windows 整份 CRLF 检出，其他文件继续直接核验字节。 */
+function signedShaderBytes(bytes: Buffer): Buffer {
+    const text = bytes.toString("latin1");
+    const lf = text.replaceAll("\r\n", "\n");
+    assert(!lf.includes("\r") && (text === lf || text === lf.replaceAll("\n", "\r\n")), "PMA shader 行尾混排");
+    return Buffer.from(lf, "latin1");
+}
+
 /** 静态依据必须与原文件一致；数值例子区分旧预乘、直接false的暗罩和仅true的过亮。 */
 function checkSource(): void {
     for (const row of evidence.files) {
         const file = row.path.startsWith("client/assets/bundles/resources/effects/") ? currentEffectFile(row.path) : row.path;
         const bytes = readFileSync(file);
-        assert.equal(createHash("sha256").update(bytes).digest("hex"), row.sha256);
+        const signed = file === shaderFile || file === shaderFile + ".meta" ? signedShaderBytes(bytes) : bytes;
+        assert.equal(createHash("sha256").update(signed).digest("hex"), row.sha256, file);
         if (row.legacyPath) assert.deepEqual(bytes, readFileSync(row.legacyPath), "原PNG不可重写来遮盖混合问题");
     }
-    const shader = readFileSync("client/assets/bundles/resources/effects/shader/legacy-spine-pma.effect", "utf8");
+    const shader = readFileSync(shaderFile, "utf8");
     assert.equal((shader.match(/texColor\.rgb \*= texColor\.a/g) || []).length, 1);
     assert(shader.includes("#if TWO_COLORED") && shader.includes("v_dark.rgb + texColor.rgb * v_light.rgb"));
     assert(!/o\.rgb\s*\*=\s*o\.a/.test(shader), "slot/节点PMA已经在顶点色里，不能再乘最终alpha");

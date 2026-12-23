@@ -430,7 +430,7 @@ export class FormationView extends BaseView<FormationRequest> {
         const formationId = state.formationId;
         formationButton.interactable = editable && formationId !== undefined && !!state.unlockedIds?.length;
         if (formationId !== undefined) {
-            GlobalRes.setSprite(formationButton.node, GameAssetPathUtils.ui("hero", "hero-select_spr-matrix-2-" + formationId),
+            GlobalRes.setSprite(formationButton.node, GameAssetPathUtils.formationIcon(formationId),
                 () => !this.closed && this.state.formationId === formationId);
         }
         const selected = this.elementButtons[this.elem].node;

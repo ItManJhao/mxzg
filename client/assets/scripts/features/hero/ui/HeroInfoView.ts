@@ -444,7 +444,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             GlobalRes.setSprite(this.artifactIcons[index], locked ? null : item ? GameAssetPathUtils.item(item.templateId) : emptyIcon);
             const rarity = item && ProjectConfigStore.instance.getConfig(GlobalConfig.Item, item.templateId)?.rare_mark;
             this.artifactFrames[index].active = rarity !== undefined;
-            GlobalRes.setSprite(this.artifactFrames[index], rarity === undefined ? null : `bag/ui/backpack_rare-${rarity}`);
+            GlobalRes.setSprite(this.artifactFrames[index], rarity === undefined ? null : GameAssetPathUtils.artifactFrame(rarity));
         });
     }
 
@@ -599,7 +599,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             }
             const learned = skill.available && (skill.level ?? 0) > 0;
             const current = () => this.paintVersion === version && this.selectedId === hero.id;
-            GlobalRes.setSprite(icon, skill.icon || "hero/ui/hero-info_spr-new-9", current);
+            GlobalRes.setSprite(icon, skill.icon || GameAssetPathUtils.sharedControl("hero-info_spr-new-9"), current);
             if (this.skillNames[index]) {
                 this.skillNames[index].string = skill.name;
             }

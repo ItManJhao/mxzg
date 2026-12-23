@@ -173,7 +173,7 @@ export class EquipmentDetailUtils {
             name: EquipmentDetailUtils.word(config, 2150000 + attribute.id),
             value: formatted ? EquipmentDetailUtils.formatValue(EquipmentDetailUtils.word(config, 2160000 + attribute.id), attribute.value)
                 : String(attribute.value),
-            icon: GameAssetPathUtils.ui("bag", "backpack-info_spr-attr-" + show.icon),
+            icon: GameAssetPathUtils.attributeIcon(show.icon),
         };
     }
 

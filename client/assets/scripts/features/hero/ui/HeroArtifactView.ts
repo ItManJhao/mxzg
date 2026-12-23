@@ -170,7 +170,9 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
                 ? "artifacts_jiezhi" : "artifacts_xianglian"));
             GlobalRes.setSprite(this.iconFrame, face?.frame ?? GameAssetPathUtils.qualityFrame(0));
             const quality = templateId ? ProjectConfigStore.instance.getConfig(GlobalConfig.Item, templateId)?.rare_mark : undefined;
-            GlobalRes.setSprite(this.itemHeader, `bag/ui/backpack-info_spr-banner-backpack-${quality ?? 1}`);
+            const banner = "backpack-info_spr-banner-backpack-" + (quality ?? 1);
+            GlobalRes.setSprite(this.itemHeader, quality === 2
+                ? GameAssetPathUtils.sharedControl(banner) : GameAssetPathUtils.ui("bag", banner));
         } else {
             this.activationName!.string = face?.title ?? name;
             this.costs!.string = HeroArtifactUtils.costText(slot.costs);

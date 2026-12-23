@@ -67,7 +67,7 @@ assert.equal(translation.langKey, "login.account.start");
 assert.equal(component(prefab, node(prefab, "ServerBg"), "cc.Sprite")._spriteFrame.__uuid__,
   artwork.serverFrame.__uuid__);
 const background = component(prefab, node(prefab, "Background"), "cc.Sprite");
-assert.equal(background._spriteFrame.__uuid__.split("@")[0], read("bundles/module/login/ui/jp-login-static.png.meta").uuid);
+assert.equal(background._spriteFrame.__uuid__.split("@")[0], read("bundles/module/login/bg/jp-login-static.png.meta").uuid);
 
 // 外层页签须始终可点击，切换展示列表不能一并停用页签控制器。
 const choices = read("bundles/module/role/prefabs/RolePersonalChoiceView.prefab");
@@ -170,7 +170,7 @@ function withoutCurves(value: any): any {
 assert.deepEqual(withoutCurves(converted.animations.stand), withoutCurves(character.animations.stand), "preserve all animation content apart from the required curve encoding change");
 assert.equal(SpineJsonUtils.upgradeSpine37Json(converted), converted, "conversion is idempotent");
 assert(!prefab.some(row => row.source?.__uuid__ === read("bundles/resources/spine/jiemian.json.meta").uuid), "登录页不再依赖人物骨骼；加载页独立保留");
-const png = readFileSync(join(assets, "bundles/module/login/ui/jp-login-static.png"));
+const png = readFileSync(join(assets, "bundles/module/login/bg/jp-login-static.png"));
 assert.equal(png.readUInt32BE(16), 1080);
 assert.equal(png.readUInt32BE(20), 2340);
 

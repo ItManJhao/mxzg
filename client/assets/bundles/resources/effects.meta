@@ -8,7 +8,7 @@
   "userData": {
     "isBundle": true,
     "bundleName": "effects",
-    "priority": 2,
+    "priority": 8,
     "bundleConfigID": "remote-assets"
   }
 }

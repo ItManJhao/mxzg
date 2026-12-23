@@ -18,7 +18,8 @@ from PIL import Image, ImageChops
 
 
 CLIENT = Path(__file__).resolve().parents[1]
-PORTRAIT_DIR = CLIENT / "assets/bundles/module/hero/portraits"
+MODULE = CLIENT / "assets/bundles/module"
+PORTRAIT_DIR = MODULE / "hero/portraits"
 DATA = CLIENT / "assets/scripts/features/hero/data"
 CONFIG = CLIENT / "assets/bundles/resources/config"
 IMAGE_NAME = re.compile(r"jp_portrait_\d+_\d+_full\.png")
@@ -102,10 +103,12 @@ def write_json(path, data):
 
 def write_asset(image_name, size, blob):
     """沿用本项目的 ImageAsset、Texture2D 与 SpriteFrame 元数据格式，保留完整透明画布。"""
-    output = PORTRAIT_DIR / f"{image_name}.webp"
+    # 七日登录与英雄详情共用此立绘，重新导入也只更新公共包中的原件。
+    directory = MODULE / "common/bg" if image_name == "10205011_01" else PORTRAIT_DIR
+    output = directory / f"{image_name}.webp"
     meta_path = output.with_suffix(".webp.meta")
     image_uuid = uuid_for(meta_path)
-    meta = read_json(PORTRAIT_DIR.parent / "ui/hero-info_spr-new-9.png.meta")
+    meta = read_json(MODULE / "common/ui/shared-controls/hero-info_spr-new-9.png.meta")
     meta["uuid"] = image_uuid
     meta["files"] = [".json", ".webp"]
     for suffix, sub_meta in meta["subMetas"].items():

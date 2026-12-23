@@ -6,6 +6,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const root = path.resolve(__dirname, '../..');
+const { resolveUiImage } = require('./ui-image-evidence.cjs');
 const { bundleRoot, resolveBundleFile } = require('../../tools/bundle-paths.cjs');
 // 按旧图集复原的明确增量，不改写原迁移时的字节基线。
 const equipmentImages = JSON.parse(fs.readFileSync(path.join(root,
@@ -22,12 +23,13 @@ for (const [name, prefab, originalUuid, originalHash] of [
         'd73973c3da35d39521917dd1082b462ab9125507f120d08c0045ec725a7ff07d'],
 ]) {
     const owner = prefab === 'BagItemView' ? 'common' : 'bag';
-    const imageDirectory = path.join(bundleRoot(owner), owner === 'common' ? 'item-atlas' : 'atlas');
+    // 页面归属与公共原图分开核对，保持原背包分割线的像素修复证据。
+    const imageDirectory = path.join(bundleRoot('common'), owner === 'common' ? 'item-atlas' : 'ui/shared-controls');
     const meta = JSON.parse(fs.readFileSync(path.join(imageDirectory, name + '.png.meta'), 'utf8'));
     assert.equal(meta.uuid, originalUuid, '保留图片 UUID');
     assert.equal(meta.subMetas.f9941.uuid, originalUuid + '@f9941', '保留帧 UUID');
     const file = path.join(imageDirectory, name + '.png');
-    const restored = equipmentImages.find(row => path.resolve(root, row.path) === file && row.pixelsCorrected);
+    const restored = equipmentImages.find(row => row.pixelsCorrected && resolveUiImage(row.path) === file);
     if (restored) {
         assert.equal(restored.beforeSha256, originalHash, '图集复原必须承接原迁移图片基线');
         assert.equal(restored.uuid, originalUuid, '图集复原不得重建UUID');
@@ -40,7 +42,7 @@ for (const [name, prefab, originalUuid, originalHash] of [
 }
 assert(!fs.readdirSync(directory).some(name => /^backpack_\d+\.png$/.test(name)), '物品图标不得进入界面图集');
 assert(!fs.existsSync(path.join(directory, '../BagAtlas.plist')), '不保留实体图集重复链');
-const background = path.join(root, 'client/assets/bundles/module/bag/background/map-bg-backpack-1.jpg');
+const background = path.join(root, 'client/assets/bundles/module/bag/bg/map-bg-backpack-1.jpg');
 const backgroundMeta = JSON.parse(fs.readFileSync(background + '.meta', 'utf8'));
 assert.equal(backgroundMeta.uuid, '93839820-644d-46de-9cf5-c2029669b85e', '背景归档保留原 UUID');
 assert(fs.readFileSync(path.join(root, 'client/assets/bundles/module/bag/prefabs/BagView.prefab'), 'utf8')

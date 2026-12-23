@@ -11,6 +11,7 @@ const zlib = require('node:zlib');
 const { bundleEntries, resolveAssetPath, resolveBundleFile } = require('../../tools/bundle-paths.cjs');
 const { currentEffectFile, originalEffectRelative } = require('./effects-evidence.cjs');
 const root = path.resolve(__dirname, '../..');
+const { resolveUiImage } = require('./ui-image-evidence.cjs');
 const assets = path.join(root, 'client/assets');
 const evidence = JSON.parse(fs.readFileSync(path.join(root, 'docs/validation/current-resource-scope-cleanup-20261111.json'), 'utf8'));
 // 旧15包清理证据保持历史原样；Bundle范围合并此前获准的effects独立包增量。
@@ -75,6 +76,24 @@ function compareUtf8(left, right) {
     return Buffer.compare(Buffer.from(left, 'utf8'), Buffer.from(right, 'utf8'));
 }
 
+/** Git 在 Windows 重检出后会统一文本行尾。仅按原签收行尾复原，二进制与其余字节都不转换。 */
+function effectEvidence(file, expectedHash) {
+    let bytes = fs.readFileSync(file);
+    const digest = data => crypto.createHash('sha256').update(data).digest('hex');
+    if (/\.(?:meta|effect|mtl)$/.test(file)) {
+        // 拉丁一号编码逐字节往返，避免非法 UTF-8 被替换后误通过；混排行尾没有获准来源。
+        const raw = bytes.toString('latin1');
+        const lf = raw.replaceAll('\r\n', '\n');
+        const crlf = lf.replaceAll('\n', '\r\n');
+        assert(raw === lf || raw === crlf, '特效文本混排行尾：' + file);
+        // 旧增量有逐文件摘要；余下整树除以下九份新迁入 meta 外均签收为 CRLF。
+        const useLf = expectedHash ? digest(Buffer.from(lf, 'latin1')) === expectedHash
+            : /\/ui\/(?:guild\/technology\/clan_1-[0-7]|trial\/stage-marker\/trial_box-effect-00)\.png\.meta$/.test(file.replaceAll('\\', '/'));
+        bytes = Buffer.from(useLf ? lf : crlf, 'latin1');
+    }
+    return { bytes: bytes.length, sha256: digest(bytes) };
+}
+
 /**
  * 重新哈希全部特效文件和meta UUID集合；摘要含相对路径、长度及原字节哈希，不只统计数量。
  * 有明确修复链时先核当前结果，再虚拟还原原字节记录；新增获准shader仅从旧快照投影中排除。
@@ -85,7 +104,7 @@ function effectsSnapshot(directory, rootMeta, approvedChanges = new Map()) {
     for (const file of files(directory)) {
         const relative = path.relative(directory, file).replaceAll('\\', '/');
         const previous = originalEffectRelative(relative);
-        const row = { file, relative: previous || relative, bytes: fs.statSync(file).size, sha256: hash(file) };
+        const row = { file, relative: previous || relative, ...effectEvidence(file, approvedChanges.get(previous)?.after.sha256) };
         (previous ? historical : moved).push(row);
     }
     // 12 个模块转入的 895 对资源和 88 份新目录 meta 单列冻结，不允许未知文件借归仓漏检。
@@ -178,7 +197,7 @@ function approvedEffectsChanges() {
         assert.equal(crypto.createHash('sha256').update(entry.beforeMetaText).digest('hex'), entry.beforeSha256,
             'meta导入原文摘要无效：' + entry.file);
         const importedFile = path.join(root, currentEffectFile(entry.file));
-        assert.equal(hash(importedFile), entry.afterSha256, 'meta导入后摘要改变：' + entry.file);
+        assert.equal(effectEvidence(importedFile, entry.afterSha256).sha256, entry.afterSha256, 'meta导入后摘要改变：' + entry.file);
         const expected = JSON.parse(entry.beforeMetaText);
         for (const difference of entry.differences) {
             assert(/^subMetas\.f9941\.userData\.(?:offset[XY]|trim[XY]|width|height|vertices(?:\..+)?)$/.test(difference.propertyPath),
@@ -197,8 +216,9 @@ function approvedEffectsChanges() {
         assert(path.relative(directory, file).split(path.sep).join('/') === entry.relative && !entry.relative.startsWith('../'),
             '特效增量越界');
         const currentFile = path.join(root, currentEffectFile(path.relative(root, file).split(path.sep).join('/')));
-        assert.equal(hash(currentFile), entry.after.sha256, '特效增量结果与当前文件不符：' + entry.relative);
-        assert.equal(fs.statSync(currentFile).size, entry.after.bytes);
+        const current = effectEvidence(currentFile, entry.after.sha256);
+        assert.equal(current.sha256, entry.after.sha256, '特效增量结果与当前文件不符：' + entry.relative);
+        assert.equal(current.bytes, entry.after.bytes);
         let previous = entry.before?.sha256;
         for (const step of entry.sources) {
             assert.equal(previous, step.beforeSha256, '特效修复历史链不连续：' + entry.relative);
@@ -290,13 +310,7 @@ for (const row of heroFeedback.addedPrefabs) {
 }
 // 原图像素恢复有单独旧图集证据；仅接受明确列出的最终图片摘要，继续核对原UUID和meta。
 for (const row of [...equipmentDetail.resources, ...itemShard.resources]) {
-    // 碎片底图的历史证据保留原地址，两张原图迁入公共包后仍按原 SHA 和 UUID 验证。
-    const moved = /^client\/assets\/bundles\/module\/hero\/ui\/(hero-icon_spr-bg-[12]\.png)$/.exec(row.path);
-    const original = path.resolve(root, row.path);
-    const file = moved ? resolveBundleFile('icons/hero/' + moved[1]) : original;
-    if (moved) {
-        assert(!fs.existsSync(original) && !fs.existsSync(original + '.meta'), '原目录残留碎片底图或 meta：' + row.path);
-    }
+    const file = resolveUiImage(row.path);
     assert.equal(hash(file), row.afterSha256, '详情依赖图片与RGBA复原证据不一致：' + row.path);
     assert.equal(read(file + '.meta').uuid, row.uuid, '详情依赖原UUID变化：' + row.path);
     assert.equal(row.rgbaMatched, true, '详情依赖没有完成旧图集像素核对：' + row.path);
@@ -318,12 +332,14 @@ const effectsChanges = approvedEffectsChanges();
 assert.deepEqual(effectsSnapshot(effectsRoot, effectsMeta, effectsChanges), effectsMove.snapshot.after,
     '承接已批准逐文件修复后，原特效路径、字节、内容或meta UUID整树仍不一致');
 // 此根meta在拆包时新增Bundle声明并以LF保存，Git在Windows重新检出可能变为CRLF。
-// 只规范这份声明的文本换行；上方全部原特效文件仍逐字节核对，不放宽图片或原meta摘要。
+// 根声明恢复为 LF，上方整树文件独立按各自签收行尾复原摘要。
 const effectsMetaText = fs.readFileSync(effectsMetaFile, 'utf8').replace(/\r\n/g, '\n');
-assert.equal(crypto.createHash('sha256').update(effectsMetaText).digest('hex'),
-    effectsMove.rootMeta.afterSha256, 'effects根meta与批准配置不一致');
+// 仅反投已批准的优先级一项，其他字节必须与拆包时的完整根声明一致。
+const originalMeta = effectsMetaText.replace('"priority": 8', '"priority": 2');
+assert.equal(crypto.createHash('sha256').update(originalMeta).digest('hex'),
+    effectsMove.rootMeta.afterSha256, 'effects 根 meta 除优先级外与批准配置不一致');
 assert.equal(effectsMeta.uuid, effectsMove.uuid, 'effects根UUID必须保留');
-assert.deepEqual(effectsMeta.userData, { isBundle: true, bundleName: 'effects', priority: 2, bundleConfigID: 'remote-assets' });
+assert.deepEqual(effectsMeta.userData, { isBundle: true, bundleName: 'effects', priority: 8, bundleConfigID: 'remote-assets' });
 assert.equal(bundleEntries().filter(entry => entry.meta.userData.bundleConfigID === 'remote-assets').length,
     effectsMove.bundleInventory.after.remoteBundles + enabledModules.length, '远程资源包范围与已启用模块不符');
 const roster = read(resolveBundleFile('hero/prefabs/HeroListView.prefab'));

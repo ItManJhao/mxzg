@@ -2,6 +2,7 @@
  * 按英雄模板、星级和进化分支选择日服英雄详情立绘。
  * 仅查导入时生成的外观和布局映射，加载及 Spine 回退由详情页负责。
  */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import type { HeroPortraitInfo } from "../data/HeroUtilityData";
 import { HERO_EVOLUTION_MODELS, HERO_PORTRAITS, HERO_SKIN_MODELS } from "../data/HeroPortraitData";
 
@@ -28,7 +29,7 @@ export class HeroPortraitUtils {
         }
         const [name, width, height, left, top, right, bottom, zoom, offsetX, offsetY] = row;
         return {
-            path: `hero/portraits/${name}`,
+            path: name === "10205011_01" ? GameAssetPathUtils.bg("common", name) : `hero/portraits/${name}`,
             width,
             height,
             box: [left, top, right, bottom],

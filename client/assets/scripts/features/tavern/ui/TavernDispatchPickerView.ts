@@ -191,7 +191,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
                 ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 111000 + profession)?.value ?? GlobalI18n.instance.t("tavern.job", profession) : "";
             label.string = [minStar > 0 ? GlobalI18n.instance.t("tavern.stars", minStar) : "", elementName, jobName].filter(Boolean).join(" · ") || GlobalI18n.instance.t("tavern.any");
             const source = profession > 0 ? `hero/ui/hero-info_spr-occup-${profession}`
-                : element > 0 ? GameAssetPathUtils.heroElement(element) : "hero/ui/hero-info_spr-star-3";
+                : element > 0 ? GameAssetPathUtils.heroElement(element) : GameAssetPathUtils.sharedControl("hero-info_spr-star-3");
             icon.grayscale = !team.some(hero => this.matches(hero, requirement));
             GlobalRes.setSprite(icon.node, source);
         });

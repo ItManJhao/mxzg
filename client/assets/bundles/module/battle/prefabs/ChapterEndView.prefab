@@ -8788,8 +8788,8 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "pathTemplate": "home/ui/main-scene-lang_spr-hero-{locale}",
-    "fallbackPath": "home/ui/main-scene-lang_spr-hero",
+    "pathTemplate": "common/ui/shared-controls/main-scene-lang_spr-hero-{locale}",
+    "fallbackPath": "common/ui/shared-controls/main-scene-lang_spr-hero",
     "frameCount": 0,
     "_id": ""
   },

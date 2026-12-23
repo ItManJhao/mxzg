@@ -121,8 +121,8 @@ function checkPrefab(): void {
     assert(title.some((row: any) => row.langKey === "reward.levelUpTitle" && row.shrink));
     assert(!title.some((row: any) => row.__type__ === "cc.Sprite" || row.pathTemplate));
     const expected = ["resources/maps/ui/map-bg-result-1",
-        "module/common/ui/win-bg_text-bg", "module/reward/ui/reward-layer_spr-arrow",
-        "module/common/ui/win-bg_block-bg-15", "module/home/ui/main-city_btn-login-8"];
+        "module/common/ui/win-bg_text-bg", "module/common/ui/shared-controls/reward-layer_spr-arrow",
+        "module/common/ui/win-bg_block-bg-15", "module/common/ui/shared-controls/main-city_btn-login-8"];
     for (const path of expected) {
         const meta = read("client/assets/bundles/" + path + ".png.meta");
         const frame = Object.values(meta.subMetas).find((entry: any) => entry.importer === "sprite-frame") as any;
@@ -256,7 +256,7 @@ async function checkLifecycle(): Promise<void> {
         assert.equal(page.view.afterLevel!.string, "2");
         assert.equal(page.view.panel!.active, true);
         assert.equal(page.audio.plays, 1);
-        assert.equal(loaded[0], "home/ui/main-city_up-main_smith_shop");
+        assert.equal(loaded[0], "common/ui/shared-controls/main-city_up-main_smith_shop");
         assert.equal(page.view.emptyLabel!.node.active, false);
         assert(page.view.featureCondition!.string.includes("5"));
         assert.equal(page.paints.length, 1);
@@ -335,7 +335,7 @@ async function checkResourcesAndTeardown(): Promise<void> {
         try {
             fallback.view.runOpen(args);
             await fallback.view.whenReady();
-            assert.deepEqual(sources, ["home/ui/main-city_up-main_smith_shop", "home/ui/main-city_icon-main_smith_shop"]);
+            assert.deepEqual(sources, ["common/ui/shared-controls/main-city_up-main_smith_shop", "home/ui/main-city_icon-main_smith_shop"]);
             assert(fallback.view.featureIcon!.spriteFrame);
         } finally {
             fallback.view.runDispose();

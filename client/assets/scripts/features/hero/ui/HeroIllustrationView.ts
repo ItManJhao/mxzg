@@ -249,7 +249,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
         const sprite = button.node.getComponent(Sprite)!;
         sprite.grayscale = !!skill?.id && !skill.level;
         label.string = skill?.name ?? "";
-        GlobalRes.setSprite(button.node, skill?.icon ?? "hero/ui/hero-info_spr-new-9", current);
+        GlobalRes.setSprite(button.node, skill?.icon ?? GameAssetPathUtils.sharedControl("hero-info_spr-new-9"), current);
     }
 
     /** 复用只读技能说明，不传入实例标识或发起培养请求。 */

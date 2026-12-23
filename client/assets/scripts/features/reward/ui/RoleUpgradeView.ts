@@ -178,14 +178,15 @@ export class RoleUpgradeView extends BaseView<RewardArgs> {
             return null;
         }
         for (const name of ["main-city_up-" + feature.atom, "main-city_icon-" + feature.atom]) {
+            const path = GameAssetPathUtils.cityIcon(name);
             try {
-                return await GlobalRes.getSpriteFrame(this.node, GameAssetPathUtils.ui("home", name));
+                return await GlobalRes.getSpriteFrame(this.node, path);
             } catch (error) {
                 if (!this.current(preparation)) {
                     return null;
                 }
                 GlobalLog.shared.warnOnce("MODULE", "RoleUpgradeView", "FEATURE_ICON:" + name,
-                    "升级功能预告图片未加载：home/ui/" + name + "；" + String(error));
+                    "升级功能预告图片未加载：" + path + "；" + String(error));
             }
         }
         return null;

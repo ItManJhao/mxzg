@@ -7,6 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
+const { resolveUiImage } = require('./ui-image-evidence.cjs');
 const { bundleInfo, resolveAssetPath, resolveBundleFile } = require('../../tools/bundle-paths.cjs');
 // 前置范围检查合并每批独立addedPrefabs证据（含本批HeroRewardView），不回写旧迁移清单。
 require('./current-resource-scope-check.cjs');
@@ -52,14 +53,14 @@ function replaceAt(object, propertyPath, expectedBefore, expectedAfter) {
  * 只接受明列的导入差异，完整meta深比较会继续拒绝UUID、九宫格及任何未记录设置变化。
  */
 function checkRepairImport(entry) {
-    const file = resolveAssetPath(entry.path);
+    const file = resolveUiImage(entry.path);
     if (checkedRepairImports.has(file)) {
         return checkedRepairImports.get(file);
     }
     assert.equal(entry.repairEvidence, 'docs/validation/equipment-detail-assets-20261114.json',
         entry.path + ' 修复来源未核实');
     const evidence = JSON.parse(fs.readFileSync(path.join(root, entry.repairEvidence)));
-    const resources = evidence.resources.filter(row => resolveAssetPath(row.path) === file);
+    const resources = evidence.resources.filter(row => resolveUiImage(row.path) === file);
     assert.equal(resources.length, 1, entry.path + ' 修复记录必须唯一');
     const repair = resources[0];
     assert.equal(repair.rgbaMatched, true, entry.path + ' 没有旧图RGBA核对证据');
@@ -96,7 +97,7 @@ function checkHistoricalResource(file, historicalSha256, description) {
         return;
     }
     const image = file.endsWith('.meta') ? file.slice(0, -5) : file;
-    const imports = repairImports.filter(row => resolveAssetPath(row.path) === image);
+    const imports = repairImports.filter(row => resolveUiImage(row.path) === image);
     assert.equal(imports.length, 1, description + ' 原资源或meta变化，缺少唯一修复承接证据');
     const chain = checkRepairImport(imports[0]);
     const metadata = file.endsWith('.meta');
@@ -116,7 +117,7 @@ function checkMigration(manifest) {
     let activeReferences = 0;
     let archivedReferences = 0;
     for (const row of manifest.rows) {
-        const file = resolveAssetPath(row.path);
+        const file = resolveUiImage(row.path);
         assert.equal(hash(file), row.imageSha256, row.name + ' 图片内容变化');
         assert.equal(hash(file + '.meta'), row.metaSha256, row.name + ' meta变化');
         assert(!fs.existsSync(path.join(root, row.oldPath)), row.name + ' 旧路径仍留副本');
@@ -134,8 +135,8 @@ function checkMigration(manifest) {
 }
 for (const file of [
     'maps/ui/map-bg-role-1.jpg',
-    'hero/ui/hero-info_spr-star-1.png',
-    'hero/ui/hero-info_spr-new-9.png',
+    'common/ui/shared-controls/hero-info_spr-star-1.png',
+    'common/ui/shared-controls/hero-info_spr-new-9.png',
     'hero/ui/hero-info_spr-skill-level-bg.png',
     'battle/ui/battle-scene_btn-speed-1.png',
     'battle/ui/battle-scene_btn-speed-2.png',
@@ -156,7 +157,7 @@ function checkBagBundle() {
             const meta = JSON.parse(fs.readFileSync(resolveAssetPath(row.path + '.meta')));
             assert.equal(meta.uuid, retained.uuid, row.path + ' 当前身份变化');
         } else {
-            checkHistoricalResource(resolveAssetPath(row.path), row.sha256, row.path);
+            checkHistoricalResource(resolveUiImage(row.path), row.sha256, row.path);
         }
         assert(!fs.existsSync(path.join(root, row.oldPath)), row.oldPath + ' 遗留重复文件');
     }

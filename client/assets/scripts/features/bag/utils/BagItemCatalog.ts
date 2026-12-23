@@ -114,7 +114,7 @@ export class BagItemCatalog {
             face,
             attributeName: (ability && (i18n.text(2150000 + ability.attributeId) ?? ability.name)) || i18n.t("bag.attributeMissing", spirit.abilityId),
             attributeValue: ability ? String(ability.value) : "—",
-            attributeIcon: ability ? GameAssetPathUtils.ui("bag", "backpack-info_spr-attr-" + ability.attributeId) : null,
+            attributeIcon: ability ? GameAssetPathUtils.attributeIcon(ability.attributeId) : null,
             skills: spirit.skills.map(assigned => {
                 const skill = display?.skills.find(row => row.skillId === assigned.skillId && row.level === assigned.level);
                 if (!skill) {

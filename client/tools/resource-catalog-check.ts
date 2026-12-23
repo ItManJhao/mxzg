@@ -35,6 +35,53 @@ function checkResourceAddresses(): void {
     }
 }
 
+/** 背景和共用控件按运行期构造的真实地址核验，防止礼包裁切图误返 UI 目录。 */
+function checkSharedUiPaths(): void {
+    for (const id of [200, 201, 203, 204]) {
+        const path = GameAssetPathUtils.bg("commerce", "trigger-gift/back-" + id);
+        assert.equal(path, "commerce/bg/trigger-gift/back-" + id);
+        const frame = ResourceAssetsUtils.sprite(path);
+        assert.equal(frame.bundle, "commerce");
+        assert.equal(frame.loadPath, "bg/trigger-gift/back-" + id + "/spriteFrame");
+        resolveBundleFile(path + ".png");
+        assert.equal(resolveBundleFile("commerce/ui/trigger-gift/back-" + id + ".png", { optional: true }), null);
+    }
+    for (const [source, expected] of [
+        [GameAssetPathUtils.sharedControl("logo-scene_btn-start-game-1"), "ui/shared-controls/logo-scene_btn-start-game-1"],
+        [GameAssetPathUtils.bg("common", "hero-info_spr-hero-image-3"), "bg/hero-info_spr-hero-image-3"],
+    ]) {
+        const frame = ResourceAssetsUtils.sprite(source);
+        assert.equal(frame.bundle, "common");
+        assert.equal(frame.loadPath, expected + "/spriteFrame");
+        resolveBundleFile(source + ".png");
+    }
+
+    // 同一前缀中的公共和模块私有帧必须分别命中原图，不能靠运行时跨包回退。
+    const shared = "common/ui/shared-controls/";
+    const verify = (actual: string, expected: string) => {
+        assert.equal(actual, expected);
+        resolveBundleFile(actual + ".png");
+    };
+    for (const id of [101, 220, 223, 224]) {
+        verify(GameAssetPathUtils.attributeIcon(id), shared + "backpack-info_spr-attr-" + id);
+    }
+    for (const digit of [1, 2, 3, 4, 5]) {
+        verify(GameAssetPathUtils.starNumber(digit), (digit < 4 ? shared : "bag/ui/") + "backpack_lbl-star-" + digit);
+    }
+    for (const rarity of [0, 1, 2, 3, 4, 5, 6, 7]) {
+        const folder = [0, 1, 3].includes(rarity) ? shared : "bag/ui/";
+        verify(GameAssetPathUtils.artifactFrame(rarity), folder + "backpack_rare-" + rarity);
+    }
+    for (const id of [1, 2, 3, 4, 5, 6, 7, 8]) {
+        verify(GameAssetPathUtils.formationIcon(id), (id === 1 ? shared : "hero/ui/") + "hero-select_spr-matrix-2-" + id);
+    }
+    for (const name of ["main-city_btn-friend-1", "main-city_btn-login-8", "main-city_btn-task-1",
+        "main-city_icon-main_altar", "main-city_up-main_smith_shop", "main-city_up-main_summon"]) {
+        verify(GameAssetPathUtils.cityIcon(name), shared + name);
+    }
+    verify(GameAssetPathUtils.cityIcon("main-city_icon-main_smith_shop"), "home/ui/main-city_icon-main_smith_shop");
+}
+
 /** 用真实文件交叉核对四区地址，避免漏掉 effects 包或二次拼接 spriteFrame。 */
 function checkEffectAddresses(): void {
     const paths = GameAssetPathUtils;
@@ -372,6 +419,7 @@ async function checkSpriteOwnership(): Promise<void> {
 async function main(): Promise<void> {
     checkResourceAddresses();
     checkEffectAddresses();
+    checkSharedUiPaths();
     checkSharedItemIcons();
     checkHeroIconSources();
     let requests = 0, retained = 0, released = 0;

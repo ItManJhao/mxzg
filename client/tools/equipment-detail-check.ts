@@ -85,7 +85,7 @@ async function main(): Promise<void> {
     assert.equal(sword.score, 33);
     assert.equal(sword.description, "普通的银制剑，不太耐用");
     assert.equal(sword.icon, "icons/item/backpack_1001001");
-    assert.deepEqual(sword.attributes, [{ id: 220, name: "攻击", value: "33", icon: "bag/ui/backpack-info_spr-attr-220" }]);
+    assert.deepEqual(sword.attributes, [{ id: 220, name: "攻击", value: "33", icon: "common/ui/shared-controls/backpack-info_spr-attr-220" }]);
     assert.equal(sword.set, null, "无套装不生成空白套装段");
     const setSword = EquipmentDetailUtils.read(1001007, db)!;
     assert(setSword?.set);
@@ -101,7 +101,7 @@ async function main(): Promise<void> {
     assert.deepEqual(setSword.set.bonuses.map(row => row.condition), ["(2件启动)", "(3件启动)", "(4件启动)"]);
     assert.deepEqual(setSword.set.bonuses.map(row => row.attributes[0].value), ["2.0%", "3.0%", "1.0%"]);
     assert.deepEqual(setSword.set.bonuses.map(row => row.attributes[0].icon), [
-        "bag/ui/backpack-info_spr-attr-223", "bag/ui/backpack-info_spr-attr-220", "bag/ui/backpack-info_spr-attr-223",
+        "common/ui/shared-controls/backpack-info_spr-attr-223", "common/ui/shared-controls/backpack-info_spr-attr-220", "common/ui/shared-controls/backpack-info_spr-attr-223",
     ]);
     const redSword = EquipmentDetailUtils.read(1001017, db)!;
     assert(redSword);
@@ -109,7 +109,7 @@ async function main(): Promise<void> {
     assert.equal(redSword.star, 6);
     assert.equal(redSword.score, 4137);
     assert.deepEqual(redSword.attributes.map(row => [row.id, row.value]), [[220, "3780"], [222, "510"]]);
-    assert.equal(redSword.attributes[1].icon, "bag/ui/backpack-info_spr-attr-220", "暴击伤害图标必须读取attrshow.icon而非属性ID");
+    assert.equal(redSword.attributes[1].icon, "common/ui/shared-controls/backpack-info_spr-attr-220", "暴击伤害图标必须读取attrshow.icon而非属性ID");
     const redHelmet = EquipmentDetailUtils.read(1002017, db)!;
     assert(redHelmet);
     assert.equal(redHelmet.score, 3247, "生命48750按666万分比向上取整，未映射的格挡属性贡献0");

@@ -2,6 +2,7 @@
  * 英雄详情的培养页签、符文入口和星级表现。
  * 按目前名册和集中配置读取连续可达星级，详情顶部与升星面板共用原版星级图案。
  */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import type { OwnedHeroData } from "../data/HeroSnapshotData";
@@ -45,8 +46,8 @@ export class HeroGrowthDisplayUtils {
         return {
             count: 0,
             frame: null,
-            badge: awakened ? "bag/ui/backpack_spr-star-bg-4" : "bag/ui/backpack_spr-star-bg-2",
-            number: badgeDigit ? `bag/ui/backpack_lbl-star-${badgeDigit}` : null,
+            badge: GameAssetPathUtils.sharedControl(awakened ? "backpack_spr-star-bg-4" : "backpack_spr-star-bg-2"),
+            number: badgeDigit ? GameAssetPathUtils.starNumber(badgeDigit) : null,
             awakened,
             badgeDigit,
         };

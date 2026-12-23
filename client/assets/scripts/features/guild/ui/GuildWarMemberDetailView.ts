@@ -120,7 +120,7 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
         const road = [GlobalI18n.instance.t("guild.leftRoad"), GlobalI18n.instance.t("guild.middleRoad"), GlobalI18n.instance.t("guild.rightRoad")][detail.road - 1];
         this.road!.string = GlobalI18n.instance.t("guild.memberOrder", road, detail.sort);
         this.power!.string = LocalizedNumberUtils.formatCompact(detail.power);
-        GlobalRes.setSprite(this.matrix!.node, GameAssetPathUtils.ui("hero", "hero-select_spr-matrix-2-" + detail.formationId),
+        GlobalRes.setSprite(this.matrix!.node, GameAssetPathUtils.formationIcon(detail.formationId),
             () => this.opened && this.painted === detail);
         const heroes = new Map(detail.heroes.map(hero => [hero.position, hero]));
         const goddess = detail.goddess;

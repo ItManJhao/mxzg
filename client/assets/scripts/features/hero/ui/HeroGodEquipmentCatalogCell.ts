@@ -27,7 +27,7 @@ export class HeroGodEquipmentCatalogCell extends Component {
         this.itemName!.string = face.title;
         this.setName!.string = HeroGodEquipmentCatalogUtils.setName(row.setType);
         GlobalRes.setSprite(this.itemIcon, [face.icon, face.fallback]);
-        GlobalRes.setSprite(this.starNumber, GameAssetPathUtils.ui("bag", "backpack_lbl-star-" + row.star));
+        GlobalRes.setSprite(this.starNumber, GameAssetPathUtils.starNumber(row.star));
         GlobalRes.setSprite(this.setIcon, GameAssetPathUtils.ui("common", "artifact_spr-suit-type-" + row.setType));
     }
 }

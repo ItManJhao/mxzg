@@ -923,6 +923,7 @@ function checkGrowthReference(): void {
     const portrait = HeroPortraitUtils.find(hero.templateId, hero.star);
     assert(portrait?.path === "hero/portraits/10105008_01" && portrait.width > 0 && portrait.height > 0,
         "已收录当前正式服外观和布局尺寸");
+    assert(HeroPortraitUtils.find(10205011, 5)?.path === "common/bg/10205011_01", "七日登录与英雄详情共用一份立绘");
     assert(HeroPortraitUtils.find(99999999, 1) === null, "没有立绘的角色可直接回退 Spine");
 }
 
