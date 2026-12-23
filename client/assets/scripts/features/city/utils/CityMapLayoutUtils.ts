@@ -5,6 +5,7 @@
  * 设计分辨率是 640×1280。视口宽跟当前可见宽走，可以大于或小于 640。
  * 底板仍是 map-bg-city-* 多层长图，逻辑宽约 1500，不把一张图拉满屏幕。
  */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { CITY_PARALLAX_SPEEDS } from "../data/CityViewData";
 import type {
@@ -187,13 +188,13 @@ export class CityMapLayoutUtils {
         return "maps/ui/map-bg-city-" + layer + "-" + piece + "-" + variant;
     }
 
-    /** eff_main_city_summon → ui/city/main-city-effect_summon（无帧号）。 */
+    /** 将地图配置的逻辑名转换为公共特效帧前缀，不改动配置中的 para。 */
     public static effectFrameStem(para: string | undefined): string | null {
         const prefix = "eff_main_city_";
         if (!para || para.indexOf(prefix) !== 0) {
             return null;
         }
-        return "home/ui/main-city-effect_" + para.slice(prefix.length);
+        return GameAssetPathUtils.cityEffectStem(para.slice(prefix.length));
     }
 
     /**

@@ -13,6 +13,7 @@ import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 
 /** 测试从源目录读取真实输入，运行时继续用已有GlobalConfigStore和Bundle资源池。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
+const { currentEffectFile } = require(process.cwd() + "/client/tools/effects-evidence.cjs");
 /** 原配置表只用于测试比较，不建立运行时加载清单。 */
 const buffs: any[] = JSON.parse(readFileSync(resolveBundleFile("config/buff.json"), "utf8")).rows;
 /** 前批源映射保留本专项读取的11关、敌方模板、技能键和Buff字段。 */
@@ -124,10 +125,10 @@ function assets(paths: Set<string>): void {
     assert.equal(paths.size, 287);
     assert.equal(evidence.result.frames, paths.size);
     assert.equal(evidence.result.restoredFrames, 219);
-    assert.equal(evidence.result.newFrames, 0, "18控制帧沿原skill-effect目录和UUID，不造副本");
+    assert.equal(evidence.result.newFrames, 0, "18 控制帧由原 skill-effect 迁入 status，保留原 UUID，不造副本");
     for (const path of paths) {
         const file = resolveBundleFile(path.replace("/spriteFrame", ".png"));
-        const source = evidence.files.find((entry: any) => file.replace(/\\/g, "/").endsWith(entry.path));
+        const source = evidence.files.find((entry: any) => file.replace(/\\/g, "/").endsWith(currentEffectFile(entry.path)));
         assert(source, "缺原帧证据：" + path);
         assert.equal(createHash("sha256").update(readFileSync(file)).digest("hex"), source.afterSha256);
         const meta = JSON.parse(readFileSync(file + ".meta", "utf8"));

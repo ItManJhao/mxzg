@@ -6800,8 +6800,8 @@
     "__prefab": {
       "__id__": 302
     },
-    "pathTemplate": "reward/ui/{locale}/item-reward_effect-{frame}",
-    "fallbackPath": "reward/ui/item-reward_effect-{frame}",
+    "pathTemplate": "effects/ui/reward/hero-title/{locale}/item-reward_effect-{frame}",
+    "fallbackPath": "effects/ui/reward/hero-title/item-reward_effect-{frame}",
     "frameCount": 10,
     "_id": ""
   },

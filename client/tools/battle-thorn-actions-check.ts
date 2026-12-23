@@ -14,6 +14,7 @@ import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/R
 
 /** 使用真实Bundle路径入口，不新增另一份运行时资源地址清单。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
+const { currentEffectFile } = require(process.cwd() + "/client/tools/effects-evidence.cjs");
 /** 登录配置包的同源Buff表；测试旧覆盖展开，不替页面准备配置。 */
 const buffs: any[] = table("buff");
 
@@ -130,7 +131,7 @@ function resources(plans: readonly BattleAttackPlan[]): void {
     assert.equal(evidence.result.afterMismatches, 0);
     for (const path of paths) {
         const file = resolveBundleFile(path.replace("/spriteFrame", ".png"));
-        const source = evidence.files.find((entry: any) => file.replace(/\\/g, "/").endsWith(entry.path));
+        const source = evidence.files.find((entry: any) => file.replace(/\\/g, "/").endsWith(currentEffectFile(entry.path)));
         assert(source, "原帧证据缺失：" + path);
         const png = readFileSync(file);
         assert.equal(createHash("sha256").update(png).digest("hex"), source.afterSha256);

@@ -15,6 +15,7 @@ import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/R
 
 /** 工具读取真实Bundle地址，不维护另一份运行时资源路径表。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
+const { currentEffectFile } = require(process.cwd() + "/client/tools/effects-evidence.cjs");
 /** 当前登录包同源Buff表，业务仍从GlobalConfigStore直接读取。 */
 const buffs: any[] = JSON.parse(readFileSync(resolveBundleFile("config/buff.json"), "utf8")).rows;
 
@@ -123,7 +124,7 @@ function resources(plans: readonly BattleAttackPlan[]): void {
     for (const path of paths) {
         const file = resolveBundleFile(path.replace("/spriteFrame", ".png"));
         const bytes = readFileSync(file);
-        const source = evidence.files.find((entry: any) => file.replace(/\\/g, "/").endsWith(entry.path));
+        const source = evidence.files.find((entry: any) => file.replace(/\\/g, "/").endsWith(currentEffectFile(entry.path)));
         assert(source, "本批恢复证据缺帧：" + path);
         assert.equal(createHash("sha256").update(bytes).digest("hex"), source.afterSha256);
         assert.equal(bytes.readUInt32BE(16), source.canvasSize[0]);

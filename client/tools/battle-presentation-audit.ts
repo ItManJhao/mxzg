@@ -24,7 +24,7 @@ function verifyRipperReplacement(buffs: ReadonlyMap<number, any>, id: number): v
     const effect = BattleAttackUtils.plan(actions[0]);
     assert.ok(effect.effectOnly && !effect.onSource && effect.effect);
     assert.deepEqual(effect.effect.paths, Array.from({ length: 14 }, (_, index) =>
-        `effects/skill/skill-103050110/skill-103050110_${index}/spriteFrame`));
+        `effects/battle/skill/skill-103050110/skill-103050110_${index}/spriteFrame`));
     for (const frame of effect.effect.paths) {
         assert.ok(existsSync(resolveBundleFile(frame.replace("/spriteFrame", ".png"))), `缺少帧资源 ${frame}`);
     }
@@ -96,7 +96,7 @@ function verifyThirdLevelActions(buffs: ReadonlyMap<number, any>): void {
         assert.equal(target.effect.interval, 0.05);
         assert.deepEqual(target.sounds, [sound]);
         assert.deepEqual(target.effect.paths, Array.from({ length: frames }, (_, index) =>
-            `effects/skill/${file}/${file}_${index}/spriteFrame`));
+            `effects/battle/skill/${file}/${file}_${index}/spriteFrame`));
         for (const frame of target.effect.paths) {
             assert.ok(existsSync(resolveBundleFile(frame.replace("/spriteFrame", ".png"))), `缺少帧资源 ${frame}`);
         }
@@ -123,7 +123,7 @@ function verifyDreamlandProjectile(buffs: ReadonlyMap<number, any>): void {
         ["skill-101040120-2", 14, impact.effect],
     ] as const) {
         assert.deepEqual(effect.paths, Array.from({ length: count }, (_, index) =>
-            `effects/skill/${stem}/${stem}_${index}/spriteFrame`));
+            `effects/battle/skill/${stem}/${stem}_${index}/spriteFrame`));
         for (const frame of effect.paths) {
             assert.ok(existsSync(resolveBundleFile(frame.replace("/spriteFrame", ".png"))), `缺少度魂魔女普攻帧 ${frame}`);
         }

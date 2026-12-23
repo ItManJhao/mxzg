@@ -125,7 +125,7 @@ function checkPrefab(): void {
     assert.deepEqual(spec.modal, { mask: true, closeOnOutside: true });
     assert.equal(spec.prefab, path.replace(/^client\/assets\//, "").replace(/\.prefab$/, ""));
     for (let frame = 0; frame < 11; frame++) {
-        assert(existsSync(`client/assets/bundles/module/common/ui/item-reward-effect-2_effect-bomb-${frame}.png`));
+        assert(existsSync(`client/assets/bundles/resources/effects/common/reward-burst/item-reward-effect-2_effect-bomb-${frame}.png`));
     }
     assert(existsSync("client/assets/bundles/resources/audio/item-get.mp3"));
 }
@@ -304,7 +304,7 @@ async function checkLifecycle(): Promise<void> {
     const loaded: { path: string; frame: SpriteFrame }[] = [];
     GlobalRes.getSpriteFrame = async (_node, path) => {
         const frame = new SpriteFrame();
-        assert(typeof path === "string" && existsSync(`client/assets/bundles/module/${path}.png`));
+        assert(typeof path === "string" && existsSync(`client/assets/bundles/resources/${path}.png`));
         loaded.push({ path, frame });
         return frame;
     };
@@ -318,7 +318,7 @@ async function checkLifecycle(): Promise<void> {
         assert.equal(fixture.paints.length, 1);
         assert.equal(fixture.view.panel!.active, true);
         assert.deepEqual(loaded.map(entry => entry.path), Array.from({ length: 11 },
-            (_, index) => "common/ui/item-reward-effect-2_effect-bomb-" + index));
+            (_, index) => "effects/common/reward-burst/item-reward-effect-2_effect-bomb-" + index));
         assert.equal(fixture.view.confetti!.spriteFrame, loaded[0].frame);
         fixture.view.update(0.079);
         assert.equal(fixture.view.confetti!.spriteFrame, loaded[0].frame);

@@ -9,6 +9,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const zlib = require('node:zlib');
 const { bundleEntries, resolveAssetPath, resolveBundleFile } = require('../../tools/bundle-paths.cjs');
+const { currentEffectFile, originalEffectRelative } = require('./effects-evidence.cjs');
 const root = path.resolve(__dirname, '../..');
 const assets = path.join(root, 'client/assets');
 const evidence = JSON.parse(fs.readFileSync(path.join(root, 'docs/validation/current-resource-scope-cleanup-20261111.json'), 'utf8'));
@@ -79,12 +80,20 @@ function compareUtf8(left, right) {
  * 有明确修复链时先核当前结果，再虚拟还原原字节记录；新增获准shader仅从旧快照投影中排除。
  */
 function effectsSnapshot(directory, rootMeta, approvedChanges = new Map()) {
-    const rows = files(directory).map(file => ({
-        file,
-        relative: path.relative(directory, file).replaceAll('\\', '/'),
-        bytes: fs.statSync(file).size,
-        sha256: hash(file),
-    })).map(row => {
+    const historical = [];
+    const moved = [];
+    for (const file of files(directory)) {
+        const relative = path.relative(directory, file).replaceAll('\\', '/');
+        const previous = originalEffectRelative(relative);
+        const row = { file, relative: previous || relative, bytes: fs.statSync(file).size, sha256: hash(file) };
+        (previous ? historical : moved).push(row);
+    }
+    // 12 个模块转入的 895 对资源和 88 份新目录 meta 单列冻结，不允许未知文件借归仓漏检。
+    const additions = summarizeEffects(moved, null);
+    assert.equal(additions.files, 1878);
+    assert.equal(additions.sha256, '900c9fa0413b4ba31adcc314e8169c7fbed87637166c24fc52fb3c0981012033',
+        'W3 归仓增量的路径、内容或 meta 发生变化');
+    const rows = historical.map(row => {
         const change = approvedChanges.get(row.relative);
         if (!change) {
             return row;
@@ -92,7 +101,13 @@ function effectsSnapshot(directory, rootMeta, approvedChanges = new Map()) {
         assert.equal(row.sha256, change.after.sha256, '已批准特效增量当前内容改变：' + row.relative);
         assert.equal(row.bytes, change.after.bytes, '已批准特效增量当前长度改变：' + row.relative);
         return change.before ? { ...row, ...change.before } : null;
-    }).filter(Boolean).sort((left, right) => compareUtf8(left.relative, right.relative));
+    }).filter(Boolean);
+    return summarizeEffects(rows, rootMeta);
+}
+
+/** 使用原格式分别校验历史树与 W3 转入资源，路径大小写、字节和 UUID 都参与核对。 */
+function summarizeEffects(rows, rootMeta) {
+    rows.sort((left, right) => compareUtf8(left.relative, right.relative));
     const digest = crypto.createHash('sha256');
     const uuids = new Set();
     collectUuids(rootMeta, uuids);
@@ -162,7 +177,8 @@ function approvedEffectsChanges() {
         assert.equal(entry.beforeSha256, original[0].metaSha256After, 'meta导入起点未命中原修复摘要');
         assert.equal(crypto.createHash('sha256').update(entry.beforeMetaText).digest('hex'), entry.beforeSha256,
             'meta导入原文摘要无效：' + entry.file);
-        assert.equal(hash(path.join(root, entry.file)), entry.afterSha256, 'meta导入后摘要改变：' + entry.file);
+        const importedFile = path.join(root, currentEffectFile(entry.file));
+        assert.equal(hash(importedFile), entry.afterSha256, 'meta导入后摘要改变：' + entry.file);
         const expected = JSON.parse(entry.beforeMetaText);
         for (const difference of entry.differences) {
             assert(/^subMetas\.f9941\.userData\.(?:offset[XY]|trim[XY]|width|height|vertices(?:\..+)?)$/.test(difference.propertyPath),
@@ -172,7 +188,7 @@ function approvedEffectsChanges() {
             const field = keys.pop();
             propertyAt(expected, keys.join('.'))[field] = difference.after;
         }
-        assert.deepEqual(read(path.join(root, entry.file)), expected,
+        assert.deepEqual(read(importedFile), expected,
             'meta含未批准的UUID、九宫格、原尺寸或其他变化：' + entry.file);
     }
     for (const entry of delta.changes) {
@@ -180,8 +196,9 @@ function approvedEffectsChanges() {
         const file = path.resolve(directory, entry.relative);
         assert(path.relative(directory, file).split(path.sep).join('/') === entry.relative && !entry.relative.startsWith('../'),
             '特效增量越界');
-        assert.equal(hash(file), entry.after.sha256, '特效增量结果与当前文件不符：' + entry.relative);
-        assert.equal(fs.statSync(file).size, entry.after.bytes);
+        const currentFile = path.join(root, currentEffectFile(path.relative(root, file).split(path.sep).join('/')));
+        assert.equal(hash(currentFile), entry.after.sha256, '特效增量结果与当前文件不符：' + entry.relative);
+        assert.equal(fs.statSync(currentFile).size, entry.after.bytes);
         let previous = entry.before?.sha256;
         for (const step of entry.sources) {
             assert.equal(previous, step.beforeSha256, '特效修复历史链不连续：' + entry.relative);
@@ -311,4 +328,4 @@ assert.equal(bundleEntries().filter(entry => entry.meta.userData.bundleConfigID 
     effectsMove.bundleInventory.after.remoteBundles + enabledModules.length, '远程资源包范围与已启用模块不符');
 const roster = read(resolveBundleFile('hero/prefabs/HeroListView.prefab'));
 assert(!roster.some(row => row._name === 'btn_permanent_skin'), '未实现皮肤商店的隐藏资源依赖不可恢复');
-console.log(`当前资源范围通过：${actualBundles.length}包/${actualPrefabs.length}Prefab/${viewPrefabs.size}独立View、原UUID、全部序列化引用及${effectsChanges.size}项有据特效增量；虚拟还原${effectsMove.snapshot.after.files}份原特效整树/UUID摘要。实际下载和构建另验。`);
+console.log(`当前资源范围通过：${actualBundles.length}包/${actualPrefabs.length}Prefab/${viewPrefabs.size}独立View、原UUID、全部序列化引用及${effectsChanges.size}项有据特效增量、W3转入1878份文件；虚拟还原${effectsMove.snapshot.after.files}份原特效整树/UUID摘要。实际下载和构建另验。`);

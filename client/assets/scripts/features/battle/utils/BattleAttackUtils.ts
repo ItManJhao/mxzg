@@ -132,7 +132,7 @@ export class BattleAttackUtils {
             const anchorY = this.coordinate(values, "anchor_y", 0.5) - 0.07 + (onHero ? this.coordinate(values, "offset_y", 0) : 0);
             effect = {
                 paths: Array.from({ length: count }, (_, index) =>
-                    `effects/skill/${file}/${file}_${knownArrow ? "arrow-" : ""}${index}/spriteFrame`),
+                    GameAssetPathUtils.effectBattleSkill(file, index, knownArrow) + "/spriteFrame"),
                 interval,
                 // 旧getAnimateCount包含首次查找失败的那一帧，7张图实际飞行8个间隔。
                 flightSeconds: (count + 1) * interval,
@@ -161,7 +161,7 @@ export class BattleAttackUtils {
     /** 旧1005固定头顶循环眩晕帧，与技能图标分别加载；实例移除不能删除同类型剩余实例的装饰。 */
     public static dizzyFrames(): readonly string[] {
         return Object.freeze(Array.from({length: 10}, (_, index) =>
-            "effects/skill/hero-skill/hero-skill_effect-1-" + index + "/spriteFrame"));
+            GameAssetPathUtils.effectBattleStatus("dizzy", "hero-skill_effect-1-" + index) + "/spriteFrame"));
     }
 
     /** 旧BuffFactory按类型共享持续帧；只有最后一份同类型实例移除才应撤下，返回值不持有节点或资产。 */
@@ -180,7 +180,7 @@ export class BattleAttackUtils {
         const count = type === 1001 ? 8 : 10;
         return {
             paths: Object.freeze(Array.from({ length: count }, (_, index) =>
-                "effects/skill-effect/" + stem + "/" + stem + "_" + index + "/spriteFrame")),
+                GameAssetPathUtils.effectBattleStatus(stem, stem + "_" + index) + "/spriteFrame")),
             interval: type === 1001 ? 0.05 : 0.15,
             scale: type === 1001 ? 1 : 2,
             // 旧盾罩默认纵锚点0.8，BuffFactory统一扣0.07，与格挡盾相同。

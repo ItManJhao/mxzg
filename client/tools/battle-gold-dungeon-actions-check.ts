@@ -8,6 +8,7 @@ import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 
 /** 真实Bundle路径由工具统一定位，配置和音效使用项目当前源文件。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
+const { currentEffectFile } = require(process.cwd() + "/client/tools/effects-evidence.cjs");
 
 /** 校验秒数和锚点，容许小数运算误差。 */
 function near(actual: number, expected: number): void {
@@ -46,7 +47,7 @@ function actions(): void {
     near(projectile.effect!.interval, 0.1);
     near(projectile.effect!.flightSeconds, 0.6);
     assert.deepEqual(projectile.effect!.paths, Array.from({ length: 5 }, (_, index) =>
-        `effects/skill/skill-102040041/skill-102040041_arrow-${index}/spriteFrame`));
+        `effects/battle/skill/skill-102040041/skill-102040041_arrow-${index}/spriteFrame`));
     assert.deepEqual(projectile.sounds, []);
     const projectileBase = JSON.parse(parts[1].ani_base);
     assert.throws(() => BattleAttackUtils.plan({ ...parts[1], ani_base: JSON.stringify({ ...projectileBase, offset_x: 2 }) }), /超出战场范围/);
@@ -263,7 +264,7 @@ function checkExpandedDungeonPresentation(): void {
 /** 返回预期帧路径，并检查每张原图的 SpriteFrame 已由 Creator 导入。 */
 function verifiedFrames(name: string, count: number): readonly string[] {
     return Array.from({ length: count }, (_, index) => {
-        const path = `effects/skill/${name}/${name}_${index}`;
+        const path = `effects/battle/skill/${name}/${name}_${index}`;
         const image = resolveBundleFile(`${path}.png`);
         const metadata = JSON.parse(readFileSync(`${image}.meta`, "utf8")) as {
             subMetas: Record<string, { importer: string; imported: boolean }>;
@@ -386,8 +387,9 @@ function assets(): void {
         assert.equal(evidence.audio.length, proof.audio);
         for (const frame of evidence.files) {
             assert(frame.afterPixelsMatchSource && !frame.beforePixelsMatchSource);
-            assert.equal(hash(frame.path), frame.afterSha256);
-            assert.equal(JSON.parse(readFileSync(frame.path + ".meta", "utf8")).uuid, frame.imageUuid);
+            const current = currentEffectFile(frame.path);
+            assert.equal(hash(current), frame.afterSha256);
+            assert.equal(JSON.parse(readFileSync(current + ".meta", "utf8")).uuid, frame.imageUuid);
         }
         for (const audio of evidence.audio) {
             assert.equal(hash(audio.local), audio.sha256);

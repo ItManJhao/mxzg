@@ -287,7 +287,7 @@ export class RewardView extends BaseView<RewardArgs> {
         }
         const [confetti, clip] = await Promise.all([
             Promise.all(Array.from({ length: 11 }, (_, index) => GlobalRes.getSpriteFrame(this.node,
-                GameAssetPathUtils.ui("common", "item-reward-effect-2_effect-bomb-" + index)))),
+                GameAssetPathUtils.rewardBurst(index)))),
             assets.loadPath("audio/item-get", "AudioClip"),
             // 个别图缺失时继续显示到账结果，格子仍由正常赋图入口记录失败并显示占位。
             Promise.all(Array.from(heroIcons, icon => GlobalRes.getSpriteFrame(this.node, icon).catch(() => null))),

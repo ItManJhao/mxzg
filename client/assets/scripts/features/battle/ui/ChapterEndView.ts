@@ -3,6 +3,7 @@
  * 由 GlobalUI 打开，展示已验证战报结果和控制器确认的奖励；不自行请求结算、不发奖、不开放养成跳转。
  * 最高伤害、经验动画和统计入口只消费冻结快照；下一目标只展示调用方已校验结果，不查询当前领取状态。
  */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { BagInfoArgs } from "../../bag/data/BagViewData";
@@ -270,9 +271,11 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         const clipPromise = assets.loadPath("audio/battle-end-" + (args.won ? "1" : "0"), "AudioClip");
         const mainVictory = !!args.persistentChapter && args.won;
         const mainClipPromise = mainVictory ? assets.loadPath("audio/battle-main-end-1", "AudioClip") : Promise.resolve(null);
-        const framesPromise = Promise.all(Array.from({ length: args.won ? (mainVictory ? 14 : 11) : 0 }, (_, index) =>
-            assets.loadPath((mainVictory ? "battle/ui/battle-end_effect-" : "common/ui/item-reward-effect-2_effect-bomb-")
-                + index + "/spriteFrame", "SpriteFrame")));
+        const framesPromise = Promise.all(Array.from({ length: args.won ? (mainVictory ? 14 : 11) : 0 }, (_, index) => {
+            const path = mainVictory ? GameAssetPathUtils.effectBattleStage("victory", "battle-end_effect-" + index)
+                : GameAssetPathUtils.rewardBurst(index);
+            return assets.loadPath(path + "/spriteFrame", "SpriteFrame");
+        }));
         const [clip, frames, mainClip] = await Promise.all([clipPromise, framesPromise, mainClipPromise]);
         if (this.released || !this.node.isValid) {
             return;

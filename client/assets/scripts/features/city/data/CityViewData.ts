@@ -1,4 +1,5 @@
 /** 界面参数与展示数据，供模块逻辑和装配入口共享。 */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import type { GateSnapshot } from "../../../game/config/CityNavigationUtils";
 
 export interface TabState {
@@ -199,5 +200,5 @@ export const CITY_PARALLAX_SPEEDS = [1.3, 1, 0.82, 0.63];
 export const CITY_SPINE_FRAME_FALLBACK: {
     [stem: string]: string;
 } = {
-    dx: "home/ui/main-city-effect_portrait",
+    dx: GameAssetPathUtils.cityEffectStem("portrait"),
 };

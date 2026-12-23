@@ -1,10 +1,50 @@
-/** 游戏图标与界面图片的包内路径，供玩法和展示工具取图。图片是否存在由加载时确定。 */
+/** 游戏图标、界面图片与特效的资源路径，供玩法和展示工具取图。图片是否存在由加载时确定。 */
 export class GameAssetPathUtils {
     private constructor() { }
 
     /** 模块 Bundle 的界面图片沿用原始文件名。 */
     public static ui(module: string, name: string): string {
         return module + "/ui/" + name;
+    }
+
+    /** 特效入口只给出逻辑地址。直接使用 loadPath 加载图片时再补一次 /spriteFrame。 */
+    public static effectShader(name: string): string {
+        return "effects/shader/" + name;
+    }
+
+    /** 跨玩法共用的特效按独立序列归档。 */
+    public static effectCommon(effect: string, name: string): string {
+        return `effects/common/${effect}/${name}`;
+    }
+
+    /** 发奖、英雄获得和非主线胜利共用同一组彩带。 */
+    public static rewardBurst(index: number): string {
+        return GameAssetPathUtils.effectCommon("reward-burst", "item-reward-effect-2_effect-bomb-" + index);
+    }
+
+    /** 玩法界面特效按领域和序列分目录。 */
+    public static effectUi(domain: string, effect: string, name: string): string {
+        return `effects/ui/${domain}/${effect}/${name}`;
+    }
+
+    /** 主城逻辑名对应的帧前缀，供布局、预载和骨骼降级共用。 */
+    public static cityEffectStem(name: string): string {
+        return GameAssetPathUtils.effectUi("city", name, "main-city-effect_" + name);
+    }
+
+    /** 战斗出场和结算演出。 */
+    public static effectBattleStage(effect: string, name: string): string {
+        return `effects/battle/stage/${effect}/${name}`;
+    }
+
+    /** 持续状态与复活特效保留原始帧名。 */
+    public static effectBattleStatus(effect: string, name: string): string {
+        return `effects/battle/status/${effect}/${name}`;
+    }
+
+    /** 技能主序列与箭头序列共用技能目录，各自从 0 计数。 */
+    public static effectBattleSkill(file: string, index: number, arrow: boolean): string {
+        return `effects/battle/skill/${file}/${file}_${arrow ? "arrow-" : ""}${index}`;
     }
 
     /** 品质 0 至 6 对应公共品质框，非法品质回退到 0。 */

@@ -42,7 +42,7 @@ function effect(plan: BattleAttackPlan, key: string, count: number, interval: nu
     assert.equal(value.interval, interval);
     assert.equal(value.paths.length, count);
     value.paths.forEach((path, index) => {
-        assert.equal(path, `effects/skill/skill-${key}/skill-${key}_${index}/spriteFrame`);
+        assert.equal(path, `effects/battle/skill/skill-${key}/skill-${key}_${index}/spriteFrame`);
         frames.add(path);
     });
     assert.deepEqual(plan.sounds, sound ? ["skill-" + sound] : []);

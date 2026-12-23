@@ -35,6 +35,34 @@ function checkResourceAddresses(): void {
     }
 }
 
+/** 用真实文件交叉核对四区地址，避免漏掉 effects 包或二次拼接 spriteFrame。 */
+function checkEffectAddresses(): void {
+    const paths = GameAssetPathUtils;
+    const frames = [
+        [paths.rewardBurst(0), "common/reward-burst/item-reward-effect-2_effect-bomb-0"],
+        [paths.cityEffectStem("rivers1") + "-0", "ui/city/rivers1/main-city-effect_rivers1-0"],
+        [paths.effectUi("bag", "high-star", "backpack-effect_effect-star-12"), "ui/bag/high-star/backpack-effect_effect-star-12"],
+        [paths.effectBattleStage("appear", "battle-appear-right_14"), "battle/stage/appear/battle-appear-right_14"],
+        [paths.effectBattleStatus("dizzy", "hero-skill_effect-1-0"), "battle/status/dizzy/hero-skill_effect-1-0"],
+        [paths.effectBattleStatus("skill-effect-slient", "skill-effect-slient_0"), "battle/status/skill-effect-slient/skill-effect-slient_0"],
+        [paths.effectBattleSkill("skill-103050110", 0, false), "battle/skill/skill-103050110/skill-103050110_0"],
+        [paths.effectBattleSkill("skill-102040041", 0, true), "battle/skill/skill-102040041/skill-102040041_arrow-0"],
+    ];
+    for (const [logical, expected] of frames) {
+        assert.equal(logical, "effects/" + expected);
+        assert(existsSync(resolveBundleFile(logical + ".png")));
+        const image = ResourceAssetsUtils.sprite(logical);
+        assert.equal(image.bundle, "effects");
+        assert.equal(image.loadPath, expected + "/spriteFrame");
+    }
+    for (const shader of ["legacy-frozen", "legacy-stone", "legacy-spine-pma", "GoddessPreviewGray"]) {
+        const logical = paths.effectShader(shader);
+        assert.equal(logical, "effects/shader/" + shader);
+        assert(existsSync(resolveBundleFile(logical + ".effect")));
+    }
+    assert(existsSync(resolveBundleFile(paths.effectShader("GoddessPreviewGray") + ".mtl")));
+}
+
 /** 核对源配置明确复用的图标，防止生成器再次按物品 ID 错报缺图或选错图。 */
 function checkSharedItemIcons(): void {
     const rows = JSON.parse(readFileSync("client/assets/bundles/resources/config/item.json", "utf8")).rows;
@@ -343,6 +371,7 @@ async function checkSpriteOwnership(): Promise<void> {
 /** 使用可控资源回调验证作用域边界，不把引擎替身视为真实渲染。 */
 async function main(): Promise<void> {
     checkResourceAddresses();
+    checkEffectAddresses();
     checkSharedItemIcons();
     checkHeroIconSources();
     let requests = 0, retained = 0, released = 0;
@@ -368,6 +397,6 @@ async function main(): Promise<void> {
     retry.dispose(); assert.equal(retained, 2); assert.equal(released, 2);
     await checkUnifiedSpriteEntry();
     await checkSpriteOwnership();
-    console.log("resource-catalog-check passed: item config mapping, unified sprite entry, bounded display ownership, shared cache, fallback and late-response guards");
+    console.log("resource-catalog-check passed: effect paths, item config mapping, unified sprite entry, bounded display ownership, shared cache, fallback and late-response guards");
 }
 void main().catch(error => { console.error(error); process.exitCode = 1; });

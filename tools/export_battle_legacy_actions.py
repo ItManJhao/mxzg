@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "client/assets/bundles/resources"
+SKILL_FRAMES = "effects/battle/skill"
 # 旧客户端 idle/src/battle 与日服 lua-src/battle 的 actions.lua 字节一致，快照 gzip 采用 mtime=0。
 LUA = ROOT / "config/legacy-client/actions.lua.gz"
 LUA_SHA = "644e2429db1ab41d0d501dc81f2b45c4424fad426561ba5a1f97554c9b8e9be0"
@@ -182,7 +183,7 @@ def frame_count(fmt, images):
     """从 0 到首个缺号，主序列和箭头独立计帧。两组旧尾帧不参与播放。"""
     match = re.fullmatch(r"(skill-[\d_-]+)/(arrow-)?%d\.png", fmt)
     require(match, f"未知帧格式 {fmt}")
-    folder = RES / "effects/skill" / match[1]
+    folder = RES / SKILL_FRAMES / match[1]
     if fmt == NO_FRAMES:
         require(not folder.exists(), f"请复核已批准缺图 {fmt}")
         return 0
@@ -218,7 +219,12 @@ def check_assets(entries, hashes):
     counts = {fmt: frame_count(fmt, images) for fmt in sorted(frames)}
     require(counts.pop(NO_FRAMES) == 0 and len(counts) == 285 and sum(counts.values()) == 4765,
             "动作格式或连续帧数异常")
-    hashes["effects/skill"] = digest_group(images)
+    # 旧图集另有同名大写扩展帧，保留原名，但不纳入小写连续帧的计数和摘要。
+    folder = RES / SKILL_FRAMES
+    uppercase = {path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.suffix == ".PNG"}
+    require(uppercase == {f"skill-103050210-2/skill-103050210-2_{i}.PNG" for i in range(5, 22)},
+            "大写扩展帧变化")
+    hashes[SKILL_FRAMES] = digest_group(images)
     audio = []
     missing = set()
     for sound in sorted(sounds):

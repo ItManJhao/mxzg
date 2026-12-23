@@ -183,7 +183,7 @@ class OpeningFixture {
         ResourceAssetsUtils.forNode = () => ({
             loadPath: async (path: string, type: string) => {
                 this.loaded.push(path);
-                if ((this.blocked && path === "battle/ui/battle-appear-right_14/spriteFrame") || path === this.delayedPath) {
+                if ((this.blocked && path === "effects/battle/stage/appear/battle-appear-right_14/spriteFrame") || path === this.delayedPath) {
                     await this.resource.promise;
                 }
                 const asset = type === "BitmapFont" ? new BitmapFont() : new SpriteFrame();
@@ -352,7 +352,7 @@ async function checkOrdering(): Promise<void> {
         if (openError) {
             throw openError;
         }
-        assert(fixture.loaded.includes("battle/ui/battle-appear-right_14/spriteFrame"), "必须阻断真实资源入口");
+        assert(fixture.loaded.includes("effects/battle/stage/appear/battle-appear-right_14/spriteFrame"), "必须阻断真实资源入口");
         assert.equal(fixture.models.length, fixture.roster.length, "首个单位骨骼未完成时其余单位应已发起加载");
         fixture.assertHidden();
         assert.deepEqual(fixture.zdksStarts, [0], "出场帧和首个模型慢载不能拖住 ZDKS 的首帧");
@@ -451,16 +451,16 @@ async function checkColdSkill(outcome: "ready" | "failed" | "closed"): Promise<v
         sample("skill.end", 2),
     ]);
     fixture.useReplayPlayer();
-    fixture.delayedPath = "effects/legacy-frozen";
+    fixture.delayedPath = "effects/shader/legacy-frozen";
     let close: (() => void) | undefined;
     const opening = fixture.open().then(result => { close = result; });
     try {
         await OpeningClockRuntime.advance(0.5);
         assert.deepEqual(fixture.zdksStarts, [0]);
-        assert(!fixture.loaded.includes("effects/legacy-frozen"), "出场时第二招不应与第一招抢加载");
+        assert(!fixture.loaded.includes("effects/shader/legacy-frozen"), "出场时第二招不应与第一招抢加载");
         await OpeningClockRuntime.advance(5.5);
         assert.equal(fixture.playbackStarts.length, 1, "第二招的冰冻不阻塞第一招");
-        assert(fixture.loaded.includes("effects/legacy-frozen"), "第二招已实际请求慢资源");
+        assert(fixture.loaded.includes("effects/shader/legacy-frozen"), "第二招已实际请求慢资源");
         assert(fixture.actorActions.includes("attack3"), "第一招的原地施法已播放");
         assert(!fixture.actorActions.includes("attack2") && !fixture.actorActions.includes("hit"),
             "第二招的动作、伤害和冰冻必须在同一技能边界等待");
@@ -710,7 +710,7 @@ async function checkControlLifecycle(): Promise<void> {
         assert.equal(row.active, false, "原图集无对应资源的状态不占 Buff 图标槽");
         assert(!fixture.loaded.some(path => /skill-icon_(101040133|101020023|102050105)\/spriteFrame$/.test(path)));
         assert.equal(skeleton.paused, true, "缺少原状态图标的冰冻仍暂停骨骼");
-        assert.equal(skeleton.customMaterial.effectAsset.testPath, "effects/legacy-frozen");
+        assert.equal(skeleton.customMaterial.effectAsset.testPath, "effects/shader/legacy-frozen");
         await apply(2105401, "unmarked-ice", true);
         assert.equal(skeleton.customMaterial, original);
         for (const [config, name] of [[1081501, "SilenceEffect"], [2141401, "ParryEffect"]] as const) {
@@ -752,11 +752,11 @@ async function checkControlLifecycle(): Promise<void> {
         await apply(2141301, "sleep", true);
         await apply(2051301, "frozen");
         const frozen = skeleton.customMaterial;
-        assert.equal(frozen.effectAsset.testPath, "effects/legacy-frozen");
+        assert.equal(frozen.effectAsset.testPath, "effects/shader/legacy-frozen");
         assert.equal(skeleton.paused, true);
         await apply(5011301, "stone");
         const stone = skeleton.customMaterial;
-        assert.equal(stone.effectAsset.testPath, "effects/legacy-stone");
+        assert.equal(stone.effectAsset.testPath, "effects/shader/legacy-stone");
         await apply(5011301, "stone", true);
         assert.equal(skeleton.customMaterial, frozen, "解除后加入石化必须恢复仍有效的冰冻");
         await apply(2051301, "frozen", true);
@@ -890,7 +890,7 @@ async function checkLayerCollision(): Promise<void> {
         const opening = fixture.open();
         await OpeningClockRuntime.advance(4);
         close = await opening;
-        assert(fixture.loaded.includes("effects/skill/skill-101050200-2/skill-101050200-2_0/spriteFrame"));
+        assert(fixture.loaded.includes("effects/battle/skill/skill-101050200-2/skill-101050200-2_0/spriteFrame"));
     } finally {
         close?.();
         fixture.dispose();
@@ -1075,7 +1075,7 @@ async function checkDreamlandEffects(): Promise<void> {
         await OpeningClockRuntime.advance(0.02 / scale);
         assert.equal(effects().length, 2, "旧delay_time不能再推迟；0.3秒后对两个实际目标分别投射");
         assert(effects().every(effect => effect.scale.x === 2 && effect.scale.y === 2));
-        assert(fixture.loaded.includes("effects/skill/skill-104040020/skill-104040020_8/spriteFrame"));
+        assert(fixture.loaded.includes("effects/battle/skill/skill-104040020/skill-104040020_8/spriteFrame"));
         await OpeningClockRuntime.advance(0.37 / scale);
         assert.equal(floats().length, 2, "命中后保留每个目标的伤害数字");
         await OpeningClockRuntime.advance(2);
@@ -1088,8 +1088,8 @@ async function checkDreamlandEffects(): Promise<void> {
             const action = Promise.all([present.play(cast[0], cast), ...damage.map(hit => present.play(hit))]);
             await OpeningClockRuntime.advance(0.85 / scale);
             assert.equal(effects().length, 2, "每个命中目标显示独立特效");
-            assert(fixture.loaded.includes("effects/skill/skill-105050063/skill-105050063_10/spriteFrame"));
-            assert(!fixture.loaded.some(path => path.startsWith("effects/skill/skill-105050061/")),
+            assert(fixture.loaded.includes("effects/battle/skill/skill-105050063/skill-105050063_10/spriteFrame"));
+            assert(!fixture.loaded.some(path => path.startsWith("effects/battle/skill/skill-105050061/")),
                 "伤害行声明的预载图集不会另行播放");
             await OpeningClockRuntime.advance(0.51 / scale);
             assert.equal(floats().length, 2);
@@ -1138,7 +1138,7 @@ function checkDreamlandGuardActions(): void {
         assert.equal(impactPlan.effect?.paths.length, guard.frames);
         assert.equal(impactPlan.effect?.interval, guard.interval);
         assert.equal(impactPlan.effect?.paths[guard.frames - 1],
-            `effects/skill/${guard.effect}/${guard.effect}_${guard.frames - 1}/spriteFrame`);
+            `effects/battle/skill/${guard.effect}/${guard.effect}_${guard.frames - 1}/spriteFrame`);
         assert.deepEqual(impactPlan.sounds, [guard.effect]);
     }
     const colai = [

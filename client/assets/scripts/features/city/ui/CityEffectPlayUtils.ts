@@ -4,6 +4,7 @@
  * 登录后准备的资源与播放共用帧范围。页面仅持有实际播放的资产和计时器。
  * dx 播不出来时改播 portrait 光球序列。失败打 GlobalLog。
  */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import type { CityEffectSpotData, ICityEffectHandle } from "../data/CityViewData";
 import { TrackedTimers } from "../../../kernel/framework/TrackedTimers";
 import { ResourceAssetsUtils, IAssetScope } from "../../../kernel/framework/assets/ResourceAssetsUtils";
@@ -20,11 +21,11 @@ const FOLLOW_MS = 32;
 const FRAME_WAIT_MS = 1200;
 /** 当前地图使用的连续帧范围，以及 dx 的降级序列。各组均从第 0 帧开始。 */
 const CITY_FRAME_COUNTS: Readonly<Record<string, number>> = {
-    "home/ui/main-city-effect_summon": 10,
-    "home/ui/main-city-effect_rivers1": 10,
-    "home/ui/main-city-effect_rivers2": 10,
-    "home/ui/main-city-effect_photosphere": 10,
-    "home/ui/main-city-effect_crack": 10,
+    [GameAssetPathUtils.cityEffectStem("summon")]: 10,
+    [GameAssetPathUtils.cityEffectStem("rivers1")]: 10,
+    [GameAssetPathUtils.cityEffectStem("rivers2")]: 10,
+    [GameAssetPathUtils.cityEffectStem("photosphere")]: 10,
+    [GameAssetPathUtils.cityEffectStem("crack")]: 10,
     [CITY_SPINE_FRAME_FALLBACK.dx]: 10,
 };
 /** 地图实际使用的两套骨骼，与主城特效配置一致。 */

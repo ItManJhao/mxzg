@@ -28,7 +28,7 @@ function checkFrames(paths: readonly string[], name: string, count: number, widt
     assert.equal(paths.length, count);
     const uuids = new Set<string>();
     paths.forEach((path, index) => {
-        assert.equal(path, `effects/skill/${name}/${name}_${index}/spriteFrame`);
+        assert.equal(path, `effects/battle/skill/${name}/${name}_${index}/spriteFrame`);
         const file = resolveBundleFile(path.replace("/spriteFrame", ".png"));
         const png = readFileSync(file);
         assert.equal(png.toString("ascii", 12, 16), "IHDR");

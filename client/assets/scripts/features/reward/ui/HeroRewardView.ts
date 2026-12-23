@@ -178,18 +178,17 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
             throw new Error("英雄获得元素或头像配置缺失：" + hero.templateId);
         }
         const color = hero.star === 5 ? "jin" : "zi";
-        const paths = hero.star > 3 ? [
-            ["reward", "reward-effect2_" + color + "-", 10],
-            ["reward", "reward-effect_" + color + "-xun-", 6],
-        ] as const : [["reward", "", 0], ["reward", "", 0]] as const;
-        const sequence = (bundle: string, prefix: string, count: number) =>
-            Promise.all(Array.from({ length: count }, (_, index) =>
-                GlobalRes.getSpriteFrame(this.node, GameAssetPathUtils.ui(bundle, prefix + index))));
+        const sequence = (count: number, path: (index: number) => string) =>
+            Promise.all(Array.from({ length: count }, (_, index) => GlobalRes.getSpriteFrame(this.node, path(index))));
         const [frames, clip, element, icons, portrait] = await Promise.all([
             Promise.all([
-                ...paths.map(([bundle, prefix, count]) => sequence(bundle, prefix, count)),
+                sequence(hero.star > 3 ? 10 : 0, index => color === "jin"
+                    ? GameAssetPathUtils.effectCommon("hero-gold", "reward-effect2_jin-" + index)
+                    : GameAssetPathUtils.effectUi("reward", "hero-purple", "reward-effect2_zi-" + index)),
+                sequence(hero.star > 3 ? 6 : 0, index => GameAssetPathUtils.effectUi("reward", color + "-loop",
+                    `reward-effect_${color}-xun-${index}`)),
                 this.titleArt!.loadFrames(),
-                sequence("common", "item-reward-effect-2_effect-bomb-", 11),
+                sequence(11, GameAssetPathUtils.rewardBurst),
             ]),
             resources.loadPath("audio/" + (hero.star === 5 ? "summon5" : hero.star === 4 ? "summon4" : "summonlist"), "AudioClip"),
             GlobalRes.getSpriteFrame(this.node, GameAssetPathUtils.heroElement(template.elem)),

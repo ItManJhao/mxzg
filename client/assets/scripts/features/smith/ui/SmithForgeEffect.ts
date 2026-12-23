@@ -2,6 +2,7 @@
  * 普通装备单次合成的三段逐帧演出。Prefab 提供材料、炉心和产物三个绘制位置。
  * 页面只在演出结束时提交原操作，切页或关闭时撤销未提交的演出。
  */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { _decorator, Component, Sprite, SpriteFrame } from "cc";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
@@ -85,7 +86,8 @@ export class SmithForgeEffect extends Component {
         const assets = ResourceAssetsUtils.forNode(this.node);
         return Promise.all(frameCounts.map((count, stage) => Promise.all(
             Array.from({ length: count }, (_, frame) =>
-                assets.load(ResourceAssetsUtils.sprite(`common/ui/runes-effect_${stage + 1}-${frame}`)))
+                assets.load(ResourceAssetsUtils.sprite(GameAssetPathUtils.effectUi("smith",
+                    "runes-" + (stage + 1), `runes-effect_${stage + 1}-${frame}`))))
         )));
     }
 

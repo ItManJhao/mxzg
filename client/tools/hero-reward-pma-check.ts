@@ -9,17 +9,20 @@ import { EffectAsset, Material, Node, sp } from "cc";
 import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/ResourceAssetsUtils";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
 
+const { currentEffectFile } = require(process.cwd() + "/client/tools/effects-evidence.cjs");
+
 /** 当前同源PNG/slot与旧引擎输入证据，不引入运行时资源清单。 */
 const evidence = JSON.parse(readFileSync("docs/validation/hero-reward-pma-20261117.json", "utf8"));
 
 /** 静态依据必须与原文件一致；数值例子区分旧预乘、直接false的暗罩和仅true的过亮。 */
 function checkSource(): void {
     for (const row of evidence.files) {
-        const bytes = readFileSync(row.path);
+        const file = row.path.startsWith("client/assets/bundles/resources/effects/") ? currentEffectFile(row.path) : row.path;
+        const bytes = readFileSync(file);
         assert.equal(createHash("sha256").update(bytes).digest("hex"), row.sha256);
         if (row.legacyPath) assert.deepEqual(bytes, readFileSync(row.legacyPath), "原PNG不可重写来遮盖混合问题");
     }
-    const shader = readFileSync("client/assets/bundles/resources/effects/legacy-spine-pma.effect", "utf8");
+    const shader = readFileSync("client/assets/bundles/resources/effects/shader/legacy-spine-pma.effect", "utf8");
     assert.equal((shader.match(/texColor\.rgb \*= texColor\.a/g) || []).length, 1);
     assert(shader.includes("#if TWO_COLORED") && shader.includes("v_dark.rgb + texColor.rgb * v_light.rgb"));
     assert(!/o\.rgb\s*\*=\s*o\.a/.test(shader), "slot/节点PMA已经在顶点色里，不能再乘最终alpha");
@@ -63,7 +66,7 @@ async function checkOwnership(): Promise<void> {
     ResourceAssetsUtils.loadForNode = ((node: Node, path: string, _kind: string, finish: any) => {
         if (path.startsWith("spine/")) queueMicrotask(() => finish(null, source));
         else {
-            assert.equal(path, "effects/legacy-spine-pma");
+            assert.equal(path, "effects/shader/legacy-spine-pma");
             pending.push({ node, finish });
         }
     }) as any;

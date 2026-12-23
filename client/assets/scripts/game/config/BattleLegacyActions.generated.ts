@@ -4,7 +4,7 @@
  * heroskill.json SHA-256 a973d71d8c65ce57cdc0a87a301dcaf1e1cc424d8ffc283919dcadecbd75f612
  * buffart.json SHA-256 920555eea013f15cd2a409ad33c465b3812a88f69bbcebccea8d98e28aa2298f
  * buff.json SHA-256 d349dbc935ff5627e41124e4c228bf39ab3aa827408a3bbeb9e24418a99c4c5b
- * effects/skill SHA-256 9cf009649812b0c21854a31ed1add5c782e3140f43a309bc9e71848977984586
+ * effects/battle/skill SHA-256 36f96c5dc3e4684eb8f577ec30aa7960c3bc7164ed8c92e4fa8de45bb110b435
  * audio SHA-256 4389dc862c0521f9adae0e1dd1835db904a444801f26335341760b77b659a4e4
  */
 export interface BattleLegacyAction {

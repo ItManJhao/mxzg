@@ -30,6 +30,7 @@ def main():
                  'skill-101040050', 'skill-101020021', 'hero-skill', 'skill-101010011', 'skill-105050051', 'skill-105050051-1', 'skill-101050110', 'skill-101050111']:
         source = atlas.load_ccz_pvr(args.legacy / (name + '.pvr.ccz'))
         data = plistlib.loads((args.legacy / (name + '.plist')).read_bytes())
+        folder = 'battle/status/dizzy' if name == 'hero-skill' else 'battle/skill/' + name
         for key, frame in data['frames'].items():
             x, y, w, h = map(int, re.findall(r'-?\d+', frame['frame']))
             assert not frame['rotated'], '本批旧图集应无旋转帧；遇到新格式需扩展独立验证'
@@ -38,7 +39,7 @@ def main():
             assert (w, h) == (pw, ph)
             expected = Image.new('RGBA', (sw, sh))
             expected.paste(source.crop((x, y, x + w, y + h)), (px, py))
-            actual = Image.open(bundle_asset_path('battle', 'effects/skill/' + name + '/' + key.replace('/', '_'))).convert('RGBA')
+            actual = Image.open(bundle_asset_path('effects', folder + '/' + key.replace('/', '_'))).convert('RGBA')
             assert actual.size == expected.size and actual.tobytes() == expected.tobytes(), key
             total += 1
     print(f'PASS {total}帧与旧图集sourceColorRect逐像素一致；Y偏移、半像素及alpha不重复叠加')

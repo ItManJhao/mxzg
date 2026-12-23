@@ -6,6 +6,7 @@
  * 这些套是 Spine 3.7.94。播之前在内存里收成 spine-3.8 能读的皮和曲线，不改磁盘上的 json。
  * Creator 3.8.8 仍可能加载失败，失败只回调，攻击照旧。不播 bisha。
  */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import type { ISpineActor, NamedSpinePlayData, SpineMountOptions } from "../data/BattleViewData";
 import { EffectAsset, Material, Node, sp, sys } from "cc";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
@@ -166,7 +167,7 @@ export class BattleSpineService {
                     attach(asset);
                     return;
                 }
-                ResourceAssetsUtils.loadForNode(host, "effects/legacy-spine-pma", "EffectAsset", (effectError, effect) => {
+                ResourceAssetsUtils.loadForNode(host, GameAssetPathUtils.effectShader("legacy-spine-pma"), "EffectAsset", (effectError, effect) => {
                     if (effectError || !effect) {
                         fail();
                         return;

@@ -143,10 +143,13 @@ function checkProgress(values: readonly { label: string; ratio: number }[]): voi
 function cityEffectPaths(): string[] {
     const sourcePath = CONFIG_SCHEMA[GlobalConfig.CityEffect].path;
     const config = JSON.parse(readFileSync(resolveBundleFile(sourcePath + ".json"), "utf8")) as MainCityEffectFileData;
-    const sourceFrames = readdirSync(join(bundleRoot("home"), "ui"));
     const paths: string[] = [];
     const appendFrames = (stem: string) => {
-        const prefix = stem.split("/").at(-1) + "-";
+        const match = /^effects\/ui\/city\/([a-z0-9-]+)\/main-city-effect_\1$/.exec(stem);
+        assert(match, "主城帧前缀必须与特效目录一致：" + stem);
+        const group = match[1];
+        const prefix = "main-city-effect_" + group + "-";
+        const sourceFrames = readdirSync(join(bundleRoot("effects"), "ui", "city", group));
         const indices = sourceFrames.filter(file => file.startsWith(prefix) && file.endsWith(".png"))
             .map(file => Number(file.slice(prefix.length, -4))).sort((a, b) => a - b);
         assert(indices.length > 0, "主城帧组缺失：" + stem);

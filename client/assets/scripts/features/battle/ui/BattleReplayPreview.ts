@@ -74,7 +74,8 @@ export class BattleReplayPreview {
     /** 按原索引顺序取同一侧的 15 张出场帧，下载允许并行。 */
     private static loadAppearance(assets: IAssetScope, side: "left" | "right"): Promise<SpriteFrame[]> {
         return Promise.all(Array.from({ length: 15 }, (_, index) =>
-            assets.loadPath(`battle/ui/battle-appear-${side}_${index}/spriteFrame`, "SpriteFrame")));
+            assets.loadPath(GameAssetPathUtils.effectBattleStage("appear", `battle-appear-${side}_${index}`)
+                + "/spriteFrame", "SpriteFrame")));
     }
 
     /** 挂入战场即播放正式开场，同时准备单位与首组动作。开场到70%且出场资源就绪后出场，出场到60%渐入模型。
@@ -612,7 +613,7 @@ export class BattleReplayPreview {
             /** 同类型的持续特效和材质共用一份；加载器只在该状态首次进入预取范围时启动。 */
             const loadStatusResources = async (type: number): Promise<void> => {
                 if (type === 1004 || type === 1006) {
-                    await loadControlMaterial([type, type === 1004 ? "effects/legacy-frozen" : "effects/legacy-stone"]);
+                    await loadControlMaterial([type, GameAssetPathUtils.effectShader(type === 1004 ? "legacy-frozen" : "legacy-stone")]);
                 }
                 const roundType = BattleAttackUtils.roundEffectTypes.find(value => value === type);
                 if (roundType !== undefined && !(idleEncounter && roundType === 1008)) {
@@ -762,7 +763,8 @@ export class BattleReplayPreview {
             const unitsReady = Promise.all(units.map(loadUnit));
             const helperEffect = steps.some(step => step.kind === "helper-enter")
                 ? Promise.all(Array.from({ length: 11 }, (_, frame) => assets.loadPath(
-                    `effects/skill-effect/skill-effect-revive/skill-effect-revive_${frame}/spriteFrame`, "SpriteFrame")))
+                    GameAssetPathUtils.effectBattleStatus("skill-effect-revive", "skill-effect-revive_" + frame)
+                        + "/spriteFrame", "SpriteFrame")))
                 : Promise.resolve([]);
             const goddessStems = new Set<string>();
             for (const step of steps) {

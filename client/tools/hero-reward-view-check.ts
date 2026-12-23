@@ -122,11 +122,22 @@ function checkStatic(): void {
     assert.equal(rows.filter((row: any) => row.__type__ === "cc.Button").length, 5, "仅确认及四技能，不恢复招募/分享");
     assert(!rows.some((row: any) => row.__type__ === "cc.Mask"), "共享模态不在Prefab叠额外蒙版");
     assert.deepEqual(UIRegistry.viewSpecOf(HeroRewardView)!.modal, { mask: true, closeOnOutside: false });
+    const title = rows.find((row: any) => row.pathTemplate?.includes("item-reward_effect-"));
+    assert.equal(title.pathTemplate, "effects/ui/reward/hero-title/{locale}/item-reward_effect-{frame}");
+    assert.equal(title.fallbackPath, "effects/ui/reward/hero-title/item-reward_effect-{frame}");
+    assert.equal(title.frameCount, 10);
+    for (let i = 0; i < title.frameCount; i++) {
+        resolveBundleFile(title.fallbackPath.replace("{frame}", String(i)) + ".png");
+    }
     const evidence = read("docs/validation/hero-reward-assets-20261117.json");
     assert.equal(evidence.files.length, 34);
     for (const file of evidence.files) {
-        // 沿用原像素证据，专用动画帧从当前奖励包读取，预言树共用图仍按原位置核对。
-        const current = file.path.replace(/(bundles\/module\/)common(\/ui\/reward-effect2?_)/, "$1reward$2");
+        // 同一份历史清单含共用金色揭幕、专用紫色揭幕、循环帧、光效和未移动的底座。
+        const current = file.path
+            .replace("module/common/ui/reward-effect2_jin-", "resources/effects/common/hero-gold/reward-effect2_jin-")
+            .replace("module/common/ui/reward-effect2_zi-", "resources/effects/ui/reward/hero-purple/reward-effect2_zi-")
+            .replace(/module\/common\/ui\/reward-effect_(jin|zi)-xun-/, "resources/effects/ui/reward/$1-loop/reward-effect_$1-xun-")
+            .replace("module/common/ui/prophet-tree_light.png", "resources/effects/common/hero-halo/prophet-tree_light.png");
         assert.equal(createHash("sha256").update(readFileSync(current)).digest("hex"), file.sha256);
         assert.equal(read(current + ".meta").uuid, file.imageUuid);
     }

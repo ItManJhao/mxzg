@@ -88,6 +88,14 @@ function realEvidenceChecks(snapshot) {
     }
     assert(!images.some(image => /^hero\/ui\/(?:hero|skill)-icon_|\/spriteFrame\/spriteFrame$/.test(image.address)),
         '主线仍引用原私包图标或重复拼接 spriteFrame');
+    const effects = images.filter(image => image.address.startsWith('effects/'));
+    assert(effects.some(image => image.address.startsWith('effects/battle/skill/')), '主线缺少技能特效');
+    assert.equal(effects.filter(image => image.address.startsWith('effects/battle/status/dizzy/')).length, 10,
+        '眩晕 10 帧必须从独立状态目录加载');
+    for (const image of effects) {
+        assert(image.exists && /^effects\/battle\/(?:skill|status)\/[^/]+\/[^/]+\/spriteFrame$/.test(image.address),
+            '主线技能和状态帧必须指向已归仓的真实资源：' + image.address);
+    }
     const unresolved = Object.values(report.resources).filter(value => value.exists === null);
     assert.equal(report.summary.unresolvedResourceDeclarations, unresolved.length, '未解析声明数须与明细一致');
     for (const resource of unresolved) {

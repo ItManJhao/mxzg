@@ -14,6 +14,7 @@ import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/R
 
 /** 从真实Bundle定位表与帧；不维护另一份运行时资源清单。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
+const { currentEffectFile } = require(process.cwd() + "/client/tools/effects-evidence.cjs");
 /** 同源Buff用于检查旧覆盖优先级和原始声明，游戏页面仍直接读GlobalConfigStore。 */
 const buffs: any[] = JSON.parse(readFileSync(resolveBundleFile("config/buff.json"), "utf8")).rows;
 
@@ -153,7 +154,7 @@ function resources(plans: readonly BattleAttackPlan[]): void {
     assert.equal(evidence.result.afterMismatches, 0);
     for (const path of paths) {
         const file = resolveBundleFile(path.replace("/spriteFrame", ".png"));
-        const source = evidence.files.find((entry: any) => file.replace(/\\/g, "/").endsWith(entry.path));
+        const source = evidence.files.find((entry: any) => file.replace(/\\/g, "/").endsWith(currentEffectFile(entry.path)));
         assert(source, "本批资源证据缺帧：" + path);
         const data = readFileSync(file);
         assert.equal(createHash("sha256").update(data).digest("hex"), source.afterSha256);

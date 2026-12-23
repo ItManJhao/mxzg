@@ -753,7 +753,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         this.upgradeEffectScope = scope;
         try {
             const frames = await Promise.all(Array.from({ length: 30 }, (_, index) =>
-                scope.load(ResourceAssetsUtils.sprite(GameAssetPathUtils.ui("hero",
+                scope.load(ResourceAssetsUtils.sprite(GameAssetPathUtils.effectUi("hero", "upexp",
                     "hero-info-effect_upexp-" + String(index).padStart(2, "0"))))));
             if (this.upgradeEffectScope === scope) {
                 this.upgradeFrames = frames;
