@@ -439,7 +439,7 @@ async function checkSummonRepeat(): Promise<void> {
     let heroRequests = 0;
     ProjectConfigStore.instance.getConfig = (() => ({ item_id: 20104004 })) as typeof getConfig;
     GlobalRes.getSpriteFrame = async (_owner, source) => {
-        if (source === "hero/ui/hero-icon_20104004") {
+        if (source === "icons/hero/hero-icon_20104004") {
             heroRequests++;
             return new Promise<SpriteFrame>(resolve => { heroLoad = resolve; });
         }

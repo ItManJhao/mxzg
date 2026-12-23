@@ -273,7 +273,13 @@ for (const row of heroFeedback.addedPrefabs) {
 }
 // 原图像素恢复有单独旧图集证据；仅接受明确列出的最终图片摘要，继续核对原UUID和meta。
 for (const row of [...equipmentDetail.resources, ...itemShard.resources]) {
-    const file = path.resolve(root, row.path);
+    // 碎片底图的历史证据保留原地址，两张原图迁入公共包后仍按原 SHA 和 UUID 验证。
+    const moved = /^client\/assets\/bundles\/module\/hero\/ui\/(hero-icon_spr-bg-[12]\.png)$/.exec(row.path);
+    const original = path.resolve(root, row.path);
+    const file = moved ? resolveBundleFile('icons/hero/' + moved[1]) : original;
+    if (moved) {
+        assert(!fs.existsSync(original) && !fs.existsSync(original + '.meta'), '原目录残留碎片底图或 meta：' + row.path);
+    }
     assert.equal(hash(file), row.afterSha256, '详情依赖图片与RGBA复原证据不一致：' + row.path);
     assert.equal(read(file + '.meta').uuid, row.uuid, '详情依赖原UUID变化：' + row.path);
     assert.equal(row.rgbaMatched, true, '详情依赖没有完成旧图集像素核对：' + row.path);

@@ -1,4 +1,5 @@
 /** 推荐列表与推荐阵容的可点英雄头像，只打开图鉴，不持有玩家实例。 */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { _decorator, Button, Component, Label, Node, Sprite } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { I18nText } from "../../../kernel/framework/ui/I18nText";
@@ -38,7 +39,7 @@ export class AdviceHeroCell extends Component {
         this.badge.active = id !== 0;
         this.tag.node.active = owned || !!card?.is_precious;
         const hero = id ? HeroIllustrationUtils.recommended(id) : null;
-        GlobalRes.setSprite(this.face.node, hero ? hero.face : "hero/ui/hero-icon_spr-question");
+        GlobalRes.setSprite(this.face.node, hero ? hero.face : GameAssetPathUtils.heroAsset("spr-question"));
         if (card) {
             this.heroName!.string = hero!.name;
             this.occupation!.string = GlobalI18n.instance.t(5000000 + id);

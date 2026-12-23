@@ -215,7 +215,7 @@ export class VipView extends BaseView<VipViewArgs> {
         this.portraitUnlock!.string = GlobalI18n.instance.t(unlocked ? "vip.unlockedAt" : "vip.unlockAt", unlock.vip_level);
         this.portraitArtwork.setKey("vip.portrait." + id);
         this.skillArtwork.setKey("vip.skillArtwork." + id);
-        GlobalRes.setSprite(this.skillIcon, GameAssetPathUtils.ui("vip", "fetters_skill_" + unlock.skill));
+        GlobalRes.setSprite(this.skillIcon, GameAssetPathUtils.goddessSkill(unlock.skill));
         this.portraitNavigation.setState(this.portraitIndex === 0 ? "first"
             : this.portraitIndex === portraitOrder.length - 1 ? "last" : "middle");
         this.portraitSelection.setState(String(id));

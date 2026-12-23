@@ -315,7 +315,7 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
             }
         }
         const evolved = imageTabs[0].find(row => row.modelId === 10506008);
-        assert.equal(evolved?.icon[0], "hero/ui/hero-icon_20506008");
+        assert.equal(evolved?.icon[0], "icons/hero/hero-icon_20506008");
         const titleStatus = (endTimeSeconds: number, now: number) =>
             RolePersonalChoiceUtils.titles([{ idx: 1, endTimeSeconds }], now).find(row => row.id === 1)!.status;
         assert.equal(titleStatus(100, 100), "active", "称号到期当秒仍有效");

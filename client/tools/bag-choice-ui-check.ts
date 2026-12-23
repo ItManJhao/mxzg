@@ -105,7 +105,7 @@ function checkOptions(locale: string): string[][] {
             assert(word, locale + "语种包缺少英雄名称：" + templateId);
             assert.equal(option.name, word.trim());
             assert(existsSync(resolveBundleFile(option.frame + ".png")), option.frame);
-            assert(existsSync("client/assets/bundles/module/" + option.icon + ".png"), option.icon);
+            assert(existsSync(resolveBundleFile(option.icon + ".png")), option.icon);
             return option.name;
         });
     });

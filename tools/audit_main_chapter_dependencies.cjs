@@ -139,6 +139,7 @@ class MainChapterDependencyAudit {
             return module.exports;
         };
         return {
+            icons: load('client/assets/scripts/game/config/GameAssetPathUtils.ts').GameAssetPathUtils,
             attack: load('client/assets/scripts/features/battle/utils/BattleAttackUtils.ts').BattleAttackUtils,
             spine: load('client/assets/scripts/kernel/framework/assets/SpineJsonUtils.ts').SpineJsonUtils,
         };
@@ -222,6 +223,7 @@ class MainChapterDependencyAudit {
         const tools = options.tools || this.loadTools(root);
         const sources = {};
         for (const relative of ['tools/audit_main_chapter_dependencies.cjs', 'tools/bundle-paths.cjs',
+            'client/assets/scripts/game/config/GameAssetPathUtils.ts',
             'client/assets/scripts/features/battle/utils/BattleAttackUtils.ts',
             'client/assets/scripts/kernel/framework/assets/SpineJsonUtils.ts']) {
             sources[relative] = this.hash(fs.readFileSync(path.join(root, relative)));
@@ -307,6 +309,12 @@ class MainChapterDependencyAudit {
             return key;
         };
 
+        /** 沿用运行时的包内寻址规则；审计保留源表声明，图标不存在时继续输出具体缺口。 */
+        const icon = address => {
+            assert(address, '图标 ID 或别名无效');
+            return resource(address + '/spriteFrame', 'image');
+        };
+
         /** 为技能建立完整声明闭包和实际表现预检；Java拒绝不阻止继续列出所有依赖。 */
         const skillDetails = key => {
             if (skillCatalog[key]) return skillCatalog[key];
@@ -333,7 +341,7 @@ class MainChapterDependencyAudit {
                         if (buff.type === 100) {
                             for (const name of tools.attack.damageSounds(buff)) refs.add(resource('audio/' + name, 'audio'));
                         }
-                        if (buff.buff_icon) refs.add(resource('hero/ui/skill-icon_' + buff.buff_icon + '/spriteFrame', 'image'));
+                        if (buff.buff_icon) refs.add(icon(tools.icons.skill(buff.buff_icon)));
                         if (buff.type === 1005) {
                             for (const frame of tools.attack.dizzyFrames()) refs.add(resource(frame, 'image'));
                         }
@@ -362,8 +370,7 @@ class MainChapterDependencyAudit {
             const capability = evidence.rewardCapabilities[id];
             assert(row && capability, '奖励配置或Java能力证据缺失：' + id);
             const match = typeof row.icon === 'string' ? /^(backpack|hero-icon)\/([A-Za-z0-9_-]+)$/.exec(row.icon) : null;
-            const refs = match ? [resource((match[1] === 'backpack' ? 'icons/item/backpack_' : 'hero/ui/hero-icon_')
-                + match[2] + '/spriteFrame', 'image')] : [];
+            const refs = match ? [icon(match[1] === 'backpack' ? tools.icons.item(match[2]) : tools.icons.hero(match[2]))] : [];
             rewardCatalog[id] = { itemId: id, type: row.type, mode: row.mode, icon: row.icon,
                 grantRejection: capability.rejection, iconResolutionError: match ? '' : '当前BagItemCatalog图标路径规则无法解析', resources: refs };
             return rewardCatalog[id];
@@ -397,9 +404,9 @@ class MainChapterDependencyAudit {
                 if (enemy.selectionError) blockers.push({ code: 'SKILL_SELECTION_FAILED',
                     key: String(raw.idx), reason: enemy.selectionError });
                 refs.add(resource('spine/' + raw.hero_type, 'spine'));
-                if (enemy.portraitIconId) refs.add(resource('hero/ui/hero-icon_' + enemy.portraitIconId + '/spriteFrame', 'image'));
+                if (enemy.portraitIconId) refs.add(icon(tools.icons.portrait(enemy.portraitIconId)));
                 const hero = heroes.get(raw.hero_type);
-                if (hero?.elem) refs.add(resource('hero/ui/hero-icon_elem-' + hero.elem + '/spriteFrame', 'image'));
+                if (hero?.elem) refs.add(icon(tools.icons.heroElement(hero.elem)));
                 const selected = enemy.skills.map(skill => {
                     const detail = skillDetails(skill.key);
                     if (detail.schedule) assert.deepEqual(detail.schedule, skill.schedule, '同精确技能键的排期不一致');
@@ -482,7 +489,7 @@ class MainChapterDependencyAudit {
             const unverified = [];
             const refs = new Set([resource('spine/' + row.hero_type, 'spine')]);
             if (capability.selectionError) blockers.push({ code: 'SKILL_SELECTION_FAILED', key, reason: capability.selectionError });
-            if (capability.portraitIconId) refs.add(resource('hero/ui/hero-icon_' + capability.portraitIconId + '/spriteFrame', 'image'));
+            if (capability.portraitIconId) refs.add(icon(tools.icons.portrait(capability.portraitIconId)));
             const selected = capability.skills.map(skill => {
                 const detail = skillDetails(skill.key);
                 if (detail.schedule) assert.deepEqual(detail.schedule, skill.schedule, '源敌组同技能排期不一致');

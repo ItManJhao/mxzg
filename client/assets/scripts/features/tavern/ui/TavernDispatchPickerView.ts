@@ -2,6 +2,7 @@
  * 咖啡馆英雄派遣窗口。在当前委托内筛选、自动安排与编辑英雄草稿。
  * 服务器快照决定可用英雄与条件，正式派遣交给模块 Controller 发送。
  */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
@@ -190,7 +191,7 @@ export class TavernDispatchPickerView extends BaseView<TavernDispatchPickerArgs>
                 ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 111000 + profession)?.value ?? GlobalI18n.instance.t("tavern.job", profession) : "";
             label.string = [minStar > 0 ? GlobalI18n.instance.t("tavern.stars", minStar) : "", elementName, jobName].filter(Boolean).join(" · ") || GlobalI18n.instance.t("tavern.any");
             const source = profession > 0 ? `hero/ui/hero-info_spr-occup-${profession}`
-                : element > 0 ? `hero/ui/hero-icon_elem-${element}` : "hero/ui/hero-info_spr-star-3";
+                : element > 0 ? GameAssetPathUtils.heroElement(element) : "hero/ui/hero-info_spr-star-3";
             icon.grayscale = !team.some(hero => this.matches(hero, requirement));
             GlobalRes.setSprite(icon.node, source);
         });

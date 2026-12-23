@@ -1,4 +1,5 @@
 /** 供 BattleReplayPreview 展开战报动作并规划特效与音效，播放状态和资源缓存由回放页面管理。 */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import type { BattleAttackPlan } from "../data/BattleUtilityData";
 import { BATTLE_LEGACY_ACTIONS, BATTLE_MISSING_FORMAT, BATTLE_MISSING_LAYER, BATTLE_SKILL_FRAMES } from "../../../game/config/BattleLegacyActions.generated";
 
@@ -14,7 +15,8 @@ export class BattleAttackUtils {
         if (buffIcon === 0 || buffIcon === 101020023 || buffIcon === 102050105 || buffIcon === 101040133) {
             return null;
         }
-        return "hero/ui/skill-icon_" + buffIcon + "/spriteFrame";
+        const path = GameAssetPathUtils.skill(buffIcon);
+        return path ? path + "/spriteFrame" : null;
     }
 
     /** 旧BattleInfoFactory优先展开G_BATTLE_ACTIONS；恢复已核对的英雄覆盖，内部索引不写回战报。 */

@@ -32,7 +32,7 @@ export class FormationElementCellView extends Component {
         }
         this.titleLabel!.string = group.name;
         this.activeGroup!.active = group.active;
-        GlobalRes.setSprite(this.icon!.node, GameAssetPathUtils.ui("hero", "hero-icon_elem-" + group.type));
+        GlobalRes.setSprite(this.icon!.node, GameAssetPathUtils.heroElement(group.type));
         for (const [index, label] of this.tierLabels.entries()) {
             const tier = group.tiers[index];
             label.node.active = !!tier;

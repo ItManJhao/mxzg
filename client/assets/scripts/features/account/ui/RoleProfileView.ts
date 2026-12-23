@@ -14,6 +14,7 @@ import { UIRegistry, type ViewClass } from "../../../kernel/framework/ui/UIRegis
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import type { OwnedHeroData } from "../../hero/data/HeroSnapshotData";
 import { HeroAttributesView } from "../../hero/ui/HeroAttributesView";
+import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import { RolePortraitUtils } from "../utils/RolePortraitUtils";
@@ -206,7 +207,7 @@ export class RoleProfileView extends BaseView<RoleProfileOpenArgs> {
             if (!hero) {
                 return;
             }
-            const face = HeroCatalog.find(hero.templateId)?.icon ?? "hero/ui/hero-icon_spr-default";
+            const face = HeroCatalog.find(hero.templateId)?.icon ?? HERO_FACE_FALLBACK;
             GlobalRes.setSprite(this.showcaseFaces[index], face, () => this.showcased[index] === hero);
             GlobalRes.setSprite(this.showcaseFrames[index], RolePersonalChoiceUtils.heroFrame(hero.star),
                 () => this.showcased[index] === hero);

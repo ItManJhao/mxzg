@@ -5,8 +5,6 @@
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Button, Component, Label, Sprite, SpriteFrame } from "cc";
-import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
-import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import type { GuildWorldBossHistoryEntry, GuildWorldBossOpponent } from "../../../game/protocol/Protocol";
 import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
@@ -75,7 +73,7 @@ export class GuildWorldBossDetailsCell extends Component {
             const hero = heroes[index];
             icon.node.active = !!hero;
             if (hero) {
-                GlobalRes.setSprite(icon.node, GameAssetPathUtils.head(hero.templateId) ?? "hero/ui/head-icon_0");
+                RolePortraitUtils.paint(icon.node, null, hero.templateId);
             }
         });
     }

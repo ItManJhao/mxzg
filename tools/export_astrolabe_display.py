@@ -34,7 +34,7 @@ def render(table):
 def check_icons(skills):
     expected = []
     for skill in skills:
-        meta = MODULE / f"hero/ui/skill-icon_{skill['icon']}.png.meta"
+        meta = ASSETS / f"bundles/resources/icons/skill/skill-icon_{skill['icon']}.png.meta"
         expected.append(json.loads(meta.read_text(encoding="utf8"))["subMetas"]["f9941"]["uuid"])
     for view in ("HeroAstrolabeView", "HeroAstrolabeSkillView"):
         path = MODULE / f"astrolabe/prefabs/{view}.prefab"

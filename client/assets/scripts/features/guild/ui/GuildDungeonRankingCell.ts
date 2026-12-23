@@ -5,8 +5,7 @@
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { _decorator, Component, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
-import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import type { GuildDungeonDamageRank, GuildDungeonRankReward, GuildDungeonReward } from "../../../game/protocol/Protocol";
 import { RewardStrip } from "../../common/ui/RewardStrip";
@@ -63,7 +62,7 @@ export class GuildDungeonRankingCell extends Component {
         this.nickname!.string = row.nickname;
         this.level!.string = `Lv.${row.level}`;
         this.damage!.string = LocalizedNumberUtils.formatCompact(row.damage);
-        GlobalRes.setSprite(this.avatar!.node, [GameAssetPathUtils.head(row.avatarId) ?? "hero/ui/head-icon_0", "hero/ui/head-icon_0"]);
+        RolePortraitUtils.paint(this.avatar!.node, null, row.avatarId);
     }
 
     /** 选用相应玩法奖励底框。世界首领奖品按配置顺序，公会副本从右往左按配置填充。 */

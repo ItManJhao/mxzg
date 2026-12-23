@@ -187,7 +187,7 @@ export class HeroIllustrationView extends BaseView<HeroIllustrationArgs> {
         this.profession!.string = profession ? GlobalI18n.instance.t("hero.detail.profession", profession) : "";
         this.professionIcon!.active = !!profession;
         GlobalRes.setSprite(this.professionIcon, profession ? GameAssetPathUtils.ui("hero", `hero-info_icon-occup-${entry.occupation}`) : null, current);
-        GlobalRes.setSprite(this.elementIcon, GameAssetPathUtils.ui("hero", `hero-icon_elem-${entry.elem}`), current);
+        GlobalRes.setSprite(this.elementIcon, GameAssetPathUtils.heroElement(entry.elem), current);
         this.paintRank(entry.stars, current);
         const attributes = this.preview;
         const values = [attributes?.attack, attributes?.hp, attributes?.defense, attributes?.speed];

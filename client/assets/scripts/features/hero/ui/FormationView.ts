@@ -807,7 +807,7 @@ export class FormationView extends BaseView<FormationRequest> {
         summary.string = preview?.summary ?? (this.lastElementIssue ? GlobalI18n.instance.t("formation.bonusUnavailable") : "");
         summary.node.active = !!summary.string;
         const icon = preview?.icon ?? "10000";
-        GlobalRes.setSprite(button.node, GameAssetPathUtils.ui("hero", "hero-icon_elem-" + icon),
+        GlobalRes.setSprite(button.node, GameAssetPathUtils.heroElement(icon),
             () => !this.closed && (this.elementPreview?.icon ?? "10000") === icon);
         if (preview) {
             this.elementDialog?.refresh();

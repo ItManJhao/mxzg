@@ -1159,7 +1159,7 @@ async function checkReadonlySkillLifecycle(): Promise<void> {
     }
 }
 
-/** 三个实际元素图标消费点必须从hero包加载并共享帧；包内ui不能被当成独立Bundle。 */
+/** 三个实际元素图标消费点必须从icons包加载并共享帧；包内ui不能被当成独立Bundle。 */
 async function checkElementBundleRoutes(): Promise<void> {
     // 前一页面的资源请求由异步池收尾，先等待其失败/释放，避免复用旧测试替身的在途请求。
     await new Promise(resolve => setImmediate(resolve));
@@ -1197,13 +1197,13 @@ async function checkElementBundleRoutes(): Promise<void> {
     (detail as any).mountPortrait = () => {};
     try {
         cell.show({
-            kind: "owned", name: "测试英雄", showName: true, face: "hero/ui/hero-icon_10101001",
+            kind: "owned", name: "测试英雄", showName: true, face: "icons/hero/hero-icon_10101001",
             elem: 5, stars: 1, level: 1, locked: false, deployed: false,
         });
         detail.onOpen({ heroId: hero.id });
         await new Promise(resolve => setImmediate(resolve));
-        assert(requestedBundles.length > 0 && requestedBundles.every(name => name === "hero"),
-            "所有英雄元素消费点保留hero包名，不请求ui包");
+        assert(requestedBundles.length > 0 && requestedBundles.every(name => name === "icons"),
+            "所有英雄元素从 icons 加载，不能误用 hero 包或 ui 包");
         const pagePrefab = loadPrefab("client/assets/bundles/module/hero/prefabs/HeroListView.prefab");
         const viewType = classId(metaUuid("client/assets/scripts/features/hero/ui/HeroListView.ts.meta"));
         const staticBoard = component(pagePrefab, viewType).comp;
@@ -1211,13 +1211,13 @@ async function checkElementBundleRoutes(): Promise<void> {
             const button = pagePrefab[(staticBoard.elemButtons as {__id__:number}[])[index].__id__];
             const host = pagePrefab[idOf(button.node)];
             const sprite = (host._components as {__id__:number}[]).map(ref => pagePrefab[ref.__id__]).find(row => row.__type__ === "cc.Sprite")!;
-            const uuid = metaUuid("client/assets/bundles/module/hero/ui/hero-icon_elem-" + index + ".png.meta");
+            const uuid = metaUuid("client/assets/bundles/resources/icons/hero/hero-icon_elem-" + index + ".png.meta");
             assert((sprite._spriteFrame as {__uuid__:string}).__uuid__ === uuid + "@f9941", "六个筛选图标由完整Prefab静态持有");
         }
-        assert(cell.elem!.getComponent(Sprite)!.spriteFrame === frames.get("ui/hero-icon_elem-5/spriteFrame"),
+        assert(cell.elem!.getComponent(Sprite)!.spriteFrame === frames.get("hero/hero-icon_elem-5/spriteFrame"),
             "英雄格子保留完整资源描述");
-        assert(detail.elementIcon.getComponent(Sprite)!.spriteFrame === frames.get("ui/hero-icon_elem-1/spriteFrame"),
-            "英雄详情按模板元素使用同一hero包资源");
+        assert(detail.elementIcon.getComponent(Sprite)!.spriteFrame === frames.get("hero/hero-icon_elem-1/spriteFrame"),
+            "英雄详情按模板元素使用同一 icons 包资源");
     } finally {
         detail.onClose();
         boardRoot.destroy();
@@ -1256,7 +1256,7 @@ async function checkDirectTemplateLookup(): Promise<void> {
         } : row;
     }) as typeof direct.getConfig;
     const first = HeroCatalog.find(10101001, direct)!;
-    assert(first.name === title && first.elem === 1 && first.icon === "hero/ui/hero-icon_20101001",
+    assert(first.name === title && first.elem === 1 && first.icon === "icons/hero/hero-icon_20101001",
         "当前模板保留名称、元素和配置item_id头像规则");
     title = "更新后的模板名称";
     assert(HeroCatalog.find(10101001, direct)?.name === title && first.name === "首次模板名称",
@@ -1264,14 +1264,14 @@ async function checkDirectTemplateLookup(): Promise<void> {
     assert(calls.map(call => call.name).join() === [GlobalConfig.HeroType, GlobalConfig.Language, GlobalConfig.HeroType, GlobalConfig.Language].join()
         && calls.every(call => call.key === 10101001), "正常头像只按主键查询英雄和语言行");
     fallback = true;
-    assert(HeroCatalog.find(10101001, direct)?.icon === "hero/ui/hero-icon_20101001",
+    assert(HeroCatalog.find(10101001, direct)?.icon === "icons/hero/hero-icon_20101001",
         "缺item_id时保留原有同模板物品hero-icon回退");
     assert(calls[calls.length - 2].name === GlobalConfig.Item && calls[calls.length - 2].key === 10101001,
         "物品回退也只查询目标主键");
     omittedIcon = true;
     omittedElement = true;
     const incomplete = HeroCatalog.find(10101001, direct)!;
-    assert(incomplete.icon === "hero/ui/hero-icon_20101001" && incomplete.elem === null,
+    assert(incomplete.icon === "icons/hero/hero-icon_20101001" && incomplete.elem === null,
         "可选item_id缺失仍走同源物品头像，缺元素明确为null，不猜默认元素");
     assert(HeroCatalog.find(999999999, direct) === null && HeroCatalog.find(0, direct) === null,
         "未知或非法模板保留明确缺失");
@@ -1281,12 +1281,15 @@ async function checkDirectTemplateLookup(): Promise<void> {
 async function checkSharedHeroPortraitAssets(): Promise<void> {
     const config = await ConfigFixtureUtils.installReal(new ProjectConfigStore());
     const iconIds = new Set(config.getConfig(GlobalConfig.HeroType).map(row => row.item_id).filter(id => id > 0));
-    const dir = join(root, "client/assets/bundles/module/hero/ui");
+    const dir = join(root, "client/assets/bundles/resources/icons/hero");
+    const old = join(root, "client/assets/bundles/module/hero/ui");
     for (const id of iconIds) {
-        const file = join(dir, `hero-icon_${id}.png`);
-        const duplicate = join(dir, `roster-hero-icon_${id}.png`);
+        const name = `hero-icon_${id}.png`;
+        const file = join(dir, name);
         assert(existsSync(file) && existsSync(file + ".meta"), `缺少共享头像资源 ${id}`);
-        assert(!existsSync(duplicate) && !existsSync(duplicate + ".meta"), `仍保留重复的名册头像 ${id}`);
+        for (const duplicate of [join(old, name), join(old, "roster-" + name), join(dir, "roster-" + name)]) {
+            assert(!existsSync(duplicate) && !existsSync(duplicate + ".meta"), `仍保留重复的名册头像 ${id}`);
+        }
     }
 }
 

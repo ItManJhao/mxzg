@@ -14,6 +14,7 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 /** 离线检查按原Bundle名定位真实源目录，不让测试再次维护资源/模块分组名单。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs") as {
     resolveBundleFile(path: string): string;
+    resolveBundleFile(path: string, options: { optional: true }): string | null;
 };
 
 /** 两个源父分组不参与加载身份，且保留原逻辑地址与严格路径边界。 */
@@ -22,10 +23,10 @@ function checkResourceAddresses(): void {
         ResourceAssetsUtils.address("bag/prefabs/BagView", "Prefab"));
     assert.deepEqual(ResourceAssetsUtils.address("bundles/resources/config/item", "JsonAsset"),
         ResourceAssetsUtils.address("config/item", "JsonAsset"));
-    const image = ResourceAssetsUtils.sprite("bundles/module/hero/ui/hero-icon_1");
-    assert.equal(image.bundle, "hero");
-    assert.equal(image.loadPath, "ui/hero-icon_1/spriteFrame");
-    assert.equal(image.assetPath, "bundles/module/hero/ui/hero-icon_1", "显式源地址保留用于诊断");
+    const image = ResourceAssetsUtils.sprite("bundles/resources/icons/hero/hero-icon_1");
+    assert.equal(image.bundle, "icons");
+    assert.equal(image.loadPath, "hero/hero-icon_1/spriteFrame");
+    assert.equal(image.assetPath, "bundles/resources/icons/hero/hero-icon_1", "显式源地址保留用于诊断");
     assert.equal(ResourceAssetsUtils.describe("new-fixture", "asset", "Asset").assetPath, "new-fixture/asset",
         "未知包不依赖额外分组表，默认只记录原逻辑地址");
     for (const path of ["bundles/module/bag", "bundles/resources", "bundles/bag/prefabs/BagView",
@@ -43,12 +44,19 @@ function checkSharedItemIcons(): void {
     assert.equal(source(904002), source(904001));
     assert(source(904002));
     assert.equal(source(900006), "icons/item/backpack_900006", "缺图不由清单拦截，交给实际加载报告");
+    const missing = [];
     for (const row of rows) {
         const path = BagItemCatalog.iconSource(row);
-        if (path && ![900006, 900303, 902038, 10505021].includes(row.idx)) {
-            assert(existsSync(resolveBundleFile(path + ".png")), "当前配置实际图片存在：" + row.idx);
+        if (path && !resolveBundleFile(path + ".png", { optional: true })) {
+            missing.push({ id: row.idx, path });
         }
     }
+    const approved = JSON.parse(readFileSync("config/resource-missing.json", "utf8"));
+    assert.deepEqual(approved.map((entry: { id: number }) => entry.id), [900006, 900303, 902038, 10505021]);
+    assert.deepEqual(missing.sort((a, b) => a.id - b.id), approved, "缺图名单与实际地址逐条一致，恢复原图后同步收紧");
+    assert.equal(source(10505021), "icons/hero/hero-icon_20505001");
+    assert.equal(BagItemCatalog.iconSource({ idx: 1, icon: "hero-icon/spr-default" }), "icons/hero/hero-icon_spr-default");
+    assert.equal(BagItemCatalog.iconSource({ idx: 1, icon: "hero-icon/../foo" }), null);
     assert.equal(BagItemCatalog.iconSource(undefined), null);
     assert.equal(BagItemCatalog.iconSource({ idx: 1, icon: "../unknown" } as any), null);
     for (let quality = 0; quality <= 6; quality++) {
@@ -66,40 +74,51 @@ function checkHeroIconSources(): void {
     };
     for (const row of rows("herotype")) {
         if (row.item_id) {
-            verify(GameAssetPathUtils.hero(row.item_id), "hero/ui/hero-icon_" + row.item_id);
+            verify(GameAssetPathUtils.hero(row.item_id), "icons/hero/hero-icon_" + row.item_id);
         }
         for (let slot = 1; slot <= 4; slot++) {
             const id = row["skill_" + slot];
             if (id) {
-                verify(GameAssetPathUtils.skill(id), "hero/ui/skill-icon_" + id);
+                verify(GameAssetPathUtils.skill(id), "icons/skill/skill-icon_" + id);
             }
         }
     }
     for (const row of rows("skin")) {
         for (const skin of JSON.parse(row.skin)) {
-            verify(GameAssetPathUtils.portrait(skin + 10000000), "hero/ui/hero-icon_" + (skin + 10000000));
+            verify(GameAssetPathUtils.portrait(skin + 10000000), "icons/hero/hero-icon_" + (skin + 10000000));
         }
     }
     for (const row of rows("heroevolvelevel")) {
-        verify(GameAssetPathUtils.portrait(row.evolve_icon_id), "hero/ui/hero-icon_" + row.evolve_icon_id);
+        verify(GameAssetPathUtils.portrait(row.evolve_icon_id), "icons/hero/hero-icon_" + row.evolve_icon_id);
     }
     for (const row of rows("equipmenttype")) {
         verify(GameAssetPathUtils.equipment(row.equipment_type), "icons/item/backpack_" + row.equipment_type);
     }
-    for (const file of readdirSync("client/assets/bundles/module/hero/ui")) {
+    for (const file of readdirSync("client/assets/bundles/resources/icons/head")) {
         const match = /^head-icon_(\d+)\.png$/.exec(file);
         if (match) {
-            verify(GameAssetPathUtils.head(Number(match[1])), "hero/ui/head-icon_" + match[1]);
+            verify(GameAssetPathUtils.head(Number(match[1])), "icons/head/head-icon_" + match[1]);
         }
+    }
+    verify(GameAssetPathUtils.heroAsset("spr-default"), "icons/hero/hero-icon_spr-default");
+    verify(GameAssetPathUtils.heroElement(0), "icons/hero/hero-icon_elem-0");
+    verify(GameAssetPathUtils.heroElement("10000"), "icons/hero/hero-icon_elem-10000");
+    assert.equal(GameAssetPathUtils.hero("0"), "icons/hero/hero-icon_0");
+    for (const invalid of ["", "../hero", "hero/ui", "name.png"]) {
+        assert.equal(GameAssetPathUtils.hero(invalid), null);
+    }
+    for (const id of [200010001, 200020001, 200030001, 200040001, 200050001]) {
+        verify(GameAssetPathUtils.goddessSkill(id), "icons/skill/fetters_skill_" + id);
+        verify(GameAssetPathUtils.skill(id), "icons/skill/skill-icon_" + id);
     }
     for (const row of rows("border")) {
         verify(GameAssetPathUtils.border(row.icon), row.icon === 0
-            ? "bag/ui/backpack_border-default" : "icons/item/backpack_" + (1005000 + row.icon));
+            ? "icons/border/backpack_border-default" : "icons/item/backpack_" + (1005000 + row.icon));
     }
-    assert.equal(GameAssetPathUtils.head(999999999), "hero/ui/head-icon_999999999");
-    assert.equal(GameAssetPathUtils.portrait(999999999), "hero/ui/hero-icon_999999999");
-    assert.equal(GameAssetPathUtils.head(0), "hero/ui/head-icon_0");
-    assert.equal(GameAssetPathUtils.border(0), "bag/ui/backpack_border-default");
+    assert.equal(GameAssetPathUtils.head(999999999), "icons/head/head-icon_999999999");
+    assert.equal(GameAssetPathUtils.portrait(999999999), "icons/hero/hero-icon_999999999");
+    assert.equal(GameAssetPathUtils.head(0), "icons/head/head-icon_0");
+    assert.equal(GameAssetPathUtils.border(0), "icons/border/backpack_border-default");
     for (const id of [-1, NaN, 1.5]) {
         assert.equal(GameAssetPathUtils.head(id), null);
         assert.equal(GameAssetPathUtils.border(id), null);

@@ -1710,7 +1710,7 @@ function checkAllSpiritDescriptions(): void {
       const detail = catalog.spiritDetail(spirit);
       assert(detail.attributeName===ability.name&&detail.attributeValue===String(ability.value),"基础属性来自当前实例的精确特性");
       assert(detail.skills[0].name===skill.name&&detail.skills[0].description===skill.description,"专用详情保留精确等级全文");
-      assert(detail.skills[0].icon==="hero/ui/"+skill.icon.replace("/","_"),"图标读取配置的精确等级地址");
+      assert(detail.skills[0].icon==="icons/skill/"+skill.icon.replace("/","_"),"图标读取配置的精确等级地址");
       assert(existsSync(resolveBundleFile(detail.skills[0].icon!+".png")),"当前已恢复的精灵技能实际图片依赖有效");
       const face=catalog.spiritFace({instanceId:"description-test",itemId:2000002,abilityId:ability.id,
         skills:[{sort:1,skillId:skill.skillId,level:skill.level}]});

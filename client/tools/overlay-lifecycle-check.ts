@@ -525,7 +525,7 @@ async function checkLatePortraitOwnership(): Promise<void> {
     };
     const old = heroFixture("OldStatisticCell");
     const current = heroFixture("NewStatisticCell");
-    const data: any = { kind: "owned", face: "hero/ui/controlled-portrait", name: "历史头像", showName: false,
+    const data: any = { kind: "owned", face: "icons/hero/hero-icon_controlled-portrait", name: "历史头像", showName: false,
         elem: null, stars: 1, level: 1, locked: false, deployed: false };
     try {
         old.show(data);

@@ -11,17 +11,15 @@ export class RolePortraitUtils {
     public static paint(face: Node | null, border: Node | null, headId: number = 0, borderId: number = 0): void {
         if (face) {
             face.active = true;
-            GlobalRes.setSprite(face, Array.from(new Set([
-                GameAssetPathUtils.head(headId) || "hero/ui/head-icon_0",
-                "hero/ui/head-icon_0",
-            ])));
+            const fallback = GameAssetPathUtils.head(0)!;
+            const head = GameAssetPathUtils.head(headId);
+            GlobalRes.setSprite(face, head && head !== fallback ? [head, fallback] : fallback);
         }
         if (border) {
             border.active = true;
-            GlobalRes.setSprite(border, Array.from(new Set([
-                GameAssetPathUtils.border(borderId) || "bag/ui/backpack_border-default",
-                "bag/ui/backpack_border-default",
-            ])));
+            const fallback = GameAssetPathUtils.border(0)!;
+            const frame = GameAssetPathUtils.border(borderId);
+            GlobalRes.setSprite(border, frame && frame !== fallback ? [frame, fallback] : fallback);
         }
     }
 }

@@ -81,6 +81,13 @@ function realEvidenceChecks(snapshot) {
         assert.notEqual(stage.status, 'supported', '高关三维与note目标冲突不能误报完全可用');
     }
     assert(report.stages.some(stage => stage.status === 'blocked'), '当前未恢复全部850关，不能全部假支持');
+    const images = Object.values(report.resources).filter(value => value.kind === 'image');
+    for (const prefix of ['icons/hero/hero-icon_elem-', 'icons/hero/hero-icon_', 'icons/skill/skill-icon_']) {
+        assert(images.some(image => image.exists && image.address.startsWith(prefix)
+            && /^\d+\/spriteFrame$/.test(image.address.slice(prefix.length))), '主线缺少已解析的真实公共图标：' + prefix);
+    }
+    assert(!images.some(image => /^hero\/ui\/(?:hero|skill)-icon_|\/spriteFrame\/spriteFrame$/.test(image.address)),
+        '主线仍引用原私包图标或重复拼接 spriteFrame');
     const unresolved = Object.values(report.resources).filter(value => value.exists === null);
     assert.equal(report.summary.unresolvedResourceDeclarations, unresolved.length, '未解析声明数须与明细一致');
     for (const resource of unresolved) {

@@ -4,8 +4,7 @@
  */
 import type { GuildDungeonRankingMode } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
-import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
-import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
@@ -117,7 +116,7 @@ export class GuildDungeonRankingView extends BaseView<{ mode: GuildDungeonRankin
             this.podiumSlots[index].active = !!player;
             if (player) {
                 this.podiumNames[index].string = player.nickname;
-                GlobalRes.setSprite(this.podiumAvatars[index].node, GameAssetPathUtils.head(player.avatarId) ?? "hero/ui/head-icon_0");
+                RolePortraitUtils.paint(this.podiumAvatars[index].node, null, player.avatarId);
             }
         }
         this.damage!.list.setData(entries,

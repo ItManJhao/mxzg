@@ -28,7 +28,7 @@ export class BagItemCatalog {
             if (!match) {
                 return null;
             }
-            return match[1] === "hero-icon" ? "hero/ui/hero-icon_" + match[2]
+            return match[1] === "hero-icon" ? GameAssetPathUtils.hero(match[2])
                 : GameAssetPathUtils.item(match[2]);
         }
         return GameAssetPathUtils.item(row.idx);

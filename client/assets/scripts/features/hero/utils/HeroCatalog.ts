@@ -6,7 +6,7 @@ import type { HeroTemplateFaceData } from "../data/HeroUtilityData";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
-import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
+
 /** 只计算一个模板的显示字段，配置所有权及索引归ProjectConfigStore。 */
 export class HeroCatalog {
     /** 无状态工具只提供静态入口，不创建页面专属配置对象。 */
@@ -29,9 +29,10 @@ export class HeroCatalog {
         let icon = HeroCatalog.positive(iconId) ? GameAssetPathUtils.hero(iconId) : null;
         if (!icon) {
             const item = config.getConfig(GlobalConfig.Item, templateId);
-            // 保留原有仅接受hero-icon物品图标的回退，不把其他物品图片当英雄头像。
-            if (item && typeof item.icon === "string" && /^hero-icon\/([A-Za-z0-9_-]+)$/.test(item.icon)) {
-                icon = BagItemCatalog.iconSource(item);
+            // 仅使用英雄类物品配置回退，保留非数字别名。
+            const prefix = "hero-icon/";
+            if (item && HeroCatalog.positive(item.idx) && item.icon?.startsWith(prefix)) {
+                icon = GameAssetPathUtils.hero(item.icon.slice(prefix.length));
             }
         }
         const elem = row.elem;

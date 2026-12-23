@@ -1,7 +1,7 @@
 /** 校验副本共用的旧动作覆盖和资源，并核对日常副本战报与可选的真实服务端样本。 */
 import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { BattleAttackUtils } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
@@ -393,8 +393,14 @@ function assets(): void {
             assert.equal(hash(audio.local), audio.sha256);
         }
         for (const icon of evidence.icons ?? []) {
-            assert.equal(hash(icon.path), icon.afterSha256);
-            assert.equal(JSON.parse(readFileSync(icon.path + ".meta", "utf8")).uuid, icon.imageUuid);
+            // 占星师图标的复原记录仍指向迁移前路径，现用原图摘要及 UUID 核对公共包。
+            const moved = icon.path === "client/assets/bundles/module/hero/ui/skill-icon_102050214.png";
+            const current = moved ? "client/assets/bundles/resources/icons/skill/skill-icon_102050214.png" : icon.path;
+            if (moved) {
+                assert(!existsSync(icon.path) && !existsSync(icon.path + ".meta"));
+            }
+            assert.equal(hash(current), icon.afterSha256);
+            assert.equal(JSON.parse(readFileSync(current + ".meta", "utf8")).uuid, icon.imageUuid);
         }
     }
 }
@@ -455,7 +461,7 @@ function checkAstrologerPresentation(): void {
         assert.deepEqual(target.effect?.paths, verifiedFrames("skill-102050213", 20));
     }
     const icon = BattleAttackUtils.buffIconPath(102050214);
-    assert.equal(icon, "hero/ui/skill-icon_102050214/spriteFrame");
+    assert.equal(icon, "icons/skill/skill-icon_102050214/spriteFrame");
     assert(resolveBundleFile(icon!.replace(/\/spriteFrame$/, ".png")));
 }
 

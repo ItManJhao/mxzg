@@ -1,4 +1,5 @@
 /** 主线及独立战报播放器：复用BattlePage及真实资源，开始骨骼到70%时并行出场、出场到60%时渐入模型；只展示战报，不请求奖励或修改资产。 */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
@@ -103,9 +104,6 @@ export class BattleReplayPreview {
         const guildWar = report.scenario.startsWith("guild-war:");
         const config = ProjectConfigStore.instance.getFileByPath("config/buff");
         const rows = new Map((config as { rows: BuffRow[] }).rows.map(row => [row.idx, row]));
-        const elementPaths = ["hero/ui/hero-icon_elem-1/spriteFrame", "hero/ui/hero-icon_elem-2/spriteFrame",
-            "hero/ui/hero-icon_elem-3/spriteFrame", "hero/ui/hero-icon_elem-4/spriteFrame",
-            "hero/ui/hero-icon_elem-5/spriteFrame"];
         // 子动作编号可能与原始逻辑 Buff 同号，预载按行去重，播放分开寻址。
         const layers = new Map<number, BuffRow>();
         const selected = new Map<number, BuffRow>();
@@ -581,7 +579,7 @@ export class BattleReplayPreview {
                     }
                 });
                 const [elementFrame, actor] = await Promise.all([
-                    assets.loadPath(elementPaths[elem - 1], "SpriteFrame"), actorReady,
+                    assets.loadPath(GameAssetPathUtils.heroElement(elem) + "/spriteFrame", "SpriteFrame"), actorReady,
                 ]);
                 if (stopped || isCancelled() || !shell.root.isValid) return;
                 element.getComponent(Sprite)!.spriteFrame = elementFrame;

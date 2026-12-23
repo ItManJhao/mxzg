@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "config/legacy-client/runeskilltype.lua"
 OUTPUT = ROOT / "client/assets/scripts/features/smith/data/SmithSpiritSkillCatalog.ts"
 CONFIG = ROOT / "client/assets/bundles/resources/config"
-SKILL_ART = ROOT / "client/assets/bundles/module/hero/ui"
+SKILL_ART = ROOT / "client/assets/bundles/resources/icons/skill"
 DETAIL_TEXT = (41239, 41240, 41336, 41337, 41338)
 ROW = re.compile(
     r"\[(\d+)\]\s*=\s*\{\s*idx\s*=\s*(\d+),\s*skill_id\s*=\s*(\d+),"

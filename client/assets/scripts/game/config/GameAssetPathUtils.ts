@@ -15,16 +15,22 @@ export class GameAssetPathUtils {
 
     /** 按物品配置图标后缀生成路径，允许配置共图。 */
     public static item(id: number | string): string | null {
-        if (typeof id === "number" && (!Number.isSafeInteger(id) || id <= 0)) {
-            return null;
-        }
-        const suffix = String(id);
-        return /^[A-Za-z0-9_-]+$/.test(suffix) ? "icons/item/backpack_" + suffix : null;
+        return GameAssetPathUtils.validSuffix(id) ? "icons/item/backpack_" + id : null;
     }
 
-    /** 英雄基础头像使用配置的 item_id。 */
-    public static hero(id: number): string | null {
-        return Number.isSafeInteger(id) && id >= 1 ? "hero/ui/hero-icon_" + id : null;
+    /** 英雄头像取模板 item_id，碎片等配置也可使用原图标别名。 */
+    public static hero(id: number | string): string | null {
+        return GameAssetPathUtils.validSuffix(id) ? GameAssetPathUtils.heroAsset(String(id)) : null;
+    }
+
+    /** 英雄默认头像、问号及其他固定辅助图共用英雄图标前缀。 */
+    public static heroAsset(name: string): string {
+        return "icons/hero/hero-icon_" + name;
+    }
+
+    /** 元素图包含普通元素和布阵的组合编号。 */
+    public static heroElement(element: number | string): string {
+        return GameAssetPathUtils.heroAsset("elem-" + element);
     }
 
     /** 战报头像使用冻结的 portraitIconId。 */
@@ -34,24 +40,34 @@ export class GameAssetPathUtils {
 
     /** 角色头像 ID 从 0 开始，0 为默认头像。 */
     public static head(id: number): string | null {
-        return Number.isSafeInteger(id) && id >= 0 ? "hero/ui/head-icon_" + id : null;
+        return Number.isSafeInteger(id) && id >= 0 ? "icons/head/head-icon_" + id : null;
     }
 
     /** 技能图使用策划配置的技能图标 ID。 */
     public static skill(id: number): string | null {
-        return Number.isSafeInteger(id) && id >= 1 ? "hero/ui/skill-icon_" + id : null;
+        return Number.isSafeInteger(id) && id >= 1 ? "icons/skill/skill-icon_" + id : null;
+    }
+
+    /** 女神羁绊图沿用独立原稿，与同编号的英雄技能图分开寻址。 */
+    public static goddessSkill(id: number): string {
+        return "icons/skill/fetters_skill_" + id;
     }
 
     /** 装备图沿用物品图标命名。 */
     public static equipment(id: number): string | null {
-        return Number.isSafeInteger(id) && id >= 1 ? "icons/item/backpack_" + id : null;
+        return GameAssetPathUtils.item(id);
     }
 
-    /** 0 为默认头像框，其余沿用旧编号偏移。 */
+    /** 0 使用独立默认框，其他框复用对应框券的物品图。 */
     public static border(id: number): string | null {
-        if (!Number.isSafeInteger(id) || id < 0 || !Number.isSafeInteger(id + 1005000)) {
+        if (!Number.isSafeInteger(id) || id < 0) {
             return null;
         }
-        return id === 0 ? "bag/ui/backpack_border-default" : "icons/item/backpack_" + (1005000 + id);
+        return id === 0 ? "icons/border/backpack_border-default" : GameAssetPathUtils.item(1005000 + id);
+    }
+
+    /** 数字 ID 取正整数，表中字符串别名按原名保留，不能包含路径段。 */
+    private static validSuffix(id: number | string): boolean {
+        return typeof id === "string" ? /^[A-Za-z0-9_-]+$/.test(id) : Number.isSafeInteger(id) && id > 0;
     }
 }

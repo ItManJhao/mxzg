@@ -542,11 +542,10 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         }
         const template = HeroCatalog.find(hero.templateId);
         const elem = template?.elem;
-        const icons = [ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-0", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-1", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-2", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-3", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-4", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-5", "SpriteFrame")];
         if (this.elementIcon) {
             this.elementIcon.active = !!elem;
             if (elem) {
-                GlobalRes.setSprite(this.elementIcon, icons[elem]);
+                GlobalRes.setSprite(this.elementIcon, GameAssetPathUtils.heroElement(elem));
             }
         }
         this.show({ templateId: hero.templateId, name: template?.name || GlobalI18n.instance.t("hero.detail.unknownHero"), level: hero.level,

@@ -285,7 +285,7 @@ export class HeroCreationView extends BaseView<HeroCreationArgs> {
         const preview = HeroCreationUtils.preview(option);
         this.heroName!.string = face.name;
         this.heroLevel!.string = GlobalI18n.instance.t("heroGrowth.level", preview.level);
-        GlobalRes.setSprite(this.heroElement, GameAssetPathUtils.ui("hero", "hero-icon_elem-" + (face.elem ?? 0)));
+        GlobalRes.setSprite(this.heroElement, GameAssetPathUtils.heroElement(face.elem ?? 0));
         this.attributes.forEach((label, index) => {
             const amount = preview.attributes?.[index];
             label.string = amount === undefined ? "—" : LocalizedNumberUtils.formatCompact(amount);

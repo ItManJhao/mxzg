@@ -61,6 +61,6 @@ export class GoddessPresentationUtils {
 
     /** 返回旧版独立女神技能图标，同一技能各等级沿用首图。 */
     public static skillIcon(skillId: number): string {
-        return GameAssetPathUtils.ui("vip", `fetters_skill_${skillId}`);
+        return GameAssetPathUtils.goddessSkill(skillId);
     }
 }

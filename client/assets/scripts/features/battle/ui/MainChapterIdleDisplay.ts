@@ -1,4 +1,5 @@
 /** 挂机行军显示：复用BattlePage静态英雄槽与血条，仅读取服务端选人和唯一英雄名册，不生成伤害或发奖。 */
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import type { MainChapterIdleState } from "../data/BattleModelData";
 import type { ISpineActor } from "../data/BattleViewData";
 import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
@@ -46,8 +47,6 @@ export class MainChapterIdleDisplay {
             for (const hp of hud.getChildByName("HpBars")!.children) {
                 hp.active = false;
             }
-            const elements = [ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-1", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-2", "SpriteFrame"),
-                ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-3", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-4", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-5", "SpriteFrame")];
             const layout = root.getChildByName("IdleLayout")!;
             const modelScale = layout.getChildByName("ModelScale")!.scale.x;
             const hpOffset = layout.getChildByName("HpOffset")!.position.y;
@@ -74,7 +73,8 @@ export class MainChapterIdleDisplay {
                 const point = hp.parent!.getComponent(UITransform)!.convertToNodeSpaceAR(world);
                 hp.setPosition(point.x, point.y + hpOffset, 0);
                 const elem = ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType, hero.templateId)?.elem;
-                const descriptor = elem ? elements[elem - 1] : undefined;
+                const descriptor = elem && elem >= 1 && elem <= 5
+                    ? ResourceAssetsUtils.sprite(GameAssetPathUtils.heroElement(elem)) : undefined;
                 const icon = hp.getChildByName("ElementIcon")!;
                 icon.active = !!descriptor;
                 if (descriptor) {

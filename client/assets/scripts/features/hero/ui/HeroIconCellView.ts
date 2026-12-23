@@ -3,7 +3,7 @@
  * 点击由列表派发给所属页面；本组件不持有选择回调、页面导航或名册状态。
  */
 import type { HeroCellModelData } from "../data/HeroViewData";
-import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
@@ -11,8 +11,6 @@ import { HeroPortraitDisplayUtils } from "../utils/HeroPortraitDisplayUtils";
 import { HERO_FACE_FALLBACK } from "./HeroListPresentation";
 
 const { ccclass, property } = _decorator;
-
-const ELEMENT_FRAMES = [ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-0", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-1", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-2", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-3", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-4", "SpriteFrame"), ResourceAssetsUtils.describe("hero", "ui/hero-icon_elem-5", "SpriteFrame")] as const;
 
 /**
  * 英雄头像及标记由调用方的预制体绑定；名册预制体另配原版品质和星级资源。
@@ -170,10 +168,10 @@ export class HeroIconCellView extends Component {
     private paintElem(cell: HeroCellModelData, empty: boolean, revision: number): void {
         if (!this.elem) return;
         const show = (!this.rosterFrame || this.showRankedElement) && !empty
-            && cell.elem !== null && !!ELEMENT_FRAMES[cell.elem];
+            && cell.elem !== null && cell.elem >= 0 && cell.elem <= 5;
         this.elem.active = show;
         if (show && cell.elem !== null) {
-            GlobalRes.setSprite(this.elem, ELEMENT_FRAMES[cell.elem], () => this.isValid && revision === this.revision);
+            GlobalRes.setSprite(this.elem, GameAssetPathUtils.heroElement(cell.elem), () => this.isValid && revision === this.revision);
         }
     }
 

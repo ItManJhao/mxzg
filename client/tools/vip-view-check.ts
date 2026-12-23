@@ -191,7 +191,7 @@ async function checkTasks(): Promise<void> {
         assert.equal(bindings.progressLabel.string, "1/4");
         assert.equal(bindings.portraitUnlock.string, "VIP 1 解锁");
         assert.equal(bindings.portraitArtwork.getComponent(Label)!.string, GlobalI18n.instance.t("vip.portrait.10101"));
-        assert.equal(artwork.get(bindings.skillIcon), "vip/ui/fetters_skill_200010001");
+        assert.equal(artwork.get(bindings.skillIcon), "icons/skill/fetters_skill_200010001");
         assert.equal(bindings.skillArtwork.getComponent(Label)!.string, GlobalI18n.instance.t("vip.skillArtwork.10101"));
         assert.equal(bindings.privilegeHint.string, "预览：解锁2倍战斗速度");
         assert.equal(bindings.privilegeBadge.active, true);
@@ -199,7 +199,7 @@ async function checkTasks(): Promise<void> {
         bindings.nextPortrait.node.emit(Button.EventType.CLICK);
         assert.equal(bindings.portraitUnlock.string, "VIP 6 解锁");
         assert.equal(bindings.portraitArtwork.getComponent(Label)!.string, GlobalI18n.instance.t("vip.portrait.10201"));
-        assert.equal(artwork.get(bindings.skillIcon), "vip/ui/fetters_skill_200020001");
+        assert.equal(artwork.get(bindings.skillIcon), "icons/skill/fetters_skill_200020001");
         assert.equal(bindings.skillArtwork.getComponent(Label)!.string, GlobalI18n.instance.t("vip.skillArtwork.10201"));
         assert.deepEqual(portraits, ["10101", "10201"]);
 

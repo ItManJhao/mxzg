@@ -192,8 +192,7 @@ export class HeroRewardView extends BaseView<HeroRewardArgs> {
                 sequence("common", "item-reward-effect-2_effect-bomb-", 11),
             ]),
             resources.loadPath("audio/" + (hero.star === 5 ? "summon5" : hero.star === 4 ? "summon4" : "summonlist"), "AudioClip"),
-            GlobalRes.getSpriteFrame(this.node, GameAssetPathUtils.ui("hero", "hero-icon_elem-"
-                + template.elem)),
+            GlobalRes.getSpriteFrame(this.node, GameAssetPathUtils.heroElement(template.elem)),
             Promise.all(this.skills.map(skill => skill.icon
                 ? GlobalRes.getSpriteFrame(this.node, skill.icon) : Promise.resolve(null))),
             hero.star > 3 ? this.mountModels(hero, preparation) : GlobalRes.getSpriteFrame(this.node,
