@@ -62,6 +62,8 @@ PrefabLoader 维护模板缓存，页面实例由 GlobalUI 管理。图片、字
 
 ## 配置、资源与静态布局
 
+资源归属、图集与多端分包见[资源管理规范](resource-management.md)。
+
 脚本在 `features/<模块>`，页面及专用素材放在 `bundles/module/<模块>`，共用素材包在 `bundles/resources`。这两个父目录用于组织工程，运行时由各子 Bundle 的声明和包内地址定位资源。移动已有文件必须保留 meta，以维护脚本绑定和 UUID 引用。
 
 登录阶段准备启动表，进入主城前校验并安装共享配置包，主城显示后继续后台预载。当前计划、Bundle 内容与生成命令分别见[分段加载](staged-resource-loading.md)、[配置管线](config-pipeline.md)和[资源布局](prefab-layout.md)。

@@ -64,6 +64,22 @@ for (const [group, atlas] of Object.entries(groups)) {
     const file = resolveBundleFile('common/ui/' + group + '/' + atlas + '.pac');
     assertAutoAtlas(file, group === 'bootstrap-chrome' ? 1024 : 2048);
 }
+// 先知商店复用黑市商品格。底图要留在公共图集，以免两个同优先级业务包各自复制整页。
+const shopFrame = 'bcfd733f-6dae-5923-81d9-96bb7657bcce@f9941';
+const shopUuid = shopFrame.split('@')[0];
+const shopImage = resolveBundleFile('common/ui/shared-controls/shop_shop_5.png');
+const shopMeta = JSON.parse(fs.readFileSync(shopImage + '.meta', 'utf8'));
+assert.equal(hash(shopImage), '12bf531e9ccca1ec10d60daa89060509f884d8b7ea62ff4ef910f954087e61fc', '共用底图像素变化');
+assert.equal(shopMeta.uuid, shopUuid);
+assert.equal(shopMeta.subMetas['6c48a'].uuid, shopUuid + '@6c48a');
+assert.equal(shopMeta.subMetas.f9941.uuid, shopFrame);
+assert.equal(shopMeta.subMetas.f9941.userData.packable, true, '共用底图需要允许合图');
+assert(!fs.existsSync(path.join(bundleRoot('blackmarket'), 'ui/shop_shop_5.png')), '黑市不保留共用底图副本');
+const shopCell = resolveBundleFile('blackmarket/prefabs/BlackMarketItemCell.prefab');
+const cellNodes = JSON.parse(fs.readFileSync(shopCell, 'utf8'));
+assert(cellNodes.some(node => node.__type__ === 'cc.Sprite' && node._spriteFrame?.__uuid__ === shopFrame),
+    '共用商品格必须引用原图帧');
+
 const bootImages = fs.readdirSync(path.join(ui, 'bootstrap-chrome'), { recursive: true })
     .filter(file => /\.(?:png|webp|jpe?g)$/i.test(file));
 assert.deepEqual(bootImages.sort(), [

@@ -62,6 +62,6 @@ export const LOADING_PLAN: {
         { page: BagInfoView },
         { page: HeroInfoView },
         // 自定义资源示例：{ bundle: "spine", path: "shangcheng", type: "SkeletonData" }
-        // 图片路径须指向SpriteFrame，例如：common包内ui/other_rare-4/spriteFrame。
+        // 直接填写图片目标时用加载路径，例如 common 包内的 ui/chrome/other_rare-4/spriteFrame。
     ],
 };

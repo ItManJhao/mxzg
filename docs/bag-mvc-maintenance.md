@@ -1,6 +1,6 @@
 # 背包标准模块：维护与验收入口
 
-当前资源目录以[Bundle维护说明](staged-resource-loading.md)为准：顶层ui/resources/prefabs已整合，共用格子归common；当前1.8.0构建钩子不删除具有Bundle路径的原图。
+图片归属和图集参数见[资源管理规范](resource-management.md)，预载与释放见[分阶段加载](staged-resource-loading.md)。共用物品格归 `common`，背包页面和专用小图归 `bag`。
 
 BagController 处理登录、重连和资产更新协议，接收后提交 BagModel 并发送 BagEvent。普通道具与碎片共用 BagInfoView，精英英雄碎片的「使用」交给 BagController.composeHeroPieces。普通装备与精灵实例分别使用 EquipmentInfoView 和 SpiritInfoView 显示只读详情。
 
@@ -12,9 +12,9 @@ BagController 处理登录、重连和资产更新协议，接收后提交 BagMo
 
 | 修改内容 | 人工入口 |
 |---|---|
-| 背包结构、背景和列表绑定 | assets/bundles/module/bag/prefabs/BagView.prefab |
-| 共用物品格子与选中样式 | assets/bundles/module/common/prefabs/BagItemView.prefab、common/item-atlas |
-| 页签 | assets/bundles/module/bag/prefabs/BagTabView.prefab |
+| 背包结构、背景和列表绑定 | `bundles/module/bag/prefabs/BagView.prefab` |
+| 共用物品格子与选中样式 | `bundles/module/common/prefabs/BagItemView.prefab`、`bundles/module/common/ui/shared-controls/backpack_spr-select.png` |
+| 页签 | `bundles/module/bag/prefabs/BagTabView.prefab` |
 | 普通道具详情面板与内容阻挡 | 同目录BagInfoView.prefab；共享模态参数在BagInfoView的@UIRegistry.view |
 | 精灵详情分区、技能圆框与操作按钮外观 | 同目录SpiritInfoView.prefab；共享模态参数在SpiritInfoView的@UIRegistry.view，按钮只提示未开放 |
 | 店员外观 | BagView.shopkeeperSkeleton |
@@ -201,29 +201,30 @@ Snapshot 新增 timedInventory{items,serverTimeSeconds}；BagModel 将 timedItem
 
 | 真实种类 | 详情和绑定 |
 | --- | --- |
-| 普通道具 `mode=2`、精英碎片 `mode=8`、英雄材料 `mode=9`、期限 `mode=17` | `bag/prefabs/BagInfoView`。按 `mode/source/use_type/decomposition` 和打开上下文决定内容与操作，`place` 只决定页签。正文使用 Prefab 内 RichText 和独立长文 ScrollView，`ItemDetailUtils.richText` 保留旧 `br`、字面换行与合法字体颜色。库存碎片显示真实持有数/需求数，奖励格显示本次数量，产物候选数量0时隐藏。拼图角标在 `bag/ui/backpack_shop-sp`，进度底/填充在 `hero/ui/hero-icon_spr-bg-1` 与 `hero/ui/hero-icon_spr-bg-2`。具体英雄碎片按 `itemId-10000000` 命中 HeroType，`mode=9` 不套用碎片完成度或用 `use_value` 作合成数量。 |
+| 普通道具 `mode=2`、精英碎片 `mode=8`、英雄材料 `mode=9`、期限 `mode=17` | `bag/prefabs/BagInfoView`。按 `mode/source/use_type/decomposition` 和打开上下文决定内容与操作，`place` 只决定页签。正文使用 Prefab 内 RichText 和独立长文 ScrollView，`ItemDetailUtils.richText` 保留旧 `br`、字面换行与合法字体颜色。库存碎片显示真实持有数/需求数，奖励格显示本次数量，产物候选数量0时隐藏。拼图角标在 `common/ui/shared-controls/backpack_shop-sp`，进度底和填充在 `icons/hero/hero-icon_spr-bg-1` 与 `icons/hero/hero-icon_spr-bg-2`。具体英雄碎片按 `itemId-10000000` 命中 HeroType，`mode=9` 不套用碎片完成度或用 `use_value` 作合成数量。 |
 | 普通装备 `mode=1` | `bag/prefabs/EquipmentInfoView` 保存品质、星级、评分、部位、属性和套装槽，1～5星为金星，6星为一颗红星。背包以稳定键读 Model；物品删除、类型变化或换号后关闭。装备按钮提示从英雄槽位操作。基础属性使用 `attrshow.icon`，评分逐条取 `ceil(value × (scorecount.ratio / 10000))` 后求和。套装按 `type/num` 使用2、3、4件档位，背包未穿戴上下文显示0/4，缺配置明确反馈。 |
-| 真实精灵实例 `mode=6` | `bag/prefabs/SpiritInfoView` 以 `spirit:instanceId` 读取，格子清空数量。蓝色标题 `bag/ui/backpack-info_spr-banner-backpack-2`、技能圆框 `hero/ui/skill-icon_spr-skill-runes-bg-1` 和按钮背景由 Prefab 直接绑定。属性图 `bag/ui/backpack-info_spr-attr-101/220/223/224`、技能图 `hero/ui/skill-icon_原图编号` 按真实特性及技能等级解析，月兔图 `icons/item/backpack_2000002` 沿用物品规则。现有98项技能原图复用 hero 包地址及 UUID。显示层不重抽或借用其他实例与等级。 |
+| 真实精灵实例 `mode=6` | `bag/prefabs/SpiritInfoView` 以 `spirit:instanceId` 读取，格子清空数量。蓝色标题由 `CommonPanel3` 绑定 `common/ui/shared-controls/backpack-info_spr-banner-backpack-2`，技能圆框绑定 `icons/skill/skill-icon_spr-skill-runes-bg-1`。按实例特性和技能等级解析属性图 `common/ui/shared-controls/backpack-info_spr-attr-<属性编号>` 与技能图 `icons/skill/skill-icon_<原图编号>`，分别使用 `GameAssetPathUtils.attributeIcon` 和 `GameAssetPathUtils.skill`。月兔图 `icons/item/backpack_2000002` 沿用物品规则。显示层不重抽或借用其他实例与等级。 |
 | 灵器 `mode=18` | 旧版使用 `ArtifactTipsCtr`，例如908101。当前背包走通用详情，专用展示尚待接入。具体属性待原灵器配置及领域恢复。 |
 
-奖励和产物说明的只读详情复用 BagInfoView，保留各自副标题和确认按钮。静态结构、星角和图像绑定写入 Prefab，共享蒙版由 GlobalUI 管理。物品内容图动态读 `icons/item` 或 `hero/ui`，品质框、占位、动态页签归 `common/ui`，店员由 BagView.shopkeeperSkeleton 引用 `spine/shangcheng`。字体沿用 Prefab 已绑定的 font 或本地 bootstrap。已有原图证据包括 [碎片](validation/item-shard-assets-20261114.json)、[普通装备](validation/equipment-detail-assets-20261114.json)、[精灵](validation/spirit-detail-assets-20261114.json)。
+奖励和产物说明的只读详情复用 BagInfoView，保留各自副标题和确认按钮。静态结构、星角和图像绑定写入 Prefab，共享蒙版由 GlobalUI 管理。物品内容图动态读 `icons/item` 或 `icons/hero`。品质框归 `common/ui/chrome`，占位图和页签底图归 `common/ui/shared-controls`。页签切换复用 `BagTabView` 已绑定的两张图，店员由 `BagView.shopkeeperSkeleton` 引用 `spine/shangcheng`。字体沿用 Prefab 已绑定的 font 或本地 bootstrap。已有原图证据包括 [碎片](validation/item-shard-assets-20261114.json)、[普通装备](validation/equipment-detail-assets-20261114.json)、[精灵](validation/spirit-detail-assets-20261114.json)。
 
 ## 背包自动图集维护入口
 
 | 内容 | 物理路径（相对 `client/assets`） |
 | --- | --- |
 | 背包、页签和详情 Prefab | `bundles/module/bag/prefabs` |
-| 共用物品格子、选中图 | `bundles/module/common/prefabs`、`bundles/module/common/item-atlas/CommonAtlas.pac` |
-| 共用静态小图 | `bundles/module/common/atlas/CommonAtlas.pac` 同目录 |
-| 背包详情分隔线 | `bundles/module/bag/atlas/BagAtlas.pac` 同目录 |
-| 背包背景 | `bundles/module/bag/background` |
+| 背包专用小图 | `bundles/module/bag/ui/BagUiAtlas.pac` 同目录 |
+| 共用格子 | `bundles/module/common/prefabs/BagItemView.prefab` |
+| 选中图 `backpack_spr-select`、详情分隔线 `backpack-info_spr-line`、属性图、页签底图 | `bundles/module/common/ui/shared-controls/SharedControlsAtlas.pac` 同目录 |
+| 品质框 `other_rare-0` 至 `other_rare-6` | `bundles/module/common/ui/chrome/ChromeAtlas.pac` 同目录 |
+| 背包背景 | `bundles/module/bag/bg/map-bg-backpack-1.jpg` |
 
-1. 将专用小图放入 bag 的 atlas 对应目录，跨模块资源放入 common，背景图保持独立。原图、SpriteFrame、meta UUID 和九宫格设置随资源保留。
+1. 按上表放置小图，背景和物品图标不进 UI 图集。移动已有资源时保留原图、`.meta`、主子 UUID 和九宫格设置，按[迁移规程](resource-management.md#资源迁移)核对引用。
 2. 把 SpriteFrame 直接绑定到 Prefab 的 Sprite 或脚本属性。动态图通过 GlobalRes 加载，按 `item.icon` 和约定路径补图。新增或移动 Prefab 等索引输入时运行 `node tools/generate_resources.cjs`。
 3. 在 Creator 用原图预览布局、透明边缘和九宫格。调整打包参数时选中同目录 `.pac`；构建自动合图，业务代码仍引用原 SpriteFrame。
 4. 按[集中构建说明](staged-resource-loading.md#集中构建)执行 `scripts/build-remake-h5.bat`（`client/tools/build-remake-h5.ps1`、`remake-h5.build.json`）。手动构建使用同样的 Web 手机端、竖屏、Remake、全部 Bundle、自动图集、关闭 MD5 与调试选项。
 
-构建日志确认 `config-package-artifact-v1 v1.8.0` 的 `onBeforeBuild`、`onBeforeCompressSettings`、`onAfterBuild` 都已运行。三个阶段分别校验配置包与解码器、登记本地 bootstrap、核对各 Bundle 产物与原图清理。缺包、散表重复和钩子失败不作为可验收构建。当前 `config/ui-atlas-dedupe.json` 删除名单为空，产物应报告0项删除，保留可按 Bundle 路径加载的原图。
+构建日志应包含 `config-package-artifact-v1 v1.10.0` 的 `onBeforeBuild`、`onBeforeCompressSettings`、`onAfterBuild`。逐项核对配置包、启动预载、插屏时长和各 Bundle 产物。`config/ui-atlas-dedupe.json` 的旧删除名单为空，该扩展应报告 0 项删除。实际合页、原图副本与跨包重复要在成品中分别检查。
 
 ```sh
 node client/tools/check-project.mjs --suite ui-atlas

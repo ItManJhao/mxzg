@@ -160,6 +160,8 @@ GlobalUI打印“打开HeroInfoView”仍是框架层蓝色；HeroInfoView打印
 
 ## 应用装配与资源生命周期
 
+新增或迁移素材前，先按[资源管理规范](resource-management.md)核对目录、UUID、动态地址和提交前检查。
+
 - MainApp 负责启动、根页面切换和场景生命周期。AccountComposition 建立会话，ApplicationModules 接好各模块的依赖，ApplicationPages 绑定登录、主城页面和宿主。各页通过自身的 @UIRegistry.view 登记。ApplicationResources 调度三段 LoadingPlan 并持有阶段资源，DevelopmentPreview 管理开发入口。
 - HomeView 唯一持有 CityHubView / CityChromeView 子节点，负责打开、关闭、失败清理；子视图不再单独登记为 Hud。
 - GlobalUI 在预制体加载完成后复查打开意图。切页取消时释放已挂载但尚未就绪的页面。旧页关闭异常留在框架日志，故障实例直接释放。

@@ -1,17 +1,15 @@
 # Bundle目录与三段加载维护
 
-截至 2026-11-25，`client/assets/bundles` 下有 31 个业务与素材 Bundle。Creator 随主包发布 `bootstrap`，其余 30 个配置为远程包。远程资源在对应阶段或使用时按依赖加载。
+目录归属、自动图集、换皮规格及多端分包见[资源管理规范](resource-management.md)。本页说明何时加载、由谁持有，以及如何检查 Web 产物。
 
-| 源目录 | 内容 | 维护入口 |
-|---|---|---|
-| `assets/bundles/module` | 23 个页面及模块包，包括本地启动包、主城、背包、英雄、战斗、副本、公会、社交、黑市和铁匠铺 | 各模块根目录的 `.meta` 声明 Bundle，View 的 `@UIRegistry.view` 登记页面预制体 |
-| `assets/bundles/resources` | 8 个共用素材包，分别为 audio、chapter、config、effects、font、icons、maps、spine | 美术按类别归包，阶段性准备目标由 [LoadingPlan](../client/assets/scripts/game/app/LoadingPlan.ts) 统一配置 |
+当前工程有 47 个自定义 Bundle。`bootstrap` 随主包发布，其他 46 个使用 `remote-assets` 配置。加载一个 Bundle 的元数据后，资源按阶段和实际依赖请求。
 
-两个父目录用于组织源文件。运行时按包名和包内路径查找资源，例如背包页使用 `bag/prefabs/BagView`，特效使用 `effects/包内路径`。模块的自动图集由 Creator 在构建时处理。
+| 源目录（相对 `client/assets`） | 内容 | 维护入口 |
+| --- | --- | --- |
+| `bundles/module` | 39 个包，包括启动、登录、公共控件和各玩法 | 根目录 `.meta` 声明 Bundle，View 的 `@UIRegistry.view` 登记页面 Prefab |
+| `bundles/resources` | 8 个共享包，分别为 audio、chapter、config、effects、font、icons、maps、spine | 美术按类别归包，提前准备的目标在 [LoadingPlan](../client/assets/scripts/game/app/LoadingPlan.ts) 中声明 |
 
-聊天、好友、邮件、任务与成就、排行和发奖的预制体及专用图片分别归 `chat`、`friend`、`mail`、`quest`、`ranking`、`reward`。个人资料、设置、改名与装饰选择归 `role`，登录、选服、更新、首次命名和新手礼归 `login`。共用物品格、外框、确认、输入、规则、红点和跨业务图片归 `common`。打开业务入口时按 View 的当前注册地址加载，静态依赖继续用原 UUID。
-
-目录与 UUID 的历史核对分别见目录分组和[特效拆包](validation/battle-effects-move-20261113.json)。2026-11-14 的 Web 发布产物对应当时的 16 个源 Bundle。近期功能与预览数据见[开发进度](development-progress.md)。
+这两个父目录仅用于工程分组。运行时使用包名和包内路径，例如 `bag/prefabs/BagView`、`icons/item/backpack_2000002`。个人资料和设置归 `role`，登录、选服和首次入场归 `login`，共用控件和物品格归 `common`。静态依赖由 Creator 通过 UUID 带入。
 
 ## 人工修改入口
 
@@ -19,12 +17,11 @@
 
 主城与背包的一级页面预制体在进城前准备。主城显示后，后台队列先准备英雄、主线、副本大厅、公会和 VIP 的入口预制体，然后准备背包详情和英雄详情，每项开始前让出一帧。副本大厅、公会沿用底栏配置和本次进城角色等级，锁定入口跳过预载。角色在本次登录内解锁后点击，可立即按正常开页流程加载。预载只涉及这些预制体及其静态依赖，角色骨骼和技能按玩法准备。
 
-- 页面：assets/bundles/module/模块/prefabs。对应View的@UIRegistry.view保存唯一注册地址及缓存/模态配置；修改布局直接编辑Prefab，不到ApplicationPages重复登记地址。配置在进入主城前统一完成，页面不再登记配置prepare；必要的页面装配和美术资源prepare继续保留。
-- 动态图：assets/bundles/module/模块/ui，路径使用 GameAssetPathUtils.ui(模块, 文件名)，例如common/ui/other_rare-4。ui只是模块内图片子目录，不是旧顶层目录。
-- 图集：模块atlas（共用物品选中图位于common/item-atlas），由Creator自动合图。
-- 大图：模块background或共用maps/ui；不为合图强行缩小大图。
-- 动态素材：icons、spine、audio、font、config、chapter、effects各按类别归包，保留原文件名与UUID；effects内的帧图不为拆包重新合图或重编码。
-- 阶段：LoadingPlan.ts是唯一人工时机配置，页面写`{page:BagView}`等View类引用，登录后配置写`{configPackage:true}`，其余美术直接列资源目标；不把同模块全部美术自动加入预加载。
+- 页面放在 `bundles/module/<模块>/prefabs`。在 View 的 `@UIRegistry.view` 修改地址、缓存和模态，在 Prefab 编辑布局。预载只读页面定义，不执行 `prepare`。
+- 专用小图放到模块 `ui/`，合图时在该目录放一份 `.pac`。公共小图按用途分到 `common/ui/{bootstrap-chrome,shared-controls,chrome,gear}`，各组独立合图。例如物品格选中图在 `common/ui/shared-controls/backpack_spr-select`。
+- 大底放到模块 `bg/` 或共享 `maps/`，超长细条等独立纹理放到 `standalone/`。特效序列归 `effects`，只有通过检查的末级序列可以合图。覆盖范围和禁入项见[自动图集](resource-management.md#自动图集)。
+- [GameAssetPathUtils](../client/assets/scripts/game/config/GameAssetPathUtils.ts) 统一生成业务图片和特效地址。`GameAssetPathUtils.qualityFrame(4)` 返回 `common/ui/chrome/other_rare-4`，传给 `GlobalRes` 时不加扩展名或 `/spriteFrame`。
+- `LoadingPlan.ts` 是三段预载的唯一人工入口。页面写 `{ page: BagView }`，登录前读取 `{ languageBoot: true }`，进城时安装 `{ configPackage: true }`。其余美术逐项声明，未列目标按需加载。
 
 ## 配置包与真实任务进度
 
@@ -52,7 +49,7 @@
 
 例如在LoadingPlan导入BagView后，将`{page:BagView}`放入enterGame；改页面Prefab路径只改BagView的@UIRegistry.view，加载计划自动读取同一地址。游戏配置统一由此前的`{configPackage:true}`完成，不在各页旁边重新列出所需表。装饰器只登记已导入的View，不扫描目录。
 
-直接图片仍使用包名/包内路径，例如GameAssetPathUtils.ui("common", "other_rare-4")；GlobalRes负责SpriteFrame后缀，底层按Bundle加载。没有旧resources别名或运行时文件存在性清单。
+在加载计划中，`ResourceAssetsUtils.sprite(GameAssetPathUtils.qualityFrame(4))` 会补上 `/spriteFrame`。若直接填写目标对象，`ApplicationResources.resolve` 原样使用 `path`，同一图片应写成 `{ bundle: "common", path: "ui/chrome/other_rare-4/spriteFrame", type: "SpriteFrame" }`。
 
 ## 集中构建
 
@@ -83,7 +80,7 @@ node tools/package_skill_replays.cjs snapshot backend/target
 
 手动Creator任务继续沿用相同选项。首次使用新增固定钩子入口需完整退出Creator并重新打开工程；扩展重载可能保留旧构建工作进程。手动任务与隔离CLI都运行同一扩展，不能用未带扩展的旧隔离输出替代当前验收。
 
-扩展1.6.2在写settings前将bootstrap加入assets.preloadBundles（只准备元数据，不预载远程整包），构建后复读最终文件并补齐缺失。main有deps不代表引擎会自动预载这些包，不能等MainApp启动后再补。19:22初包曾因此失败，详细复验见记录。
+构建扩展在写入 settings 前将 `bootstrap` 加入 `assets.preloadBundles`。启动场景需要提前准备本地包元数据，仅声明 `main` 的依赖不足以保证这个时序。
 
 重新打开Creator让它导入迁移并识别所有Bundle。沿用Web手机端、竖屏、MainScene 场景；“包含的Bundles”选全部，bootstrap本地，其余沿用远程游戏资源配置；主包不要勾远程。资源服务器地址保持http://127.0.0.1:7460/。当前检查按关闭MD5缓存和调试模式的产物验证。
 
@@ -106,11 +103,11 @@ node tools/package_skill_replays.cjs snapshot backend/target
 |---|---|---|
 | 三阶段准备目标 | game/app/LoadingPlan.ts | login、enterGame、background三个数组 |
 | 页面地址与实例缓存 | 对应View的@UIRegistry.view注册 | 背包启用cache:true，英雄/战斗不启用 |
-| 登录前启动表 | LoadingPlan.login的config目标 | 生成器自动识别包外表，不另存启动清单 |
+| 登录前启动表 | `LoadingPlan.login` 的 `languageBoot` 目标 | 按语言清单读取当前语种启动表 |
 | 登录后游戏配置 | LoadingPlan.enterGame的configPackage目标、game/config/ProjectConfigStore.ts | 完整安装后开主城；页面同步读唯一仓库 |
 | 配置包生成与过滤 | tools/generate_config_package.cjs（仓库根） | 默认检查；--write更新包、官方UUID过滤和生成解码器 |
 | 当前应用装配 | UIRegistry.bindViewRuntime、game/app/ApplicationPages.ts | 仅注入Controller工厂或动态宿主，不覆盖页面静态定义 |
-| 图片路径 | game/config/GameAssetPathUtils.ts | 项目图片地址规则 |
+| 图片和特效路径 | game/config/GameAssetPathUtils.ts | 统一维护包名、子组、文件前缀与编号 |
 | 统一取图 | kernel/framework/assets/GlobalRes.ts | 获取、赋图及迟到保护 |
 | 已关闭页面实例 | [GlobalUI.ts](../client/assets/scripts/kernel/framework/ui/GlobalUI.ts) | `cacheIdleMs = 600_000` 毫秒（10 分钟），`maxCachedPages = 6` |
 | 闲置预制体模板 | [PrefabLoader.ts](../client/assets/scripts/kernel/framework/assets/PrefabLoader.ts) | `PREFAB_IDLE_MS = 600_000` 毫秒，`MAX_IDLE_PREFABS = 16` |
