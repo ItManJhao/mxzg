@@ -85,6 +85,8 @@
         "BattleDetailCell",
         "BattleDetailLayer",
         "BattlePage",
+        "ComicBattleStage",
+        "ComicBattleCardSlot",
         "ChapterEndView",
         "ChapterClearRewardCell",
         "ChapterClearRewardView",

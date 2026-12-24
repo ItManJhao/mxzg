@@ -4,7 +4,7 @@ import type { Node } from "cc";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import type { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
-import { BattleReplayPreview } from "./BattleReplayPreview";
+import { ComicBattleStage } from "./ComicBattleStage";
 import type { BattleSession } from "../BattleSessionManager";
 import { BattleSessionStage } from "./BattleSessionStage";
 import { ChapterEndView } from "./ChapterEndView";
@@ -95,8 +95,9 @@ export class SettledBattlePlayback {
                 void settle();
             }
         };
-        void BattleReplayPreview.open(this.host, bytes, false, undefined, undefined, this.title,
-            true, settle, stale, lineup, failed).then(stop => {
+        void ComicBattleStage.open(this.host, bytes, {
+            title: this.title, complete: settle, stale, formation: lineup, fail: failed,
+        }).then(stop => {
             if (stale()) {
                 stop();
             } else {

@@ -40,6 +40,8 @@ const paths = new Set<string>([
     "bundles/module/battle/prefabs/ChapterEndView",
     "bundles/module/battle/prefabs/ChapterRewardInfoCell",
     "bundles/module/battle/prefabs/ChapterRewardInfoView",
+    "bundles/module/battle/prefabs/ComicBattleCardSlot",
+    "bundles/module/battle/prefabs/ComicBattleStage",
     "bundles/module/battle/prefabs/MainChapterBattleView",
     "bundles/module/battle/prefabs/MainChapterQuickBattleView",
     "bundles/module/battle/prefabs/MainChapterView",

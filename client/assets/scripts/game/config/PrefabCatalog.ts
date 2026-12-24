@@ -47,6 +47,8 @@ export const PREFAB_UUID: Readonly<Record<string, string>> = {
   "bundles/module/battle/prefabs/ChapterEndView": "87487742-8794-4b8b-824c-ef1c009cdf27",
   "bundles/module/battle/prefabs/ChapterRewardInfoCell": "fda51bbe-50ab-4c68-b475-9ad250a97b77",
   "bundles/module/battle/prefabs/ChapterRewardInfoView": "be077496-77e1-432a-a350-3929e9ad0040",
+  "bundles/module/battle/prefabs/ComicBattleCardSlot": "8115f53b-59fe-52f3-a81f-17af12264e1c",
+  "bundles/module/battle/prefabs/ComicBattleStage": "7818a614-85a5-4654-a82c-90eab6193709",
   "bundles/module/battle/prefabs/MainChapterBattleView": "5ef66168-57ea-46f9-9f46-00a8989ea797",
   "bundles/module/battle/prefabs/MainChapterQuickBattleView": "826b3042-110a-4a7c-8317-68ecace6545c",
   "bundles/module/battle/prefabs/MainChapterView": "cc1bc0f0-28ac-4d7a-a8e5-c4bc24a4d43b",

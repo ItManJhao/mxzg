@@ -2857,6 +2857,119 @@
     "sha256": "f77eb5344098425dd99c14fe45530c9e9fc5257a4e60734d05331300e681eb9b"
   },
   {
+    "path": "client/assets/bundles/module/battle/prefabs/ComicBattleCardSlot.prefab",
+    "classes": [
+      "ComicBattleCardSkin"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "z": 1,
+        "y": 1,
+        "x": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 226,
+        "height": 248
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 2,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [
+      {
+        "node": "Role_Breakout_BottomClip",
+        "anchor": [
+          0.5,
+          0
+        ]
+      },
+      {
+        "node": "Faction_Icon",
+        "anchor": [
+          0,
+          0
+        ]
+      },
+      {
+        "node": "Buff_Grid_Layout",
+        "anchor": [
+          1,
+          0
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "a5f0f81f4580af47998791c63d07891e923e0972eae2079640ac8c7c16a55697"
+  },
+  {
+    "path": "client/assets/bundles/module/battle/prefabs/ComicBattleStage.prefab",
+    "classes": [
+      "SafeAreaViewport",
+      "ComicBattleStage"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "z": 1,
+        "y": 1,
+        "x": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 750,
+        "height": 1334
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 2,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "8af2f6bf8ce5ddc990ed3d8db6d3f8fee4c0fd71192c47f01b578a81142be526"
+  },
+  {
     "path": "client/assets/bundles/module/battle/prefabs/MainChapterBattleView.prefab",
     "classes": [
       "MainChapterBattleView"

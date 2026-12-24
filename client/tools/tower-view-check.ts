@@ -13,7 +13,7 @@ import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent
 import { TowerController } from "../assets/scripts/features/tower/TowerController";
 import { TowerModel } from "../assets/scripts/features/tower/TowerModel";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
-import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
+import { ComicBattleStage } from "../assets/scripts/features/battle/ui/ComicBattleStage";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { HeroCatalog } from "../assets/scripts/features/hero/utils/HeroCatalog";
 import type { TowerFloorData, TowerReportSummary, TowerState } from "../assets/scripts/features/tower/data/TowerModelData";
@@ -323,16 +323,16 @@ async function checkReports(locale: string): Promise<void> {
     cell["onLoad"]();
     const render = (index: number) => content.emit(SuperContent.RENDER_ITEM, { getComponent: () => cell }, rows[index], index);
     const click = () => replayButton.node.emit(Button.EventType.CLICK);
-    const original = { open: BattleReplayPreview.open, encode: BattleReplayUtils.encodeVerified,
+    const original = { open: ComicBattleStage.open, encode: BattleReplayUtils.encodeVerified,
         setSprite: GlobalRes.setSprite, find: HeroCatalog.find, toast: GlobalUI.instance.toast, child: GlobalUI.instance.openChild };
     const toasts: string[] = [];
-    const plays: Parameters<typeof BattleReplayPreview.open>[] = [];
+    const plays: Parameters<typeof ComicBattleStage.open>[] = [];
     const replay = { scenario: "tower:1" }, bytes = new Uint8Array([1, 2, 3]);
     let results = 0, stopped = 0, rewards = 0;
     GlobalRes.setSprite = () => {};
     HeroCatalog.find = templateId => ({ templateId, name: "英雄", icon: "icon/" + templateId, elem: 1 });
     BattleReplayUtils.encodeVerified = data => { assert.equal(data, replay); return bytes; };
-    BattleReplayPreview.open = async (...args) => { plays.push(args); return () => { stopped++; }; };
+    ComicBattleStage.open = async (...args) => { plays.push(args); return () => { stopped++; }; };
     Object.assign(GlobalUI.instance, { toast: (message: string) => toasts.push(message), openChild: async () => { results++; } });
     controller.configure(operations, { restoreActual: () => { rewards++; } });
     controller.initialize();
@@ -377,7 +377,7 @@ async function checkReports(locale: string): Promise<void> {
         assert.equal(plays[0][1], bytes);
         assert.ok(battleHost.active && !panel.node.active);
         click();
-        await plays[0][7]!(true);
+        await plays[0][2].complete!(true);
         assert.ok(!battleHost.active && panel.node.active);
         assert.equal(stopped, 1);
         assert.equal(results + rewards + requests.length, 0);
@@ -386,7 +386,7 @@ async function checkReports(locale: string): Promise<void> {
         next(Protocol.TOWER_REPORT, selected).reply({ ...selected, replay });
         assert.equal(plays.length, 2);
         page.runOpen({ floor: 70 });
-        await plays[1][7]!(true);
+        await plays[1][2].complete!(true);
         assert.ok(!battleHost.active && panel.node.active && !rows.length);
         assert.equal(stopped, 2);
         assert.equal(GlobalEvent.instance.targetListenerCount(page), 2, "同一弹窗重复打开只绑定一次");
@@ -425,7 +425,7 @@ async function checkReports(locale: string): Promise<void> {
         replayButton.node.destroy();
         cell["onDestroy"]();
         controller.dispose();
-        BattleReplayPreview.open = original.open;
+        ComicBattleStage.open = original.open;
         BattleReplayUtils.encodeVerified = original.encode;
         GlobalRes.setSprite = original.setSprite;
         HeroCatalog.find = original.find;

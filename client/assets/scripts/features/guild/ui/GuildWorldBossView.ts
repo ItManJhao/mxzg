@@ -22,7 +22,7 @@ import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import type { GuildWorldBossRankKind, GuildWorldBossState } from "../../../game/protocol/Protocol";
 import { BattleSessionManager } from "../../battle/BattleSessionManager";
-import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
+import { ComicBattleStage } from "../../battle/ui/ComicBattleStage";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { SettledBattlePlayback } from "../../battle/ui/SettledBattlePlayback";
 import { RulesView } from "../../common/ui/RulesView";
@@ -486,8 +486,10 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
                 this.restoreLayout();
             }
         };
-        void BattleReplayPreview.open(this.battleHost!, playback.bytes, false, undefined, undefined, GlobalI18n.instance.t("guild.worldBoss"),
-            true, async () => this.restoreLayout(), stale, GlobalI18n.instance.t("guild.worldBossTeam"), failed).then(stop => {
+        void ComicBattleStage.open(this.battleHost!, playback.bytes, {
+            title: GlobalI18n.instance.t("guild.worldBoss"), complete: async () => this.restoreLayout(), stale,
+            formation: GlobalI18n.instance.t("guild.worldBossTeam"), fail: failed,
+        }).then(stop => {
             if (stale()) {
                 stop();
             } else {

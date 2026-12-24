@@ -30,7 +30,7 @@ import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/R
 import { AudioClip, AudioSource } from "cc";
 import { BagItemView } from "../assets/scripts/features/bag/ui/BagItemView";
 import { MainChapterBattleView } from "../assets/scripts/features/battle/ui/MainChapterBattleView";
-import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
+import { ComicBattleStage } from "../assets/scripts/features/battle/ui/ComicBattleStage";
 import { ChapterEndView } from "../assets/scripts/features/battle/ui/ChapterEndView";
 import { BattleInfoUtils } from "../assets/scripts/features/battle/utils/BattleInfoUtils";
 import { ChapterSettlementUtils } from "../assets/scripts/features/battle/utils/ChapterSettlementUtils";
@@ -1586,7 +1586,7 @@ async function main(): Promise<void> {
     const fieldPrefab = JSON.parse(readFileSync("client/assets/bundles/module/battle/prefabs/MainChapterBattleView.prefab", "utf8"));
     assert(!fieldPrefab.some((row: any) => row.__type__ === "cc.BlockInputEvents"), "页内战场不能阻断共享导航");
     assert(!fieldPrefab.some((row: any) => row._name === "PalaceBackground"), "全屏重复背景应退役");
-    const realOpen = BattleReplayPreview.open;
+    const realOpen = ComicBattleStage.open;
     // 只阻塞渲染挂载，真实主线会话必须在提前关窗后继续保留，迟到渲染仍然撤销。
     BattleReplayUtils.parse = () => ({
         steps: [{ kind: "round.ready", readySeconds: 1 }], units: ranked, names: { attacker: "", defender: "" },
@@ -1594,7 +1594,7 @@ async function main(): Promise<void> {
     } as ReturnType<typeof BattleReplayUtils.parse>);
     try {
         let finish: (stop: () => void) => void;
-        BattleReplayPreview.open = async () => new Promise(resolve => { finish = resolve; });
+        ComicBattleStage.open = async () => new Promise(resolve => { finish = resolve; });
         const node = new Node("MainChapterBattleView");
         node.addComponent(UITransform);
         const view = node.addComponent(MainChapterBattleView);
@@ -1616,7 +1616,7 @@ async function main(): Promise<void> {
         screenView.getVisibleSize = originalVisibleSize;
         BattleSessionManager.instance.resetSession();
         BattleReplayUtils.parse = originalParse;
-        BattleReplayPreview.open = realOpen;
+        ComicBattleStage.open = realOpen;
     }
     console.log("PASS 主线客户端状态、重试、回执、身份清理及窗口迟到取消");
 }

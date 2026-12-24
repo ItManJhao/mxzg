@@ -35,6 +35,7 @@ import { SevenDayTargetController } from "../../commerce/SevenDayTargetControlle
 import { SevenDayTargetEvent } from "../../commerce/utils/SevenDayTargetEvent";
 import { AdventureDiaryEvent } from "../../commerce/utils/AdventureDiaryEvent";
 import { RetentionModel } from "../../commerce/RetentionModel";
+import { ComicBattleEvent } from "../../battle/utils/ComicBattleEvent";
 import { RetentionEvent } from "../../commerce/utils/RetentionEvent";
 import { TriggerGiftController } from "../../commerce/TriggerGiftController";
 import { TriggerGiftEvent } from "../../commerce/utils/TriggerGiftEvent";
@@ -75,6 +76,7 @@ export class HomeView extends BaseView implements IHomeView {
     /** 当前覆盖主城的公会全屏页，最后一个关闭后再恢复主城。 */
     private readonly guildActivities = new Set<"world-boss" | "guild-war">();
     private promotionVisible = false;
+    private readonly comicStages = new Set<object>();
     /** 英雄详情将顶栏右侧资源切到英雄经验，离开时立即复原为钻石。 */
     private showHeroExperience = false;
     /** 主城加载后绑定的循环音源。进入战斗专属页面时停止，关主城时清理。 */
@@ -124,7 +126,7 @@ export class HomeView extends BaseView implements IHomeView {
     public showPromotion(visible: boolean): void {
         if (!this.closed && this.promotionVisible !== visible) {
             this.promotionVisible = visible;
-            this.chrome?.setBottomNavigationOnly(visible);
+            this.chrome?.setBottomNavigationOnly(visible || this.comicStages.size > 0);
             this.refreshCityVisibility();
         }
     }
@@ -170,6 +172,15 @@ export class HomeView extends BaseView implements IHomeView {
         this.onEvent(HeroPassEvent.Changed, this.refreshHeroPassShortcut);
         this.onEvent(SevenDayTargetEvent.Changed, this.refreshSevenDayTargetShortcut);
         this.onEvent(AdventureDiaryEvent.Changed, this.refreshAdventureDiaryShortcut);
+        this.comicStages.clear();
+        this.onEvent(ComicBattleEvent.Visible, ({ owner, visible }) => {
+            if (visible) {
+                this.comicStages.add(owner);
+            } else {
+                this.comicStages.delete(owner);
+            }
+            this.chrome?.setBottomNavigationOnly(this.comicStages.size > 0 || this.promotionVisible);
+        });
         this.onEvent(RetentionEvent.Changed, this.refreshLoginShortcut);
         const activityTicker = setInterval(() => {
             this.refreshWorldBossShortcut();

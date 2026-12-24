@@ -7,9 +7,9 @@ import type { DailyDungeonBattleData } from "../dungeon/data/DungeonModelData";
 import type { GuildDungeonPlaybackData } from "../guild/data/GuildModelData";
 import type { ShelterActionReceipt } from "../shelter/data/ShelterData";
 import type { MainChapterReplayData } from "./data/BattleModelData";
-import type { BattleReplayStep, ParsedBattleReplayData } from "./data/BattleUtilityData";
+import type { ParsedBattleReplayData } from "./data/BattleUtilityData";
 import type { SettledBattleData } from "./data/BattleViewData";
-import { BattleInfoUtils } from "./utils/BattleInfoUtils";
+import { ComicBattleTimelineUtils, type ComicTimeline } from "./utils/ComicBattleTimelineUtils";
 import { BattleReplayUtils } from "./utils/BattleReplayUtils";
 
 /** 保留各玩法原有的冻结数据，绝不在恢复时重发挑战或从当前阵容反推战果。 */
@@ -42,7 +42,8 @@ export interface BattleSession<C extends BattleChannel = BattleChannel> {
     speed: number;
     finished: boolean;
     updatedAt: number;
-    remainderMs: number;
+    readonly timeline: ComicTimeline;
+    logicalMs: number;
 }
 
 /** 前台只保留当前一次挂载的取消口，切页后立即断开。 */
@@ -73,8 +74,8 @@ export class BattleSessionManager {
         }
         const session: BattleSession<C> = {
             channel, generation: ++this.generation, title, bytes, report, payload,
-            stepIndex: skip ? report.steps.length : 0, elapsedMs: 0, speed: BattleInfoUtils.defaultTimeScale(),
-            finished: skip, updatedAt: this.now(), remainderMs: 0,
+            stepIndex: skip ? report.steps.length : 0, elapsedMs: 0, speed: 1,
+            finished: skip, updatedAt: this.now(), timeline: ComicBattleTimelineUtils.plan(report), logicalMs: 0,
         };
         this.sessions.set(channel, session);
         this.syncTimer();
@@ -116,11 +117,11 @@ export class BattleSessionManager {
     }
 
     /** 前台进度由渲染器提交，异步回调不能将游标回退。 */
-    public progress(session: BattleSession, index: number): void {
-        if (this.foreground?.session === session && !session.finished && index > session.stepIndex) {
+    public progress(session: BattleSession, index: number, logicalMs?: number): void {
+        if (this.foreground?.session === session && !session.finished && index >= session.stepIndex) {
             this.advance(session, this.now());
             session.stepIndex = index;
-            session.remainderMs = 0;
+            session.logicalMs = Math.max(session.logicalMs, logicalMs ?? session.timeline.times[index - 1] ?? 0);
         }
     }
 
@@ -191,31 +192,14 @@ export class BattleSessionManager {
         if (this.foreground?.session === session) {
             return;
         }
-        session.remainderMs += elapsed * session.speed;
-        const steps = session.report.steps;
-        while (session.stepIndex < steps.length) {
-            const duration = BattleSessionManager.durationMs(steps[session.stepIndex]);
-            if (session.remainderMs < duration) {
-                return;
-            }
-            session.remainderMs -= duration;
+        session.logicalMs += elapsed * session.speed;
+        const { times, duration } = session.timeline;
+        while (session.stepIndex < times.length && times[session.stepIndex] <= session.logicalMs) {
             session.stepIndex++;
         }
-        session.finished = true;
-        this.syncTimer();
-    }
-
-    /** 估算一倍速的步骤时长，优先使用回合停顿原值。 */
-    private static durationMs(step: BattleReplayStep): number {
-        switch (step.kind) {
-            case "round.ready": return (step.readySeconds ?? 0.3) * 1000;
-            case "skill.begin": return 150;
-            case "presentation": return 650;
-            case "damage":
-            case "recovery":
-            case "revival": return 350;
-            case "skill.end": return 500;
-            default: return 20;
+        if (session.logicalMs >= duration) {
+            session.finished = true;
+            this.syncTimer();
         }
     }
 

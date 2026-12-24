@@ -129,11 +129,11 @@ function effectsSnapshot(directory, rootMeta, approvedChanges = new Map()) {
     assert.equal(atlases.length, 313);
     assert.equal(crypto.createHash('sha256').update(JSON.stringify(atlases)).digest('hex'),
         '0a77f6d3bf1b7c4a13760ad29fcc2003562ee3da9fd1f6aa271741c5d4266a64', 'W5 特效自动图集的路径、UUID 或尺寸变化');
-    // W6 从 W3 转入项中退役 122 对废帧及 5 个目录 meta。其余 773 对资源和 83 份目录 meta 仍逐件核对。
+    // W6 后单屏主城再退役 cloud、dream、legacy-15 共 32 对旧帧和 3 份目录 meta。余下 741 对资源与 80 份目录 meta 逐件核对。
     const additions = summarizeEffects(moved, null);
-    assert.equal(additions.files, 1629);
-    assert.equal(additions.sha256, 'ecfad226e59acf564aa90db263d0d8ad3a4e7393fd2cd25db161e1645c593381',
-        'W6 留存特效的路径、内容或 meta 发生变化');
+    assert.equal(additions.files, 1562);
+    assert.equal(additions.sha256, '205200e98e2afa467ce56fa926ac17bf708f09262cfe6ce00c3351180f62c744',
+        '单屏主城清理后留存特效的路径、内容或 meta 发生变化');
     const rows = historical.map(row => {
         const change = approvedChanges.get(row.relative);
         if (!change) {
@@ -367,6 +367,6 @@ assert.equal(bundleEntries().filter(entry => entry.meta.userData.bundleConfigID 
     effectsMove.bundleInventory.after.remoteBundles + enabledModules.length, '远程资源包范围与已启用模块不符');
 const roster = read(resolveBundleFile('hero/prefabs/HeroListView.prefab'));
 assert(!roster.some(row => row._name === 'btn_permanent_skin'), '未实现皮肤商店的隐藏资源依赖不可恢复');
-console.log(`当前资源范围通过：${actualBundles.length}包/${actualPrefabs.length}Prefab/${viewPrefabs.size}独立View、原UUID、全部序列化引用及${effectsChanges.size}项有据特效增量、W6留存1629份转入文件、W5末级特效图集313组；虚拟还原${effectsMove.snapshot.after.files}份原特效整树/UUID摘要。实际下载和构建另验。`);
+console.log(`当前资源范围通过：${actualBundles.length}包/${actualPrefabs.length}Prefab/${viewPrefabs.size}独立View、原UUID、全部序列化引用及${effectsChanges.size}项有据特效增量、单屏主城清理后留存1562份转入文件、W5末级特效图集313组；虚拟还原${effectsMove.snapshot.after.files}份原特效整树/UUID摘要。实际下载和构建另验。`);
 
 module.exports = { retainedPrefabs };

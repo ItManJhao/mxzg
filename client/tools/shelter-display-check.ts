@@ -5,7 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { Node } from "cc";
 import type { BattleDetailArgs } from "../assets/scripts/features/battle/data/BattleViewData";
 import { BattleSessionManager } from "../assets/scripts/features/battle/BattleSessionManager";
-import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
+import { ComicBattleStage } from "../assets/scripts/features/battle/ui/ComicBattleStage";
 import { ShelterModel } from "../assets/scripts/features/shelter/ShelterModel";
 import { ShelterResultView } from "../assets/scripts/features/shelter/ui/ShelterResultView";
 import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
@@ -105,10 +105,10 @@ async function playback(): Promise<void> {
     const host = new Node();
     background.active = host.active = false;
     const original = {
-        open: BattleReplayPreview.open, child: GlobalUI.instance.openChild,
+        open: ComicBattleStage.open, child: GlobalUI.instance.openChild,
         close: GlobalUI.instance.closeChildren, sprite: GlobalRes.setSprite,
     };
-    const plays: Parameters<typeof BattleReplayPreview.open>[] = [];
+    const plays: Parameters<typeof ComicBattleStage.open>[] = [];
     const windows: { ctor: Function; args: BattleDetailArgs & { onClosed(): void } }[] = [];
     let duel = false;
     let closed = 0;
@@ -122,7 +122,7 @@ async function playback(): Promise<void> {
         windows.push({ ctor, args });
         return page;
     }) as typeof GlobalUI.instance.openChild;
-    BattleReplayPreview.open = async (...args) => {
+    ComicBattleStage.open = async (...args) => {
         plays.push(args);
         return () => { stopped++; };
     };
@@ -135,8 +135,8 @@ async function playback(): Promise<void> {
         await Promise.resolve();
         assert.deepEqual([layout.active, background.active, host.active], [false, true, true]);
         assert.equal(BattleReplayUtils.parse(plays[0][1]).scenario, "shelter:1:1");
-        assert.equal(plays[0][6], true);
-        await plays[0][7]!(false);
+        assert.ok(plays[0][2].playback);
+        await plays[0][2].complete!(false);
         assert.equal(windows[0].ctor, ShelterResultView);
         assert.equal(windows[0].args.won, true, "忽略播放器的布尔值，按校验过的胜负结算");
         windows[0].args.onClosed();
@@ -198,16 +198,16 @@ async function playback(): Promise<void> {
         view.runDispose();
 
         emit(false);
-        plays[1][10]!(new Error("专项受控战场加载失败"));
-        await plays[1][7]!(true);
+        plays[1][2].fail!(new Error("专项受控战场加载失败"));
+        await plays[1][2].complete!(true);
         assert.equal(windows.length, 3, "播放失败和迟到回调只交付一次结果");
         assert.equal(windows[2].ctor, ShelterResultView);
         windows[2].args.onClosed();
         emit(false);
         ShelterModel.instance.commit({ ...state, roundId: 2 });
         GlobalEvent.instance.emit(ShelterEvent.Updated, undefined);
-        assert.equal(plays[2][8]!(), true);
-        await plays[2][7]!(true);
+        assert.equal(plays[2][2].stale!(), true);
+        await plays[2][2].complete!(true);
         assert.equal(windows.length, 3, "换轮后旧战报不得弹窗");
         assert.deepEqual([layout.active, background.active, host.active], [true, false, false]);
         playback.close();
@@ -221,12 +221,12 @@ async function playback(): Promise<void> {
         GlobalEvent.instance.emit(ShelterEvent.Settled, { operation: "CHALLENGE", battleReport: victory,
             skipReplay: false, state: ShelterModel.instance.state } as ShelterActionReceipt);
         await Promise.resolve();
-        plays[3][11]!.onStepIndex!(2);
+        plays[3][2].playback!.onStepIndex!(2);
         next.close();
         const session = manager.get("shelter")!;
         assert.ok(session.stepIndex >= 2);
         assert.equal(manager.hasTimer, true);
-        await plays[3][7]!(true);
+        await plays[3][2].complete!(true);
         assert.equal(windows.length, 3);
         manager.finish(session);
         const again = new ShelterBattlePlayback(page, layout, background, host, () => false);
@@ -247,7 +247,7 @@ async function playback(): Promise<void> {
         ShelterModel.instance.reset();
         GlobalUI.instance.closeChildren = original.close;
         GlobalUI.instance.openChild = original.child;
-        BattleReplayPreview.open = original.open;
+        ComicBattleStage.open = original.open;
         GlobalRes.setSprite = original.sprite;
     }
 }

@@ -12729,6 +12729,14 @@
     "zh-Hans": "历史头像缺失，显示基础头像",
     "ja": "当時のアイコンがないため、初期アイコンを表示します"
   },
+  "battle.comicImpact": {
+    "zh-Hans": "轰！",
+    "ja": "ドンッ"
+  },
+  "battle.comicSkip": {
+    "zh-Hans": "跳过",
+    "ja": "スキップ"
+  },
   "battle.roundCounter": {
     "zh-Hans": "第%s/%s回合",
     "ja": "第%s／%sラウンド"

@@ -15,7 +15,7 @@ import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { BattleSessionManager } from "../../battle/BattleSessionManager";
 import { BattleSessionStage } from "../../battle/ui/BattleSessionStage";
-import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
+import { ComicBattleStage } from "../../battle/ui/ComicBattleStage";
 import { RulesView } from "../../common/ui/RulesView";
 import { FormationView } from "../../hero/ui/FormationView";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
@@ -333,8 +333,10 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
                 this.finishReplay();
             }
         };
-        void BattleReplayPreview.open(this.replayHost!, bytes, false, back, undefined, GlobalI18n.instance.t("guild.enemyFormation"), true,
-            async () => back(), stale, names => names.attacker || GlobalI18n.instance.t("guild.warFormation"), failed).then(stop => {
+        void ComicBattleStage.open(this.replayHost!, bytes, {
+            title: GlobalI18n.instance.t("guild.enemyFormation"), complete: async () => back(), stale,
+            formation: names => names.attacker || GlobalI18n.instance.t("guild.warFormation"), fail: failed,
+        }).then(stop => {
                 if (stale()) {
                     stop();
                 } else {

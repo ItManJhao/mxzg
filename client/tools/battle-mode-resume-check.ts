@@ -5,7 +5,7 @@ import { installUiLocale } from "./LocalizedUiFixture";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 import { BattleSessionManager } from "../assets/scripts/features/battle/BattleSessionManager";
-import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
+import { ComicBattleStage } from "../assets/scripts/features/battle/ui/ComicBattleStage";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { DreamlandController } from "../assets/scripts/features/dreamland/DreamlandController";
 import { DreamlandView } from "../assets/scripts/features/dreamland/ui/DreamlandView";
@@ -15,7 +15,7 @@ import { RainbowController } from "../assets/scripts/features/rainbow/RainbowCon
 import { RainbowView } from "../assets/scripts/features/rainbow/ui/RainbowView";
 
 const manager = BattleSessionManager.instance;
-const plays: Parameters<typeof BattleReplayPreview.open>[] = [];
+const plays: Parameters<typeof ComicBattleStage.open>[] = [];
 const windows: { onClosed?: () => void; backToTemple?: () => void; rewards?: unknown[]; seat?: { id: number } }[] = [];
 
 /** 挂接真实业务回调，省去其他无关地图按钮与美术资源。 */
@@ -44,17 +44,17 @@ async function trial(): Promise<void> {
     await Promise.resolve();
     const session = manager.get("trial");
     assert(session, "试炼战报进入实战通道");
-    plays[0][11]!.onStepIndex!(3);
+    plays[0][2].playback!.onStepIndex!(3);
     first.onClose();
     assert.equal(muted, 1, "试炼切页必须同步停止本场 BGM");
-    await plays[0][7]!(true);
+    await plays[0][2].complete!(true);
     assert.equal(windows.length, 0);
     TrialController.instance.onNotify(Protocol.TRIAL_STATE, state);
     assert.equal(manager.get("trial"), session);
     const second = page(new TrialView());
     second["paint"]();
-    assert.equal(plays[1][11]!.startStepIndex, 3);
-    await plays[1][7]!(false);
+    assert.equal(plays[1][2].playback!.startStepIndex, 3);
+    await plays[1][2].complete!(false);
     assert.deepEqual(windows[0].rewards, [{ itemId: 901201, quantity: 7 }]);
     second.onClose();
     windows[0].onClosed!();
@@ -132,8 +132,8 @@ async function rainbow(): Promise<void> {
     windows[2].backToTemple!();
     assert.equal(manager.get("rainbow"), undefined);
     second["playHistory"]("history", new Uint8Array([5]));
-    assert.equal(plays[4][11], undefined);
-    await plays[4][7]!(true);
+    assert.equal(plays[4][2].playback, undefined);
+    await plays[4][2].complete!(true);
     assert.equal(manager.get("rainbow"), undefined);
     assert.equal(windows.length, 3);
     second.onClose();
@@ -143,7 +143,7 @@ async function rainbow(): Promise<void> {
 async function main(): Promise<void> {
     await installUiLocale();
     const originals = { parse: BattleReplayUtils.parse, encode: BattleReplayUtils.encodeVerified,
-        open: BattleReplayPreview.open, child: GlobalUI.instance.openChild, storage: sys.localStorage };
+        open: ComicBattleStage.open, child: GlobalUI.instance.openChild, storage: sys.localStorage };
     try {
         Object.assign(sys, { localStorage: { getItem: () => null } });
         BattleReplayUtils.encodeVerified = () => new Uint8Array([1]);
@@ -151,7 +151,7 @@ async function main(): Promise<void> {
             scenario: "fixture", units: [], names: { attacker: null, defender: null }, maxRounds: 15, goddesses: [],
             steps: Array(12).fill({ round: 1, kind: "round.ready", readySeconds: 10 }), outcome: "ATTACKER_WIN",
         });
-        BattleReplayPreview.open = async (...args) => { plays.push(args); return () => {}; };
+        ComicBattleStage.open = async (...args) => { plays.push(args); return () => {}; };
         GlobalUI.instance.openChild = (async (_page, _ctor, args) => { windows.push(args); }) as typeof GlobalUI.instance.openChild;
         await trial();
         await dreamland();
@@ -161,7 +161,7 @@ async function main(): Promise<void> {
         manager.resetSession();
         BattleReplayUtils.parse = originals.parse;
         BattleReplayUtils.encodeVerified = originals.encode;
-        BattleReplayPreview.open = originals.open;
+        ComicBattleStage.open = originals.open;
         GlobalUI.instance.openChild = originals.child;
         Object.assign(sys, { localStorage: originals.storage });
     }

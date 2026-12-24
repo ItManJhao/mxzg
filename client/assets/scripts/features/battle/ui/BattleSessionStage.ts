@@ -2,7 +2,7 @@
 import type { Node } from "cc";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { BattleSessionManager, type BattleSession } from "../BattleSessionManager";
-import { BattleReplayPreview } from "./BattleReplayPreview";
+import { ComicBattleStage } from "./ComicBattleStage";
 
 export class BattleSessionStage {
     private readonly manager = BattleSessionManager.instance;
@@ -11,7 +11,7 @@ export class BattleSessionStage {
 
     /** 已完成的后台战斗不创建渲染节点。加载中切走也会同步停止已创建的声音及演出。 */
     public async attach(session: BattleSession, host: Node, complete: (won: boolean) => void | Promise<void>,
-        formation?: string, mute?: () => void): Promise<void> {
+        formation?: string, mute?: () => void, defenderKey?: number): Promise<void> {
         this.detach();
         const serial = ++this.serial;
         let stop: (() => void) | undefined;
@@ -54,12 +54,14 @@ export class BattleSessionStage {
             }
         };
         try {
-            const release = await BattleReplayPreview.open(host, session.bytes, false, undefined, undefined,
-                session.title, true, () => finish(), stale, formation, fail, {
+            const release = await ComicBattleStage.open(host, session.bytes, {
+                title: session.title, defenderKey, complete: () => finish(), stale, formation, fail,
+                playback: {
+                    timeline: session.timeline, startMs: session.logicalMs, channel: session.channel,
                     report: session.report, speed: session.speed, startStepIndex: session.stepIndex,
-                    onStepIndex: index => {
+                    onStepIndex: (index, logicalMs?: number) => {
                         if (!stale() && !delivered) {
-                            this.manager.progress(session, index);
+                            this.manager.progress(session, index, logicalMs);
                         }
                     },
                     onSpeed: speed => {
@@ -75,7 +77,8 @@ export class BattleSessionStage {
                             stop = detach;
                         }
                     },
-                });
+                },
+            });
             if (stale() || delivered) {
                 release();
             } else {

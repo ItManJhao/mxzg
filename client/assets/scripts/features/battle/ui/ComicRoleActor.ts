@@ -1,0 +1,331 @@
+/** 漫画卡槽的角色显示。ComicBattleCardSlot 持有实例并负责破框与局部顿帧。
+ * 角色独占本格的图像、轨道和命中闸门，命中只通知演出，数值始终由战报决定。
+ */
+import { assetManager, Color, Node, sp, Sprite, SpriteFrame, UITransform } from "cc";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import { HeroPortraitUtils } from "../../hero/utils/HeroPortraitUtils";
+import type { BattleReplayUnitData } from "../data/BattleUtilityData";
+import { ComicAction, ComicBattleTimelineUtils } from "../utils/ComicBattleTimelineUtils";
+
+type RoleAction = ComicAction | "idle" | "hit";
+
+interface RoleCast {
+    readonly id: string | number;
+    readonly notify: (segment: number) => void;
+    readonly eventTimes: Map<number, number>;
+    readonly fallback: number;
+}
+
+/** 演出秒数仅用于立绘动作回正、可选动作缺失和无事件保底。原生轨道由完成回调收尾。 */
+const duration = { idle: Infinity, hit: 0.35, attack: 0.65, skill1: 2, skill3: 1.4 };
+
+
+export class ComicRoleActor {
+    private readonly assets = ResourceAssetsUtils.createAssetScope();
+    private readonly consumed = new Map<string | number, Set<number>>();
+    private skeleton: sp.Skeleton | null = null;
+    private image: Sprite | null = null;
+    private damagedSkin = false;
+    private damaged = false;
+    private gray = false;
+    private disposed = false;
+    private speed = 1;
+    private action: Exclude<RoleAction, "passive"> = "idle";
+    private current: RoleCast | null = null;
+    private elapsed = 0;
+    private idleTime = 0;
+    private sampledTime = 0;
+    private nativeAction = false;
+
+    /** 登录阶段已加载 spine 包。先查包索引，缺少新标准骨架时不发缺失资源请求。 */
+    public constructor(private readonly host: Node, private readonly unit: BattleReplayUnitData) {
+        void this.mount();
+    }
+
+    /** 主动攻击持有当前轨道，被动仅在战报时点反馈，不覆盖在播轨道。 */
+    public play(action: RoleAction, castId: string | number, onHit?: (segment: number) => void): void {
+        if (this.disposed) {
+            return;
+        }
+        if (action === "passive") {
+            if (onHit) {
+                this.consume({ id: castId, notify: onHit, eventTimes: new Map(), fallback: 0 }, 1);
+            }
+            return;
+        }
+        this.current = action !== "idle" && action !== "hit" && onHit
+            ? { id: castId, notify: onHit, eventTimes: new Map(), fallback: ComicBattleTimelineUtils.timing(action, false).hit / 1000 }
+            : null;
+        this.action = action;
+        this.elapsed = 0;
+        this.sampledTime = 0;
+        this.animate();
+    }
+
+    /** 接收真实秒。近端和非待机轨道交由引擎实时更新，远端待机累积真实秒按 30 Hz 提交。 */
+    public update(dt: number): void {
+        if (this.disposed || this.speed === 0) {
+            return;
+        }
+        const seconds = dt * this.speed;
+        this.elapsed += seconds;
+        const cast = this.current;
+        if (cast && this.elapsed >= cast.fallback && !this.consumed.get(cast.id)?.has(1)) {
+            this.consume(cast, 1);
+        }
+        if (!this.nativeAction && this.elapsed >= duration[this.action]) {
+            this.play("idle", 0);
+        }
+        if (this.action !== "idle") {
+            return;
+        }
+        if (this.image) {
+            this.idleTime = (this.idleTime + seconds) % 2.2;
+            this.image.node.setScale(1, 1 + 0.01 * (1 - Math.cos(this.idleTime * Math.PI / 1.1)), 1);
+        }
+        const skeleton = this.skeleton;
+        if (skeleton && this.unit.faction === 2) {
+            this.sampledTime += dt;
+            if (this.sampledTime >= 1 / 30) {
+                skeleton.paused = false;
+                skeleton.updateAnimation(this.sampledTime);
+                skeleton.paused = true;
+                this.sampledTime = 0;
+            }
+        }
+    }
+
+    /** 0 为单卡受击暂停。骨骼使用真实秒与 timeScale，保底时钟仅在 update 中缩放一次。 */
+    public setSpeed(speed: number): void {
+        this.speed = speed;
+        if (this.skeleton) {
+            this.skeleton.timeScale = speed;
+            this.skeleton.paused = speed === 0 || (this.action === "idle" && this.unit.faction === 2);
+        }
+    }
+
+    /** 不可逆换肤只重置插槽。坐标、缩放、轨道时间及事件监听保持原样。 */
+    public setDamaged(): void {
+        if (this.damaged || this.disposed) {
+            return;
+        }
+        this.damaged = true;
+        if (this.skeleton && this.damagedSkin) {
+            this.skeleton.setSkin("damaged");
+            this.skeleton.setSlotsToSetupPose();
+        } else {
+            this.paint();
+        }
+    }
+
+    /** 阵亡独立处理，复活时回到当前战损外观。 */
+    public setGrayscale(enabled: boolean): void {
+        this.gray = enabled;
+        this.paint();
+    }
+
+    /** 关闭或换人时先失效旧回调，再释放本格创建的节点与资源引用。 */
+    public dispose(): void {
+        this.disposed = true;
+        this.current = null;
+        this.consumed.clear();
+        const node = this.skeleton?.node ?? this.image?.node;
+        this.skeleton = null;
+        this.image = null;
+        if (node?.isValid) {
+            node.active = false;
+            node.destroy();
+        }
+        this.assets.dispose();
+    }
+
+    /** 角色归属由战报冻结模板决定。禁止在关闭后向复用槽位补挂旧角色。 */
+    private async mount(): Promise<void> {
+        const path = GameAssetPathUtils.comicRole(this.unit.templateId);
+        const address = ResourceAssetsUtils.address(path, "SkeletonData");
+        const bundle = assetManager.getBundle(address.bundle);
+        if (bundle?.getInfoWithPath?.(address.loadPath, sp.SkeletonData)) {
+            try {
+                const data = await this.assets.loadPath(path, "SkeletonData");
+                if (this.disposed || !this.host.isValid) {
+                    return;
+                }
+                this.attach(data);
+                return;
+            } catch (error) {
+                if (this.disposed || !this.host.isValid) {
+                    return;
+                }
+                this.skeleton?.node.destroy();
+                this.skeleton = null;
+                this.warn(path, error);
+            }
+        }
+        await this.portrait();
+    }
+
+    /** 在首帧渲染前确立 idle 基准。挂点骨已含父骨变换，读取一次相对 root 的位移即可。 */
+    private attach(data: sp.SkeletonData): void {
+        const runtime = data.getRuntimeData(true);
+        if (!runtime || (runtime.version && runtime.version !== "3.8.99")) {
+            throw new Error("需要 Spine 3.8.99");
+        }
+        const view = this.child("Role_Spine").addComponent(sp.Skeleton);
+        this.skeleton = view;
+        view.setAnimationCacheMode(sp.Skeleton.AnimationCacheMode.REALTIME);
+        view.premultipliedAlpha = false;
+        view.skeletonData = data;
+        if (runtime.findSkin("normal")) {
+            view.setSkin("normal");
+            view.setSlotsToSetupPose();
+        }
+        this.damagedSkin = !!runtime.findSkin("damaged");
+        if (!view.findAnimation("idle")) {
+            throw new Error("缺少 idle");
+        }
+        view.setAnimation(0, "idle", true);
+        view.updateAnimation(0);
+        const focus = view.findBone("anchor_focus");
+        const root = view.findBone("root");
+        if (!focus || !root || focus.worldY <= root.worldY) {
+            throw new Error("缺少有效的 anchor_focus 或 root");
+        }
+        const x = focus.worldX - root.worldX;
+        const y = focus.worldY - root.worldY;
+        // 对焦点在本体 60% 高度，头顶到胸的 40% 映射到卡槽上半格。
+        const scale = 124 * 1.5 / y;
+        view.node.setScale(scale, scale, 1);
+        view.node.setPosition(-x * scale, -y * scale, 0);
+        if (this.damaged && this.damagedSkin) {
+            view.setSkin("damaged");
+            view.setSlotsToSetupPose();
+        }
+        this.paint();
+        this.setSpeed(this.speed);
+        if (this.action !== "idle") {
+            this.animate();
+        }
+    }
+
+    /** 原生轨道只响应本次施法。未填段序时，以同一轨道上的事件时间归并重复通知。 */
+    private animate(): void {
+        const view = this.skeleton;
+        this.nativeAction = false;
+        if (!view) {
+            return;
+        }
+        this.setSpeed(this.speed);
+        const name = this.action;
+        if (!view.findAnimation(name)) {
+            view.setAnimation(0, "idle", true);
+            return;
+        }
+        const track = view.setAnimation(0, name, name === "idle");
+        if (!track || name === "idle") {
+            return;
+        }
+        this.nativeAction = true;
+        const cast = this.current;
+        if (this.elapsed > 0) {
+            track.trackTime = this.elapsed;
+        }
+        if (cast) {
+            view.setTrackEventListener(track, (_, event: sp.spine.Event) => {
+                if (cast !== this.current || event.data.name !== "hit") {
+                    return;
+                }
+                const segment = event.intValue > 0 ? event.intValue
+                    : cast.eventTimes.get(event.time) ?? cast.eventTimes.size + 1;
+                cast.eventTimes.set(event.time, segment);
+                this.consume(cast, segment);
+            });
+        }
+        view.setTrackCompleteListener(track, () => {
+            if (this.skeleton === view && this.current === cast && this.action === name) {
+                this.play("idle", 0);
+            }
+        });
+    }
+
+    /** 先登记后通知，原生事件、回退秒点、回调重入共用施法 ID 与段号。 */
+    private consume(cast: RoleCast, segment: number): void {
+        const seen = this.consumed.get(cast.id) ?? new Set<number>();
+        if (seen.has(segment)) {
+            return;
+        }
+        seen.add(segment);
+        this.consumed.set(cast.id, seen);
+        cast.notify(segment);
+    }
+
+    /** 优先走英雄模块的公开形态映射。缺少大图时依次采用冻结头像、模板头像和公共默认头像。 */
+    private async portrait(): Promise<void> {
+        const unit = this.unit;
+        const art = HeroPortraitUtils.find(unit.templateId, unit.star ?? 1);
+        const fallback = GameAssetPathUtils.heroAsset("spr-default");
+        const icon = GameAssetPathUtils.heroAsset(String(unit.templateId < 10000000 ? unit.templateId : unit.templateId + 10000000));
+        const frozen = unit.portraitIconId ? GameAssetPathUtils.portrait(unit.portraitIconId) : null;
+        for (const path of new Set([art?.path, frozen, icon, fallback])) {
+            if (!path) {
+                continue;
+            }
+            const descriptor = ResourceAssetsUtils.sprite(path);
+            const bundle = assetManager.getBundle(descriptor.bundle);
+            if (bundle?.getInfoWithPath && !bundle.getInfoWithPath(descriptor.loadPath, SpriteFrame)) {
+                continue;
+            }
+            try {
+                const frame = await this.assets.load(descriptor);
+                if (this.disposed || !this.host.isValid) {
+                    return;
+                }
+                const node = this.child("Role_Portrait");
+                this.image = node.addComponent(Sprite);
+                this.image.sizeMode = Sprite.SizeMode.CUSTOM;
+                this.image.spriteFrame = frame;
+                const full = art && path === art.path;
+                const width = full ? art.width : 1;
+                const height = full ? art.height : 1;
+                const scale = full ? Math.min(286 / width, 330 / height) : 218;
+                node.getComponent(UITransform)!.setContentSize(width * scale, height * scale);
+                node.setPosition(0, full ? 124 - height * scale / 2 : 4, 0);
+                this.paint();
+                return;
+            } catch (error) {
+                if (this.disposed || !this.host.isValid) {
+                    return;
+                }
+                this.warn(path, error);
+            }
+        }
+    }
+
+    /** 缺少双皮时用暖红受创色，头像与原画沿用同一锚点。 */
+    private paint(): void {
+        const image = this.image;
+        const view = this.skeleton;
+        const color = this.damaged && (!view || !this.damagedSkin)
+            ? new Color(255, 145, 143) : new Color(255, 255, 255);
+        if (image) {
+            image.color = color;
+            image.grayscale = this.gray;
+        }
+        if (view) {
+            view.color = this.gray ? new Color(98, 98, 98) : color;
+        }
+    }
+
+    private child(name: string): Node {
+        const node = new Node(name);
+        node.layer = this.host.layer;
+        node.parent = this.host;
+        node.addComponent(UITransform);
+        return node;
+    }
+
+    private warn(path: string, error: unknown): void {
+        GlobalLog.shared.warnOnce("MODULE", "ComicRoleActor", path, "角色资源加载失败，尝试回退 " + path + " " + String(error));
+    }
+}

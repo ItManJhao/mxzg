@@ -86,7 +86,7 @@ export class GameAssetPathUtils {
         return `effects/ui/${domain}/${effect}/${name}`;
     }
 
-    /** 主城逻辑名对应的帧前缀，供布局、预载和骨骼降级共用。 */
+    /** 主城配置保留帧的对应前缀，资源专项据此检查原图，单屏主城不预载。 */
     public static cityEffectStem(name: string): string {
         return GameAssetPathUtils.effectUi("city", name, "main-city-effect_" + name);
     }
@@ -130,6 +130,11 @@ export class GameAssetPathUtils {
     /** 元素图包含普通元素和布阵的组合编号。 */
     public static heroElement(element: number | string): string {
         return GameAssetPathUtils.heroAsset("elem-" + element);
+    }
+
+    /** 漫画骨骼单独归档，角色目录内固定 role，同名图集与贴图随骨架交付。 */
+    public static comicRole(templateId: number): string {
+        return "spine/comic/" + templateId + "/role";
     }
 
     /** 战报头像使用冻结的 portraitIconId。 */

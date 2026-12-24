@@ -28,7 +28,7 @@ import type { AccountOperations } from "../assets/scripts/features/account/Accou
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { BattleSessionManager } from "../assets/scripts/features/battle/BattleSessionManager";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
-import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
+import { ComicBattleStage } from "../assets/scripts/features/battle/ui/ComicBattleStage";
 import { RulesView } from "../assets/scripts/features/common/ui/RulesView";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import { DailyDungeonController } from "../assets/scripts/features/dungeon/DailyDungeonController";
@@ -531,10 +531,10 @@ function checkStageCellReuse(): void {
 /** 用真实视图和协议事件检查次数、只读说明、开战、重连、扫荡和离页取消。 */
 async function checkBattleEntry(): Promise<void> {
     const restoreRedDot = RedDotFixture.stubLoad();
-    const oldWarm = BattleReplayPreview.warmChallengeOpening;
+    const oldWarm = ComicBattleStage.warmChallengeOpening;
     const encode = BattleReplayUtils.encodeVerified;
     const parse = BattleReplayUtils.parse;
-    const open = BattleReplayPreview.open;
+    const open = ComicBattleStage.open;
     const sessions = BattleSessionManager.instance;
     const account = new AccountModel();
     const root = new Node("GoldDungeonView");
@@ -551,7 +551,7 @@ async function checkBattleEntry(): Promise<void> {
     const five = Array.from({ length: 5 });
     let warmed = 0;
     let played = 0;
-    BattleReplayPreview.warmChallengeOpening = owner => { assert.equal(owner, host); warmed++; };
+    ComicBattleStage.warmChallengeOpening = owner => { assert.equal(owner, host); warmed++; };
     Object.assign(page, {
         _panel: panel.addComponent(UITransform), _battleHost: host, _battleBackground: background,
         _banner: banner, _bannerTitle: new Node().addComponent(I18nText),
@@ -618,9 +618,9 @@ async function checkBattleEntry(): Promise<void> {
         BattleReplayUtils.encodeVerified = () => bytes;
         BattleReplayUtils.parse = input => {
             assert.equal(input, bytes);
-            return { steps: [{ kind: "round.ready", readySeconds: 30 }], outcome: "DEFENDER_WIN" } as ReturnType<typeof parse>;
+            return { scenario: "dungeon:gold:1", steps: [{ kind: "round.ready", readySeconds: 30 }], outcome: "DEFENDER_WIN" } as ReturnType<typeof parse>;
         };
-        BattleReplayPreview.open = async () => {
+        ComicBattleStage.open = async () => {
             played++;
             return () => {};
         };
@@ -691,8 +691,8 @@ async function checkBattleEntry(): Promise<void> {
         sessions.resetSession();
         BattleReplayUtils.encodeVerified = encode;
         BattleReplayUtils.parse = parse;
-        BattleReplayPreview.open = open;
-        BattleReplayPreview.warmChallengeOpening = oldWarm;
+        ComicBattleStage.open = open;
+        ComicBattleStage.warmChallengeOpening = oldWarm;
         restoreRedDot();
     }
 }

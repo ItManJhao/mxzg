@@ -375,7 +375,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 : settlementOnly && cached?.battleId === battleId ? cached
                 : await MainChapterController.instance.replay(battleId);
             if (this.closed || !report) return;
-            // 战场在主页内部播放，底部面板与共享导航继续显示。
+            // 战场在主页内部播放，收起挂机面板并保留共享导航。
             this.stopReplay = () => GlobalUI.instance.closeById("main-chapter-battle");
             await GlobalUI.instance.openById("main-chapter-battle", { report, settlementOnly, onClosed: (firstClearStage?: number) => {
                 this.stopReplay = null;
@@ -454,6 +454,9 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             this.milestoneCard.node.active = !this.playing && !this.milestoneCard.completed;
         }
         this.refreshIdleCards();
+        if (this.panel) {
+            this.panel.active = !this.playing;
+        }
         this.refreshChapterBackground();
         const model = MainChapterModel.instance;
         const state = model.state;

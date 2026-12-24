@@ -15,7 +15,7 @@ import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import type { AccountModel } from "../../account/AccountModel";
-import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
+import { ComicBattleStage } from "../../battle/ui/ComicBattleStage";
 import { BattleSessionManager, type BattleSession } from "../../battle/BattleSessionManager";
 import { BattleSessionStage } from "../../battle/ui/BattleSessionStage";
 import { ConfirmView } from "../../common/ui/ConfirmView";
@@ -276,8 +276,10 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
                 this.stopBattle();
             }
         };
-        void BattleReplayPreview.open(this.battleHost!, bytes, false, undefined, undefined, GlobalI18n.instance.t("city.rainbow"),
-            true, complete, stale, GlobalI18n.instance.t("rainbow.replayFormation"), complete).then(stop => {
+        void ComicBattleStage.open(this.battleHost!, bytes, {
+            title: GlobalI18n.instance.t("city.rainbow"), complete, stale,
+            formation: GlobalI18n.instance.t("rainbow.replayFormation"), fail: complete,
+        }).then(stop => {
             if (stale()) {
                 stop();
             } else {

@@ -1,4 +1,4 @@
-/** 主线页内战场：由GlobalUI挂载到MainChapterView的BattleHost，保留共享导航与底部面板，播放完成后转交主线控制器结算，资产仍由服务端统一同步。 */
+/** 主线页内战场：由GlobalUI挂载到MainChapterView的BattleHost，保留共享导航并隐藏挂机面板，播放完成后转交主线控制器结算，资产仍由服务端统一同步。 */
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { MainChapterReceipt, MainChapterReplayData } from "../data/BattleModelData";
 import { _decorator } from "cc";

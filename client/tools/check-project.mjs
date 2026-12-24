@@ -162,6 +162,10 @@ const suites = [
   ["battle-first-summon-actions", "ts", "client/tools/battle-first-summon-actions-check.ts"],
   ["battle-prophet-actions", "ts", "client/tools/battle-prophet-actions-check.ts"],
   ["battle-mode-resume", "ts", "client/tools/battle-mode-resume-check.ts"],
+  ["comic-battle", "ts", "client/tools/comic-battle-check.ts"],
+  ["comic-role-actor", "ts", "client/tools/comic-role-actor-check.ts"],
+  ["home-retired-assets", "node", "client/tools/home-retired-assets-check.cjs"],
+  ["comic-battle-card", "node", "client/tools/comic-battle-card-check.cjs"],
   ["battle-session", "ts", "client/tools/battle-session-check.ts"],
   ["comic-battle-slot", "ts", "client/tools/comic-battle-slot-check.ts"],
   ["main-chapter-static-cards", "ts", "client/tools/main-chapter-static-cards-check.ts"],
@@ -310,7 +314,7 @@ const localizedUiSuites = new Set(["video-controller", "video-display",
   "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
   "chat-controller", "feature-navigation", "remake-navigation", "flat-navigation", "city", "blessing-pool", "account-operations",
   "hero-piece-compose", "item-detail", "reward-binding", "reward-controller", "formation-view", "formation-matrix", "hero-level-quote", "guild-client", "guild-technology-controller", "game-protocol", "game-socket",
-  "battle-presentation", "main-chapter-static-cards", "battle-session", "main-chapter", "main-chapter-settlement", "main-chapter-scope", "main-chapter-entry-recovery", "chapter-milestone-card", "chapter-clear-reward", "idle-claim-intent", "overlay-lifecycle", "skill-audit-view", "skill-audit-preview", "battle-opening", "battle"]);
+  "battle-presentation", "main-chapter-static-cards", "comic-battle", "comic-role-actor", "battle-session", "main-chapter", "main-chapter-settlement", "main-chapter-scope", "main-chapter-entry-recovery", "chapter-milestone-card", "chapter-clear-reward", "idle-claim-intent", "overlay-lifecycle", "skill-audit-view", "skill-audit-preview", "battle-opening", "battle"]);
 
 /** 异步执行，按原约定把 stdout 和 stderr 依次写入同一日志。非零退出时避免重复打印 stderr。 */
 function runCommand(command, args, options) {

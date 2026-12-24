@@ -27,7 +27,7 @@ import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import type { AccountModel } from "../../account/AccountModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
+import { ComicBattleStage } from "../../battle/ui/ComicBattleStage";
 import { ChapterEndView } from "../../battle/ui/ChapterEndView";
 import { RulesView } from "../../common/ui/RulesView";
 import { DailyDungeonController } from "../DailyDungeonController";
@@ -209,8 +209,10 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
             this.presenting = true;
             this.afterDraw(() => {
                 if (BattleSessionManager.instance.get("gold-dungeon") === session) {
+                    const stageId = Number(session.report.scenario.split(":")[2]);
+                    const stage = model.stagesFor(session.payload.kind).find(row => row.stageId === stageId);
                     void this.playback.attach(session, this._battleHost!, () => this.showSettlement(session),
-                        i18n.t("dungeon.formation", session.title));
+                        i18n.t("dungeon.formation", session.title), undefined, stage?.titleLanguageId);
                 }
             });
             return;
@@ -229,7 +231,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         this._list!.list.setData(stages);
         if (!this.openingWarmScheduled && stages.some(stage => stage.canChallenge && !stage.cleared)) {
             this.openingWarmScheduled = true;
-            this.afterDraw(() => BattleReplayPreview.warmChallengeOpening(this._battleHost!));
+            this.afterDraw(() => ComicBattleStage.warmChallengeOpening(this._battleHost!));
         }
     }
 

@@ -3,7 +3,7 @@ import { strict as assert } from "node:assert";
 import { Node } from "cc";
 import { BattleSessionManager } from "../assets/scripts/features/battle/BattleSessionManager";
 import { BattleSessionStage } from "../assets/scripts/features/battle/ui/BattleSessionStage";
-import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
+import { ComicBattleStage } from "../assets/scripts/features/battle/ui/ComicBattleStage";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import type { BattleReplayPlaybackOptions } from "../assets/scripts/features/battle/data/BattleRuntimeData";
 import type { ParsedBattleReplayData } from "../assets/scripts/features/battle/data/BattleUtilityData";
@@ -84,15 +84,15 @@ async function stageCheck(): Promise<void> {
         delivered++;
     };
     const mute = () => { muted++; };
-    const original = BattleReplayPreview.open;
+    const original = ComicBattleStage.open;
     const clock = manager["now"];
     let now = 0;
     Reflect.set(manager, "now", () => now);
-    BattleReplayPreview.open = async (...args) => {
+    ComicBattleStage.open = async (...args) => {
         assert.equal(audible++, 0, "上一个渲染器必须在新场开声前卸载");
-        const setting = args[11]!;
+        const setting = args[2].playback!;
         options.push(setting);
-        completions.push(args[7]!);
+        completions.push(args[2].complete!);
         let active = true;
         const stop = () => {
             if (active) {
@@ -158,7 +158,7 @@ async function stageCheck(): Promise<void> {
         assert.equal(manager.hasTimer, false);
     } finally {
         manager.resetSession();
-        BattleReplayPreview.open = original;
+        ComicBattleStage.open = original;
         Reflect.set(manager, "now", clock);
     }
 }
