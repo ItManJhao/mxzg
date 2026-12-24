@@ -400,6 +400,14 @@ message Frame {
     GodRelicSweepReceipt god_relic_sweep_receipt = 390;
     GodRelicRankRequest god_relic_rank_request = 391;
     GodRelicRankState god_relic_rank_state = 392;
+    HeroCommentListRequest hero_comment_list_request = 393;
+    HeroCommentListState hero_comment_list_state = 394;
+    HeroCommentLikeHeroRequest hero_comment_like_hero_request = 395;
+    HeroCommentLikeHeroReceipt hero_comment_like_hero_receipt = 396;
+    HeroCommentPostRequest hero_comment_post_request = 397;
+    HeroCommentPostReceipt hero_comment_post_receipt = 398;
+    HeroCommentVoteRequest hero_comment_vote_request = 399;
+    HeroCommentVoteReceipt hero_comment_vote_receipt = 400;
   }
 }
 
@@ -5159,4 +5167,80 @@ message GodRelicRankState {
   required string role_id = 1;
   repeated RankingEntry entries = 2;
   required RankingEntry own = 3;
+}
+
+// 本服英雄评价独立于实例和分享。评论编号按字符串传递，发表时间为 Unix 秒。
+message HeroCommentEntry {
+  required string comment_id = 1;
+  required string author_role_id = 2;
+  required string author_name = 3;
+  required int32 author_avatar = 4;
+  required int32 author_level = 5;
+  required string content = 6;
+  required int32 likes = 7;
+  required int32 dislikes = 8;
+  required int64 created_at = 9;
+  required int32 my_vote = 10;
+  required bool hot = 11;
+}
+
+message HeroCommentListRequest {
+  required int32 template_id = 1;
+}
+
+message HeroCommentListState {
+  required string role_id = 1;
+  required int32 template_id = 2;
+  required int64 hero_like_count = 3;
+  required bool hero_liked = 4;
+  required int32 my_post_count = 5;
+  required int32 max_post_count = 6;
+  required int32 required_read_level = 7;
+  required int32 required_write_level = 8;
+  repeated HeroCommentEntry entries = 9;
+}
+
+message HeroCommentLikeHeroRequest {
+  required string request_id = 1;
+  required int32 template_id = 2;
+}
+
+message HeroCommentLikeHeroReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required int32 template_id = 3;
+  required int64 hero_like_count = 4;
+  required bool hero_liked = 5;
+}
+
+message HeroCommentPostRequest {
+  required string request_id = 1;
+  required int32 template_id = 2;
+  required string content = 3;
+}
+
+message HeroCommentPostReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required int32 template_id = 3;
+  required string comment_id = 4;
+  required int32 my_post_count = 5;
+  required HeroCommentListState state = 6;
+}
+
+message HeroCommentVoteRequest {
+  required string request_id = 1;
+  required int32 template_id = 2;
+  required string comment_id = 3;
+  required int32 vote = 4;
+}
+
+message HeroCommentVoteReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required int32 template_id = 3;
+  required string comment_id = 4;
+  required int32 vote = 5;
+  required int32 likes = 6;
+  required int32 dislikes = 7;
 }

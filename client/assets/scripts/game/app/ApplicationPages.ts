@@ -81,6 +81,8 @@ import "../../features/video/ui/VideoHallView";
 import "../../features/video/ui/VideoPersonalView";
 import "../../features/video/ui/VideoShareChannelView";
 import "../../features/hero/ui/HeroSettingsDialog";
+import { HeroCommentView } from "../../features/hero/ui/HeroCommentView";
+import { HeroCommentEvent } from "../../features/hero/utils/HeroCommentEvent";
 import "../../features/shelter/ui/ShelterView";
 import "../../features/ruins/ui/AncientBattlefieldView";
 import "../../features/ruins/ui/RuinsView";
@@ -372,6 +374,11 @@ export class ApplicationPages {
         };
         ui.install(this.navigation, {showToast: context.showToast});
         this.unregister = [
+            GlobalEvent.instance.on(HeroCommentEvent.Open, this, args => {
+                if (authorized()) {
+                    void ui.open(HeroCommentView, args).catch(() => { /* GlobalUI 统一处理开窗失败。 */ });
+                }
+            }),
             GlobalEvent.instance.on(HeroEvent.ShareRequested, this, source => {
                 if (authorized() && this.features.canOpenVideo()) {
                     void ui.openById("video-share-channel", source).catch(() => {});

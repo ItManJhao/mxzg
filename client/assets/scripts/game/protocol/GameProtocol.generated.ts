@@ -3135,9 +3135,17 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.godRelicSweepReceipt = null;
       Frame.prototype.godRelicRankRequest = null;
       Frame.prototype.godRelicRankState = null;
+      Frame.prototype.heroCommentListRequest = null;
+      Frame.prototype.heroCommentListState = null;
+      Frame.prototype.heroCommentLikeHeroRequest = null;
+      Frame.prototype.heroCommentLikeHeroReceipt = null;
+      Frame.prototype.heroCommentPostRequest = null;
+      Frame.prototype.heroCommentPostReceipt = null;
+      Frame.prototype.heroCommentVoteRequest = null;
+      Frame.prototype.heroCommentVoteReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState", "heroCommentListRequest", "heroCommentListState", "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt", "heroCommentPostRequest", "heroCommentPostReceipt", "heroCommentVoteRequest", "heroCommentVoteReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -5097,6 +5105,46 @@ var mxzg = $root.mxzg = (() => {
             /* id 392, wireType 2 =*/
             3138
           ).fork(), q + 1).ldelim();
+        if (message.heroCommentListRequest != null && Object.hasOwnProperty.call(message, "heroCommentListRequest"))
+          $root.mxzg.game.HeroCommentListRequest.encode(message.heroCommentListRequest, writer.uint32(
+            /* id 393, wireType 2 =*/
+            3146
+          ).fork(), q + 1).ldelim();
+        if (message.heroCommentListState != null && Object.hasOwnProperty.call(message, "heroCommentListState"))
+          $root.mxzg.game.HeroCommentListState.encode(message.heroCommentListState, writer.uint32(
+            /* id 394, wireType 2 =*/
+            3154
+          ).fork(), q + 1).ldelim();
+        if (message.heroCommentLikeHeroRequest != null && Object.hasOwnProperty.call(message, "heroCommentLikeHeroRequest"))
+          $root.mxzg.game.HeroCommentLikeHeroRequest.encode(message.heroCommentLikeHeroRequest, writer.uint32(
+            /* id 395, wireType 2 =*/
+            3162
+          ).fork(), q + 1).ldelim();
+        if (message.heroCommentLikeHeroReceipt != null && Object.hasOwnProperty.call(message, "heroCommentLikeHeroReceipt"))
+          $root.mxzg.game.HeroCommentLikeHeroReceipt.encode(message.heroCommentLikeHeroReceipt, writer.uint32(
+            /* id 396, wireType 2 =*/
+            3170
+          ).fork(), q + 1).ldelim();
+        if (message.heroCommentPostRequest != null && Object.hasOwnProperty.call(message, "heroCommentPostRequest"))
+          $root.mxzg.game.HeroCommentPostRequest.encode(message.heroCommentPostRequest, writer.uint32(
+            /* id 397, wireType 2 =*/
+            3178
+          ).fork(), q + 1).ldelim();
+        if (message.heroCommentPostReceipt != null && Object.hasOwnProperty.call(message, "heroCommentPostReceipt"))
+          $root.mxzg.game.HeroCommentPostReceipt.encode(message.heroCommentPostReceipt, writer.uint32(
+            /* id 398, wireType 2 =*/
+            3186
+          ).fork(), q + 1).ldelim();
+        if (message.heroCommentVoteRequest != null && Object.hasOwnProperty.call(message, "heroCommentVoteRequest"))
+          $root.mxzg.game.HeroCommentVoteRequest.encode(message.heroCommentVoteRequest, writer.uint32(
+            /* id 399, wireType 2 =*/
+            3194
+          ).fork(), q + 1).ldelim();
+        if (message.heroCommentVoteReceipt != null && Object.hasOwnProperty.call(message, "heroCommentVoteReceipt"))
+          $root.mxzg.game.HeroCommentVoteReceipt.encode(message.heroCommentVoteReceipt, writer.uint32(
+            /* id 400, wireType 2 =*/
+            3202
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -6680,6 +6728,38 @@ var mxzg = $root.mxzg = (() => {
             }
             case 392: {
               message.godRelicRankState = $root.mxzg.game.GodRelicRankState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 393: {
+              message.heroCommentListRequest = $root.mxzg.game.HeroCommentListRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 394: {
+              message.heroCommentListState = $root.mxzg.game.HeroCommentListState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 395: {
+              message.heroCommentLikeHeroRequest = $root.mxzg.game.HeroCommentLikeHeroRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 396: {
+              message.heroCommentLikeHeroReceipt = $root.mxzg.game.HeroCommentLikeHeroReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 397: {
+              message.heroCommentPostRequest = $root.mxzg.game.HeroCommentPostRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 398: {
+              message.heroCommentPostReceipt = $root.mxzg.game.HeroCommentPostReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 399: {
+              message.heroCommentVoteRequest = $root.mxzg.game.HeroCommentVoteRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 400: {
+              message.heroCommentVoteReceipt = $root.mxzg.game.HeroCommentVoteReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -10559,6 +10639,86 @@ var mxzg = $root.mxzg = (() => {
               return "godRelicRankState." + error;
           }
         }
+        if (message.heroCommentListRequest != null && Object.hasOwnProperty.call(message, "heroCommentListRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroCommentListRequest.verify(message.heroCommentListRequest, long + 1);
+            if (error)
+              return "heroCommentListRequest." + error;
+          }
+        }
+        if (message.heroCommentListState != null && Object.hasOwnProperty.call(message, "heroCommentListState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroCommentListState.verify(message.heroCommentListState, long + 1);
+            if (error)
+              return "heroCommentListState." + error;
+          }
+        }
+        if (message.heroCommentLikeHeroRequest != null && Object.hasOwnProperty.call(message, "heroCommentLikeHeroRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroCommentLikeHeroRequest.verify(message.heroCommentLikeHeroRequest, long + 1);
+            if (error)
+              return "heroCommentLikeHeroRequest." + error;
+          }
+        }
+        if (message.heroCommentLikeHeroReceipt != null && Object.hasOwnProperty.call(message, "heroCommentLikeHeroReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroCommentLikeHeroReceipt.verify(message.heroCommentLikeHeroReceipt, long + 1);
+            if (error)
+              return "heroCommentLikeHeroReceipt." + error;
+          }
+        }
+        if (message.heroCommentPostRequest != null && Object.hasOwnProperty.call(message, "heroCommentPostRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroCommentPostRequest.verify(message.heroCommentPostRequest, long + 1);
+            if (error)
+              return "heroCommentPostRequest." + error;
+          }
+        }
+        if (message.heroCommentPostReceipt != null && Object.hasOwnProperty.call(message, "heroCommentPostReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroCommentPostReceipt.verify(message.heroCommentPostReceipt, long + 1);
+            if (error)
+              return "heroCommentPostReceipt." + error;
+          }
+        }
+        if (message.heroCommentVoteRequest != null && Object.hasOwnProperty.call(message, "heroCommentVoteRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroCommentVoteRequest.verify(message.heroCommentVoteRequest, long + 1);
+            if (error)
+              return "heroCommentVoteRequest." + error;
+          }
+        }
+        if (message.heroCommentVoteReceipt != null && Object.hasOwnProperty.call(message, "heroCommentVoteReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroCommentVoteReceipt.verify(message.heroCommentVoteReceipt, long + 1);
+            if (error)
+              return "heroCommentVoteReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -12502,6 +12662,46 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.godRelicRankState))
             throw TypeError(".mxzg.game.Frame.godRelicRankState: object expected");
           message.godRelicRankState = $root.mxzg.game.GodRelicRankState.fromObject(object.godRelicRankState, long + 1);
+        }
+        if (object.heroCommentListRequest != null) {
+          if (!$util.isObject(object.heroCommentListRequest))
+            throw TypeError(".mxzg.game.Frame.heroCommentListRequest: object expected");
+          message.heroCommentListRequest = $root.mxzg.game.HeroCommentListRequest.fromObject(object.heroCommentListRequest, long + 1);
+        }
+        if (object.heroCommentListState != null) {
+          if (!$util.isObject(object.heroCommentListState))
+            throw TypeError(".mxzg.game.Frame.heroCommentListState: object expected");
+          message.heroCommentListState = $root.mxzg.game.HeroCommentListState.fromObject(object.heroCommentListState, long + 1);
+        }
+        if (object.heroCommentLikeHeroRequest != null) {
+          if (!$util.isObject(object.heroCommentLikeHeroRequest))
+            throw TypeError(".mxzg.game.Frame.heroCommentLikeHeroRequest: object expected");
+          message.heroCommentLikeHeroRequest = $root.mxzg.game.HeroCommentLikeHeroRequest.fromObject(object.heroCommentLikeHeroRequest, long + 1);
+        }
+        if (object.heroCommentLikeHeroReceipt != null) {
+          if (!$util.isObject(object.heroCommentLikeHeroReceipt))
+            throw TypeError(".mxzg.game.Frame.heroCommentLikeHeroReceipt: object expected");
+          message.heroCommentLikeHeroReceipt = $root.mxzg.game.HeroCommentLikeHeroReceipt.fromObject(object.heroCommentLikeHeroReceipt, long + 1);
+        }
+        if (object.heroCommentPostRequest != null) {
+          if (!$util.isObject(object.heroCommentPostRequest))
+            throw TypeError(".mxzg.game.Frame.heroCommentPostRequest: object expected");
+          message.heroCommentPostRequest = $root.mxzg.game.HeroCommentPostRequest.fromObject(object.heroCommentPostRequest, long + 1);
+        }
+        if (object.heroCommentPostReceipt != null) {
+          if (!$util.isObject(object.heroCommentPostReceipt))
+            throw TypeError(".mxzg.game.Frame.heroCommentPostReceipt: object expected");
+          message.heroCommentPostReceipt = $root.mxzg.game.HeroCommentPostReceipt.fromObject(object.heroCommentPostReceipt, long + 1);
+        }
+        if (object.heroCommentVoteRequest != null) {
+          if (!$util.isObject(object.heroCommentVoteRequest))
+            throw TypeError(".mxzg.game.Frame.heroCommentVoteRequest: object expected");
+          message.heroCommentVoteRequest = $root.mxzg.game.HeroCommentVoteRequest.fromObject(object.heroCommentVoteRequest, long + 1);
+        }
+        if (object.heroCommentVoteReceipt != null) {
+          if (!$util.isObject(object.heroCommentVoteReceipt))
+            throw TypeError(".mxzg.game.Frame.heroCommentVoteReceipt: object expected");
+          message.heroCommentVoteReceipt = $root.mxzg.game.HeroCommentVoteReceipt.fromObject(object.heroCommentVoteReceipt, long + 1);
         }
         return message;
       };
@@ -14450,6 +14650,46 @@ var mxzg = $root.mxzg = (() => {
           object.godRelicRankState = $root.mxzg.game.GodRelicRankState.toObject(message.godRelicRankState, options, q + 1);
           if (options.oneofs)
             object.payload = "godRelicRankState";
+        }
+        if (message.heroCommentListRequest != null && Object.hasOwnProperty.call(message, "heroCommentListRequest")) {
+          object.heroCommentListRequest = $root.mxzg.game.HeroCommentListRequest.toObject(message.heroCommentListRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroCommentListRequest";
+        }
+        if (message.heroCommentListState != null && Object.hasOwnProperty.call(message, "heroCommentListState")) {
+          object.heroCommentListState = $root.mxzg.game.HeroCommentListState.toObject(message.heroCommentListState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroCommentListState";
+        }
+        if (message.heroCommentLikeHeroRequest != null && Object.hasOwnProperty.call(message, "heroCommentLikeHeroRequest")) {
+          object.heroCommentLikeHeroRequest = $root.mxzg.game.HeroCommentLikeHeroRequest.toObject(message.heroCommentLikeHeroRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroCommentLikeHeroRequest";
+        }
+        if (message.heroCommentLikeHeroReceipt != null && Object.hasOwnProperty.call(message, "heroCommentLikeHeroReceipt")) {
+          object.heroCommentLikeHeroReceipt = $root.mxzg.game.HeroCommentLikeHeroReceipt.toObject(message.heroCommentLikeHeroReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroCommentLikeHeroReceipt";
+        }
+        if (message.heroCommentPostRequest != null && Object.hasOwnProperty.call(message, "heroCommentPostRequest")) {
+          object.heroCommentPostRequest = $root.mxzg.game.HeroCommentPostRequest.toObject(message.heroCommentPostRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroCommentPostRequest";
+        }
+        if (message.heroCommentPostReceipt != null && Object.hasOwnProperty.call(message, "heroCommentPostReceipt")) {
+          object.heroCommentPostReceipt = $root.mxzg.game.HeroCommentPostReceipt.toObject(message.heroCommentPostReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroCommentPostReceipt";
+        }
+        if (message.heroCommentVoteRequest != null && Object.hasOwnProperty.call(message, "heroCommentVoteRequest")) {
+          object.heroCommentVoteRequest = $root.mxzg.game.HeroCommentVoteRequest.toObject(message.heroCommentVoteRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroCommentVoteRequest";
+        }
+        if (message.heroCommentVoteReceipt != null && Object.hasOwnProperty.call(message, "heroCommentVoteReceipt")) {
+          object.heroCommentVoteReceipt = $root.mxzg.game.HeroCommentVoteReceipt.toObject(message.heroCommentVoteReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroCommentVoteReceipt";
         }
         return object;
       };
@@ -144192,6 +144432,1839 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.GodRelicRankState";
       };
       return GodRelicRankState;
+    })();
+    game.HeroCommentEntry = (function() {
+      function HeroCommentEntry(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroCommentEntry.prototype.commentId = "";
+      HeroCommentEntry.prototype.authorRoleId = "";
+      HeroCommentEntry.prototype.authorName = "";
+      HeroCommentEntry.prototype.authorAvatar = 0;
+      HeroCommentEntry.prototype.authorLevel = 0;
+      HeroCommentEntry.prototype.content = "";
+      HeroCommentEntry.prototype.likes = 0;
+      HeroCommentEntry.prototype.dislikes = 0;
+      HeroCommentEntry.prototype.createdAt = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HeroCommentEntry.prototype.myVote = 0;
+      HeroCommentEntry.prototype.hot = false;
+      HeroCommentEntry.create = function create(properties) {
+        return new HeroCommentEntry(properties);
+      };
+      HeroCommentEntry.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.commentId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.authorRoleId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.authorName);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.authorAvatar);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.authorLevel);
+        writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).string(message.content);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int32(message.likes);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).int32(message.dislikes);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).int64(message.createdAt);
+        writer.uint32(
+          /* id 10, wireType 0 =*/
+          80
+        ).int32(message.myVote);
+        writer.uint32(
+          /* id 11, wireType 0 =*/
+          88
+        ).bool(message.hot);
+        return writer;
+      };
+      HeroCommentEntry.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroCommentEntry();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.commentId = reader.string();
+              break;
+            }
+            case 2: {
+              message.authorRoleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.authorName = reader.string();
+              break;
+            }
+            case 4: {
+              message.authorAvatar = reader.int32();
+              break;
+            }
+            case 5: {
+              message.authorLevel = reader.int32();
+              break;
+            }
+            case 6: {
+              message.content = reader.string();
+              break;
+            }
+            case 7: {
+              message.likes = reader.int32();
+              break;
+            }
+            case 8: {
+              message.dislikes = reader.int32();
+              break;
+            }
+            case 9: {
+              message.createdAt = reader.int64();
+              break;
+            }
+            case 10: {
+              message.myVote = reader.int32();
+              break;
+            }
+            case 11: {
+              message.hot = reader.bool();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "commentId"))
+          throw $util.ProtocolError("missing required 'commentId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "authorRoleId"))
+          throw $util.ProtocolError("missing required 'authorRoleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "authorName"))
+          throw $util.ProtocolError("missing required 'authorName'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "authorAvatar"))
+          throw $util.ProtocolError("missing required 'authorAvatar'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "authorLevel"))
+          throw $util.ProtocolError("missing required 'authorLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "content"))
+          throw $util.ProtocolError("missing required 'content'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "likes"))
+          throw $util.ProtocolError("missing required 'likes'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "dislikes"))
+          throw $util.ProtocolError("missing required 'dislikes'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "createdAt"))
+          throw $util.ProtocolError("missing required 'createdAt'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "myVote"))
+          throw $util.ProtocolError("missing required 'myVote'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "hot"))
+          throw $util.ProtocolError("missing required 'hot'", { instance: message });
+        return message;
+      };
+      HeroCommentEntry.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.commentId))
+          return "commentId: string expected";
+        if (!$util.isString(message.authorRoleId))
+          return "authorRoleId: string expected";
+        if (!$util.isString(message.authorName))
+          return "authorName: string expected";
+        if (!$util.isInteger(message.authorAvatar))
+          return "authorAvatar: integer expected";
+        if (!$util.isInteger(message.authorLevel))
+          return "authorLevel: integer expected";
+        if (!$util.isString(message.content))
+          return "content: string expected";
+        if (!$util.isInteger(message.likes))
+          return "likes: integer expected";
+        if (!$util.isInteger(message.dislikes))
+          return "dislikes: integer expected";
+        if (!$util.isInteger(message.createdAt) && !(message.createdAt && $util.isInteger(message.createdAt.low) && $util.isInteger(message.createdAt.high)))
+          return "createdAt: integer|Long expected";
+        if (!$util.isInteger(message.myVote))
+          return "myVote: integer expected";
+        if (typeof message.hot !== "boolean")
+          return "hot: boolean expected";
+        return null;
+      };
+      HeroCommentEntry.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroCommentEntry)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroCommentEntry: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroCommentEntry();
+        if (object.commentId != null)
+          message.commentId = String(object.commentId);
+        if (object.authorRoleId != null)
+          message.authorRoleId = String(object.authorRoleId);
+        if (object.authorName != null)
+          message.authorName = String(object.authorName);
+        if (object.authorAvatar != null)
+          message.authorAvatar = object.authorAvatar | 0;
+        if (object.authorLevel != null)
+          message.authorLevel = object.authorLevel | 0;
+        if (object.content != null)
+          message.content = String(object.content);
+        if (object.likes != null)
+          message.likes = object.likes | 0;
+        if (object.dislikes != null)
+          message.dislikes = object.dislikes | 0;
+        if (object.createdAt != null) {
+          if ($util.Long)
+            message.createdAt = $util.Long.fromValue(object.createdAt, false);
+          else if (typeof object.createdAt === "string")
+            message.createdAt = parseInt(object.createdAt, 10);
+          else if (typeof object.createdAt === "number")
+            message.createdAt = object.createdAt;
+          else if (typeof object.createdAt === "object")
+            message.createdAt = new $util.LongBits(object.createdAt.low >>> 0, object.createdAt.high >>> 0).toNumber();
+        }
+        if (object.myVote != null)
+          message.myVote = object.myVote | 0;
+        if (object.hot != null)
+          message.hot = Boolean(object.hot);
+        return message;
+      };
+      HeroCommentEntry.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.commentId = "";
+          object.authorRoleId = "";
+          object.authorName = "";
+          object.authorAvatar = 0;
+          object.authorLevel = 0;
+          object.content = "";
+          object.likes = 0;
+          object.dislikes = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.createdAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.createdAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.myVote = 0;
+          object.hot = false;
+        }
+        if (message.commentId != null && Object.hasOwnProperty.call(message, "commentId"))
+          object.commentId = message.commentId;
+        if (message.authorRoleId != null && Object.hasOwnProperty.call(message, "authorRoleId"))
+          object.authorRoleId = message.authorRoleId;
+        if (message.authorName != null && Object.hasOwnProperty.call(message, "authorName"))
+          object.authorName = message.authorName;
+        if (message.authorAvatar != null && Object.hasOwnProperty.call(message, "authorAvatar"))
+          object.authorAvatar = message.authorAvatar;
+        if (message.authorLevel != null && Object.hasOwnProperty.call(message, "authorLevel"))
+          object.authorLevel = message.authorLevel;
+        if (message.content != null && Object.hasOwnProperty.call(message, "content"))
+          object.content = message.content;
+        if (message.likes != null && Object.hasOwnProperty.call(message, "likes"))
+          object.likes = message.likes;
+        if (message.dislikes != null && Object.hasOwnProperty.call(message, "dislikes"))
+          object.dislikes = message.dislikes;
+        if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.createdAt = typeof message.createdAt === "number" ? BigInt(message.createdAt) : $util.Long.fromBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0, false).toBigInt();
+          else if (typeof message.createdAt === "number")
+            object.createdAt = options.longs === String ? String(message.createdAt) : message.createdAt;
+          else
+            object.createdAt = options.longs === String ? $util.Long.prototype.toString.call(message.createdAt) : options.longs === Number ? new $util.LongBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0).toNumber() : message.createdAt;
+        if (message.myVote != null && Object.hasOwnProperty.call(message, "myVote"))
+          object.myVote = message.myVote;
+        if (message.hot != null && Object.hasOwnProperty.call(message, "hot"))
+          object.hot = message.hot;
+        return object;
+      };
+      HeroCommentEntry.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroCommentEntry.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroCommentEntry";
+      };
+      return HeroCommentEntry;
+    })();
+    game.HeroCommentListRequest = (function() {
+      function HeroCommentListRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroCommentListRequest.prototype.templateId = 0;
+      HeroCommentListRequest.create = function create(properties) {
+        return new HeroCommentListRequest(properties);
+      };
+      HeroCommentListRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).int32(message.templateId);
+        return writer;
+      };
+      HeroCommentListRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroCommentListRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.templateId = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        return message;
+      };
+      HeroCommentListRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        return null;
+      };
+      HeroCommentListRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroCommentListRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroCommentListRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroCommentListRequest();
+        if (object.templateId != null)
+          message.templateId = object.templateId | 0;
+        return message;
+      };
+      HeroCommentListRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.templateId = 0;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        return object;
+      };
+      HeroCommentListRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroCommentListRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroCommentListRequest";
+      };
+      return HeroCommentListRequest;
+    })();
+    game.HeroCommentListState = (function() {
+      function HeroCommentListState(properties) {
+        this.entries = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroCommentListState.prototype.roleId = "";
+      HeroCommentListState.prototype.templateId = 0;
+      HeroCommentListState.prototype.heroLikeCount = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HeroCommentListState.prototype.heroLiked = false;
+      HeroCommentListState.prototype.myPostCount = 0;
+      HeroCommentListState.prototype.maxPostCount = 0;
+      HeroCommentListState.prototype.requiredReadLevel = 0;
+      HeroCommentListState.prototype.requiredWriteLevel = 0;
+      HeroCommentListState.prototype.entries = $util.emptyArray;
+      HeroCommentListState.create = function create(properties) {
+        return new HeroCommentListState(properties);
+      };
+      HeroCommentListState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int32(message.templateId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.heroLikeCount);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).bool(message.heroLiked);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.myPostCount);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.maxPostCount);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int32(message.requiredReadLevel);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).int32(message.requiredWriteLevel);
+        if (message.entries != null && message.entries.length)
+          for (let i = 0; i < message.entries.length; ++i)
+            $root.mxzg.game.HeroCommentEntry.encode(message.entries[i], writer.uint32(
+              /* id 9, wireType 2 =*/
+              74
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      HeroCommentListState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroCommentListState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.templateId = reader.int32();
+              break;
+            }
+            case 3: {
+              message.heroLikeCount = reader.int64();
+              break;
+            }
+            case 4: {
+              message.heroLiked = reader.bool();
+              break;
+            }
+            case 5: {
+              message.myPostCount = reader.int32();
+              break;
+            }
+            case 6: {
+              message.maxPostCount = reader.int32();
+              break;
+            }
+            case 7: {
+              message.requiredReadLevel = reader.int32();
+              break;
+            }
+            case 8: {
+              message.requiredWriteLevel = reader.int32();
+              break;
+            }
+            case 9: {
+              if (!(message.entries && message.entries.length))
+                message.entries = [];
+              message.entries.push($root.mxzg.game.HeroCommentEntry.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroLikeCount"))
+          throw $util.ProtocolError("missing required 'heroLikeCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroLiked"))
+          throw $util.ProtocolError("missing required 'heroLiked'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "myPostCount"))
+          throw $util.ProtocolError("missing required 'myPostCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxPostCount"))
+          throw $util.ProtocolError("missing required 'maxPostCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requiredReadLevel"))
+          throw $util.ProtocolError("missing required 'requiredReadLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requiredWriteLevel"))
+          throw $util.ProtocolError("missing required 'requiredWriteLevel'", { instance: message });
+        return message;
+      };
+      HeroCommentListState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isInteger(message.heroLikeCount) && !(message.heroLikeCount && $util.isInteger(message.heroLikeCount.low) && $util.isInteger(message.heroLikeCount.high)))
+          return "heroLikeCount: integer|Long expected";
+        if (typeof message.heroLiked !== "boolean")
+          return "heroLiked: boolean expected";
+        if (!$util.isInteger(message.myPostCount))
+          return "myPostCount: integer expected";
+        if (!$util.isInteger(message.maxPostCount))
+          return "maxPostCount: integer expected";
+        if (!$util.isInteger(message.requiredReadLevel))
+          return "requiredReadLevel: integer expected";
+        if (!$util.isInteger(message.requiredWriteLevel))
+          return "requiredWriteLevel: integer expected";
+        if (message.entries != null && Object.hasOwnProperty.call(message, "entries")) {
+          if (!Array.isArray(message.entries))
+            return "entries: array expected";
+          for (let i = 0; i < message.entries.length; ++i) {
+            let error = $root.mxzg.game.HeroCommentEntry.verify(message.entries[i], long + 1);
+            if (error)
+              return "entries." + error;
+          }
+        }
+        return null;
+      };
+      HeroCommentListState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroCommentListState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroCommentListState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroCommentListState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.templateId != null)
+          message.templateId = object.templateId | 0;
+        if (object.heroLikeCount != null) {
+          if ($util.Long)
+            message.heroLikeCount = $util.Long.fromValue(object.heroLikeCount, false);
+          else if (typeof object.heroLikeCount === "string")
+            message.heroLikeCount = parseInt(object.heroLikeCount, 10);
+          else if (typeof object.heroLikeCount === "number")
+            message.heroLikeCount = object.heroLikeCount;
+          else if (typeof object.heroLikeCount === "object")
+            message.heroLikeCount = new $util.LongBits(object.heroLikeCount.low >>> 0, object.heroLikeCount.high >>> 0).toNumber();
+        }
+        if (object.heroLiked != null)
+          message.heroLiked = Boolean(object.heroLiked);
+        if (object.myPostCount != null)
+          message.myPostCount = object.myPostCount | 0;
+        if (object.maxPostCount != null)
+          message.maxPostCount = object.maxPostCount | 0;
+        if (object.requiredReadLevel != null)
+          message.requiredReadLevel = object.requiredReadLevel | 0;
+        if (object.requiredWriteLevel != null)
+          message.requiredWriteLevel = object.requiredWriteLevel | 0;
+        if (object.entries) {
+          if (!Array.isArray(object.entries))
+            throw TypeError(".mxzg.game.HeroCommentListState.entries: array expected");
+          message.entries = [];
+          for (let i = 0; i < object.entries.length; ++i) {
+            if (!$util.isObject(object.entries[i]))
+              throw TypeError(".mxzg.game.HeroCommentListState.entries: object expected");
+            message.entries[i] = $root.mxzg.game.HeroCommentEntry.fromObject(object.entries[i], long + 1);
+          }
+        }
+        return message;
+      };
+      HeroCommentListState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.entries = [];
+        if (options.defaults) {
+          object.roleId = "";
+          object.templateId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.heroLikeCount = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.heroLikeCount = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.heroLiked = false;
+          object.myPostCount = 0;
+          object.maxPostCount = 0;
+          object.requiredReadLevel = 0;
+          object.requiredWriteLevel = 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.heroLikeCount != null && Object.hasOwnProperty.call(message, "heroLikeCount"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.heroLikeCount = typeof message.heroLikeCount === "number" ? BigInt(message.heroLikeCount) : $util.Long.fromBits(message.heroLikeCount.low >>> 0, message.heroLikeCount.high >>> 0, false).toBigInt();
+          else if (typeof message.heroLikeCount === "number")
+            object.heroLikeCount = options.longs === String ? String(message.heroLikeCount) : message.heroLikeCount;
+          else
+            object.heroLikeCount = options.longs === String ? $util.Long.prototype.toString.call(message.heroLikeCount) : options.longs === Number ? new $util.LongBits(message.heroLikeCount.low >>> 0, message.heroLikeCount.high >>> 0).toNumber() : message.heroLikeCount;
+        if (message.heroLiked != null && Object.hasOwnProperty.call(message, "heroLiked"))
+          object.heroLiked = message.heroLiked;
+        if (message.myPostCount != null && Object.hasOwnProperty.call(message, "myPostCount"))
+          object.myPostCount = message.myPostCount;
+        if (message.maxPostCount != null && Object.hasOwnProperty.call(message, "maxPostCount"))
+          object.maxPostCount = message.maxPostCount;
+        if (message.requiredReadLevel != null && Object.hasOwnProperty.call(message, "requiredReadLevel"))
+          object.requiredReadLevel = message.requiredReadLevel;
+        if (message.requiredWriteLevel != null && Object.hasOwnProperty.call(message, "requiredWriteLevel"))
+          object.requiredWriteLevel = message.requiredWriteLevel;
+        if (message.entries && message.entries.length) {
+          object.entries = [];
+          for (let j = 0; j < message.entries.length; ++j)
+            object.entries[j] = $root.mxzg.game.HeroCommentEntry.toObject(message.entries[j], options, q + 1);
+        }
+        return object;
+      };
+      HeroCommentListState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroCommentListState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroCommentListState";
+      };
+      return HeroCommentListState;
+    })();
+    game.HeroCommentLikeHeroRequest = (function() {
+      function HeroCommentLikeHeroRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroCommentLikeHeroRequest.prototype.requestId = "";
+      HeroCommentLikeHeroRequest.prototype.templateId = 0;
+      HeroCommentLikeHeroRequest.create = function create(properties) {
+        return new HeroCommentLikeHeroRequest(properties);
+      };
+      HeroCommentLikeHeroRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int32(message.templateId);
+        return writer;
+      };
+      HeroCommentLikeHeroRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroCommentLikeHeroRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.templateId = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        return message;
+      };
+      HeroCommentLikeHeroRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        return null;
+      };
+      HeroCommentLikeHeroRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroCommentLikeHeroRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroCommentLikeHeroRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroCommentLikeHeroRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.templateId != null)
+          message.templateId = object.templateId | 0;
+        return message;
+      };
+      HeroCommentLikeHeroRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.templateId = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        return object;
+      };
+      HeroCommentLikeHeroRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroCommentLikeHeroRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroCommentLikeHeroRequest";
+      };
+      return HeroCommentLikeHeroRequest;
+    })();
+    game.HeroCommentLikeHeroReceipt = (function() {
+      function HeroCommentLikeHeroReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroCommentLikeHeroReceipt.prototype.requestId = "";
+      HeroCommentLikeHeroReceipt.prototype.roleId = "";
+      HeroCommentLikeHeroReceipt.prototype.templateId = 0;
+      HeroCommentLikeHeroReceipt.prototype.heroLikeCount = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HeroCommentLikeHeroReceipt.prototype.heroLiked = false;
+      HeroCommentLikeHeroReceipt.create = function create(properties) {
+        return new HeroCommentLikeHeroReceipt(properties);
+      };
+      HeroCommentLikeHeroReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int32(message.templateId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.heroLikeCount);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).bool(message.heroLiked);
+        return writer;
+      };
+      HeroCommentLikeHeroReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroCommentLikeHeroReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.templateId = reader.int32();
+              break;
+            }
+            case 4: {
+              message.heroLikeCount = reader.int64();
+              break;
+            }
+            case 5: {
+              message.heroLiked = reader.bool();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroLikeCount"))
+          throw $util.ProtocolError("missing required 'heroLikeCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroLiked"))
+          throw $util.ProtocolError("missing required 'heroLiked'", { instance: message });
+        return message;
+      };
+      HeroCommentLikeHeroReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isInteger(message.heroLikeCount) && !(message.heroLikeCount && $util.isInteger(message.heroLikeCount.low) && $util.isInteger(message.heroLikeCount.high)))
+          return "heroLikeCount: integer|Long expected";
+        if (typeof message.heroLiked !== "boolean")
+          return "heroLiked: boolean expected";
+        return null;
+      };
+      HeroCommentLikeHeroReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroCommentLikeHeroReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroCommentLikeHeroReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroCommentLikeHeroReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.templateId != null)
+          message.templateId = object.templateId | 0;
+        if (object.heroLikeCount != null) {
+          if ($util.Long)
+            message.heroLikeCount = $util.Long.fromValue(object.heroLikeCount, false);
+          else if (typeof object.heroLikeCount === "string")
+            message.heroLikeCount = parseInt(object.heroLikeCount, 10);
+          else if (typeof object.heroLikeCount === "number")
+            message.heroLikeCount = object.heroLikeCount;
+          else if (typeof object.heroLikeCount === "object")
+            message.heroLikeCount = new $util.LongBits(object.heroLikeCount.low >>> 0, object.heroLikeCount.high >>> 0).toNumber();
+        }
+        if (object.heroLiked != null)
+          message.heroLiked = Boolean(object.heroLiked);
+        return message;
+      };
+      HeroCommentLikeHeroReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          object.templateId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.heroLikeCount = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.heroLikeCount = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.heroLiked = false;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.heroLikeCount != null && Object.hasOwnProperty.call(message, "heroLikeCount"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.heroLikeCount = typeof message.heroLikeCount === "number" ? BigInt(message.heroLikeCount) : $util.Long.fromBits(message.heroLikeCount.low >>> 0, message.heroLikeCount.high >>> 0, false).toBigInt();
+          else if (typeof message.heroLikeCount === "number")
+            object.heroLikeCount = options.longs === String ? String(message.heroLikeCount) : message.heroLikeCount;
+          else
+            object.heroLikeCount = options.longs === String ? $util.Long.prototype.toString.call(message.heroLikeCount) : options.longs === Number ? new $util.LongBits(message.heroLikeCount.low >>> 0, message.heroLikeCount.high >>> 0).toNumber() : message.heroLikeCount;
+        if (message.heroLiked != null && Object.hasOwnProperty.call(message, "heroLiked"))
+          object.heroLiked = message.heroLiked;
+        return object;
+      };
+      HeroCommentLikeHeroReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroCommentLikeHeroReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroCommentLikeHeroReceipt";
+      };
+      return HeroCommentLikeHeroReceipt;
+    })();
+    game.HeroCommentPostRequest = (function() {
+      function HeroCommentPostRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroCommentPostRequest.prototype.requestId = "";
+      HeroCommentPostRequest.prototype.templateId = 0;
+      HeroCommentPostRequest.prototype.content = "";
+      HeroCommentPostRequest.create = function create(properties) {
+        return new HeroCommentPostRequest(properties);
+      };
+      HeroCommentPostRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int32(message.templateId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.content);
+        return writer;
+      };
+      HeroCommentPostRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroCommentPostRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.templateId = reader.int32();
+              break;
+            }
+            case 3: {
+              message.content = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "content"))
+          throw $util.ProtocolError("missing required 'content'", { instance: message });
+        return message;
+      };
+      HeroCommentPostRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isString(message.content))
+          return "content: string expected";
+        return null;
+      };
+      HeroCommentPostRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroCommentPostRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroCommentPostRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroCommentPostRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.templateId != null)
+          message.templateId = object.templateId | 0;
+        if (object.content != null)
+          message.content = String(object.content);
+        return message;
+      };
+      HeroCommentPostRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.templateId = 0;
+          object.content = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.content != null && Object.hasOwnProperty.call(message, "content"))
+          object.content = message.content;
+        return object;
+      };
+      HeroCommentPostRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroCommentPostRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroCommentPostRequest";
+      };
+      return HeroCommentPostRequest;
+    })();
+    game.HeroCommentPostReceipt = (function() {
+      function HeroCommentPostReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroCommentPostReceipt.prototype.requestId = "";
+      HeroCommentPostReceipt.prototype.roleId = "";
+      HeroCommentPostReceipt.prototype.templateId = 0;
+      HeroCommentPostReceipt.prototype.commentId = "";
+      HeroCommentPostReceipt.prototype.myPostCount = 0;
+      HeroCommentPostReceipt.prototype.state = null;
+      HeroCommentPostReceipt.create = function create(properties) {
+        return new HeroCommentPostReceipt(properties);
+      };
+      HeroCommentPostReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int32(message.templateId);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.commentId);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.myPostCount);
+        $root.mxzg.game.HeroCommentListState.encode(message.state, writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      HeroCommentPostReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroCommentPostReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.templateId = reader.int32();
+              break;
+            }
+            case 4: {
+              message.commentId = reader.string();
+              break;
+            }
+            case 5: {
+              message.myPostCount = reader.int32();
+              break;
+            }
+            case 6: {
+              message.state = $root.mxzg.game.HeroCommentListState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "commentId"))
+          throw $util.ProtocolError("missing required 'commentId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "myPostCount"))
+          throw $util.ProtocolError("missing required 'myPostCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      HeroCommentPostReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isString(message.commentId))
+          return "commentId: string expected";
+        if (!$util.isInteger(message.myPostCount))
+          return "myPostCount: integer expected";
+        {
+          let error = $root.mxzg.game.HeroCommentListState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        return null;
+      };
+      HeroCommentPostReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroCommentPostReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroCommentPostReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroCommentPostReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.templateId != null)
+          message.templateId = object.templateId | 0;
+        if (object.commentId != null)
+          message.commentId = String(object.commentId);
+        if (object.myPostCount != null)
+          message.myPostCount = object.myPostCount | 0;
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.HeroCommentPostReceipt.state: object expected");
+          message.state = $root.mxzg.game.HeroCommentListState.fromObject(object.state, long + 1);
+        }
+        return message;
+      };
+      HeroCommentPostReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          object.templateId = 0;
+          object.commentId = "";
+          object.myPostCount = 0;
+          object.state = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.commentId != null && Object.hasOwnProperty.call(message, "commentId"))
+          object.commentId = message.commentId;
+        if (message.myPostCount != null && Object.hasOwnProperty.call(message, "myPostCount"))
+          object.myPostCount = message.myPostCount;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.HeroCommentListState.toObject(message.state, options, q + 1);
+        return object;
+      };
+      HeroCommentPostReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroCommentPostReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroCommentPostReceipt";
+      };
+      return HeroCommentPostReceipt;
+    })();
+    game.HeroCommentVoteRequest = (function() {
+      function HeroCommentVoteRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroCommentVoteRequest.prototype.requestId = "";
+      HeroCommentVoteRequest.prototype.templateId = 0;
+      HeroCommentVoteRequest.prototype.commentId = "";
+      HeroCommentVoteRequest.prototype.vote = 0;
+      HeroCommentVoteRequest.create = function create(properties) {
+        return new HeroCommentVoteRequest(properties);
+      };
+      HeroCommentVoteRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int32(message.templateId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.commentId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int32(message.vote);
+        return writer;
+      };
+      HeroCommentVoteRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroCommentVoteRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.templateId = reader.int32();
+              break;
+            }
+            case 3: {
+              message.commentId = reader.string();
+              break;
+            }
+            case 4: {
+              message.vote = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "commentId"))
+          throw $util.ProtocolError("missing required 'commentId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "vote"))
+          throw $util.ProtocolError("missing required 'vote'", { instance: message });
+        return message;
+      };
+      HeroCommentVoteRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isString(message.commentId))
+          return "commentId: string expected";
+        if (!$util.isInteger(message.vote))
+          return "vote: integer expected";
+        return null;
+      };
+      HeroCommentVoteRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroCommentVoteRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroCommentVoteRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroCommentVoteRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.templateId != null)
+          message.templateId = object.templateId | 0;
+        if (object.commentId != null)
+          message.commentId = String(object.commentId);
+        if (object.vote != null)
+          message.vote = object.vote | 0;
+        return message;
+      };
+      HeroCommentVoteRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.templateId = 0;
+          object.commentId = "";
+          object.vote = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.commentId != null && Object.hasOwnProperty.call(message, "commentId"))
+          object.commentId = message.commentId;
+        if (message.vote != null && Object.hasOwnProperty.call(message, "vote"))
+          object.vote = message.vote;
+        return object;
+      };
+      HeroCommentVoteRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroCommentVoteRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroCommentVoteRequest";
+      };
+      return HeroCommentVoteRequest;
+    })();
+    game.HeroCommentVoteReceipt = (function() {
+      function HeroCommentVoteReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroCommentVoteReceipt.prototype.requestId = "";
+      HeroCommentVoteReceipt.prototype.roleId = "";
+      HeroCommentVoteReceipt.prototype.templateId = 0;
+      HeroCommentVoteReceipt.prototype.commentId = "";
+      HeroCommentVoteReceipt.prototype.vote = 0;
+      HeroCommentVoteReceipt.prototype.likes = 0;
+      HeroCommentVoteReceipt.prototype.dislikes = 0;
+      HeroCommentVoteReceipt.create = function create(properties) {
+        return new HeroCommentVoteReceipt(properties);
+      };
+      HeroCommentVoteReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int32(message.templateId);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.commentId);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int32(message.vote);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int32(message.likes);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int32(message.dislikes);
+        return writer;
+      };
+      HeroCommentVoteReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroCommentVoteReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.templateId = reader.int32();
+              break;
+            }
+            case 4: {
+              message.commentId = reader.string();
+              break;
+            }
+            case 5: {
+              message.vote = reader.int32();
+              break;
+            }
+            case 6: {
+              message.likes = reader.int32();
+              break;
+            }
+            case 7: {
+              message.dislikes = reader.int32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "templateId"))
+          throw $util.ProtocolError("missing required 'templateId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "commentId"))
+          throw $util.ProtocolError("missing required 'commentId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "vote"))
+          throw $util.ProtocolError("missing required 'vote'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "likes"))
+          throw $util.ProtocolError("missing required 'likes'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "dislikes"))
+          throw $util.ProtocolError("missing required 'dislikes'", { instance: message });
+        return message;
+      };
+      HeroCommentVoteReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.templateId))
+          return "templateId: integer expected";
+        if (!$util.isString(message.commentId))
+          return "commentId: string expected";
+        if (!$util.isInteger(message.vote))
+          return "vote: integer expected";
+        if (!$util.isInteger(message.likes))
+          return "likes: integer expected";
+        if (!$util.isInteger(message.dislikes))
+          return "dislikes: integer expected";
+        return null;
+      };
+      HeroCommentVoteReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroCommentVoteReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroCommentVoteReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroCommentVoteReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.templateId != null)
+          message.templateId = object.templateId | 0;
+        if (object.commentId != null)
+          message.commentId = String(object.commentId);
+        if (object.vote != null)
+          message.vote = object.vote | 0;
+        if (object.likes != null)
+          message.likes = object.likes | 0;
+        if (object.dislikes != null)
+          message.dislikes = object.dislikes | 0;
+        return message;
+      };
+      HeroCommentVoteReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          object.templateId = 0;
+          object.commentId = "";
+          object.vote = 0;
+          object.likes = 0;
+          object.dislikes = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.templateId != null && Object.hasOwnProperty.call(message, "templateId"))
+          object.templateId = message.templateId;
+        if (message.commentId != null && Object.hasOwnProperty.call(message, "commentId"))
+          object.commentId = message.commentId;
+        if (message.vote != null && Object.hasOwnProperty.call(message, "vote"))
+          object.vote = message.vote;
+        if (message.likes != null && Object.hasOwnProperty.call(message, "likes"))
+          object.likes = message.likes;
+        if (message.dislikes != null && Object.hasOwnProperty.call(message, "dislikes"))
+          object.dislikes = message.dislikes;
+        return object;
+      };
+      HeroCommentVoteReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroCommentVoteReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroCommentVoteReceipt";
+      };
+      return HeroCommentVoteReceipt;
     })();
     return game;
   })();

@@ -17408,5 +17408,173 @@
   "ruins.failure.NOT_ENOUGH_DIAMONDS": {
     "zh-Hans": "钻石不足",
     "ja": "ダイヤが足りません"
+  },
+  "hero.comment.entry": {
+    "zh-Hans": "评价",
+    "zh-Hant": "評價",
+    "en": "Rate",
+    "ja": "評価"
+  },
+  "hero.comment.title": {
+    "zh-Hans": "英雄评价",
+    "zh-Hant": "英雄評價",
+    "en": "Hero Reviews",
+    "ja": "英雄評価"
+  },
+  "hero.comment.like": {
+    "zh-Hans": "点赞",
+    "zh-Hant": "按讚",
+    "en": "Like",
+    "ja": "いいね"
+  },
+  "hero.comment.liked": {
+    "zh-Hans": "已点赞",
+    "zh-Hant": "已按讚",
+    "en": "Liked",
+    "ja": "いいね済み"
+  },
+  "hero.comment.total": {
+    "zh-Hans": "本服 [1] 赞",
+    "zh-Hant": "本服 [1] 讚",
+    "en": "[1] likes on this server",
+    "ja": "サーバー内 [1] いいね"
+  },
+  "hero.comment.empty": {
+    "zh-Hans": "本服还没有评价",
+    "zh-Hant": "本服還沒有評價",
+    "en": "No reviews on this server yet",
+    "ja": "このサーバーにはまだ評価がありません"
+  },
+  "hero.comment.loading": {
+    "zh-Hans": "正在读取评价…",
+    "zh-Hant": "正在讀取評價…",
+    "en": "Loading reviews…",
+    "ja": "評価を読み込み中…"
+  },
+  "hero.comment.hot": {
+    "zh-Hans": "热评",
+    "zh-Hant": "熱門",
+    "en": "Hot",
+    "ja": "人気"
+  },
+  "hero.comment.level": {
+    "zh-Hans": "Lv.[1]",
+    "zh-Hant": "Lv.[1]",
+    "en": "Lv.[1]",
+    "ja": "Lv.[1]"
+  },
+  "hero.comment.input": {
+    "zh-Hans": "写下对这位英雄的评价",
+    "zh-Hant": "寫下對這位英雄的評價",
+    "en": "Review this hero",
+    "ja": "この英雄の評価を入力"
+  },
+  "hero.comment.send": {
+    "zh-Hans": "发表",
+    "zh-Hant": "發表",
+    "en": "Post",
+    "ja": "投稿"
+  },
+  "hero.comment.sent": {
+    "zh-Hans": "评价已发表",
+    "zh-Hant": "評價已發表",
+    "en": "Review posted",
+    "ja": "評価を投稿しました"
+  },
+  "hero.comment.remaining": {
+    "zh-Hans": "剩余长度 [1]",
+    "zh-Hant": "剩餘長度 [1]",
+    "en": "Remaining [1]",
+    "ja": "残り [1]"
+  },
+  "hero.comment.quota": {
+    "zh-Hans": "已发 [1]/[2]",
+    "zh-Hant": "已發 [1]/[2]",
+    "en": "Posted [1]/[2]",
+    "ja": "投稿済み [1]/[2]"
+  },
+  "hero.comment.readOnly": {
+    "zh-Hans": "当前仅可查看，23 级可发表评论与互动",
+    "zh-Hant": "目前僅可查看，23 級可發表評論與互動",
+    "en": "Read only. Post and vote from Lv.23.",
+    "ja": "閲覧のみ。Lv.23から投稿・投票できます"
+  },
+  "hero.comment.failure.HERO_COMMENT_READ_LOCKED": {
+    "zh-Hans": "18 级开启英雄评价",
+    "zh-Hant": "18 級開啟英雄評價",
+    "en": "Hero reviews unlock at Lv.18",
+    "ja": "英雄評価はLv.18で解放されます"
+  },
+  "hero.comment.failure.HERO_COMMENT_WRITE_LOCKED": {
+    "zh-Hans": "23 级可发表评论与互动",
+    "zh-Hant": "23 級可發表評論與互動",
+    "en": "Post and vote from Lv.23",
+    "ja": "Lv.23から投稿・投票できます"
+  },
+  "hero.comment.failure.HERO_COMMENT_TEMPLATE": {
+    "zh-Hans": "该英雄暂未开放评价",
+    "zh-Hant": "該英雄暫未開放評價",
+    "en": "This hero cannot be reviewed",
+    "ja": "この英雄は評価できません"
+  },
+  "hero.comment.failure.HERO_COMMENT_ALREADY_LIKED": {
+    "zh-Hans": "已为这位英雄点赞",
+    "zh-Hant": "已為這位英雄按讚",
+    "en": "You already liked this hero",
+    "ja": "この英雄には既にいいねしています"
+  },
+  "hero.comment.failure.HERO_COMMENT_ALREADY_VOTED": {
+    "zh-Hans": "每条评价只能投票一次",
+    "zh-Hant": "每則評價只能投票一次",
+    "en": "You can vote once per review",
+    "ja": "各評価への投票は1回のみです"
+  },
+  "hero.comment.failure.HERO_COMMENT_VOTE_INVALID": {
+    "zh-Hans": "请选择赞或踩",
+    "zh-Hant": "請選擇讚或踩",
+    "en": "Choose a thumbs up or down",
+    "ja": "高評価か低評価を選んでください"
+  },
+  "hero.comment.failure.HERO_COMMENT_NOT_FOUND": {
+    "zh-Hans": "这条评价已不可见",
+    "zh-Hant": "這則評價已不可見",
+    "en": "This review is no longer available",
+    "ja": "この評価は表示できません"
+  },
+  "hero.comment.failure.HERO_COMMENT_QUOTA": {
+    "zh-Hans": "每位英雄最多可发表 2 条评价",
+    "zh-Hant": "每位英雄最多可發表 2 則評價",
+    "en": "You can post two reviews per hero",
+    "ja": "英雄ごとに投稿できる評価は2件までです"
+  },
+  "hero.comment.failure.HERO_COMMENT_EMPTY": {
+    "zh-Hans": "请先输入评价内容",
+    "zh-Hant": "請先輸入評價內容",
+    "en": "Enter your review first",
+    "ja": "評価を入力してください"
+  },
+  "hero.comment.failure.HERO_COMMENT_TOO_LONG": {
+    "zh-Hans": "评价过长，请缩短至 100 个半角或 50 个全角字符以内",
+    "zh-Hant": "評價過長，請縮短至 100 個半形或 50 個全形字元以內",
+    "en": "Use up to 100 half-width or 50 full-width characters",
+    "ja": "半角100文字または全角50文字以内で入力してください"
+  },
+  "hero.comment.failure.HERO_COMMENT_SENSITIVE": {
+    "zh-Hans": "评价含敏感词，请修改后再发表",
+    "zh-Hant": "評價含敏感詞，請修改後再發表",
+    "en": "Remove restricted words before posting",
+    "ja": "使用できない言葉が含まれています"
+  },
+  "hero.comment.failure.HERO_COMMENT_TOO_FAST": {
+    "zh-Hans": "发表过快，请稍后再试",
+    "zh-Hant": "發表過快，請稍後再試",
+    "en": "Wait a moment before posting again",
+    "ja": "少し待ってから投稿してください"
+  },
+  "hero.comment.failure.HERO_COMMENT_INVALID": {
+    "zh-Hans": "评价请求无效，请重试",
+    "zh-Hant": "評價請求無效，請重試",
+    "en": "Invalid review request. Please try again.",
+    "ja": "評価できませんでした。再度お試しください"
   }
 }

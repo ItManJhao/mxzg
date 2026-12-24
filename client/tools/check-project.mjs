@@ -105,6 +105,7 @@ const suites = [
   ["pvr-atlas", "python", "client/tools/test_extract_pvr_atlas.py"],
   ["talent-replay", "ts", "client/tools/talent-replay-check.ts"],
   ["hero-talent-data", "python", "tools/export_hero_talent_display.py", "--check"],
+  ["hero-comment", "ts", "client/tools/hero-comment-check.ts"],
   ["hero-talent-controller", "ts", "client/tools/hero-talent-controller-check.ts"],
     ["god-equipment-improve", "ts", "client/tools/god-equipment-improve-check.ts"],
   ["talent-shop-controller", "ts", "client/tools/talent-shop-controller-check.ts"],
@@ -314,7 +315,7 @@ if (selected.some(([, kind]) => kind === "ts")) {
 await mkdir(output, { recursive: true });
 // 业务 UI 与导航按上线时的顺序读取真实中文语言包；语言装配专项自行构造启动状态。
 const localizedUiSuites = new Set(["god-equipment-improve", "video-controller", "video-display",
-  "ruins-controller", "shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
+  "hero-comment", "ruins-controller", "shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
   "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
   "chat-controller", "feature-navigation", "remake-navigation", "flat-navigation", "city", "blessing-pool", "account-operations",
   "hero-piece-compose", "item-detail", "reward-binding", "reward-controller", "formation-view", "formation-matrix", "hero-level-quote", "guild-client", "guild-technology-controller", "game-protocol", "game-socket",

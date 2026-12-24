@@ -1461,6 +1461,25 @@ function checkGodEquipmentImproveWire(): void {
     console.log("PASS Java/TS god equipment wash, save and recycle: 6 real WebSocket frames");
 }
 
+/** 评论不参与资产版本递增，外层及发评快照都须属于当前角色。 */
+function checkHeroCommentWire(): void {
+    const names = [Protocol.HERO_COMMENT_LIST, Protocol.HERO_COMMENT_LIKE_HERO,
+        Protocol.HERO_COMMENT_POST, Protocol.HERO_COMMENT_VOTE];
+    const roleId = "comment-role";
+    for (const name of names) {
+        const body = { roleId, state: { roleId } };
+        const frame = { version: 1, name, kind: "response", ok: true, body } as GameFrame;
+        MainSocketOptionsUtils.validateResponse(frame, roleId);
+        assert.throws(() => MainSocketOptionsUtils.validateResponse(frame, "other"));
+        assert.throws(() => MainSocketOptionsUtils.validateResponse({ ...frame, body: {} }, roleId));
+        if (name === Protocol.HERO_COMMENT_POST) {
+            const other = { roleId, state: { roleId: "other" } };
+            assert.throws(() => MainSocketOptionsUtils.validateResponse({ ...frame, body: other }, roleId));
+        }
+    }
+    checkJavaWireFrames(names, process.env.MXZG_HERO_COMMENT_FRAMES, process.env.MXZG_HERO_COMMENT_TS_FRAMES);
+}
+
 /** 验证遗迹读写协议的归属与 Java 原始帧。重编码必须逐字节相同。 */
 function checkRuinsWire(): void {
     const names = [Protocol.RUINS_STATE, Protocol.RUINS_CHALLENGE, Protocol.RUINS_BUY_COUNT,
@@ -1479,8 +1498,11 @@ function checkRuinsWire(): void {
             assert.throws(() => MainSocketOptionsUtils.validateResponse({ ...frame, body: { ...body, assetRevision: 6 } }, roleId));
         }
     }
-    const directory = process.env.MXZG_GOD_RELIC_FRAMES;
-    const output = process.env.MXZG_GOD_RELIC_TS_FRAMES;
+    checkJavaWireFrames(names, process.env.MXZG_GOD_RELIC_FRAMES, process.env.MXZG_GOD_RELIC_TS_FRAMES);
+}
+
+/** 有 Java 样本目录时校验每对信封，输出目录只接收与原始字节完全相符的帧。 */
+function checkJavaWireFrames(names: readonly string[], directory?: string, output?: string): void {
     if (!directory) {
         return;
     }
@@ -1518,7 +1540,7 @@ function checkRuinsWire(): void {
             }
         }
     }
-    console.log("PASS Java/TS ruins 12 frames");
+    console.log("PASS Java/TS", names[0].slice(0, names[0].lastIndexOf(".")), names.length * 2, "frames");
 }
 
 /** 读取隔离库 WebSocket 样本，完整验证两种原始战报，并将 TS 重编码帧交回 Java 逐条复核。 */
@@ -2885,6 +2907,7 @@ checkTalentWire();
 checkShelterWire();
 checkVideoShareWire();
 checkGodEquipmentImproveWire();
+    checkHeroCommentWire();
     checkRuinsWire();
 checkHeroPrayerWire();
 checkSevenDayTargetWire();

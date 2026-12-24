@@ -118,6 +118,14 @@ export class Protocol {
     public static readonly VIDEO_SHARE = "video.share";
     /** 录像馆与分享，分享本人的英雄到本服世界或公会频道。 */
     public static readonly HERO_SHARE = "hero.share";
+    /** 英雄评价，查询本服模板评论与个人互动状态。 */
+    public static readonly HERO_COMMENT_LIST = "hero.comment.list";
+    /** 英雄评价，给本服英雄模板点赞。 */
+    public static readonly HERO_COMMENT_LIKE_HERO = "hero.comment.likeHero";
+    /** 英雄评价，发表评价并刷新本服列表。 */
+    public static readonly HERO_COMMENT_POST = "hero.comment.post";
+    /** 英雄评价，对单条评价点赞或点踩。 */
+    public static readonly HERO_COMMENT_VOTE = "hero.comment.vote";
     /** 诸神遗迹，查询章节进度和今日次数。 */
     public static readonly RUINS_STATE = "ruins.state";
     /** 诸神遗迹，挑战当前关卡并返回各波战报。 */
@@ -625,6 +633,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS | typeof Protocol.RETENTION_STATUS
     | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS
     | typeof Protocol.HERO_PRAYER_STATUS | typeof Protocol.HERO_PALACE_STATUS | typeof Protocol.ASTROLABE_STATUS
+    | typeof Protocol.HERO_COMMENT_LIST
     | typeof Protocol.RUINS_STATE | typeof Protocol.RUINS_RANK
     | typeof Protocol.TALENT_SHOP_STATUS | typeof Protocol.SHELTER_STATE | typeof Protocol.SHELTER_RANK
     | typeof Protocol.VIDEO_HALL | typeof Protocol.VIDEO_PERSONAL | typeof Protocol.VIDEO_REPLAY | typeof Protocol.HERO_SHARE_DETAIL;
@@ -637,6 +646,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.HERO_TALENT_LEARN | typeof Protocol.HERO_TALENT_UPGRADE | typeof Protocol.HERO_TALENT_FORGET
     | typeof Protocol.TALENT_SHOP_REFRESH | typeof Protocol.TALENT_SHOP_BUY
     | typeof Protocol.VIDEO_KEEP | typeof Protocol.VIDEO_UNKEEP | typeof Protocol.VIDEO_SHARE | typeof Protocol.HERO_SHARE
+    | typeof Protocol.HERO_COMMENT_LIKE_HERO | typeof Protocol.HERO_COMMENT_POST | typeof Protocol.HERO_COMMENT_VOTE
     | typeof Protocol.RUINS_CHALLENGE | typeof Protocol.RUINS_BUY_COUNT
     | typeof Protocol.RUINS_CLAIM_STAR_REWARD | typeof Protocol.RUINS_SWEEP
     | typeof Protocol.SHELTER_LOCK_TEAM | typeof Protocol.SHELTER_CHALLENGE
@@ -1827,6 +1837,10 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.VIDEO_UNKEEP, module: "录像馆与分享", description: "移除本人的录像收藏" },
     { name: Protocol.VIDEO_SHARE, module: "录像馆与分享", description: "分享录像到本服世界或公会频道" },
     { name: Protocol.HERO_SHARE, module: "录像馆与分享", description: "分享本人的英雄到本服世界或公会频道" },
+    { name: Protocol.HERO_COMMENT_LIST, module: "英雄评价", description: "查询本服模板评论与个人互动状态" },
+    { name: Protocol.HERO_COMMENT_LIKE_HERO, module: "英雄评价", description: "给本服英雄模板点赞" },
+    { name: Protocol.HERO_COMMENT_POST, module: "英雄评价", description: "发表评价并刷新本服列表" },
+    { name: Protocol.HERO_COMMENT_VOTE, module: "英雄评价", description: "对单条评价点赞或点踩" },
     { name: Protocol.RUINS_STATE, module: "诸神遗迹", description: "查询章节进度和今日次数" },
     { name: Protocol.RUINS_CHALLENGE, module: "诸神遗迹", description: "挑战当前关卡并返回各波战报" },
     { name: Protocol.RUINS_BUY_COUNT, module: "诸神遗迹", description: "消耗钻石增加挑战次数" },

@@ -4,6 +4,7 @@
  */
 package com.funsgamex.mxzg;
 
+import com.funsgamex.mxzg.comment.HeroCommentService;
 import com.funsgamex.mxzg.ruins.GodRelicService;
 import com.funsgamex.mxzg.role.GameplayTriggerFact;
 import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftService;
@@ -441,7 +442,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V128，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V129，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -453,7 +454,13 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("128", appliedMigrations().getLast());
+        assertEquals("129", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_pool"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_entry"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_role_like"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_role_vote"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_role_quota"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_request"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_god_relic_role"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_god_relic_level"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_god_relic_star_reward"));
@@ -2920,6 +2927,43 @@ class MySqlIT {
         assertEquals(300, number("SELECT diamonds FROM game_role WHERE id=?", player.id()));
         assertEquals(revision + 4, roles.revision(player.id()));
         assertEquals(4, number("SELECT COUNT(*) FROM game_god_equipment_improve_request WHERE role_id=?", player.id()));
+    }
+
+    /** V129 在真实 MySQL 上确认评价池、个人额度与三种冻结回执跨重启可读。 */
+    @Test @Order(61)
+    void heroCommentRestartsWithReceipts() throws Exception {
+        var author = player();
+        var voter = player();
+        jdbc.update("UPDATE game_role SET role_level=25 WHERE id IN (?,?)", author.id(), voter.id());
+        var service = app.getBean(HeroCommentService.class);
+        int template = 10405008;
+        String likeId = UUID.randomUUID().toString();
+        String postId = UUID.randomUUID().toString();
+        String voteId = UUID.randomUUID().toString();
+        String text = "同じ仲間と前へ！并肩作战";
+        var like = service.likeHero(author.token(), likeId, template);
+        var post = service.post(author.token(), postId, template, text);
+        var vote = service.vote(voter.token(), voteId, template, post.commentId(), 1);
+        var before = service.list(voter.token(), template);
+        assertEquals(1, before.entries().getFirst().myVote());
+        assertEquals(1, before.entries().getFirst().likes());
+        assertEquals(1, before.heroLikeCount());
+        assertFalse(before.heroLiked());
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        var resumed = app.getBean(HeroCommentService.class);
+        assertEquals(like, resumed.likeHero(author.token(), likeId, template));
+        assertEquals(post, resumed.post(author.token(), postId, template, text));
+        assertEquals(vote, resumed.vote(voter.token(), voteId, template, post.commentId(), 1));
+        assertEquals(before, resumed.list(voter.token(), template));
+        var owner = resumed.list(author.token(), template);
+        assertTrue(owner.heroLiked());
+        assertEquals(1, owner.myPostCount());
+        assertEquals(0, owner.entries().getFirst().myVote());
+        assertEquals(3, number("SELECT COUNT(*) FROM game_hero_comment_request WHERE role_id IN (?,?)", author.id(), voter.id()));
+        System.out.println("[MYSQL-IT] V129 hero comments restart verified post, like, vote and three original receipts");
     }
 
     /** V128 从独立 MySQL 重启恢复全套回执，含第十关原始双波战报。 */

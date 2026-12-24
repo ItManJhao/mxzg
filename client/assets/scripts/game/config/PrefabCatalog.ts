@@ -192,6 +192,8 @@ export const PREFAB_UUID: Readonly<Record<string, string>> = {
   "bundles/module/hero/prefabs/HeroArtifactView": "706bce95-dc0b-4151-a129-c7ef241289df",
   "bundles/module/hero/prefabs/HeroAttributeRow": "66a3d189-5936-49f9-8f44-60685ab9ca6f",
   "bundles/module/hero/prefabs/HeroAttributesView": "def156ea-f43d-451c-a797-35da67d26d80",
+  "bundles/module/hero/prefabs/HeroCommentCell": "c7d12b28-0618-5004-9db7-94d58aeaa646",
+  "bundles/module/hero/prefabs/HeroCommentView": "86be606a-8147-54ea-8fad-ff29bc19cf5a",
   "bundles/module/hero/prefabs/HeroCreationCellView": "dfbf63de-bc08-48a5-a073-e2669a36686e",
   "bundles/module/hero/prefabs/HeroCreationView": "7f5a450d-c173-487a-a7ee-bcc0f18f6d94",
   "bundles/module/hero/prefabs/HeroEquipmentPickerRow": "4464a112-bc49-4c1f-8255-27e67be385ff",

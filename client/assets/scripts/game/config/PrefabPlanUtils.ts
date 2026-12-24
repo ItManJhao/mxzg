@@ -185,6 +185,8 @@ const paths = new Set<string>([
     "bundles/module/hero/prefabs/HeroArtifactView",
     "bundles/module/hero/prefabs/HeroAttributeRow",
     "bundles/module/hero/prefabs/HeroAttributesView",
+    "bundles/module/hero/prefabs/HeroCommentCell",
+    "bundles/module/hero/prefabs/HeroCommentView",
     "bundles/module/hero/prefabs/HeroCreationCellView",
     "bundles/module/hero/prefabs/HeroCreationView",
     "bundles/module/hero/prefabs/HeroEquipmentPickerRow",

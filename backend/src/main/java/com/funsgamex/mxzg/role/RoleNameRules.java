@@ -31,6 +31,8 @@ public class RoleNameRules {
     private final List<String> suffixes;
     /** 简体敏感词转小写后用于任意位置匹配，仅服务端持有。 */
     private final Set<String> blocked;
+    /** 仅枚举词库实际可能匹配的长度，限制长评论的子串扫描量。 */
+    private final int longestBlocked;
 
     /** 从现行 system 表读取确认的长度，姓名片段和敏感词来自原表的服务端投影。 */
     RoleNameRules(ObjectMapper mapper) {
@@ -49,6 +51,7 @@ public class RoleNameRules {
         for (var word : strings(rules.path("blocked"))) {
             blocked.add(word.toLowerCase(Locale.ROOT));
         }
+        longestBlocked = blocked.stream().mapToInt(String::length).max().orElseThrow();
     }
 
     /** 去除首尾空白及换行并校验合法性，通过后返回实际保存的名字。 */
@@ -80,7 +83,8 @@ public class RoleNameRules {
     public boolean containsBlocked(String text) {
         String lowered = text.toLowerCase(Locale.ROOT);
         for (int start = 0; start < lowered.length(); start++) {
-            for (int end = start + 1; end <= lowered.length(); end++) {
+            int limit = Math.min(lowered.length(), start + longestBlocked);
+            for (int end = start + 1; end <= limit; end++) {
                 if (blocked.contains(lowered.substring(start, end))) {
                     return true;
                 }

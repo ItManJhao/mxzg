@@ -138,6 +138,8 @@ export class MainSocketOptionsUtils {
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_WASH
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_WASH_SAVE
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_RECYCLE
+                || frame.name === Protocol.HERO_COMMENT_LIST || frame.name === Protocol.HERO_COMMENT_LIKE_HERO
+                || frame.name === Protocol.HERO_COMMENT_POST || frame.name === Protocol.HERO_COMMENT_VOTE
                 || ruinsWrite || frame.name === Protocol.RUINS_STATE || frame.name === Protocol.RUINS_RANK
                 || shelterWrite || frame.name === Protocol.SHELTER_STATE || frame.name === Protocol.SHELTER_RANK
                 || frame.name === Protocol.GROWTH_GIFT_STATUS || growthGiftWrite
@@ -183,6 +185,9 @@ export class MainSocketOptionsUtils {
         }
         const tavern = frame.name === Protocol.TAVERN_DISPATCH_REFRESH
             || frame.name === Protocol.TAVERN_DISPATCH_START || frame.name === Protocol.TAVERN_DISPATCH_CLAIM;
+        if (frame.name === Protocol.HERO_COMMENT_POST && body.state?.roleId !== roleId) {
+            throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
+        }
         if ((tavern || ruinsWrite) && (body.state?.roleId !== roleId || body.state.assetRevision !== body.assetRevision)) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameTavernState"));
         }

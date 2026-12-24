@@ -23,6 +23,7 @@ import { BlessingPoolController } from "../../features/blessingpool/BlessingPool
 import type { RewardNotice } from "../../features/reward/data/RewardNoticeData";
 import { BlackMarketController } from "../../features/blackmarket/BlackMarketController";
 import { TalentShopController } from "../../features/talentshop/TalentShopController";
+import { HeroCommentController } from "../../features/hero/HeroCommentController";
 import { HeroTalentController } from "../../features/hero/HeroTalentController";
 import { HeroGodEquipmentController } from "../../features/hero/HeroGodEquipmentController";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
@@ -165,6 +166,7 @@ export class ApplicationModules {
                 ShelterController.instance.pause();
                 RuinsController.instance.pause();
                 VideoController.instance.pause();
+                HeroCommentController.instance.pause();
                 SecretShopController.instance.pause();
                 GrowthGiftController.instance.pause();
             },
@@ -365,6 +367,7 @@ export class ApplicationModules {
         if (authenticated) {
             GuildWorldBossController.instance.resetCitySchedule();
             VideoController.instance.resume();
+            HeroCommentController.instance.resume();
         }
         GuildController.instance.refreshRoleState(authenticated, guildChanged);
         if (authenticated || guildChanged) {

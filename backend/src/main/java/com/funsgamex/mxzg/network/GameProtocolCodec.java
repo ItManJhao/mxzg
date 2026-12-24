@@ -38,6 +38,10 @@ public final class GameProtocolCodec {
         "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState",
         "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState",
         "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt",
+        "heroCommentListRequest", "heroCommentListState",
+        "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt",
+        "heroCommentPostRequest", "heroCommentPostReceipt",
+        "heroCommentVoteRequest", "heroCommentVoteReceipt",
         "godRelicStateRequest", "godRelicState",
         "godRelicChallengeRequest", "godRelicChallengeReceipt",
         "godRelicBuyCountRequest", "godRelicBuyCountReceipt",
@@ -214,6 +218,10 @@ public final class GameProtocolCodec {
                 case "video.unkeep" -> "videoUnkeepRequest";
                 case "video.share" -> "videoShareRequest";
                 case "hero.share" -> "heroShareRequest";
+                case "hero.comment.list" -> "heroCommentListRequest";
+                case "hero.comment.likeHero" -> "heroCommentLikeHeroRequest";
+                case "hero.comment.post" -> "heroCommentPostRequest";
+                case "hero.comment.vote" -> "heroCommentVoteRequest";
                 case "ruins.state" -> "godRelicStateRequest";
                 case "ruins.challenge" -> "godRelicChallengeRequest";
                 case "ruins.buyCount" -> "godRelicBuyCountRequest";
@@ -470,6 +478,10 @@ public final class GameProtocolCodec {
             case "video.replay" -> "videoReplayState";
             case "hero.share.detail" -> "heroShareDetailState";
             case "video.keep", "video.unkeep", "video.share", "hero.share" -> "videoShareReceipt";
+            case "hero.comment.list" -> "heroCommentListState";
+            case "hero.comment.likeHero" -> "heroCommentLikeHeroReceipt";
+            case "hero.comment.post" -> "heroCommentPostReceipt";
+            case "hero.comment.vote" -> "heroCommentVoteReceipt";
             case "ruins.state" -> "godRelicState";
             case "ruins.challenge" -> "godRelicChallengeReceipt";
             case "ruins.buyCount" -> "godRelicBuyCountReceipt";
