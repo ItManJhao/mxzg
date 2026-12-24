@@ -5,6 +5,8 @@
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 import { HeroAstrolabeEvent } from "../../features/astrolabe/utils/HeroAstrolabeEvent";
 import { HeroTalentEvent } from "../../features/hero/utils/HeroTalentEvent";
+import { RuinsEvent } from "../../features/ruins/utils/RuinsEvent";
+import { HeroGodEquipmentController } from "../../features/hero/HeroGodEquipmentController";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { ChatWorldViewArgs } from "../../features/chat/data/ChatViewData";
 import "../../features/hero/ui/HeroCreationView";
@@ -61,6 +63,7 @@ interface FeatureHost {
 type FeatureTab = "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower" | "blessing";
 
 interface FeatureDestinationArgs {
+    readonly fromAncient?: boolean;
     readonly initialDungeon?: DailyDungeonKind;
     readonly smithTab?: "spirit" | "god";
     readonly opened?: (view: unknown) => void;
@@ -87,6 +90,8 @@ const routes: Readonly<Record<string, { page: string; titleKey: string; tab: Fea
     trial: {page: "trial", titleKey: "city.trial", tab: "dungeon"},
     rainbow: {page: "rainbow", titleKey: "city.rainbow", tab: "dungeon"},
     shelter: {page: "shelter", titleKey: "shelter.title", tab: "dungeon"},
+    "ancient-battlefield": {page: "ancient-battlefield", titleKey: "ruins.ancient", tab: "dungeon"},
+    ruins: {page: "ruins", titleKey: "ruins.title", tab: "dungeon"},
     arena: {page: "arena", titleKey: "4313", tab: "arena"},
     tower: {page: "tower", titleKey: "4316", tab: "tower"},
     clan: {page: "guild", titleKey: "city.clan", tab: "clan"},
@@ -137,6 +142,7 @@ export class HomeFeatureNavigation {
 
     private readonly stopAstrolabe: () => void;
     private readonly stopTalentShop: () => void;
+    private readonly stopRuins: () => void;
 
     /**
      * 保存应用注入的页面操作与状态读取口，不订阅账号或自行加载资源。
@@ -151,6 +157,13 @@ export class HomeFeatureNavigation {
             }
         });
         this.stopTalentShop = GlobalEvent.instance.on(HeroTalentEvent.ShopRequested, this, () => this.open("main_talent_shop"));
+        this.stopRuins = GlobalEvent.instance.on(RuinsEvent.Navigate, this, id => {
+            if (id === "ancient-shelter") {
+                this.open("shelter", { fromAncient: true });
+            } else {
+                this.open(id);
+            }
+        });
     }
 
     /** 返回功能页占用的主城内容区域，登录和主城地图返回 null。 */
@@ -232,10 +245,17 @@ export class HomeFeatureNavigation {
         if (this.disposed || !this.host.authorized()) {
             return !destination;
         }
+        if (id === "ruins") {
+            const gate = HeroGodEquipmentController.instance.gate();
+            if (gate) {
+                this.host.notice(gate);
+                return !destination;
+            }
+        }
         if ((id === "dungeon" || id === "clan") && !this.canOpenGatedTab(id)) {
             return !destination;
         }
-        if ((id === "gold-dungeon" || id === "dreamland" || id === "trial" || id === "rainbow" || id === "shelter"
+        if ((id === "gold-dungeon" || id === "dreamland" || id === "trial" || id === "rainbow" || id === "shelter" || id === "ancient-battlefield"
             || id === "arena" || id === "tower"
             || id === "main_black_market" || id === "main_altar" || id === "main_hero_palace" || id === "main_prophet_tree" || id === "main_blessingpool" || id === "smith")
             && !this.canOpenPlay(id)) {
@@ -282,8 +302,10 @@ export class HomeFeatureNavigation {
             args = { backToHall: () => this.open("dungeon") };
         } else if (id === "trial") {
             args = { backToHall: () => this.open("dungeon"), openShop: () => this.openTrialShop() };
+        } else if (id === "ancient-battlefield") {
+            args = { backToHome: () => this.open("city") };
         } else if (id === "shelter") {
-            args = { account: this.host.account, backToHall: () => this.open("dungeon") };
+            args = { account: this.host.account, backToHall: () => this.open(destination?.fromAncient ? "ancient-battlefield" : "dungeon") };
         } else if (id === "rainbow") {
             args = { account: this.host.account, backToHall: () => this.open("dungeon"),
                 openArena: () => this.open("arena") };
@@ -493,12 +515,12 @@ export class HomeFeatureNavigation {
     }
 
     /** 玩法与任务入口共用等级读取，梦境和试炼按副本策划的功能编号准入。 */
-    private canOpenPlay(id: "gold-dungeon" | "dreamland" | "trial" | "rainbow" | "shelter" | "arena" | "tower"
+    private canOpenPlay(id: "gold-dungeon" | "dreamland" | "trial" | "rainbow" | "shelter" | "ancient-battlefield" | "arena" | "tower"
         | "main_black_market" | "main_altar" | "main_hero_palace" | "main_prophet_tree" | "main_blessingpool" | "smith"): boolean {
         const entry = CityNavigationUtils.findNavEntry(id === "gold-dungeon" ? "daily" : id);
         const role = this.host.account?.snapshot.role;
         const dungeonGates: Readonly<Record<string, string | undefined>> = {
-            dreamland: "main_infinite", trial: "main_proving_lang", rainbow: "main_chsd", shelter: "main_dungeon",
+            dreamland: "main_infinite", trial: "main_proving_lang", rainbow: "main_chsd", shelter: "main_dungeon", "ancient-battlefield": "main_ancient",
         };
         const gateId = dungeonGates[id] ?? entry?.gateId;
         const gate = gateId && ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, gateId);
@@ -570,6 +592,7 @@ export class HomeFeatureNavigation {
         this.disposed = true;
         this.stopAstrolabe();
         this.stopTalentShop();
+        this.stopRuins();
         this.reset();
     }
 

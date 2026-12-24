@@ -82,6 +82,8 @@ import "../../features/video/ui/VideoPersonalView";
 import "../../features/video/ui/VideoShareChannelView";
 import "../../features/hero/ui/HeroSettingsDialog";
 import "../../features/shelter/ui/ShelterView";
+import "../../features/ruins/ui/AncientBattlefieldView";
+import "../../features/ruins/ui/RuinsView";
 import "../../features/dungeon/ui/GoldDungeonView";
 import "../../features/arena/ui/ArenaView";
 import "../../features/tower/ui/TowerView";

@@ -5,6 +5,7 @@
 import type { DailyDungeonKind, DreamlandStateData, RainbowSettlement, TrialBattle } from "../../game/protocol/Protocol";
 import type { DailyDungeonBattleData } from "../dungeon/data/DungeonModelData";
 import type { GuildDungeonPlaybackData } from "../guild/data/GuildModelData";
+import type { RuinsChallengeReceipt } from "../ruins/data/RuinsData";
 import type { ShelterActionReceipt } from "../shelter/data/ShelterData";
 import type { MainChapterReplayData } from "./data/BattleModelData";
 import type { ParsedBattleReplayData } from "./data/BattleUtilityData";
@@ -20,6 +21,7 @@ interface Payloads {
     trial: TrialBattle;
     rainbow: RainbowSettlement;
     shelter: ShelterActionReceipt;
+    ruins: RuinsChallengeReceipt;
     arena: SettledBattleData;
     tower: SettledBattleData;
     "guild-dungeon": GuildDungeonPlaybackData;
@@ -32,9 +34,10 @@ export type BattleChannel = keyof Payloads;
 export interface BattleSession<C extends BattleChannel = BattleChannel> {
     readonly channel: C;
     readonly generation: number;
-    readonly title: string;
-    readonly bytes: Uint8Array;
-    readonly report: ParsedBattleReplayData;
+    title: string;
+    bytes: Uint8Array;
+    report: ParsedBattleReplayData;
+    nextWave?: { title: string; bytes: Uint8Array; report: ParsedBattleReplayData; timeline: ComicTimeline };
     readonly payload: Payloads[C];
     /** 下一步尚未提交的战报索引。elapsedMs 为累计实际播放毫秒，余量按倍速折算。 */
     stepIndex: number;
@@ -42,7 +45,7 @@ export interface BattleSession<C extends BattleChannel = BattleChannel> {
     speed: number;
     finished: boolean;
     updatedAt: number;
-    readonly timeline: ComicTimeline;
+    timeline: ComicTimeline;
     logicalMs: number;
 }
 
@@ -79,6 +82,22 @@ export class BattleSessionManager {
         };
         this.sessions.set(channel, session);
         this.syncTimer();
+        return session;
+    }
+
+    /** 先验完整场战报再发布。两波共用一个播放通道、倍速和最终权威回执。 */
+    public startRuins(receipt: RuinsChallengeReceipt, title: (wave: number) => string): BattleSession<"ruins"> {
+        const [first, second] = receipt.battleReports.map((report, index) => {
+            if (report.scenario !== `ruins:${receipt.missionId}:${index + 1}`) {
+                throw new Error("遗迹战报与请求关卡或波次不符");
+            }
+            return BattleReplayUtils.encodeVerified(report);
+        });
+        const report = second && BattleReplayUtils.parse(second);
+        const session = this.start("ruins", first, title(1), receipt);
+        if (report) {
+            session.nextWave = { bytes: second, report, title: title(2), timeline: ComicBattleTimelineUtils.plan(report) };
+        }
         return session;
     }
 
@@ -136,6 +155,11 @@ export class BattleSessionManager {
     /** 自然完成或跳过只结束播放，业务确认结果后再移除会话。 */
     public finish(session: BattleSession, skip = false): void {
         this.advance(session, this.now());
+        if (!skip && session.nextWave) {
+            this.switchWave(session, 0);
+            return;
+        }
+        session.nextWave = undefined;
         session.stepIndex = session.report.steps.length;
         session.finished = true;
         if (skip && this.sessions.get(session.channel) === session) {
@@ -181,6 +205,18 @@ export class BattleSessionManager {
         });
     }
 
+    /** 不换会话代次。后台跨波时把第 1 波结束后的剩余逻辑时间转交给第 2 波。 */
+    private switchWave(session: BattleSession, carryMs: number): void {
+        const wave = session.nextWave!;
+        session.nextWave = undefined;
+        session.bytes = wave.bytes;
+        session.title = wave.title;
+        session.report = wave.report;
+        session.timeline = wave.timeline;
+        session.logicalMs = carryMs;
+        session.stepIndex = 0;
+    }
+
     /** 后台仅模拟表现停顿。每个步骤最多遍历一次，状态均从不可变战报还原。 */
     private advance(session: BattleSession, now: number): void {
         if (session.finished || now <= session.updatedAt) {
@@ -193,6 +229,9 @@ export class BattleSessionManager {
             return;
         }
         session.logicalMs += elapsed * session.speed;
+        if (session.nextWave && session.logicalMs >= session.timeline.duration) {
+            this.switchWave(session, session.logicalMs - session.timeline.duration);
+        }
         const { times, duration } = session.timeline;
         while (session.stepIndex < times.length && times[session.stepIndex] <= session.logicalMs) {
             session.stepIndex++;

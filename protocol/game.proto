@@ -388,6 +388,18 @@ message Frame {
     GodEquipmentWashSaveReceipt god_equipment_wash_save_receipt = 378;
     GodEquipmentRecycleRequest god_equipment_recycle_request = 379;
     GodEquipmentRecycleReceipt god_equipment_recycle_receipt = 380;
+    GodRelicStateRequest god_relic_state_request = 381;
+    GodRelicState god_relic_state = 382;
+    GodRelicChallengeRequest god_relic_challenge_request = 383;
+    GodRelicChallengeReceipt god_relic_challenge_receipt = 384;
+    GodRelicBuyCountRequest god_relic_buy_count_request = 385;
+    GodRelicBuyCountReceipt god_relic_buy_count_receipt = 386;
+    GodRelicClaimStarRewardRequest god_relic_claim_star_reward_request = 387;
+    GodRelicClaimStarRewardReceipt god_relic_claim_star_reward_receipt = 388;
+    GodRelicSweepRequest god_relic_sweep_request = 389;
+    GodRelicSweepReceipt god_relic_sweep_receipt = 390;
+    GodRelicRankRequest god_relic_rank_request = 391;
+    GodRelicRankState god_relic_rank_state = 392;
   }
 }
 
@@ -5051,4 +5063,100 @@ message VideoShareReceipt {
   optional string entry_id = 4;
   optional string share_id = 5;
   optional string chat_message_id = 6;
+}
+
+// 诸神遗迹按关保存最佳整组目标，双波共用一次挑战次数。
+
+message GodRelicLevel {
+  required uint32 mission_id = 1;
+  repeated uint32 best_targets = 2;
+}
+
+message GodRelicStateRequest {}
+
+message GodRelicState {
+  required string role_id = 1;
+  required uint32 max_chapter = 2;
+  required uint32 max_level = 3;
+  required uint32 sum_star = 4;
+  required uint32 can_challenge_count = 5;
+  required uint32 buy_count = 6;
+  required uint32 buy_limit = 7;
+  required uint32 buy_price = 8;
+  repeated GodRelicLevel levels = 9;
+  repeated uint32 claimed_reward_ids = 10;
+  required uint32 required_role_level = 11;
+  required uint32 required_world_level = 12;
+  required int64 reset_at_seconds = 13;
+  required int64 asset_revision = 14;
+}
+
+message GodRelicChallengeRequest {
+  required string request_id = 1;
+  required uint32 mission_id = 2;
+}
+
+message GodRelicChallengeReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required uint32 mission_id = 3;
+  required bool won = 4;
+  required bool first_clear = 5;
+  repeated BattleReplay battle_reports = 6;
+  repeated uint32 completed_targets = 7;
+  repeated uint32 best_targets = 8;
+  required uint32 can_challenge_count = 9;
+  repeated SmithItemAmount rewards = 10;
+  required int64 asset_revision = 11;
+  required GodRelicState state = 12;
+}
+
+message GodRelicBuyCountRequest {
+  required string request_id = 1;
+}
+
+message GodRelicBuyCountReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required uint32 can_challenge_count = 3;
+  required uint32 buy_count = 4;
+  required int64 asset_revision = 5;
+  required GodRelicState state = 6;
+}
+
+message GodRelicClaimStarRewardRequest {
+  required string request_id = 1;
+  required uint32 reward_id = 2;
+}
+
+message GodRelicClaimStarRewardReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required uint32 reward_id = 3;
+  repeated SmithItemAmount rewards = 4;
+  required int64 asset_revision = 5;
+  required GodRelicState state = 6;
+}
+
+message GodRelicSweepRequest {
+  required string request_id = 1;
+  required uint32 mission_id = 2;
+}
+
+message GodRelicSweepReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required uint32 mission_id = 3;
+  required uint32 can_challenge_count = 4;
+  repeated SmithItemAmount rewards = 5;
+  required int64 asset_revision = 6;
+  required GodRelicState state = 7;
+}
+
+message GodRelicRankRequest {}
+
+message GodRelicRankState {
+  required string role_id = 1;
+  repeated RankingEntry entries = 2;
+  required RankingEntry own = 3;
 }

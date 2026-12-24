@@ -256,6 +256,22 @@
       ]
     },
     {
+      "directory": "bundles/module/ruins/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "远古战场、诸神遗迹章节、守军与目标、战果、星箱和本服总星榜",
+      "names": [
+        "AncientBattlefieldView",
+        "RuinsChestView",
+        "RuinsLevelView",
+        "RuinsRankCell",
+        "RuinsRankView",
+        "RuinsResultView",
+        "RuinsView"
+      ]
+    },
+    {
       "directory": "bundles/module/shelter/prefabs",
       "phases": [
         "当前已实现"

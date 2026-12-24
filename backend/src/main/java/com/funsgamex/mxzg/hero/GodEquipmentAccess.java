@@ -1,5 +1,5 @@
 /**
- * 神装玩法的统一角色与区服门槛，供真实穿戴、探宝、商城购买和升星操作调用。
+ * 神装玩法的统一角色与区服门槛，供真实穿戴、探宝、商城购买、升星和诸神遗迹调用。
  * 规则由 GodEquipmentRules 提供，角色与世界等级均来自服务端。
  */
 package com.funsgamex.mxzg.hero;
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
 @Component
-class GodEquipmentAccess {
+public class GodEquipmentAccess {
     private final GodEquipmentRules rules;
     private final WorldLevelService worldLevels;
 
@@ -21,7 +21,7 @@ class GodEquipmentAccess {
     }
 
     /** 检查当前角色和所属区服等级，失败时给出对应的业务错误码。 */
-    void require(RoleProfile role) {
+    public void require(RoleProfile role) {
         if (role.level() < rules.requiredRoleLevel()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "GOD_EQUIPMENT_ROLE_LEVEL");
         }

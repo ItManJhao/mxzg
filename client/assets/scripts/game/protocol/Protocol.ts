@@ -118,6 +118,18 @@ export class Protocol {
     public static readonly VIDEO_SHARE = "video.share";
     /** 录像馆与分享，分享本人的英雄到本服世界或公会频道。 */
     public static readonly HERO_SHARE = "hero.share";
+    /** 诸神遗迹，查询章节进度和今日次数。 */
+    public static readonly RUINS_STATE = "ruins.state";
+    /** 诸神遗迹，挑战当前关卡并返回各波战报。 */
+    public static readonly RUINS_CHALLENGE = "ruins.challenge";
+    /** 诸神遗迹，消耗钻石增加挑战次数。 */
+    public static readonly RUINS_BUY_COUNT = "ruins.buyCount";
+    /** 诸神遗迹，领取章节星箱。 */
+    public static readonly RUINS_CLAIM_STAR_REWARD = "ruins.claimStarReward";
+    /** 诸神遗迹，扫荡已满星关卡。 */
+    public static readonly RUINS_SWEEP = "ruins.sweep";
+    /** 诸神遗迹，查询本服总星榜和本人名次。 */
+    public static readonly RUINS_RANK = "ruins.rank";
     /** 月神庇护所，查询轮次、锁队、地图及本轮收益。 */
     public static readonly SHELTER_STATE = "shelter.state";
     /** 月神庇护所，查询本服前五十名和本人名次。 */
@@ -613,6 +625,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS | typeof Protocol.RETENTION_STATUS
     | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS
     | typeof Protocol.HERO_PRAYER_STATUS | typeof Protocol.HERO_PALACE_STATUS | typeof Protocol.ASTROLABE_STATUS
+    | typeof Protocol.RUINS_STATE | typeof Protocol.RUINS_RANK
     | typeof Protocol.TALENT_SHOP_STATUS | typeof Protocol.SHELTER_STATE | typeof Protocol.SHELTER_RANK
     | typeof Protocol.VIDEO_HALL | typeof Protocol.VIDEO_PERSONAL | typeof Protocol.VIDEO_REPLAY | typeof Protocol.HERO_SHARE_DETAIL;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
@@ -624,6 +637,8 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.HERO_TALENT_LEARN | typeof Protocol.HERO_TALENT_UPGRADE | typeof Protocol.HERO_TALENT_FORGET
     | typeof Protocol.TALENT_SHOP_REFRESH | typeof Protocol.TALENT_SHOP_BUY
     | typeof Protocol.VIDEO_KEEP | typeof Protocol.VIDEO_UNKEEP | typeof Protocol.VIDEO_SHARE | typeof Protocol.HERO_SHARE
+    | typeof Protocol.RUINS_CHALLENGE | typeof Protocol.RUINS_BUY_COUNT
+    | typeof Protocol.RUINS_CLAIM_STAR_REWARD | typeof Protocol.RUINS_SWEEP
     | typeof Protocol.SHELTER_LOCK_TEAM | typeof Protocol.SHELTER_CHALLENGE
     | typeof Protocol.SHELTER_FLIP_GRID | typeof Protocol.SHELTER_COLLECT_GRID
     | typeof Protocol.SHELTER_NEXT_FLOOR | typeof Protocol.SHELTER_USE_ITEM
@@ -1812,6 +1827,12 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.VIDEO_UNKEEP, module: "录像馆与分享", description: "移除本人的录像收藏" },
     { name: Protocol.VIDEO_SHARE, module: "录像馆与分享", description: "分享录像到本服世界或公会频道" },
     { name: Protocol.HERO_SHARE, module: "录像馆与分享", description: "分享本人的英雄到本服世界或公会频道" },
+    { name: Protocol.RUINS_STATE, module: "诸神遗迹", description: "查询章节进度和今日次数" },
+    { name: Protocol.RUINS_CHALLENGE, module: "诸神遗迹", description: "挑战当前关卡并返回各波战报" },
+    { name: Protocol.RUINS_BUY_COUNT, module: "诸神遗迹", description: "消耗钻石增加挑战次数" },
+    { name: Protocol.RUINS_CLAIM_STAR_REWARD, module: "诸神遗迹", description: "领取章节星箱" },
+    { name: Protocol.RUINS_SWEEP, module: "诸神遗迹", description: "扫荡已满星关卡" },
+    { name: Protocol.RUINS_RANK, module: "诸神遗迹", description: "查询本服总星榜和本人名次" },
     { name: Protocol.SHELTER_STATE, module: "月神庇护所", description: "查询轮次、锁队、地图及本轮收益" },
     { name: Protocol.SHELTER_RANK, module: "月神庇护所", description: "查询本服前五十名和本人名次" },
     { name: Protocol.SHELTER_LOCK_TEAM, module: "月神庇护所", description: "锁定本轮出战队伍" },

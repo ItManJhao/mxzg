@@ -29,6 +29,7 @@ const pages = {
     main_hero_palace: "hero-palace", main_blessingpool: "blessing-pool", main_altar: "altar", smith: "smith",
     main_shop: "market", main_black_market: "black-market", main_pub_task: "tavern-dispatch",
     main_pvp: "arena", main_fantasy_tower: "tower", main_rank: "ranking", "video-hall": "video-hall",
+    "ancient-battlefield": "ancient-battlefield",
 };
 
 function checkPrefab(): void {
@@ -61,7 +62,7 @@ function checkPrefab(): void {
     assert(list.columns * cellSize.width + (list.columns - 1) * list.spacingX + list.paddingLeft + list.paddingRight <= size.width);
     const rows = Math.ceil(CITY_DIRECTORY.length / list.columns);
     assert(rows * cellSize.height + (rows - 1) * list.spacingY + list.paddingTop + list.paddingBottom <= size.height);
-    assert.equal(new Set(CITY_DIRECTORY.map(entry => component.icons[entry.icon].__uuid__)).size, 14);
+    assert.equal(new Set(CITY_DIRECTORY.map(entry => component.icons[entry.icon].__uuid__)).size, 15);
     assert(cell.some(row => row._name === "RedDotAnchor"));
 }
 
@@ -259,13 +260,13 @@ async function main(): Promise<void> {
     checkAccess();
     await checkDirectory();
     assert.deepEqual(CITY_DIRECTORY.map(entry => GlobalI18n.instance.t(entry.titleKey)),
-        "召唤法阵 英雄制造 先知之树 英雄殿堂 祈福池 祭坛 铁匠铺 市场 黑市 酒馆派遣 竞技场 幻境之塔 排行榜 录像馆".split(" "));
+        "召唤法阵 英雄制造 先知之树 英雄殿堂 祈福池 祭坛 铁匠铺 市场 黑市 酒馆派遣 竞技场 幻境之塔 排行榜 录像馆 远古战场".split(" "));
     await installUiLocale("ja");
     assert.equal(GlobalI18n.instance.t("city.directory"), "コンテンツ");
     assert.deepEqual(CITY_DIRECTORY.map(entry => GlobalI18n.instance.t(entry.titleKey)),
-        "召喚魔法陣 ヒーロー作成 先知大樹 ヒーロー殿堂 祈願の池 祭壇 鍛冶屋 市場 闇市 酒場派遣 競技場 幻境の塔 ランキング 映像館".split(" "));
+        "召喚魔法陣 ヒーロー作成 先知大樹 ヒーロー殿堂 祈願の池 祭壇 鍛冶屋 市場 闇市 酒場派遣 競技場 幻境の塔 ランキング 映像館 古代戦場".split(" "));
     checkAccess();
-    console.log("city-directory-check passed: 14 routes, native panel, grid bounds, locks, red dots, close order and zh-Hans / ja");
+    console.log("city-directory-check passed: 15 routes, native panel, grid bounds, locks, red dots, close order and zh-Hans / ja");
 }
 
 void main().catch(error => {

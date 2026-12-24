@@ -38,6 +38,12 @@ public final class GameProtocolCodec {
         "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState",
         "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState",
         "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt",
+        "godRelicStateRequest", "godRelicState",
+        "godRelicChallengeRequest", "godRelicChallengeReceipt",
+        "godRelicBuyCountRequest", "godRelicBuyCountReceipt",
+        "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt",
+        "godRelicSweepRequest", "godRelicSweepReceipt",
+        "godRelicRankRequest", "godRelicRankState",
         "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest",
         "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest",
         "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt",
@@ -208,6 +214,12 @@ public final class GameProtocolCodec {
                 case "video.unkeep" -> "videoUnkeepRequest";
                 case "video.share" -> "videoShareRequest";
                 case "hero.share" -> "heroShareRequest";
+                case "ruins.state" -> "godRelicStateRequest";
+                case "ruins.challenge" -> "godRelicChallengeRequest";
+                case "ruins.buyCount" -> "godRelicBuyCountRequest";
+                case "ruins.claimStarReward" -> "godRelicClaimStarRewardRequest";
+                case "ruins.sweep" -> "godRelicSweepRequest";
+                case "ruins.rank" -> "godRelicRankRequest";
                 case "shelter.state", "shelter.rank" -> "empty";
                 case "shelter.lockTeam" -> "shelterLockTeamRequest";
                 case "shelter.challenge" -> "shelterChallengeRequest";
@@ -458,6 +470,12 @@ public final class GameProtocolCodec {
             case "video.replay" -> "videoReplayState";
             case "hero.share.detail" -> "heroShareDetailState";
             case "video.keep", "video.unkeep", "video.share", "hero.share" -> "videoShareReceipt";
+            case "ruins.state" -> "godRelicState";
+            case "ruins.challenge" -> "godRelicChallengeReceipt";
+            case "ruins.buyCount" -> "godRelicBuyCountReceipt";
+            case "ruins.claimStarReward" -> "godRelicClaimStarRewardReceipt";
+            case "ruins.sweep" -> "godRelicSweepReceipt";
+            case "ruins.rank" -> "godRelicRankState";
             case "shelter.state" -> "shelterState";
             case "shelter.rank" -> "shelterRankState";
             case "shelter.lockTeam", "shelter.challenge", "shelter.flipGrid", "shelter.collectGrid",

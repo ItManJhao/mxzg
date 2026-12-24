@@ -121,6 +121,8 @@ export class MainSocketOptionsUtils {
         const talentWrite = frame.name === Protocol.HERO_TALENT_LEARN || frame.name === Protocol.HERO_TALENT_UPGRADE
             || frame.name === Protocol.HERO_TALENT_FORGET;
         const talentShopWrite = frame.name === Protocol.TALENT_SHOP_REFRESH || frame.name === Protocol.TALENT_SHOP_BUY;
+        const ruinsWrite = frame.name === Protocol.RUINS_CHALLENGE || frame.name === Protocol.RUINS_SWEEP
+            || frame.name === Protocol.RUINS_CLAIM_STAR_REWARD || frame.name === Protocol.RUINS_BUY_COUNT;
         const shelterGrant = frame.name === Protocol.SHELTER_CLAIM_KILL_REWARD || frame.name === Protocol.SHELTER_SHOP_BUY;
         const shelterWrite = shelterGrant || frame.name === Protocol.SHELTER_LOCK_TEAM || frame.name === Protocol.SHELTER_CHALLENGE
             || frame.name === Protocol.SHELTER_FLIP_GRID || frame.name === Protocol.SHELTER_COLLECT_GRID
@@ -136,6 +138,7 @@ export class MainSocketOptionsUtils {
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_WASH
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_WASH_SAVE
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_RECYCLE
+                || ruinsWrite || frame.name === Protocol.RUINS_STATE || frame.name === Protocol.RUINS_RANK
                 || shelterWrite || frame.name === Protocol.SHELTER_STATE || frame.name === Protocol.SHELTER_RANK
                 || frame.name === Protocol.GROWTH_GIFT_STATUS || growthGiftWrite
                 || frame.name === Protocol.SECRET_SHOP_LIST
@@ -180,7 +183,7 @@ export class MainSocketOptionsUtils {
         }
         const tavern = frame.name === Protocol.TAVERN_DISPATCH_REFRESH
             || frame.name === Protocol.TAVERN_DISPATCH_START || frame.name === Protocol.TAVERN_DISPATCH_CLAIM;
-        if (tavern && (body.state!.roleId !== roleId || body.state!.assetRevision !== body.assetRevision)) {
+        if ((tavern || ruinsWrite) && (body.state?.roleId !== roleId || body.state.assetRevision !== body.assetRevision)) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameTavernState"));
         }
         const altarShop = frame.name === Protocol.ALTAR_SHOP_BUY || frame.name === Protocol.ALTAR_SHOP_REFRESH;
@@ -213,7 +216,7 @@ export class MainSocketOptionsUtils {
         if (frame.name === Protocol.GUILD_WAR_REWARD_CLAIM && body.claim!.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameGuildWarOwner"));
         }
-        if (frame.name === Protocol.SHELTER_RANK && body.own?.id !== roleId) {
+        if ((frame.name === Protocol.SHELTER_RANK || frame.name === Protocol.RUINS_RANK) && body.own?.id !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         if (frame.name === Protocol.ARENA_RANKING || frame.name === Protocol.ARENA_LIKE) {

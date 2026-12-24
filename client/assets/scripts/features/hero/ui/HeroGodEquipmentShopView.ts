@@ -12,6 +12,8 @@ import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { RuinsEvent } from "../../ruins/utils/RuinsEvent";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { BagModel } from "../../bag/BagModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagEvent } from "../../bag/utils/BagEvent";
@@ -67,6 +69,11 @@ export class HeroGodEquipmentShopView extends BaseView<void> {
         this.tabs!.validateBindings();
         this.shelf!.validateBindings();
         this.onClick(this.closeButton!, this.close);
+        // 神装碎片来源 61，商城与背包使用同一条受门槛保护的导航。
+        this.onClick(this.currencyLabel!.node.parent!, () => {
+            this.close();
+            GlobalEvent.instance.emit(RuinsEvent.Navigate, "ruins");
+        });
         this.bindScroll(this.tabs!, this.showTab, this.selectSection);
         this.bindScroll(this.shelf!, this.showOffer);
         this.bindPanelScale(this.panel!, 0.98, 0.95);

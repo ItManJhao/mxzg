@@ -1461,6 +1461,66 @@ function checkGodEquipmentImproveWire(): void {
     console.log("PASS Java/TS god equipment wash, save and recycle: 6 real WebSocket frames");
 }
 
+/** 验证遗迹读写协议的归属与 Java 原始帧。重编码必须逐字节相同。 */
+function checkRuinsWire(): void {
+    const names = [Protocol.RUINS_STATE, Protocol.RUINS_CHALLENGE, Protocol.RUINS_BUY_COUNT,
+        Protocol.RUINS_CLAIM_STAR_REWARD, Protocol.RUINS_SWEEP, Protocol.RUINS_RANK];
+    const roleId = "ruins-role";
+    const state = { roleId, assetRevision: 7 };
+    for (const name of names) {
+        const body = { roleId, assetRevision: 7, state, own: { id: roleId } };
+        const frame = { version: 1, name, kind: "response", ok: true, body } as GameFrame;
+        MainSocketOptionsUtils.validateResponse(frame, roleId);
+        assert.throws(() => MainSocketOptionsUtils.validateResponse(frame, "other"));
+        if (name === Protocol.RUINS_RANK) {
+            assert.throws(() => MainSocketOptionsUtils.validateResponse({ ...frame, body: { ...body, own: { id: "other" } } }, roleId));
+        } else if (name !== Protocol.RUINS_STATE) {
+            assert.throws(() => MainSocketOptionsUtils.validateResponse({ ...frame, body: { ...body, state: { ...state, roleId: "other" } } }, roleId));
+            assert.throws(() => MainSocketOptionsUtils.validateResponse({ ...frame, body: { ...body, assetRevision: 6 } }, roleId));
+        }
+    }
+    const directory = process.env.MXZG_GOD_RELIC_FRAMES;
+    const output = process.env.MXZG_GOD_RELIC_TS_FRAMES;
+    if (!directory) {
+        return;
+    }
+    if (output) {
+        assert.notEqual(resolve(output), resolve(directory));
+        mkdirSync(output, { recursive: true });
+    }
+    for (const name of names) {
+        const read = (kind: "request" | "response") => {
+            const file = name + "-" + kind + ".pb";
+            const bytes = readFileSync(join(directory, file));
+            assert.ok(bytes.length <= GAME_FRAME_LIMIT);
+            const frame = GameProtocolCodecUtils.decodeGameFrame(bytes);
+            assert.equal(frame.kind, kind);
+            assert.equal(frame.name, name);
+            roundTrip(frame);
+            if (output) {
+                const regenerated = Buffer.from(GameProtocolCodecUtils.encodeGameFrame(frame));
+                assert.deepEqual(regenerated, bytes, file);
+                writeFileSync(join(output, file), regenerated);
+            }
+            return frame;
+        };
+        const request = read("request");
+        const response = read("response");
+        assert.equal(response.id, request.id);
+        assert.equal(response.ok, true);
+        const result = response.body as { roleId: string; requestId: string };
+        assert.equal(result.requestId, (request.body as { requestId: string }).requestId);
+        MainSocketOptionsUtils.validateResponse(response, result.roleId);
+        if (name === Protocol.RUINS_CHALLENGE) {
+            const reports = (response.body as { battleReports: object[] }).battleReports;
+            for (const report of reports) {
+                BattleReplayUtils.encodeVerified(report);
+            }
+        }
+    }
+    console.log("PASS Java/TS ruins 12 frames");
+}
+
 /** 读取隔离库 WebSocket 样本，完整验证两种原始战报，并将 TS 重编码帧交回 Java 逐条复核。 */
 function checkVideoJavaFrames(directory: string, output?: string): void {
     if (output) {
@@ -2825,6 +2885,7 @@ checkTalentWire();
 checkShelterWire();
 checkVideoShareWire();
 checkGodEquipmentImproveWire();
+    checkRuinsWire();
 checkHeroPrayerWire();
 checkSevenDayTargetWire();
 checkFirstRechargeWire();

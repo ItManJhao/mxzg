@@ -30,4 +30,5 @@ export const CITY_DIRECTORY: readonly CityDirectoryEntry[] = [
     { id: "main_fantasy_tower", gateId: "main_fantasy_tower", titleKey: "4316", icon: 11 },
     { id: "main_rank", gateId: "main_rank", titleKey: "city.ranking", icon: 12, redDot: GameRedDotKey.RANKING },
     { id: "video-hall", gateId: "main_video_studio", titleKey: "video.title", icon: 13 },
+    { id: "ancient-battlefield", gateId: "main_ancient", titleKey: "ruins.ancient", icon: 14, redDot: GameRedDotKey.ANCIENT },
 ];

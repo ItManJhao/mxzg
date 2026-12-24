@@ -63,7 +63,7 @@ public final class HeroBattleChapterScenario {
 
     /** 入场生命策略。梦境继承攻方次数，庇护所继承两侧次数，试炼与公会战只继承生命。 */
     enum EntryHealth {
-        FRESH, DREAMLAND, SHELTER, TRIAL, GUILD_WAR;
+        FRESH, DREAMLAND, SHELTER, TRIAL, GUILD_WAR, RUINS;
 
         boolean carriesUses(int faction) {
             return this == SHELTER || this == DREAMLAND && faction == 1;
@@ -661,6 +661,46 @@ public final class HeroBattleChapterScenario {
         return total;
     }
 
+    /** 仅存活于一次挑战的调用栈，禁止跨角色、跨请求或进数据库。 */
+    private static final class RuinsChain {
+        HeroBattleHealingExecutor previous;
+    }
+
+    /** 同一批英雄连续对战两队全新守军，重置的是波内回合与日志，首波失败即停。 */
+    List<Result> runRuins(int missionId, HeroBattleInputService.Input input, List<List<ConfiguredEnemy>> waves,
+                          Random random) {
+        return runRuinsWaves(missionId, savedFormationUnits(input, 1), waves, random);
+    }
+
+    /** 复用既有成长、光环与技能预检。预检夹具可注入已冻结的标准战斗单位。 */
+    public List<Result> runRuinsWaves(int missionId, List<Unit> attackers, List<List<ConfiguredEnemy>> waves,
+                                      Random random) {
+        if (missionId < 1 || missionId > 360 || waves.size() != (missionId % 10 == 0 ? 2 : 1)
+                || waves.stream().anyMatch(wave -> wave.size() != 6)) {
+            throw new IllegalArgumentException("遗迹关卡或波次无效");
+        }
+        var chain = new RuinsChain();
+        var reports = new ArrayList<Result>();
+        for (var wave : waves) {
+            var all = new ArrayList<>(attackers);
+            wave.forEach(enemy -> all.add(configuredEnemy(enemy)));
+            var prepared = applyElementHalo(all);
+            if (chain.previous != null) {
+                var hp = reports.getLast().finalHp();
+                prepared = prepared.stream().map(unit -> unit.faction() == 1
+                        ? withEntryHealth(unit, hp, 0) : unit).toList();
+            }
+            var report = runBattle("ruins:" + missionId + ":" + (reports.size() + 1), prepared,
+                    chance -> random.nextDouble() < chance, random, HeroBattleRoundUtils.MAX_ROUNDS, Map.of(),
+                    EntryHealth.RUINS, Map.of(), null, null, chain);
+            reports.add(report);
+            if (report.outcome() != HeroBattleRoundUtils.Outcome.ATTACKER_WIN) {
+                break;
+            }
+        }
+        return List.copyOf(reports);
+    }
+
     /** 按调用方战斗类型组装已经鉴权的队伍、原守军和本场的回合规则。 */
     private Result runConfiguredFormation(String scenario, HeroBattleInputService.Input input,
                                           List<ConfiguredEnemy> enemyRows, DoublePredicate decision, int maxRounds,
@@ -810,7 +850,7 @@ public final class HeroBattleChapterScenario {
                 || !seats.add(unit.faction() + ":" + unit.position())
                 || unit.opening().maxHp() <= 0 || unit.opening().hp() < 0
                 || (unit.opening().hp() == 0 && (mode == EntryHealth.FRESH
-                    || (mode == EntryHealth.DREAMLAND && unit.faction() != 1)))
+                    || ((mode == EntryHealth.DREAMLAND || mode == EntryHealth.RUINS) && unit.faction() != 1)))
                 || unit.opening().hp() > unit.opening().maxHp()) {
                 throw new IllegalArgumentException("战斗单位身份、站位或生命无效");
             }
@@ -856,6 +896,15 @@ public final class HeroBattleChapterScenario {
                              int maxRounds, Map<Integer, Long> attackRates, EntryHealth mode,
                              Map<Integer, Map<Integer, Integer>> effectUses,
                              GoddessCombatant attackerGoddess, GoddessCombatant defenderGoddess) {
+        return runBattle(scenario, input, decision, random, maxRounds, attackRates, mode, effectUses,
+                attackerGoddess, defenderGoddess, null);
+    }
+
+    /** 上一波状态只在遗迹场景注入，不影响其余战斗的起始属性和监听。 */
+    private Result runBattle(String scenario, List<Unit> input, DoublePredicate decision, Random random,
+                             int maxRounds, Map<Integer, Long> attackRates, EntryHealth mode,
+                             Map<Integer, Map<Integer, Integer>> effectUses,
+                             GoddessCombatant attackerGoddess, GoddessCombatant defenderGoddess, RuinsChain chain) {
         boolean guildWar = mode == EntryHealth.GUILD_WAR;
         // 在战斗开始前冻结资源身份；之后的名册/配置变化不重算已持久战报。
         var initial = roster(input, mode).stream().map(unit -> new Unit(unit.id(), unit.faction(), unit.template(),
@@ -875,6 +924,13 @@ public final class HeroBattleChapterScenario {
         initial.forEach(unit -> engine.bindCombatData(unit.id(), unit.template(), unit.attributes()));
         engine.bindGuildWarGoddess(1, attackerGoddess);
         engine.bindGuildWarGoddess(2, defenderGoddess);
+        boolean continuing = chain != null && chain.previous != null;
+        if (continuing) {
+            engine.inheritRuinsAttackers(chain.previous);
+        }
+        if (chain != null) {
+            chain.previous = engine;
+        }
         var reserves = new LinkedHashMap<Integer, Unit>();
         for (var unit : initial) {
             var actor = engine.state(unit.id()).actor();
@@ -883,6 +939,10 @@ public final class HeroBattleChapterScenario {
             }
             if (mode.carriesUses(unit.faction())) {
                 actor.restoreEffectUses(effectUses.getOrDefault(unit.id(), Map.of()), mode == EntryHealth.SHELTER);
+            }
+            if (continuing && unit.faction() == 1) {
+                // 状态与限次监听沿用同一实例，避免刷新已消耗的复活或重复叠加被动属性。
+                continue;
             }
             if (guildWar && unit.position() == RESERVE_POSITION) {
                 reserves.put(unit.id(), unit);

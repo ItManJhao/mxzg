@@ -157,10 +157,12 @@ def hero_config_projections():
     首个容器用于统计条目数。实际是否导出仍由客户端读取闭包决定。
     """
     from export_god_equipment_shop import project as shop
+    from export_god_relic_rules import project as relic
     from export_hero_artifacts import project as artifacts
     from export_hero_jewels import project as jewels
 
     return {
+        "god-relic-rules": (("missions", "unlockStars", "targets", "chests"), relic, None),
         "hero-artifacts": (("items", "slots", "sets"), artifacts, None),
         "hero-god-equipment-catalog": (("equipment", "products", "sets", "upgrade"), lambda src: shop(src)[1], None),
         "hero-jewels": (("jewels", "slotStars", "sets"), jewels, 2),

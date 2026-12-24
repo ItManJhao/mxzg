@@ -106,7 +106,7 @@ export class ItemDetailUtils {
     }
 
     /** source为同源导出的JSON数组；未配置或空数组没有来源，损坏值不按字符串长度猜真。 */
-    private static hasSource(raw: string | undefined): boolean {
+    public static hasSource(raw: string | undefined, source?: number): boolean {
         if (raw === undefined || raw.trim() === "") {
             return false;
         }
@@ -114,7 +114,7 @@ export class ItemDetailUtils {
         if (!Array.isArray(value) || value.some(entry => entry === null || typeof entry !== "object" || Array.isArray(entry))) {
             throw new Error("物品来源配置不是有效数组");
         }
-        return value.length > 0;
+        return source === undefined ? value.length > 0 : value.some(entry => entry.source === source);
     }
 
     /** 通过统一主键索引读取语言，不扫描整表，不把缺失键自身当作正文。 */

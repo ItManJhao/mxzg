@@ -14,6 +14,7 @@ import { DAILY_DUNGEON_REPLAY_ROSTERS } from "../../../game/config/DailyGoldRepl
 import { DREAMLAND_REPLAY_ROSTERS } from "../../../game/config/DreamlandReplayRoster.generated";
 import { GUILD_DUNGEON_REPLAY_ROSTERS } from "../../../game/config/GuildDungeonReplayRoster.generated";
 import { GUILD_WORLD_BOSS_REPLAY_ROSTERS } from "../../../game/config/GuildWorldBossReplayRoster.generated";
+import { RUINS_REPLAY_GUARDS } from "../data/RuinsReplayRoster.generated";
 import { SHELTER_REPLAY_GUARDS } from "../../../game/config/ShelterReplayRoster.generated";
 import { TOWER_REPLAY_ROSTERS } from "../../../game/config/TowerReplayRoster.generated";
 import { mxzg } from "../../../game/protocol/GameProtocol.generated";
@@ -290,7 +291,8 @@ export class BattleReplayUtils {
             || (!indexedRoster && report.units.length !== ((["audit:control-teams", "audit:charm", "audit:charm-death"].includes(report.scenario)) ? 4 : (report.scenario === "main:1:1:3" || report.scenario === "audit:frozen") ? 3 : 2)) || report.rounds < 1 || report.rounds > maxRounds) {
             throw new Error("战报版本或场景不支持");
         }
-        const roster = this.validateUnits(report.units, dreamland || trial || guildWar, trial || guildWar, guildWar);
+        const ruinsSecond = !!configuredRoster && report.scenario.startsWith("ruins:") && report.scenario.endsWith(":2");
+        const roster = this.validateUnits(report.units, dreamland || trial || guildWar || ruinsSecond, trial || guildWar, guildWar);
         const goddesses = this.validateGoddesses(report.goddesses ?? [], guildWar);
         const byGoddessId = new Map(goddesses.map(unit => [unit.unitId, unit]));
         const goddessEnergy = new Map(goddesses.map(unit => [unit.unitId, unit.initialEnergy]));
@@ -693,6 +695,13 @@ export class BattleReplayUtils {
 
     /** 按战报场景定位同源守军，世界首领使用每日轮换配置，圣殿按实际进化档定位。 */
     private static configuredRoster(scenario: string): readonly (readonly [number, number, number, number])[] | undefined {
+        const ruins = /^ruins:([1-9][0-9]{0,2}):([12])$/.exec(scenario);
+        if (ruins) {
+            const guards = RUINS_REPLAY_GUARDS.filter(([mission, wave]) =>
+                mission === Number(ruins[1]) && wave === Number(ruins[2]));
+            return guards.length === 6 ? guards.map(([, , pos, template, level, star]) =>
+                [pos, template, level, star] as const) : undefined;
+        }
         const shelter = /^shelter:([1-9][0-9]?|1[0-9]{2}|200):([1-5])$/.exec(scenario);
         if (shelter) {
             const index = (Number(shelter[1]) - 1) * 5 + Number(shelter[2]) - 1;
@@ -739,6 +748,12 @@ export class BattleReplayUtils {
     /** 按同源配置核对冻结的守军；我方沿用出战阵容的通用身份校验。 */
     private static validateConfiguredRoster(scenario: string, roster: readonly BattleReplayUnitData[],
         expected: readonly (readonly [number, number, number, number])[]): void {
+        // 只有遗迹第二波我方允许带伤或阵亡，守军每波独立。
+        if (scenario.startsWith("ruins:") && (roster.some(unit =>
+            (unit.faction === 2 || scenario.endsWith(":1")) && unit.initialHp !== unit.maxHp)
+            || !roster.some(unit => unit.faction === 1 && unit.initialHp > 0))) {
+            throw new Error("遗迹战报初始生命与波次不符");
+        }
         // 庇护所只允许前排首位单挑，双方可带伤。身份、死亡与复活沿用完整战报校验。
         if (scenario.startsWith("shelter:") && (roster.length !== 2
             || !roster.some(unit => unit.faction === 1 && unit.position === 1))) {

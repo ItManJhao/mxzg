@@ -70,6 +70,8 @@ export class GameRedDotKey {
     /** 日常副本底栏入口。 */
     public static readonly DUNGEON = "dungeon";
     public static readonly SHELTER = "dungeon.shelter";
+    public static readonly RUINS = "ancient.ruins";
+    public static readonly ANCIENT = "ancient";
     /** 日常副本大厅汇总所有已接通的副本类型。 */
     public static readonly DAILY_DUNGEON = "dungeon.daily";
     /** 金币副本仍有可用的免费挑战或扫荡。 */

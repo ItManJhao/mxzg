@@ -85,6 +85,9 @@ const suites = [
   ["video-display", "ts", "client/tools/video-display-check.ts"],
   ["shelter-controller", "ts", "client/tools/shelter-controller-check.ts"],
   ["shelter-display", "ts", "client/tools/shelter-display-check.ts"],
+    ["ruins-controller", "ts", "client/tools/ruins-controller-check.ts"],
+    ["ruins-replay", "ts", "client/tools/ruins-replay-check.ts"],
+    ["ruins-rules-generated", "python", "tools/export_god_relic_rules.py", "--check"],
   ["shelter-replay", "ts", "client/tools/shelter-replay-check.ts"],
   ["shelter-rules", "python", "tools/test_shelter_rules.py"],
   ["commerce-seven-day-target-rules", "python", "tools/test_export_seven_day_target_rules.py"],
@@ -311,7 +314,7 @@ if (selected.some(([, kind]) => kind === "ts")) {
 await mkdir(output, { recursive: true });
 // 业务 UI 与导航按上线时的顺序读取真实中文语言包；语言装配专项自行构造启动状态。
 const localizedUiSuites = new Set(["god-equipment-improve", "video-controller", "video-display",
-  "shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
+  "ruins-controller", "shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
   "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
   "chat-controller", "feature-navigation", "remake-navigation", "flat-navigation", "city", "blessing-pool", "account-operations",
   "hero-piece-compose", "item-detail", "reward-binding", "reward-controller", "formation-view", "formation-matrix", "hero-level-quote", "guild-client", "guild-technology-controller", "game-protocol", "game-socket",

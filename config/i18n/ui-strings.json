@@ -17128,5 +17128,285 @@
   "video.locked": {
     "zh-Hans": "18 级开启录像馆与分享",
     "ja": "映像館とシェアはLv.18で解放されます"
+  },
+  "ruins.ancient": {
+    "zh-Hans": "远古战场",
+    "ja": "古代戦場"
+  },
+  "ruins.title": {
+    "zh-Hans": "诸神遗迹",
+    "ja": "神々の遺跡"
+  },
+  "ruins.shelter": {
+    "zh-Hans": "月神庇护所",
+    "ja": "月神のシェルター"
+  },
+  "ruins.battle": {
+    "zh-Hans": "第[1]章 [2]关 · 第[3]波",
+    "ja": "第[1]章 [2]面 · 第[3]波"
+  },
+  "ruins.failure": {
+    "zh-Hans": "挑战失败",
+    "ja": "挑戦失敗"
+  },
+  "ruins.error": {
+    "zh-Hans": "操作失败，请稍后重试",
+    "ja": "操作に失敗しました。しばらくしてから再度お試しください"
+  },
+  "ruins.locked": {
+    "zh-Hans": "[1] 级解锁",
+    "ja": "Lv.[1]で解放"
+  },
+  "ruins.noAttempts": {
+    "zh-Hans": "今日挑战次数已用尽",
+    "ja": "本日の挑戦回数を使い切りました"
+  },
+  "ruins.nextLocked": {
+    "zh-Hans": "请先通关上一关",
+    "ja": "前のステージをクリアしてください"
+  },
+  "ruins.requireStars": {
+    "zh-Hans": "累计获得 [1] 星才能解锁",
+    "ja": "累計★[1]で解放"
+  },
+  "ruins.preview": {
+    "zh-Hans": "主要产物",
+    "ja": "主な報酬"
+  },
+  "ruins.dropHelp": {
+    "zh-Hans": "点击物品图标查看详情",
+    "ja": "アイコンをタップして報酬の詳細を確認"
+  },
+  "ruins.enter": {
+    "zh-Hans": "进入",
+    "ja": "入場"
+  },
+  "ruins.draw": {
+    "zh-Hans": "神装探宝",
+    "ja": "神装探索"
+  },
+  "ruins.shop": {
+    "zh-Hans": "神装商城",
+    "ja": "神装商店"
+  },
+  "ruins.catalog": {
+    "zh-Hans": "神装图鉴",
+    "ja": "神装図鑑"
+  },
+  "ruins.rank": {
+    "zh-Hans": "排行榜",
+    "ja": "ランキング"
+  },
+  "ruins.boss": {
+    "zh-Hans": "首领 · 双波",
+    "ja": "ボス · 2連戦"
+  },
+  "ruins.chapter": {
+    "zh-Hans": "第 [1] 章",
+    "ja": "第[1]章"
+  },
+  "ruins.progress": {
+    "zh-Hans": "本章星数\n★ [1] / 30",
+    "ja": "獲得した星\n★ [1] / 30"
+  },
+  "ruins.total": {
+    "zh-Hans": "总星 ★ [1]",
+    "ja": "合計 ★ [1]"
+  },
+  "ruins.need": {
+    "zh-Hans": "★ [1]",
+    "ja": "★ [1]"
+  },
+  "ruins.claimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済み"
+  },
+  "ruins.remaining": {
+    "zh-Hans": "剩余挑战次数　[1]",
+    "ja": "残り挑戦回数　[1]"
+  },
+  "ruins.buyTitle": {
+    "zh-Hans": "购买挑战次数",
+    "ja": "挑戦回数の購入"
+  },
+  "ruins.buyText": {
+    "zh-Hans": "消耗 [1] 钻石增加 1 次挑战机会？\n今日还可购买 [2] 次。",
+    "ja": "ダイヤ[1]個で挑戦回数を1回増やしますか？\n本日の購入可能回数は残り[2]回です。"
+  },
+  "ruins.limit": {
+    "zh-Hans": "今日购买次数已用尽",
+    "ja": "本日の購入上限に達しました"
+  },
+  "ruins.details": {
+    "zh-Hans": "关卡详情",
+    "ja": "ステージ詳細"
+  },
+  "ruins.mission": {
+    "zh-Hans": "第 [1] 章 · 第 [2] 关",
+    "ja": "第[1]章 · ステージ[2]"
+  },
+  "ruins.power": {
+    "zh-Hans": "推荐战力　[1]",
+    "ja": "推奨戦力　[1]"
+  },
+  "ruins.wave1": {
+    "zh-Hans": "第 1 波",
+    "ja": "第1波"
+  },
+  "ruins.wave2": {
+    "zh-Hans": "第 2 波",
+    "ja": "第2波"
+  },
+  "ruins.single": {
+    "zh-Hans": "本关仅有一波守军",
+    "ja": "このステージの敵は1部隊のみです"
+  },
+  "ruins.grade": {
+    "zh-Hans": "[1]★ Lv.[2]",
+    "ja": "[1]★ Lv.[2]"
+  },
+  "ruins.first": {
+    "zh-Hans": "首通奖励",
+    "ja": "初回報酬"
+  },
+  "ruins.again": {
+    "zh-Hans": "重打奖励",
+    "ja": "再挑戦報酬"
+  },
+  "ruins.sweep": {
+    "zh-Hans": "扫荡",
+    "ja": "掃討"
+  },
+  "ruins.challenge": {
+    "zh-Hans": "挑战",
+    "ja": "挑戦"
+  },
+  "ruins.sweepHint": {
+    "zh-Hans": "获得本关 3 星后可扫荡",
+    "ja": "★3でクリアすると掃討できます"
+  },
+  "ruins.sweepReady": {
+    "zh-Hans": "扫荡消耗 1 次挑战机会",
+    "ja": "掃討で挑戦回数を1回消費します"
+  },
+  "ruins.result": {
+    "zh-Hans": "战斗结算",
+    "ja": "戦闘結果"
+  },
+  "ruins.won": {
+    "zh-Hans": "[1]-[2]　挑战成功",
+    "ja": "[1]-[2]　クリア"
+  },
+  "ruins.lost": {
+    "zh-Hans": "[1]-[2]　挑战失败",
+    "ja": "[1]-[2]　挑戦失敗"
+  },
+  "ruins.waveWon": {
+    "zh-Hans": "第 [1] 波　胜利",
+    "ja": "第[1]波　勝利"
+  },
+  "ruins.waveLost": {
+    "zh-Hans": "第 [1] 波　失败",
+    "ja": "第[1]波　敗北"
+  },
+  "ruins.stars": {
+    "zh-Hans": "本次 ★ [1]　　　最佳 ★ [2]",
+    "ja": "今回 ★ [1]　　　最高 ★ [2]"
+  },
+  "ruins.loss": {
+    "zh-Hans": "挑战失败，不消耗挑战次数",
+    "ja": "失敗しても挑戦回数は減りません"
+  },
+  "ruins.continue": {
+    "zh-Hans": "确定",
+    "ja": "確認"
+  },
+  "ruins.chest": {
+    "zh-Hans": "章节星箱",
+    "ja": "星の宝箱"
+  },
+  "ruins.chestProgress": {
+    "zh-Hans": "本章星数　[1] / [2]",
+    "ja": "獲得した星　[1] / [2]"
+  },
+  "ruins.claim": {
+    "zh-Hans": "领取",
+    "ja": "受け取る"
+  },
+  "ruins.notEnough": {
+    "zh-Hans": "星数不足",
+    "ja": "星が足りません"
+  },
+  "ruins.rankTitle": {
+    "zh-Hans": "遗迹总星榜",
+    "ja": "遺跡の星ランキング"
+  },
+  "ruins.top": {
+    "zh-Hans": "本服前 50 名　·　累计星数",
+    "ja": "サーバー上位50名　·　星の合計"
+  },
+  "ruins.loading": {
+    "zh-Hans": "正在读取…",
+    "ja": "読み込み中…"
+  },
+  "ruins.noRank": {
+    "zh-Hans": "暂无排名",
+    "ja": "ランキングはまだありません"
+  },
+  "ruins.unranked": {
+    "zh-Hans": "未上榜",
+    "ja": "圏外"
+  },
+  "ruins.level": {
+    "zh-Hans": "等级 [1]",
+    "ja": "Lv.[1]"
+  },
+  "ruins.value": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "ruins.qty": {
+    "zh-Hans": "×[1]",
+    "ja": "×[1]"
+  },
+  "ruins.bought": {
+    "zh-Hans": "购买成功，挑战次数 +1",
+    "ja": "購入しました。挑戦回数 +1"
+  },
+  "ruins.failure.GOD_RELIC_INVALID": {
+    "zh-Hans": "遗迹进度已变化，请重试",
+    "ja": "遺跡の進行状況が変わりました。もう一度お試しください"
+  },
+  "ruins.failure.GOD_RELIC_LOCKED": {
+    "zh-Hans": "请先通关上一关",
+    "ja": "前のステージをクリアしてください"
+  },
+  "ruins.failure.GOD_RELIC_EMPTY_TEAM": {
+    "zh-Hans": "请先布置出战阵容",
+    "ja": "先に出撃チームを編成してください"
+  },
+  "ruins.failure.GOD_RELIC_NO_COUNT": {
+    "zh-Hans": "挑战次数不足",
+    "ja": "挑戦回数が足りません"
+  },
+  "ruins.failure.GOD_RELIC_BUY_LIMIT": {
+    "zh-Hans": "今日购买次数已达上限",
+    "ja": "本日の購入回数が上限に達しました"
+  },
+  "ruins.failure.GOD_RELIC_NOT_PERFECT": {
+    "zh-Hans": "满星通关后可扫荡",
+    "ja": "星3でクリアすると掃討できます"
+  },
+  "ruins.failure.GOD_RELIC_STARS": {
+    "zh-Hans": "星数不足",
+    "ja": "星の数が足りません"
+  },
+  "ruins.failure.GOD_RELIC_CLAIMED": {
+    "zh-Hans": "已领取本星箱",
+    "ja": "この宝箱は受取済みです"
+  },
+  "ruins.failure.NOT_ENOUGH_DIAMONDS": {
+    "zh-Hans": "钻石不足",
+    "ja": "ダイヤが足りません"
   }
 }

@@ -22,7 +22,9 @@ public final class HeroBattleReplayUtils {
         boolean guildWar = report.scenario().matches("guild-war:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
         boolean robotArena = report.scenario().matches("arena:(?:[1-9]|1[0-9]|2[0-4])");
         boolean playerArena = report.scenario().matches("arena:pvp:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
-        boolean indexed = indexedScenario(report.scenario()) || dailyDungeon || tower || robotArena || playerArena
+        boolean ruins = report.scenario().matches("ruins:(?:[1-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]|360):[12]")
+                && (report.scenario().endsWith(":1") || report.scenario().endsWith("0:2"));
+        boolean indexed = ruins || indexedScenario(report.scenario()) || dailyDungeon || tower || robotArena || playerArena
                 || dreamland || shelter || trial || rainbow || guildDungeon || worldBoss || worldBossPlunder || guildWar;
         int maxRounds = robotArena || playerArena ? HeroBattleRoundUtils.ARENA_MAX_ROUNDS
                 : dreamland ? HeroBattleRoundUtils.DREAMLAND_MAX_ROUNDS : HeroBattleRoundUtils.MAX_ROUNDS;
@@ -30,13 +32,18 @@ public final class HeroBattleReplayUtils {
             || report.rounds() < 1 || report.rounds() > maxRounds || report.frames().isEmpty()) {
             throw new IllegalArgumentException("战斗回放场景或回合范围无效");
         }
-        var health = shelter ? HeroBattleChapterScenario.EntryHealth.SHELTER
+        var health = ruins && report.scenario().endsWith(":2") ? HeroBattleChapterScenario.EntryHealth.RUINS
+                : shelter ? HeroBattleChapterScenario.EntryHealth.SHELTER
                 : trial ? HeroBattleChapterScenario.EntryHealth.TRIAL
                 : guildWar ? HeroBattleChapterScenario.EntryHealth.GUILD_WAR
                 : dreamland ? HeroBattleChapterScenario.EntryHealth.DREAMLAND
                 : HeroBattleChapterScenario.EntryHealth.FRESH;
         var units = HeroBattleChapterScenario.roster(report.initial(), health);
-        if (dailyDungeon || tower || robotArena || dreamland || rainbow || guildDungeon || worldBoss) {
+        if (ruins && units.stream().anyMatch(unit -> unit.opening().hp() != unit.opening().maxHp()
+                && (unit.faction() == 2 || report.scenario().endsWith(":1")))) {
+            throw new IllegalArgumentException("遗迹仅第二波攻方可带伤续战");
+        }
+        if (ruins || dailyDungeon || tower || robotArena || dreamland || rainbow || guildDungeon || worldBoss) {
             long defenders = units.stream().filter(unit -> unit.faction() == 2).count();
             int expectedDefenders = guildDungeon ? 1 : worldBoss ? 2 : robotArena ? 4 : 6;
             if (defenders != expectedDefenders) {

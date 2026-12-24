@@ -35,6 +35,11 @@ export class BattleSessionStage {
             }
             delivered = true;
             this.manager.finish(session, skip);
+            if (!session.finished) {
+                // 首波自然结束，同一通道切到下一份已校验战报；跳过则始终直达最终结算。
+                await this.attach(session, host, complete, formation, mute, defenderKey);
+                return;
+            }
             if (skip) {
                 silence();
             }

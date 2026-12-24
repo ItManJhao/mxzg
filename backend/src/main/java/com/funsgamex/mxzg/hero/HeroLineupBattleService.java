@@ -13,6 +13,12 @@ import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class HeroLineupBattleService {
+    /** 遗迹在一次挑战内部执行连续波，第一波落败时没有第二份战报。 */
+    public List<HeroBattleChapterScenario.Result> ruins(int missionId, HeroBattleInputService.Input input,
+            List<List<HeroBattleChapterScenario.ConfiguredEnemy>> waves, Random random) {
+        return battles.runRuins(missionId, input, waves, random);
+    }
+
     /** 同一角色锁内读取的持久阵容与资产版本，服务端决定角色归属。 */
     private final HeroBattleInputService inputs;
     /** 无跨场可变状态的现有战斗执行器，不复制伤害和技能逻辑。 */

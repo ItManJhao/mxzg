@@ -21,6 +21,7 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { BagTabKind } from "../data/BagTabKind";
 import { BagModel } from "../BagModel";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
+import { RuinsEvent } from "../../ruins/utils/RuinsEvent";
 import { BagEvent } from "../utils/BagEvent";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
@@ -393,9 +394,14 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         this.closeAction?.();
     };
 
-    /** 仅魔石来源 58 可直达技能店，其他道具沿用原提示。 */
+    /** 来源 61 按同源表直达遗迹，魔石来源 58 直达技能店。 */
     private readonly showSourceNotice = (): void => {
         const id = this.detail?.itemId;
+        if (id && ItemDetailUtils.hasSource(ProjectConfigStore.instance.getConfig(GlobalConfig.Item, id)?.source, 61)) {
+            this.closeInfo();
+            GlobalEvent.instance.emit(RuinsEvent.Navigate, "ruins");
+            return;
+        }
         if (id && id >= 920001 && id <= 920049 && this.args?.source === "inventory" && this.args.openTalentShop) {
             const openShop = this.args.openTalentShop;
             this.closeInfo();

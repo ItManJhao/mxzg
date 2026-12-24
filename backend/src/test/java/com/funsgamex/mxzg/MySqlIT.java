@@ -4,6 +4,7 @@
  */
 package com.funsgamex.mxzg;
 
+import com.funsgamex.mxzg.ruins.GodRelicService;
 import com.funsgamex.mxzg.role.GameplayTriggerFact;
 import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftService;
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
@@ -440,7 +441,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V127，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V128，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -452,7 +453,15 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("127", appliedMigrations().getLast());
+        assertEquals("128", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_god_relic_role"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_god_relic_level"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_god_relic_star_reward"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_god_relic_request"));
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()
+                AND TABLE_NAME='game_god_relic_request' AND COLUMN_NAME='report_bytes' AND DATA_TYPE='mediumblob'
+                """));
         assertEquals(0, number("SELECT COUNT(*) FROM game_god_equipment_wash_candidate"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_god_equipment_improve_request"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_video_replay"));
@@ -2911,6 +2920,54 @@ class MySqlIT {
         assertEquals(300, number("SELECT diamonds FROM game_role WHERE id=?", player.id()));
         assertEquals(revision + 4, roles.revision(player.id()));
         assertEquals(4, number("SELECT COUNT(*) FROM game_god_equipment_improve_request WHERE role_id=?", player.id()));
+    }
+
+    /** V128 从独立 MySQL 重启恢复全套回执，含第十关原始双波战报。 */
+    @Test @Order(60)
+    void godRelicRestartsWithReceipts() throws Exception {
+        var p = player();
+        jdbc.update("UPDATE game_role SET role_level=200,diamonds=1000 WHERE id=?", p.id());
+        var slots = new ArrayList<Lineup.Slot>();
+        int[] positions = {2, 3, 5, 6, 7, 8};
+        int[] templates = {10405008, 10505005, 10105010, 10105011, 10305010, 10205011};
+        for (int i = 0; i < positions.length; i++) {
+            String hero = UUID.randomUUID().toString();
+            jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star,stage) VALUES (?,?,?,310,12,6)",
+                    hero, p.id(), templates[i]);
+            slots.add(new Lineup.Slot(positions[i], hero));
+        }
+        var formations = app.getBean(com.funsgamex.mxzg.lineup.MainFormationCommandService.class);
+        formations.save(p.token(), new com.funsgamex.mxzg.lineup.MainFormationCommandService.Save(
+                UUID.randomUUID().toString(), snapshots.snapshot(p.token()).mainFormation().version(), 1, slots));
+        var service = app.getBean(GodRelicService.class);
+        var initial = service.state(p.token());
+        jdbc.update("UPDATE game_god_relic_role SET challenge_count=10 WHERE role_id=?", p.id());
+        var commands = new ArrayList<GodRelicService.Command>();
+        for (int i = 1; i <= 10; i++) {
+            commands.add(new GodRelicService.Command(GodRelicService.Action.CHALLENGE, UUID.randomUUID().toString(), i));
+        }
+        commands.add(new GodRelicService.Command(GodRelicService.Action.BUY_COUNT, UUID.randomUUID().toString(), 0));
+        commands.add(new GodRelicService.Command(GodRelicService.Action.SWEEP, UUID.randomUUID().toString(), 1));
+        commands.add(new GodRelicService.Command(GodRelicService.Action.CLAIM_STAR_REWARD, UUID.randomUUID().toString(), 100100));
+        var receipts = commands.stream().map(command -> service.execute(p.token(), command)).toList();
+        assertEquals(2, receipts.get(9).battleReports().size());
+        var before = service.state(p.token());
+        assertEquals(30, before.sumStar());
+        assertEquals(initial.assetRevision() + commands.size(), before.assetRevision());
+        assertEquals(0, before.canChallengeCount());
+        assertEquals(List.of(100100), before.claimedRewardIds());
+        assertEquals(30, service.rank(p.token()).own().score());
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        var resumed = app.getBean(GodRelicService.class);
+        for (int i = 0; i < commands.size(); i++) {
+            assertEquals(receipts.get(i), resumed.execute(p.token(), commands.get(i)));
+        }
+        assertEquals(before, resumed.state(p.token()));
+        assertEquals(commands.size(), number("SELECT COUNT(*) FROM game_god_relic_request WHERE role_id=?", p.id()));
+        System.out.println("[MYSQL-IT] V128 restart verified 10 stages, 11 battle reports, 13 receipts and asset revision");
     }
 
     /** V110 在真实外键和角色行锁下争用同批实例，重启后读取原回执。 */

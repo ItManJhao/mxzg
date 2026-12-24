@@ -59,6 +59,7 @@ import { HeroEvent } from "../../features/hero/utils/HeroEvent";
 import { HeroAstrolabeController } from "../../features/astrolabe/HeroAstrolabeController";
 import { VideoController } from "../../features/video/VideoController";
 import { ShelterController } from "../../features/shelter/ShelterController";
+import { RuinsController } from "../../features/ruins/RuinsController";
 import { BagEvent } from "../../features/bag/utils/BagEvent";
 import { FormationSaveModel } from "../../features/hero/FormationSaveModel";
 import { FormationEvent } from "../../features/hero/utils/FormationEvent";
@@ -162,6 +163,7 @@ export class ApplicationModules {
                 this.heroPalace.pause();
                 HeroAstrolabeController.instance.pause();
                 ShelterController.instance.pause();
+                RuinsController.instance.pause();
                 VideoController.instance.pause();
                 SecretShopController.instance.pause();
                 GrowthGiftController.instance.pause();
@@ -374,6 +376,7 @@ export class ApplicationModules {
             this.heroPalace.sync(this.homeReady, authenticated);
             HeroAstrolabeController.instance.sync(this.homeReady, authenticated);
             ShelterController.instance.sync(this.homeReady, authenticated);
+            RuinsController.instance.sync(this.homeReady, authenticated);
         }
         // 跨过分享门槛必须补读原有文本历史，仅增量读取会漏掉旧卡片。
         const level = this.accountModel.snapshot.role?.level;
@@ -443,6 +446,7 @@ export class ApplicationModules {
         this.heroPalace.sync(ready);
         HeroAstrolabeController.instance.sync(ready);
         ShelterController.instance.sync(ready);
+        RuinsController.instance.sync(ready);
         FriendController.instance.setHomeReady(ready);
         MailController.instance.setHomeReady(ready);
         ChatController.instance.setHomeReady(ready);

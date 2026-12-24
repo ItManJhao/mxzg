@@ -2790,6 +2790,57 @@ public final class HeroBattleHealingExecutor implements Executor {
             attributes.getOrDefault(HEALTH_RATE, 0L)));
     }
 
+    /**
+     * 诸神遗迹下一波恢复攻击者的原对象和属性池，完整保留技能状态、触发次数和未到期实例。
+     * 新战报在首回合补记仍存在的实例，保证独立回放可以核对之后的移除与速度变化。
+     */
+    void inheritRuinsAttackers(HeroBattleHealingExecutor previous) {
+        nextBuffInstance = previous.nextBuffInstance;
+        var periodic = previous.periodicRecovery.checkpoint();
+        var applied = new HashMap<Long, Trace>();
+        for (var event : previous.trace) {
+            if (event.kind().equals("buff.upsert")) {
+                applied.put(event.buff().instanceId(), event);
+            }
+        }
+        for (var row : previous.units.entrySet()) {
+            int id = row.getKey();
+            var unit = row.getValue();
+            if (unit.faction() != 1) {
+                continue;
+            }
+            if (require(id).hp() != unit.hp() || require(id).maxHp() != unit.maxHp()) {
+                throw new IllegalStateException("遗迹跨波生命不连续");
+            }
+            unit.actor().restore();
+            units.put(id, unit);
+            combat.put(id, previous.requireCombat(id));
+            buffs.put(id, previous.buffs.get(id));
+            if (previous.lastControls.containsKey(id)) {
+                lastControls.put(id, previous.lastControls.get(id));
+            }
+            if (previous.lastExpired.containsKey(id)) {
+                lastExpired.put(id, previous.lastExpired.get(id));
+            }
+            if (periodic.containsKey(id)) {
+                periodicRecovery.record(id, periodic.get(id));
+            }
+            if (previous.extraTargets.containsKey(id)) {
+                extraTargets.put(id, previous.extraTargets.get(id));
+            }
+            if (previous.shelters.containsKey(id)) {
+                shelters.put(id, previous.shelters.get(id));
+            }
+            for (var entry : buffs.get(id).snapshot()) {
+                var event = applied.get(entry.instanceId());
+                if (event != null) {
+                    trace.add(new Trace("buff.upsert", 1, entry.sourceId(), id, entry.spec().id(), null, null,
+                            entry, "", null, event.speedAttribute(), event.speedDelta()));
+                }
+            }
+        }
+    }
+
     /** 从已校验的持久阵容输入装配，复用模板/原始属性，不追加资产查询。 */
     public void bindCombatData(int unitId, HeroBattleInputService.Unit input) {
         bindCombatData(unitId, input.hero().templateId(), input.attributes());

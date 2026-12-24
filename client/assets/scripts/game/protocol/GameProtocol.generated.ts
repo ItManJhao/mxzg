@@ -3123,9 +3123,21 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.godEquipmentWashSaveReceipt = null;
       Frame.prototype.godEquipmentRecycleRequest = null;
       Frame.prototype.godEquipmentRecycleReceipt = null;
+      Frame.prototype.godRelicStateRequest = null;
+      Frame.prototype.godRelicState = null;
+      Frame.prototype.godRelicChallengeRequest = null;
+      Frame.prototype.godRelicChallengeReceipt = null;
+      Frame.prototype.godRelicBuyCountRequest = null;
+      Frame.prototype.godRelicBuyCountReceipt = null;
+      Frame.prototype.godRelicClaimStarRewardRequest = null;
+      Frame.prototype.godRelicClaimStarRewardReceipt = null;
+      Frame.prototype.godRelicSweepRequest = null;
+      Frame.prototype.godRelicSweepReceipt = null;
+      Frame.prototype.godRelicRankRequest = null;
+      Frame.prototype.godRelicRankState = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -5025,6 +5037,66 @@ var mxzg = $root.mxzg = (() => {
             /* id 380, wireType 2 =*/
             3042
           ).fork(), q + 1).ldelim();
+        if (message.godRelicStateRequest != null && Object.hasOwnProperty.call(message, "godRelicStateRequest"))
+          $root.mxzg.game.GodRelicStateRequest.encode(message.godRelicStateRequest, writer.uint32(
+            /* id 381, wireType 2 =*/
+            3050
+          ).fork(), q + 1).ldelim();
+        if (message.godRelicState != null && Object.hasOwnProperty.call(message, "godRelicState"))
+          $root.mxzg.game.GodRelicState.encode(message.godRelicState, writer.uint32(
+            /* id 382, wireType 2 =*/
+            3058
+          ).fork(), q + 1).ldelim();
+        if (message.godRelicChallengeRequest != null && Object.hasOwnProperty.call(message, "godRelicChallengeRequest"))
+          $root.mxzg.game.GodRelicChallengeRequest.encode(message.godRelicChallengeRequest, writer.uint32(
+            /* id 383, wireType 2 =*/
+            3066
+          ).fork(), q + 1).ldelim();
+        if (message.godRelicChallengeReceipt != null && Object.hasOwnProperty.call(message, "godRelicChallengeReceipt"))
+          $root.mxzg.game.GodRelicChallengeReceipt.encode(message.godRelicChallengeReceipt, writer.uint32(
+            /* id 384, wireType 2 =*/
+            3074
+          ).fork(), q + 1).ldelim();
+        if (message.godRelicBuyCountRequest != null && Object.hasOwnProperty.call(message, "godRelicBuyCountRequest"))
+          $root.mxzg.game.GodRelicBuyCountRequest.encode(message.godRelicBuyCountRequest, writer.uint32(
+            /* id 385, wireType 2 =*/
+            3082
+          ).fork(), q + 1).ldelim();
+        if (message.godRelicBuyCountReceipt != null && Object.hasOwnProperty.call(message, "godRelicBuyCountReceipt"))
+          $root.mxzg.game.GodRelicBuyCountReceipt.encode(message.godRelicBuyCountReceipt, writer.uint32(
+            /* id 386, wireType 2 =*/
+            3090
+          ).fork(), q + 1).ldelim();
+        if (message.godRelicClaimStarRewardRequest != null && Object.hasOwnProperty.call(message, "godRelicClaimStarRewardRequest"))
+          $root.mxzg.game.GodRelicClaimStarRewardRequest.encode(message.godRelicClaimStarRewardRequest, writer.uint32(
+            /* id 387, wireType 2 =*/
+            3098
+          ).fork(), q + 1).ldelim();
+        if (message.godRelicClaimStarRewardReceipt != null && Object.hasOwnProperty.call(message, "godRelicClaimStarRewardReceipt"))
+          $root.mxzg.game.GodRelicClaimStarRewardReceipt.encode(message.godRelicClaimStarRewardReceipt, writer.uint32(
+            /* id 388, wireType 2 =*/
+            3106
+          ).fork(), q + 1).ldelim();
+        if (message.godRelicSweepRequest != null && Object.hasOwnProperty.call(message, "godRelicSweepRequest"))
+          $root.mxzg.game.GodRelicSweepRequest.encode(message.godRelicSweepRequest, writer.uint32(
+            /* id 389, wireType 2 =*/
+            3114
+          ).fork(), q + 1).ldelim();
+        if (message.godRelicSweepReceipt != null && Object.hasOwnProperty.call(message, "godRelicSweepReceipt"))
+          $root.mxzg.game.GodRelicSweepReceipt.encode(message.godRelicSweepReceipt, writer.uint32(
+            /* id 390, wireType 2 =*/
+            3122
+          ).fork(), q + 1).ldelim();
+        if (message.godRelicRankRequest != null && Object.hasOwnProperty.call(message, "godRelicRankRequest"))
+          $root.mxzg.game.GodRelicRankRequest.encode(message.godRelicRankRequest, writer.uint32(
+            /* id 391, wireType 2 =*/
+            3130
+          ).fork(), q + 1).ldelim();
+        if (message.godRelicRankState != null && Object.hasOwnProperty.call(message, "godRelicRankState"))
+          $root.mxzg.game.GodRelicRankState.encode(message.godRelicRankState, writer.uint32(
+            /* id 392, wireType 2 =*/
+            3138
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -6560,6 +6632,54 @@ var mxzg = $root.mxzg = (() => {
             }
             case 380: {
               message.godEquipmentRecycleReceipt = $root.mxzg.game.GodEquipmentRecycleReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 381: {
+              message.godRelicStateRequest = $root.mxzg.game.GodRelicStateRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 382: {
+              message.godRelicState = $root.mxzg.game.GodRelicState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 383: {
+              message.godRelicChallengeRequest = $root.mxzg.game.GodRelicChallengeRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 384: {
+              message.godRelicChallengeReceipt = $root.mxzg.game.GodRelicChallengeReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 385: {
+              message.godRelicBuyCountRequest = $root.mxzg.game.GodRelicBuyCountRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 386: {
+              message.godRelicBuyCountReceipt = $root.mxzg.game.GodRelicBuyCountReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 387: {
+              message.godRelicClaimStarRewardRequest = $root.mxzg.game.GodRelicClaimStarRewardRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 388: {
+              message.godRelicClaimStarRewardReceipt = $root.mxzg.game.GodRelicClaimStarRewardReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 389: {
+              message.godRelicSweepRequest = $root.mxzg.game.GodRelicSweepRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 390: {
+              message.godRelicSweepReceipt = $root.mxzg.game.GodRelicSweepReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 391: {
+              message.godRelicRankRequest = $root.mxzg.game.GodRelicRankRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 392: {
+              message.godRelicRankState = $root.mxzg.game.GodRelicRankState.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -10319,6 +10439,126 @@ var mxzg = $root.mxzg = (() => {
               return "godEquipmentRecycleReceipt." + error;
           }
         }
+        if (message.godRelicStateRequest != null && Object.hasOwnProperty.call(message, "godRelicStateRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GodRelicStateRequest.verify(message.godRelicStateRequest, long + 1);
+            if (error)
+              return "godRelicStateRequest." + error;
+          }
+        }
+        if (message.godRelicState != null && Object.hasOwnProperty.call(message, "godRelicState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GodRelicState.verify(message.godRelicState, long + 1);
+            if (error)
+              return "godRelicState." + error;
+          }
+        }
+        if (message.godRelicChallengeRequest != null && Object.hasOwnProperty.call(message, "godRelicChallengeRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GodRelicChallengeRequest.verify(message.godRelicChallengeRequest, long + 1);
+            if (error)
+              return "godRelicChallengeRequest." + error;
+          }
+        }
+        if (message.godRelicChallengeReceipt != null && Object.hasOwnProperty.call(message, "godRelicChallengeReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GodRelicChallengeReceipt.verify(message.godRelicChallengeReceipt, long + 1);
+            if (error)
+              return "godRelicChallengeReceipt." + error;
+          }
+        }
+        if (message.godRelicBuyCountRequest != null && Object.hasOwnProperty.call(message, "godRelicBuyCountRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GodRelicBuyCountRequest.verify(message.godRelicBuyCountRequest, long + 1);
+            if (error)
+              return "godRelicBuyCountRequest." + error;
+          }
+        }
+        if (message.godRelicBuyCountReceipt != null && Object.hasOwnProperty.call(message, "godRelicBuyCountReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GodRelicBuyCountReceipt.verify(message.godRelicBuyCountReceipt, long + 1);
+            if (error)
+              return "godRelicBuyCountReceipt." + error;
+          }
+        }
+        if (message.godRelicClaimStarRewardRequest != null && Object.hasOwnProperty.call(message, "godRelicClaimStarRewardRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GodRelicClaimStarRewardRequest.verify(message.godRelicClaimStarRewardRequest, long + 1);
+            if (error)
+              return "godRelicClaimStarRewardRequest." + error;
+          }
+        }
+        if (message.godRelicClaimStarRewardReceipt != null && Object.hasOwnProperty.call(message, "godRelicClaimStarRewardReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GodRelicClaimStarRewardReceipt.verify(message.godRelicClaimStarRewardReceipt, long + 1);
+            if (error)
+              return "godRelicClaimStarRewardReceipt." + error;
+          }
+        }
+        if (message.godRelicSweepRequest != null && Object.hasOwnProperty.call(message, "godRelicSweepRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GodRelicSweepRequest.verify(message.godRelicSweepRequest, long + 1);
+            if (error)
+              return "godRelicSweepRequest." + error;
+          }
+        }
+        if (message.godRelicSweepReceipt != null && Object.hasOwnProperty.call(message, "godRelicSweepReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GodRelicSweepReceipt.verify(message.godRelicSweepReceipt, long + 1);
+            if (error)
+              return "godRelicSweepReceipt." + error;
+          }
+        }
+        if (message.godRelicRankRequest != null && Object.hasOwnProperty.call(message, "godRelicRankRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GodRelicRankRequest.verify(message.godRelicRankRequest, long + 1);
+            if (error)
+              return "godRelicRankRequest." + error;
+          }
+        }
+        if (message.godRelicRankState != null && Object.hasOwnProperty.call(message, "godRelicRankState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.GodRelicRankState.verify(message.godRelicRankState, long + 1);
+            if (error)
+              return "godRelicRankState." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -12202,6 +12442,66 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.godEquipmentRecycleReceipt))
             throw TypeError(".mxzg.game.Frame.godEquipmentRecycleReceipt: object expected");
           message.godEquipmentRecycleReceipt = $root.mxzg.game.GodEquipmentRecycleReceipt.fromObject(object.godEquipmentRecycleReceipt, long + 1);
+        }
+        if (object.godRelicStateRequest != null) {
+          if (!$util.isObject(object.godRelicStateRequest))
+            throw TypeError(".mxzg.game.Frame.godRelicStateRequest: object expected");
+          message.godRelicStateRequest = $root.mxzg.game.GodRelicStateRequest.fromObject(object.godRelicStateRequest, long + 1);
+        }
+        if (object.godRelicState != null) {
+          if (!$util.isObject(object.godRelicState))
+            throw TypeError(".mxzg.game.Frame.godRelicState: object expected");
+          message.godRelicState = $root.mxzg.game.GodRelicState.fromObject(object.godRelicState, long + 1);
+        }
+        if (object.godRelicChallengeRequest != null) {
+          if (!$util.isObject(object.godRelicChallengeRequest))
+            throw TypeError(".mxzg.game.Frame.godRelicChallengeRequest: object expected");
+          message.godRelicChallengeRequest = $root.mxzg.game.GodRelicChallengeRequest.fromObject(object.godRelicChallengeRequest, long + 1);
+        }
+        if (object.godRelicChallengeReceipt != null) {
+          if (!$util.isObject(object.godRelicChallengeReceipt))
+            throw TypeError(".mxzg.game.Frame.godRelicChallengeReceipt: object expected");
+          message.godRelicChallengeReceipt = $root.mxzg.game.GodRelicChallengeReceipt.fromObject(object.godRelicChallengeReceipt, long + 1);
+        }
+        if (object.godRelicBuyCountRequest != null) {
+          if (!$util.isObject(object.godRelicBuyCountRequest))
+            throw TypeError(".mxzg.game.Frame.godRelicBuyCountRequest: object expected");
+          message.godRelicBuyCountRequest = $root.mxzg.game.GodRelicBuyCountRequest.fromObject(object.godRelicBuyCountRequest, long + 1);
+        }
+        if (object.godRelicBuyCountReceipt != null) {
+          if (!$util.isObject(object.godRelicBuyCountReceipt))
+            throw TypeError(".mxzg.game.Frame.godRelicBuyCountReceipt: object expected");
+          message.godRelicBuyCountReceipt = $root.mxzg.game.GodRelicBuyCountReceipt.fromObject(object.godRelicBuyCountReceipt, long + 1);
+        }
+        if (object.godRelicClaimStarRewardRequest != null) {
+          if (!$util.isObject(object.godRelicClaimStarRewardRequest))
+            throw TypeError(".mxzg.game.Frame.godRelicClaimStarRewardRequest: object expected");
+          message.godRelicClaimStarRewardRequest = $root.mxzg.game.GodRelicClaimStarRewardRequest.fromObject(object.godRelicClaimStarRewardRequest, long + 1);
+        }
+        if (object.godRelicClaimStarRewardReceipt != null) {
+          if (!$util.isObject(object.godRelicClaimStarRewardReceipt))
+            throw TypeError(".mxzg.game.Frame.godRelicClaimStarRewardReceipt: object expected");
+          message.godRelicClaimStarRewardReceipt = $root.mxzg.game.GodRelicClaimStarRewardReceipt.fromObject(object.godRelicClaimStarRewardReceipt, long + 1);
+        }
+        if (object.godRelicSweepRequest != null) {
+          if (!$util.isObject(object.godRelicSweepRequest))
+            throw TypeError(".mxzg.game.Frame.godRelicSweepRequest: object expected");
+          message.godRelicSweepRequest = $root.mxzg.game.GodRelicSweepRequest.fromObject(object.godRelicSweepRequest, long + 1);
+        }
+        if (object.godRelicSweepReceipt != null) {
+          if (!$util.isObject(object.godRelicSweepReceipt))
+            throw TypeError(".mxzg.game.Frame.godRelicSweepReceipt: object expected");
+          message.godRelicSweepReceipt = $root.mxzg.game.GodRelicSweepReceipt.fromObject(object.godRelicSweepReceipt, long + 1);
+        }
+        if (object.godRelicRankRequest != null) {
+          if (!$util.isObject(object.godRelicRankRequest))
+            throw TypeError(".mxzg.game.Frame.godRelicRankRequest: object expected");
+          message.godRelicRankRequest = $root.mxzg.game.GodRelicRankRequest.fromObject(object.godRelicRankRequest, long + 1);
+        }
+        if (object.godRelicRankState != null) {
+          if (!$util.isObject(object.godRelicRankState))
+            throw TypeError(".mxzg.game.Frame.godRelicRankState: object expected");
+          message.godRelicRankState = $root.mxzg.game.GodRelicRankState.fromObject(object.godRelicRankState, long + 1);
         }
         return message;
       };
@@ -14090,6 +14390,66 @@ var mxzg = $root.mxzg = (() => {
           object.godEquipmentRecycleReceipt = $root.mxzg.game.GodEquipmentRecycleReceipt.toObject(message.godEquipmentRecycleReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "godEquipmentRecycleReceipt";
+        }
+        if (message.godRelicStateRequest != null && Object.hasOwnProperty.call(message, "godRelicStateRequest")) {
+          object.godRelicStateRequest = $root.mxzg.game.GodRelicStateRequest.toObject(message.godRelicStateRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "godRelicStateRequest";
+        }
+        if (message.godRelicState != null && Object.hasOwnProperty.call(message, "godRelicState")) {
+          object.godRelicState = $root.mxzg.game.GodRelicState.toObject(message.godRelicState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "godRelicState";
+        }
+        if (message.godRelicChallengeRequest != null && Object.hasOwnProperty.call(message, "godRelicChallengeRequest")) {
+          object.godRelicChallengeRequest = $root.mxzg.game.GodRelicChallengeRequest.toObject(message.godRelicChallengeRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "godRelicChallengeRequest";
+        }
+        if (message.godRelicChallengeReceipt != null && Object.hasOwnProperty.call(message, "godRelicChallengeReceipt")) {
+          object.godRelicChallengeReceipt = $root.mxzg.game.GodRelicChallengeReceipt.toObject(message.godRelicChallengeReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "godRelicChallengeReceipt";
+        }
+        if (message.godRelicBuyCountRequest != null && Object.hasOwnProperty.call(message, "godRelicBuyCountRequest")) {
+          object.godRelicBuyCountRequest = $root.mxzg.game.GodRelicBuyCountRequest.toObject(message.godRelicBuyCountRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "godRelicBuyCountRequest";
+        }
+        if (message.godRelicBuyCountReceipt != null && Object.hasOwnProperty.call(message, "godRelicBuyCountReceipt")) {
+          object.godRelicBuyCountReceipt = $root.mxzg.game.GodRelicBuyCountReceipt.toObject(message.godRelicBuyCountReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "godRelicBuyCountReceipt";
+        }
+        if (message.godRelicClaimStarRewardRequest != null && Object.hasOwnProperty.call(message, "godRelicClaimStarRewardRequest")) {
+          object.godRelicClaimStarRewardRequest = $root.mxzg.game.GodRelicClaimStarRewardRequest.toObject(message.godRelicClaimStarRewardRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "godRelicClaimStarRewardRequest";
+        }
+        if (message.godRelicClaimStarRewardReceipt != null && Object.hasOwnProperty.call(message, "godRelicClaimStarRewardReceipt")) {
+          object.godRelicClaimStarRewardReceipt = $root.mxzg.game.GodRelicClaimStarRewardReceipt.toObject(message.godRelicClaimStarRewardReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "godRelicClaimStarRewardReceipt";
+        }
+        if (message.godRelicSweepRequest != null && Object.hasOwnProperty.call(message, "godRelicSweepRequest")) {
+          object.godRelicSweepRequest = $root.mxzg.game.GodRelicSweepRequest.toObject(message.godRelicSweepRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "godRelicSweepRequest";
+        }
+        if (message.godRelicSweepReceipt != null && Object.hasOwnProperty.call(message, "godRelicSweepReceipt")) {
+          object.godRelicSweepReceipt = $root.mxzg.game.GodRelicSweepReceipt.toObject(message.godRelicSweepReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "godRelicSweepReceipt";
+        }
+        if (message.godRelicRankRequest != null && Object.hasOwnProperty.call(message, "godRelicRankRequest")) {
+          object.godRelicRankRequest = $root.mxzg.game.GodRelicRankRequest.toObject(message.godRelicRankRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "godRelicRankRequest";
+        }
+        if (message.godRelicRankState != null && Object.hasOwnProperty.call(message, "godRelicRankState")) {
+          object.godRelicRankState = $root.mxzg.game.GodRelicRankState.toObject(message.godRelicRankState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "godRelicRankState";
         }
         return object;
       };
@@ -141179,6 +141539,2659 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.VideoShareReceipt";
       };
       return VideoShareReceipt;
+    })();
+    game.GodRelicLevel = (function() {
+      function GodRelicLevel(properties) {
+        this.bestTargets = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicLevel.prototype.missionId = 0;
+      GodRelicLevel.prototype.bestTargets = $util.emptyArray;
+      GodRelicLevel.create = function create(properties) {
+        return new GodRelicLevel(properties);
+      };
+      GodRelicLevel.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.missionId);
+        if (message.bestTargets != null && message.bestTargets.length)
+          for (let i = 0; i < message.bestTargets.length; ++i)
+            writer.uint32(
+              /* id 2, wireType 0 =*/
+              16
+            ).uint32(message.bestTargets[i]);
+        return writer;
+      };
+      GodRelicLevel.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicLevel();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.missionId = reader.uint32();
+              break;
+            }
+            case 2: {
+              if (!(message.bestTargets && message.bestTargets.length))
+                message.bestTargets = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.bestTargets.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.bestTargets.push(reader.uint32());
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "missionId"))
+          throw $util.ProtocolError("missing required 'missionId'", { instance: message });
+        return message;
+      };
+      GodRelicLevel.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.missionId))
+          return "missionId: integer expected";
+        if (message.bestTargets != null && Object.hasOwnProperty.call(message, "bestTargets")) {
+          if (!Array.isArray(message.bestTargets))
+            return "bestTargets: array expected";
+          for (let i = 0; i < message.bestTargets.length; ++i)
+            if (!$util.isInteger(message.bestTargets[i]))
+              return "bestTargets: integer[] expected";
+        }
+        return null;
+      };
+      GodRelicLevel.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicLevel)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GodRelicLevel: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GodRelicLevel();
+        if (object.missionId != null)
+          message.missionId = object.missionId >>> 0;
+        if (object.bestTargets) {
+          if (!Array.isArray(object.bestTargets))
+            throw TypeError(".mxzg.game.GodRelicLevel.bestTargets: array expected");
+          message.bestTargets = [];
+          for (let i = 0; i < object.bestTargets.length; ++i)
+            message.bestTargets[i] = object.bestTargets[i] >>> 0;
+        }
+        return message;
+      };
+      GodRelicLevel.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.bestTargets = [];
+        if (options.defaults)
+          object.missionId = 0;
+        if (message.missionId != null && Object.hasOwnProperty.call(message, "missionId"))
+          object.missionId = message.missionId;
+        if (message.bestTargets && message.bestTargets.length) {
+          object.bestTargets = [];
+          for (let j = 0; j < message.bestTargets.length; ++j)
+            object.bestTargets[j] = message.bestTargets[j];
+        }
+        return object;
+      };
+      GodRelicLevel.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicLevel.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicLevel";
+      };
+      return GodRelicLevel;
+    })();
+    game.GodRelicStateRequest = (function() {
+      function GodRelicStateRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicStateRequest.create = function create(properties) {
+        return new GodRelicStateRequest(properties);
+      };
+      GodRelicStateRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        return writer;
+      };
+      GodRelicStateRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicStateRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        return message;
+      };
+      GodRelicStateRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        return null;
+      };
+      GodRelicStateRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicStateRequest)
+          return object;
+        return new $root.mxzg.game.GodRelicStateRequest();
+      };
+      GodRelicStateRequest.toObject = function toObject() {
+        return {};
+      };
+      GodRelicStateRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicStateRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicStateRequest";
+      };
+      return GodRelicStateRequest;
+    })();
+    game.GodRelicState = (function() {
+      function GodRelicState(properties) {
+        this.levels = [];
+        this.claimedRewardIds = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicState.prototype.roleId = "";
+      GodRelicState.prototype.maxChapter = 0;
+      GodRelicState.prototype.maxLevel = 0;
+      GodRelicState.prototype.sumStar = 0;
+      GodRelicState.prototype.canChallengeCount = 0;
+      GodRelicState.prototype.buyCount = 0;
+      GodRelicState.prototype.buyLimit = 0;
+      GodRelicState.prototype.buyPrice = 0;
+      GodRelicState.prototype.levels = $util.emptyArray;
+      GodRelicState.prototype.claimedRewardIds = $util.emptyArray;
+      GodRelicState.prototype.requiredRoleLevel = 0;
+      GodRelicState.prototype.requiredWorldLevel = 0;
+      GodRelicState.prototype.resetAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GodRelicState.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GodRelicState.create = function create(properties) {
+        return new GodRelicState(properties);
+      };
+      GodRelicState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.maxChapter);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.maxLevel);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.sumStar);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.canChallengeCount);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.buyCount);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).uint32(message.buyLimit);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).uint32(message.buyPrice);
+        if (message.levels != null && message.levels.length)
+          for (let i = 0; i < message.levels.length; ++i)
+            $root.mxzg.game.GodRelicLevel.encode(message.levels[i], writer.uint32(
+              /* id 9, wireType 2 =*/
+              74
+            ).fork(), q + 1).ldelim();
+        if (message.claimedRewardIds != null && message.claimedRewardIds.length)
+          for (let i = 0; i < message.claimedRewardIds.length; ++i)
+            writer.uint32(
+              /* id 10, wireType 0 =*/
+              80
+            ).uint32(message.claimedRewardIds[i]);
+        writer.uint32(
+          /* id 11, wireType 0 =*/
+          88
+        ).uint32(message.requiredRoleLevel);
+        writer.uint32(
+          /* id 12, wireType 0 =*/
+          96
+        ).uint32(message.requiredWorldLevel);
+        writer.uint32(
+          /* id 13, wireType 0 =*/
+          104
+        ).int64(message.resetAtSeconds);
+        writer.uint32(
+          /* id 14, wireType 0 =*/
+          112
+        ).int64(message.assetRevision);
+        return writer;
+      };
+      GodRelicState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.maxChapter = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.maxLevel = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.sumStar = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.canChallengeCount = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.buyCount = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.buyLimit = reader.uint32();
+              break;
+            }
+            case 8: {
+              message.buyPrice = reader.uint32();
+              break;
+            }
+            case 9: {
+              if (!(message.levels && message.levels.length))
+                message.levels = [];
+              message.levels.push($root.mxzg.game.GodRelicLevel.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 10: {
+              if (!(message.claimedRewardIds && message.claimedRewardIds.length))
+                message.claimedRewardIds = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.claimedRewardIds.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.claimedRewardIds.push(reader.uint32());
+              break;
+            }
+            case 11: {
+              message.requiredRoleLevel = reader.uint32();
+              break;
+            }
+            case 12: {
+              message.requiredWorldLevel = reader.uint32();
+              break;
+            }
+            case 13: {
+              message.resetAtSeconds = reader.int64();
+              break;
+            }
+            case 14: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxChapter"))
+          throw $util.ProtocolError("missing required 'maxChapter'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxLevel"))
+          throw $util.ProtocolError("missing required 'maxLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sumStar"))
+          throw $util.ProtocolError("missing required 'sumStar'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "canChallengeCount"))
+          throw $util.ProtocolError("missing required 'canChallengeCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "buyCount"))
+          throw $util.ProtocolError("missing required 'buyCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "buyLimit"))
+          throw $util.ProtocolError("missing required 'buyLimit'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "buyPrice"))
+          throw $util.ProtocolError("missing required 'buyPrice'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requiredRoleLevel"))
+          throw $util.ProtocolError("missing required 'requiredRoleLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requiredWorldLevel"))
+          throw $util.ProtocolError("missing required 'requiredWorldLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "resetAtSeconds"))
+          throw $util.ProtocolError("missing required 'resetAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        return message;
+      };
+      GodRelicState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.maxChapter))
+          return "maxChapter: integer expected";
+        if (!$util.isInteger(message.maxLevel))
+          return "maxLevel: integer expected";
+        if (!$util.isInteger(message.sumStar))
+          return "sumStar: integer expected";
+        if (!$util.isInteger(message.canChallengeCount))
+          return "canChallengeCount: integer expected";
+        if (!$util.isInteger(message.buyCount))
+          return "buyCount: integer expected";
+        if (!$util.isInteger(message.buyLimit))
+          return "buyLimit: integer expected";
+        if (!$util.isInteger(message.buyPrice))
+          return "buyPrice: integer expected";
+        if (message.levels != null && Object.hasOwnProperty.call(message, "levels")) {
+          if (!Array.isArray(message.levels))
+            return "levels: array expected";
+          for (let i = 0; i < message.levels.length; ++i) {
+            let error = $root.mxzg.game.GodRelicLevel.verify(message.levels[i], long + 1);
+            if (error)
+              return "levels." + error;
+          }
+        }
+        if (message.claimedRewardIds != null && Object.hasOwnProperty.call(message, "claimedRewardIds")) {
+          if (!Array.isArray(message.claimedRewardIds))
+            return "claimedRewardIds: array expected";
+          for (let i = 0; i < message.claimedRewardIds.length; ++i)
+            if (!$util.isInteger(message.claimedRewardIds[i]))
+              return "claimedRewardIds: integer[] expected";
+        }
+        if (!$util.isInteger(message.requiredRoleLevel))
+          return "requiredRoleLevel: integer expected";
+        if (!$util.isInteger(message.requiredWorldLevel))
+          return "requiredWorldLevel: integer expected";
+        if (!$util.isInteger(message.resetAtSeconds) && !(message.resetAtSeconds && $util.isInteger(message.resetAtSeconds.low) && $util.isInteger(message.resetAtSeconds.high)))
+          return "resetAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        return null;
+      };
+      GodRelicState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GodRelicState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GodRelicState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.maxChapter != null)
+          message.maxChapter = object.maxChapter >>> 0;
+        if (object.maxLevel != null)
+          message.maxLevel = object.maxLevel >>> 0;
+        if (object.sumStar != null)
+          message.sumStar = object.sumStar >>> 0;
+        if (object.canChallengeCount != null)
+          message.canChallengeCount = object.canChallengeCount >>> 0;
+        if (object.buyCount != null)
+          message.buyCount = object.buyCount >>> 0;
+        if (object.buyLimit != null)
+          message.buyLimit = object.buyLimit >>> 0;
+        if (object.buyPrice != null)
+          message.buyPrice = object.buyPrice >>> 0;
+        if (object.levels) {
+          if (!Array.isArray(object.levels))
+            throw TypeError(".mxzg.game.GodRelicState.levels: array expected");
+          message.levels = [];
+          for (let i = 0; i < object.levels.length; ++i) {
+            if (!$util.isObject(object.levels[i]))
+              throw TypeError(".mxzg.game.GodRelicState.levels: object expected");
+            message.levels[i] = $root.mxzg.game.GodRelicLevel.fromObject(object.levels[i], long + 1);
+          }
+        }
+        if (object.claimedRewardIds) {
+          if (!Array.isArray(object.claimedRewardIds))
+            throw TypeError(".mxzg.game.GodRelicState.claimedRewardIds: array expected");
+          message.claimedRewardIds = [];
+          for (let i = 0; i < object.claimedRewardIds.length; ++i)
+            message.claimedRewardIds[i] = object.claimedRewardIds[i] >>> 0;
+        }
+        if (object.requiredRoleLevel != null)
+          message.requiredRoleLevel = object.requiredRoleLevel >>> 0;
+        if (object.requiredWorldLevel != null)
+          message.requiredWorldLevel = object.requiredWorldLevel >>> 0;
+        if (object.resetAtSeconds != null) {
+          if ($util.Long)
+            message.resetAtSeconds = $util.Long.fromValue(object.resetAtSeconds, false);
+          else if (typeof object.resetAtSeconds === "string")
+            message.resetAtSeconds = parseInt(object.resetAtSeconds, 10);
+          else if (typeof object.resetAtSeconds === "number")
+            message.resetAtSeconds = object.resetAtSeconds;
+          else if (typeof object.resetAtSeconds === "object")
+            message.resetAtSeconds = new $util.LongBits(object.resetAtSeconds.low >>> 0, object.resetAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      GodRelicState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.levels = [];
+          object.claimedRewardIds = [];
+        }
+        if (options.defaults) {
+          object.roleId = "";
+          object.maxChapter = 0;
+          object.maxLevel = 0;
+          object.sumStar = 0;
+          object.canChallengeCount = 0;
+          object.buyCount = 0;
+          object.buyLimit = 0;
+          object.buyPrice = 0;
+          object.requiredRoleLevel = 0;
+          object.requiredWorldLevel = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.resetAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.resetAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.maxChapter != null && Object.hasOwnProperty.call(message, "maxChapter"))
+          object.maxChapter = message.maxChapter;
+        if (message.maxLevel != null && Object.hasOwnProperty.call(message, "maxLevel"))
+          object.maxLevel = message.maxLevel;
+        if (message.sumStar != null && Object.hasOwnProperty.call(message, "sumStar"))
+          object.sumStar = message.sumStar;
+        if (message.canChallengeCount != null && Object.hasOwnProperty.call(message, "canChallengeCount"))
+          object.canChallengeCount = message.canChallengeCount;
+        if (message.buyCount != null && Object.hasOwnProperty.call(message, "buyCount"))
+          object.buyCount = message.buyCount;
+        if (message.buyLimit != null && Object.hasOwnProperty.call(message, "buyLimit"))
+          object.buyLimit = message.buyLimit;
+        if (message.buyPrice != null && Object.hasOwnProperty.call(message, "buyPrice"))
+          object.buyPrice = message.buyPrice;
+        if (message.levels && message.levels.length) {
+          object.levels = [];
+          for (let j = 0; j < message.levels.length; ++j)
+            object.levels[j] = $root.mxzg.game.GodRelicLevel.toObject(message.levels[j], options, q + 1);
+        }
+        if (message.claimedRewardIds && message.claimedRewardIds.length) {
+          object.claimedRewardIds = [];
+          for (let j = 0; j < message.claimedRewardIds.length; ++j)
+            object.claimedRewardIds[j] = message.claimedRewardIds[j];
+        }
+        if (message.requiredRoleLevel != null && Object.hasOwnProperty.call(message, "requiredRoleLevel"))
+          object.requiredRoleLevel = message.requiredRoleLevel;
+        if (message.requiredWorldLevel != null && Object.hasOwnProperty.call(message, "requiredWorldLevel"))
+          object.requiredWorldLevel = message.requiredWorldLevel;
+        if (message.resetAtSeconds != null && Object.hasOwnProperty.call(message, "resetAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.resetAtSeconds = typeof message.resetAtSeconds === "number" ? BigInt(message.resetAtSeconds) : $util.Long.fromBits(message.resetAtSeconds.low >>> 0, message.resetAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.resetAtSeconds === "number")
+            object.resetAtSeconds = options.longs === String ? String(message.resetAtSeconds) : message.resetAtSeconds;
+          else
+            object.resetAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.resetAtSeconds) : options.longs === Number ? new $util.LongBits(message.resetAtSeconds.low >>> 0, message.resetAtSeconds.high >>> 0).toNumber() : message.resetAtSeconds;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        return object;
+      };
+      GodRelicState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicState";
+      };
+      return GodRelicState;
+    })();
+    game.GodRelicChallengeRequest = (function() {
+      function GodRelicChallengeRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicChallengeRequest.prototype.requestId = "";
+      GodRelicChallengeRequest.prototype.missionId = 0;
+      GodRelicChallengeRequest.create = function create(properties) {
+        return new GodRelicChallengeRequest(properties);
+      };
+      GodRelicChallengeRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.missionId);
+        return writer;
+      };
+      GodRelicChallengeRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicChallengeRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.missionId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "missionId"))
+          throw $util.ProtocolError("missing required 'missionId'", { instance: message });
+        return message;
+      };
+      GodRelicChallengeRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.missionId))
+          return "missionId: integer expected";
+        return null;
+      };
+      GodRelicChallengeRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicChallengeRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GodRelicChallengeRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GodRelicChallengeRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.missionId != null)
+          message.missionId = object.missionId >>> 0;
+        return message;
+      };
+      GodRelicChallengeRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.missionId = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.missionId != null && Object.hasOwnProperty.call(message, "missionId"))
+          object.missionId = message.missionId;
+        return object;
+      };
+      GodRelicChallengeRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicChallengeRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicChallengeRequest";
+      };
+      return GodRelicChallengeRequest;
+    })();
+    game.GodRelicChallengeReceipt = (function() {
+      function GodRelicChallengeReceipt(properties) {
+        this.battleReports = [];
+        this.completedTargets = [];
+        this.bestTargets = [];
+        this.rewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicChallengeReceipt.prototype.requestId = "";
+      GodRelicChallengeReceipt.prototype.roleId = "";
+      GodRelicChallengeReceipt.prototype.missionId = 0;
+      GodRelicChallengeReceipt.prototype.won = false;
+      GodRelicChallengeReceipt.prototype.firstClear = false;
+      GodRelicChallengeReceipt.prototype.battleReports = $util.emptyArray;
+      GodRelicChallengeReceipt.prototype.completedTargets = $util.emptyArray;
+      GodRelicChallengeReceipt.prototype.bestTargets = $util.emptyArray;
+      GodRelicChallengeReceipt.prototype.canChallengeCount = 0;
+      GodRelicChallengeReceipt.prototype.rewards = $util.emptyArray;
+      GodRelicChallengeReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GodRelicChallengeReceipt.prototype.state = null;
+      GodRelicChallengeReceipt.create = function create(properties) {
+        return new GodRelicChallengeReceipt(properties);
+      };
+      GodRelicChallengeReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.missionId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).bool(message.won);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).bool(message.firstClear);
+        if (message.battleReports != null && message.battleReports.length)
+          for (let i = 0; i < message.battleReports.length; ++i)
+            $root.mxzg.game.BattleReplay.encode(message.battleReports[i], writer.uint32(
+              /* id 6, wireType 2 =*/
+              50
+            ).fork(), q + 1).ldelim();
+        if (message.completedTargets != null && message.completedTargets.length)
+          for (let i = 0; i < message.completedTargets.length; ++i)
+            writer.uint32(
+              /* id 7, wireType 0 =*/
+              56
+            ).uint32(message.completedTargets[i]);
+        if (message.bestTargets != null && message.bestTargets.length)
+          for (let i = 0; i < message.bestTargets.length; ++i)
+            writer.uint32(
+              /* id 8, wireType 0 =*/
+              64
+            ).uint32(message.bestTargets[i]);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).uint32(message.canChallengeCount);
+        if (message.rewards != null && message.rewards.length)
+          for (let i = 0; i < message.rewards.length; ++i)
+            $root.mxzg.game.SmithItemAmount.encode(message.rewards[i], writer.uint32(
+              /* id 10, wireType 2 =*/
+              82
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 11, wireType 0 =*/
+          88
+        ).int64(message.assetRevision);
+        $root.mxzg.game.GodRelicState.encode(message.state, writer.uint32(
+          /* id 12, wireType 2 =*/
+          98
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GodRelicChallengeReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicChallengeReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.missionId = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.won = reader.bool();
+              break;
+            }
+            case 5: {
+              message.firstClear = reader.bool();
+              break;
+            }
+            case 6: {
+              if (!(message.battleReports && message.battleReports.length))
+                message.battleReports = [];
+              message.battleReports.push($root.mxzg.game.BattleReplay.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 7: {
+              if (!(message.completedTargets && message.completedTargets.length))
+                message.completedTargets = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.completedTargets.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.completedTargets.push(reader.uint32());
+              break;
+            }
+            case 8: {
+              if (!(message.bestTargets && message.bestTargets.length))
+                message.bestTargets = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.bestTargets.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.bestTargets.push(reader.uint32());
+              break;
+            }
+            case 9: {
+              message.canChallengeCount = reader.uint32();
+              break;
+            }
+            case 10: {
+              if (!(message.rewards && message.rewards.length))
+                message.rewards = [];
+              message.rewards.push($root.mxzg.game.SmithItemAmount.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 11: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 12: {
+              message.state = $root.mxzg.game.GodRelicState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "missionId"))
+          throw $util.ProtocolError("missing required 'missionId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "won"))
+          throw $util.ProtocolError("missing required 'won'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "firstClear"))
+          throw $util.ProtocolError("missing required 'firstClear'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "canChallengeCount"))
+          throw $util.ProtocolError("missing required 'canChallengeCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      GodRelicChallengeReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.missionId))
+          return "missionId: integer expected";
+        if (typeof message.won !== "boolean")
+          return "won: boolean expected";
+        if (typeof message.firstClear !== "boolean")
+          return "firstClear: boolean expected";
+        if (message.battleReports != null && Object.hasOwnProperty.call(message, "battleReports")) {
+          if (!Array.isArray(message.battleReports))
+            return "battleReports: array expected";
+          for (let i = 0; i < message.battleReports.length; ++i) {
+            let error = $root.mxzg.game.BattleReplay.verify(message.battleReports[i], long + 1);
+            if (error)
+              return "battleReports." + error;
+          }
+        }
+        if (message.completedTargets != null && Object.hasOwnProperty.call(message, "completedTargets")) {
+          if (!Array.isArray(message.completedTargets))
+            return "completedTargets: array expected";
+          for (let i = 0; i < message.completedTargets.length; ++i)
+            if (!$util.isInteger(message.completedTargets[i]))
+              return "completedTargets: integer[] expected";
+        }
+        if (message.bestTargets != null && Object.hasOwnProperty.call(message, "bestTargets")) {
+          if (!Array.isArray(message.bestTargets))
+            return "bestTargets: array expected";
+          for (let i = 0; i < message.bestTargets.length; ++i)
+            if (!$util.isInteger(message.bestTargets[i]))
+              return "bestTargets: integer[] expected";
+        }
+        if (!$util.isInteger(message.canChallengeCount))
+          return "canChallengeCount: integer expected";
+        if (message.rewards != null && Object.hasOwnProperty.call(message, "rewards")) {
+          if (!Array.isArray(message.rewards))
+            return "rewards: array expected";
+          for (let i = 0; i < message.rewards.length; ++i) {
+            let error = $root.mxzg.game.SmithItemAmount.verify(message.rewards[i], long + 1);
+            if (error)
+              return "rewards." + error;
+          }
+        }
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.GodRelicState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        return null;
+      };
+      GodRelicChallengeReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicChallengeReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GodRelicChallengeReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GodRelicChallengeReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.missionId != null)
+          message.missionId = object.missionId >>> 0;
+        if (object.won != null)
+          message.won = Boolean(object.won);
+        if (object.firstClear != null)
+          message.firstClear = Boolean(object.firstClear);
+        if (object.battleReports) {
+          if (!Array.isArray(object.battleReports))
+            throw TypeError(".mxzg.game.GodRelicChallengeReceipt.battleReports: array expected");
+          message.battleReports = [];
+          for (let i = 0; i < object.battleReports.length; ++i) {
+            if (!$util.isObject(object.battleReports[i]))
+              throw TypeError(".mxzg.game.GodRelicChallengeReceipt.battleReports: object expected");
+            message.battleReports[i] = $root.mxzg.game.BattleReplay.fromObject(object.battleReports[i], long + 1);
+          }
+        }
+        if (object.completedTargets) {
+          if (!Array.isArray(object.completedTargets))
+            throw TypeError(".mxzg.game.GodRelicChallengeReceipt.completedTargets: array expected");
+          message.completedTargets = [];
+          for (let i = 0; i < object.completedTargets.length; ++i)
+            message.completedTargets[i] = object.completedTargets[i] >>> 0;
+        }
+        if (object.bestTargets) {
+          if (!Array.isArray(object.bestTargets))
+            throw TypeError(".mxzg.game.GodRelicChallengeReceipt.bestTargets: array expected");
+          message.bestTargets = [];
+          for (let i = 0; i < object.bestTargets.length; ++i)
+            message.bestTargets[i] = object.bestTargets[i] >>> 0;
+        }
+        if (object.canChallengeCount != null)
+          message.canChallengeCount = object.canChallengeCount >>> 0;
+        if (object.rewards) {
+          if (!Array.isArray(object.rewards))
+            throw TypeError(".mxzg.game.GodRelicChallengeReceipt.rewards: array expected");
+          message.rewards = [];
+          for (let i = 0; i < object.rewards.length; ++i) {
+            if (!$util.isObject(object.rewards[i]))
+              throw TypeError(".mxzg.game.GodRelicChallengeReceipt.rewards: object expected");
+            message.rewards[i] = $root.mxzg.game.SmithItemAmount.fromObject(object.rewards[i], long + 1);
+          }
+        }
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.GodRelicChallengeReceipt.state: object expected");
+          message.state = $root.mxzg.game.GodRelicState.fromObject(object.state, long + 1);
+        }
+        return message;
+      };
+      GodRelicChallengeReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.battleReports = [];
+          object.completedTargets = [];
+          object.bestTargets = [];
+          object.rewards = [];
+        }
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          object.missionId = 0;
+          object.won = false;
+          object.firstClear = false;
+          object.canChallengeCount = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.missionId != null && Object.hasOwnProperty.call(message, "missionId"))
+          object.missionId = message.missionId;
+        if (message.won != null && Object.hasOwnProperty.call(message, "won"))
+          object.won = message.won;
+        if (message.firstClear != null && Object.hasOwnProperty.call(message, "firstClear"))
+          object.firstClear = message.firstClear;
+        if (message.battleReports && message.battleReports.length) {
+          object.battleReports = [];
+          for (let j = 0; j < message.battleReports.length; ++j)
+            object.battleReports[j] = $root.mxzg.game.BattleReplay.toObject(message.battleReports[j], options, q + 1);
+        }
+        if (message.completedTargets && message.completedTargets.length) {
+          object.completedTargets = [];
+          for (let j = 0; j < message.completedTargets.length; ++j)
+            object.completedTargets[j] = message.completedTargets[j];
+        }
+        if (message.bestTargets && message.bestTargets.length) {
+          object.bestTargets = [];
+          for (let j = 0; j < message.bestTargets.length; ++j)
+            object.bestTargets[j] = message.bestTargets[j];
+        }
+        if (message.canChallengeCount != null && Object.hasOwnProperty.call(message, "canChallengeCount"))
+          object.canChallengeCount = message.canChallengeCount;
+        if (message.rewards && message.rewards.length) {
+          object.rewards = [];
+          for (let j = 0; j < message.rewards.length; ++j)
+            object.rewards[j] = $root.mxzg.game.SmithItemAmount.toObject(message.rewards[j], options, q + 1);
+        }
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.GodRelicState.toObject(message.state, options, q + 1);
+        return object;
+      };
+      GodRelicChallengeReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicChallengeReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicChallengeReceipt";
+      };
+      return GodRelicChallengeReceipt;
+    })();
+    game.GodRelicBuyCountRequest = (function() {
+      function GodRelicBuyCountRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicBuyCountRequest.prototype.requestId = "";
+      GodRelicBuyCountRequest.create = function create(properties) {
+        return new GodRelicBuyCountRequest(properties);
+      };
+      GodRelicBuyCountRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        return writer;
+      };
+      GodRelicBuyCountRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicBuyCountRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      GodRelicBuyCountRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        return null;
+      };
+      GodRelicBuyCountRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicBuyCountRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GodRelicBuyCountRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GodRelicBuyCountRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        return message;
+      };
+      GodRelicBuyCountRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.requestId = "";
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        return object;
+      };
+      GodRelicBuyCountRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicBuyCountRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicBuyCountRequest";
+      };
+      return GodRelicBuyCountRequest;
+    })();
+    game.GodRelicBuyCountReceipt = (function() {
+      function GodRelicBuyCountReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicBuyCountReceipt.prototype.requestId = "";
+      GodRelicBuyCountReceipt.prototype.roleId = "";
+      GodRelicBuyCountReceipt.prototype.canChallengeCount = 0;
+      GodRelicBuyCountReceipt.prototype.buyCount = 0;
+      GodRelicBuyCountReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GodRelicBuyCountReceipt.prototype.state = null;
+      GodRelicBuyCountReceipt.create = function create(properties) {
+        return new GodRelicBuyCountReceipt(properties);
+      };
+      GodRelicBuyCountReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.canChallengeCount);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.buyCount);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.assetRevision);
+        $root.mxzg.game.GodRelicState.encode(message.state, writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GodRelicBuyCountReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicBuyCountReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.canChallengeCount = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.buyCount = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 6: {
+              message.state = $root.mxzg.game.GodRelicState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "canChallengeCount"))
+          throw $util.ProtocolError("missing required 'canChallengeCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "buyCount"))
+          throw $util.ProtocolError("missing required 'buyCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      GodRelicBuyCountReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.canChallengeCount))
+          return "canChallengeCount: integer expected";
+        if (!$util.isInteger(message.buyCount))
+          return "buyCount: integer expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.GodRelicState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        return null;
+      };
+      GodRelicBuyCountReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicBuyCountReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GodRelicBuyCountReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GodRelicBuyCountReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.canChallengeCount != null)
+          message.canChallengeCount = object.canChallengeCount >>> 0;
+        if (object.buyCount != null)
+          message.buyCount = object.buyCount >>> 0;
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.GodRelicBuyCountReceipt.state: object expected");
+          message.state = $root.mxzg.game.GodRelicState.fromObject(object.state, long + 1);
+        }
+        return message;
+      };
+      GodRelicBuyCountReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          object.canChallengeCount = 0;
+          object.buyCount = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.canChallengeCount != null && Object.hasOwnProperty.call(message, "canChallengeCount"))
+          object.canChallengeCount = message.canChallengeCount;
+        if (message.buyCount != null && Object.hasOwnProperty.call(message, "buyCount"))
+          object.buyCount = message.buyCount;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.GodRelicState.toObject(message.state, options, q + 1);
+        return object;
+      };
+      GodRelicBuyCountReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicBuyCountReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicBuyCountReceipt";
+      };
+      return GodRelicBuyCountReceipt;
+    })();
+    game.GodRelicClaimStarRewardRequest = (function() {
+      function GodRelicClaimStarRewardRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicClaimStarRewardRequest.prototype.requestId = "";
+      GodRelicClaimStarRewardRequest.prototype.rewardId = 0;
+      GodRelicClaimStarRewardRequest.create = function create(properties) {
+        return new GodRelicClaimStarRewardRequest(properties);
+      };
+      GodRelicClaimStarRewardRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.rewardId);
+        return writer;
+      };
+      GodRelicClaimStarRewardRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicClaimStarRewardRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.rewardId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rewardId"))
+          throw $util.ProtocolError("missing required 'rewardId'", { instance: message });
+        return message;
+      };
+      GodRelicClaimStarRewardRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.rewardId))
+          return "rewardId: integer expected";
+        return null;
+      };
+      GodRelicClaimStarRewardRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicClaimStarRewardRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GodRelicClaimStarRewardRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GodRelicClaimStarRewardRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.rewardId != null)
+          message.rewardId = object.rewardId >>> 0;
+        return message;
+      };
+      GodRelicClaimStarRewardRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.rewardId = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.rewardId != null && Object.hasOwnProperty.call(message, "rewardId"))
+          object.rewardId = message.rewardId;
+        return object;
+      };
+      GodRelicClaimStarRewardRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicClaimStarRewardRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicClaimStarRewardRequest";
+      };
+      return GodRelicClaimStarRewardRequest;
+    })();
+    game.GodRelicClaimStarRewardReceipt = (function() {
+      function GodRelicClaimStarRewardReceipt(properties) {
+        this.rewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicClaimStarRewardReceipt.prototype.requestId = "";
+      GodRelicClaimStarRewardReceipt.prototype.roleId = "";
+      GodRelicClaimStarRewardReceipt.prototype.rewardId = 0;
+      GodRelicClaimStarRewardReceipt.prototype.rewards = $util.emptyArray;
+      GodRelicClaimStarRewardReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GodRelicClaimStarRewardReceipt.prototype.state = null;
+      GodRelicClaimStarRewardReceipt.create = function create(properties) {
+        return new GodRelicClaimStarRewardReceipt(properties);
+      };
+      GodRelicClaimStarRewardReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.rewardId);
+        if (message.rewards != null && message.rewards.length)
+          for (let i = 0; i < message.rewards.length; ++i)
+            $root.mxzg.game.SmithItemAmount.encode(message.rewards[i], writer.uint32(
+              /* id 4, wireType 2 =*/
+              34
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.assetRevision);
+        $root.mxzg.game.GodRelicState.encode(message.state, writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GodRelicClaimStarRewardReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicClaimStarRewardReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.rewardId = reader.uint32();
+              break;
+            }
+            case 4: {
+              if (!(message.rewards && message.rewards.length))
+                message.rewards = [];
+              message.rewards.push($root.mxzg.game.SmithItemAmount.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 5: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 6: {
+              message.state = $root.mxzg.game.GodRelicState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rewardId"))
+          throw $util.ProtocolError("missing required 'rewardId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      GodRelicClaimStarRewardReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.rewardId))
+          return "rewardId: integer expected";
+        if (message.rewards != null && Object.hasOwnProperty.call(message, "rewards")) {
+          if (!Array.isArray(message.rewards))
+            return "rewards: array expected";
+          for (let i = 0; i < message.rewards.length; ++i) {
+            let error = $root.mxzg.game.SmithItemAmount.verify(message.rewards[i], long + 1);
+            if (error)
+              return "rewards." + error;
+          }
+        }
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.GodRelicState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        return null;
+      };
+      GodRelicClaimStarRewardReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicClaimStarRewardReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GodRelicClaimStarRewardReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GodRelicClaimStarRewardReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.rewardId != null)
+          message.rewardId = object.rewardId >>> 0;
+        if (object.rewards) {
+          if (!Array.isArray(object.rewards))
+            throw TypeError(".mxzg.game.GodRelicClaimStarRewardReceipt.rewards: array expected");
+          message.rewards = [];
+          for (let i = 0; i < object.rewards.length; ++i) {
+            if (!$util.isObject(object.rewards[i]))
+              throw TypeError(".mxzg.game.GodRelicClaimStarRewardReceipt.rewards: object expected");
+            message.rewards[i] = $root.mxzg.game.SmithItemAmount.fromObject(object.rewards[i], long + 1);
+          }
+        }
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.GodRelicClaimStarRewardReceipt.state: object expected");
+          message.state = $root.mxzg.game.GodRelicState.fromObject(object.state, long + 1);
+        }
+        return message;
+      };
+      GodRelicClaimStarRewardReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.rewards = [];
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          object.rewardId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.rewardId != null && Object.hasOwnProperty.call(message, "rewardId"))
+          object.rewardId = message.rewardId;
+        if (message.rewards && message.rewards.length) {
+          object.rewards = [];
+          for (let j = 0; j < message.rewards.length; ++j)
+            object.rewards[j] = $root.mxzg.game.SmithItemAmount.toObject(message.rewards[j], options, q + 1);
+        }
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.GodRelicState.toObject(message.state, options, q + 1);
+        return object;
+      };
+      GodRelicClaimStarRewardReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicClaimStarRewardReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicClaimStarRewardReceipt";
+      };
+      return GodRelicClaimStarRewardReceipt;
+    })();
+    game.GodRelicSweepRequest = (function() {
+      function GodRelicSweepRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicSweepRequest.prototype.requestId = "";
+      GodRelicSweepRequest.prototype.missionId = 0;
+      GodRelicSweepRequest.create = function create(properties) {
+        return new GodRelicSweepRequest(properties);
+      };
+      GodRelicSweepRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.missionId);
+        return writer;
+      };
+      GodRelicSweepRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicSweepRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.missionId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "missionId"))
+          throw $util.ProtocolError("missing required 'missionId'", { instance: message });
+        return message;
+      };
+      GodRelicSweepRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.missionId))
+          return "missionId: integer expected";
+        return null;
+      };
+      GodRelicSweepRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicSweepRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GodRelicSweepRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GodRelicSweepRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.missionId != null)
+          message.missionId = object.missionId >>> 0;
+        return message;
+      };
+      GodRelicSweepRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.missionId = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.missionId != null && Object.hasOwnProperty.call(message, "missionId"))
+          object.missionId = message.missionId;
+        return object;
+      };
+      GodRelicSweepRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicSweepRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicSweepRequest";
+      };
+      return GodRelicSweepRequest;
+    })();
+    game.GodRelicSweepReceipt = (function() {
+      function GodRelicSweepReceipt(properties) {
+        this.rewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicSweepReceipt.prototype.requestId = "";
+      GodRelicSweepReceipt.prototype.roleId = "";
+      GodRelicSweepReceipt.prototype.missionId = 0;
+      GodRelicSweepReceipt.prototype.canChallengeCount = 0;
+      GodRelicSweepReceipt.prototype.rewards = $util.emptyArray;
+      GodRelicSweepReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      GodRelicSweepReceipt.prototype.state = null;
+      GodRelicSweepReceipt.create = function create(properties) {
+        return new GodRelicSweepReceipt(properties);
+      };
+      GodRelicSweepReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.missionId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.canChallengeCount);
+        if (message.rewards != null && message.rewards.length)
+          for (let i = 0; i < message.rewards.length; ++i)
+            $root.mxzg.game.SmithItemAmount.encode(message.rewards[i], writer.uint32(
+              /* id 5, wireType 2 =*/
+              42
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.assetRevision);
+        $root.mxzg.game.GodRelicState.encode(message.state, writer.uint32(
+          /* id 7, wireType 2 =*/
+          58
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GodRelicSweepReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicSweepReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.missionId = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.canChallengeCount = reader.uint32();
+              break;
+            }
+            case 5: {
+              if (!(message.rewards && message.rewards.length))
+                message.rewards = [];
+              message.rewards.push($root.mxzg.game.SmithItemAmount.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 6: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 7: {
+              message.state = $root.mxzg.game.GodRelicState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "missionId"))
+          throw $util.ProtocolError("missing required 'missionId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "canChallengeCount"))
+          throw $util.ProtocolError("missing required 'canChallengeCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      GodRelicSweepReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.missionId))
+          return "missionId: integer expected";
+        if (!$util.isInteger(message.canChallengeCount))
+          return "canChallengeCount: integer expected";
+        if (message.rewards != null && Object.hasOwnProperty.call(message, "rewards")) {
+          if (!Array.isArray(message.rewards))
+            return "rewards: array expected";
+          for (let i = 0; i < message.rewards.length; ++i) {
+            let error = $root.mxzg.game.SmithItemAmount.verify(message.rewards[i], long + 1);
+            if (error)
+              return "rewards." + error;
+          }
+        }
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.GodRelicState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        return null;
+      };
+      GodRelicSweepReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicSweepReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GodRelicSweepReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GodRelicSweepReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.missionId != null)
+          message.missionId = object.missionId >>> 0;
+        if (object.canChallengeCount != null)
+          message.canChallengeCount = object.canChallengeCount >>> 0;
+        if (object.rewards) {
+          if (!Array.isArray(object.rewards))
+            throw TypeError(".mxzg.game.GodRelicSweepReceipt.rewards: array expected");
+          message.rewards = [];
+          for (let i = 0; i < object.rewards.length; ++i) {
+            if (!$util.isObject(object.rewards[i]))
+              throw TypeError(".mxzg.game.GodRelicSweepReceipt.rewards: object expected");
+            message.rewards[i] = $root.mxzg.game.SmithItemAmount.fromObject(object.rewards[i], long + 1);
+          }
+        }
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.GodRelicSweepReceipt.state: object expected");
+          message.state = $root.mxzg.game.GodRelicState.fromObject(object.state, long + 1);
+        }
+        return message;
+      };
+      GodRelicSweepReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.rewards = [];
+        if (options.defaults) {
+          object.requestId = "";
+          object.roleId = "";
+          object.missionId = 0;
+          object.canChallengeCount = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.missionId != null && Object.hasOwnProperty.call(message, "missionId"))
+          object.missionId = message.missionId;
+        if (message.canChallengeCount != null && Object.hasOwnProperty.call(message, "canChallengeCount"))
+          object.canChallengeCount = message.canChallengeCount;
+        if (message.rewards && message.rewards.length) {
+          object.rewards = [];
+          for (let j = 0; j < message.rewards.length; ++j)
+            object.rewards[j] = $root.mxzg.game.SmithItemAmount.toObject(message.rewards[j], options, q + 1);
+        }
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.GodRelicState.toObject(message.state, options, q + 1);
+        return object;
+      };
+      GodRelicSweepReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicSweepReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicSweepReceipt";
+      };
+      return GodRelicSweepReceipt;
+    })();
+    game.GodRelicRankRequest = (function() {
+      function GodRelicRankRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicRankRequest.create = function create(properties) {
+        return new GodRelicRankRequest(properties);
+      };
+      GodRelicRankRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        return writer;
+      };
+      GodRelicRankRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicRankRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        return message;
+      };
+      GodRelicRankRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        return null;
+      };
+      GodRelicRankRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicRankRequest)
+          return object;
+        return new $root.mxzg.game.GodRelicRankRequest();
+      };
+      GodRelicRankRequest.toObject = function toObject() {
+        return {};
+      };
+      GodRelicRankRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicRankRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicRankRequest";
+      };
+      return GodRelicRankRequest;
+    })();
+    game.GodRelicRankState = (function() {
+      function GodRelicRankState(properties) {
+        this.entries = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      GodRelicRankState.prototype.roleId = "";
+      GodRelicRankState.prototype.entries = $util.emptyArray;
+      GodRelicRankState.prototype.own = null;
+      GodRelicRankState.create = function create(properties) {
+        return new GodRelicRankState(properties);
+      };
+      GodRelicRankState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        if (message.entries != null && message.entries.length)
+          for (let i = 0; i < message.entries.length; ++i)
+            $root.mxzg.game.RankingEntry.encode(message.entries[i], writer.uint32(
+              /* id 2, wireType 2 =*/
+              18
+            ).fork(), q + 1).ldelim();
+        $root.mxzg.game.RankingEntry.encode(message.own, writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      GodRelicRankState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.GodRelicRankState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              if (!(message.entries && message.entries.length))
+                message.entries = [];
+              message.entries.push($root.mxzg.game.RankingEntry.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 3: {
+              message.own = $root.mxzg.game.RankingEntry.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "own"))
+          throw $util.ProtocolError("missing required 'own'", { instance: message });
+        return message;
+      };
+      GodRelicRankState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (message.entries != null && Object.hasOwnProperty.call(message, "entries")) {
+          if (!Array.isArray(message.entries))
+            return "entries: array expected";
+          for (let i = 0; i < message.entries.length; ++i) {
+            let error = $root.mxzg.game.RankingEntry.verify(message.entries[i], long + 1);
+            if (error)
+              return "entries." + error;
+          }
+        }
+        {
+          let error = $root.mxzg.game.RankingEntry.verify(message.own, long + 1);
+          if (error)
+            return "own." + error;
+        }
+        return null;
+      };
+      GodRelicRankState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.GodRelicRankState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.GodRelicRankState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.GodRelicRankState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.entries) {
+          if (!Array.isArray(object.entries))
+            throw TypeError(".mxzg.game.GodRelicRankState.entries: array expected");
+          message.entries = [];
+          for (let i = 0; i < object.entries.length; ++i) {
+            if (!$util.isObject(object.entries[i]))
+              throw TypeError(".mxzg.game.GodRelicRankState.entries: object expected");
+            message.entries[i] = $root.mxzg.game.RankingEntry.fromObject(object.entries[i], long + 1);
+          }
+        }
+        if (object.own != null) {
+          if (!$util.isObject(object.own))
+            throw TypeError(".mxzg.game.GodRelicRankState.own: object expected");
+          message.own = $root.mxzg.game.RankingEntry.fromObject(object.own, long + 1);
+        }
+        return message;
+      };
+      GodRelicRankState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.entries = [];
+        if (options.defaults) {
+          object.roleId = "";
+          object.own = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.entries && message.entries.length) {
+          object.entries = [];
+          for (let j = 0; j < message.entries.length; ++j)
+            object.entries[j] = $root.mxzg.game.RankingEntry.toObject(message.entries[j], options, q + 1);
+        }
+        if (message.own != null && Object.hasOwnProperty.call(message, "own"))
+          object.own = $root.mxzg.game.RankingEntry.toObject(message.own, options, q + 1);
+        return object;
+      };
+      GodRelicRankState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      GodRelicRankState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.GodRelicRankState";
+      };
+      return GodRelicRankState;
     })();
     return game;
   })();
