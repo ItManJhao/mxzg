@@ -8,7 +8,6 @@ import type { GuildDungeonPlaybackData } from "../data/GuildModelData";
 import type { GuildDungeonRankingMode, GuildDungeonViewArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
-import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -21,7 +20,8 @@ import type { GuildDungeonReward, GuildDungeonState } from "../../../game/protoc
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { RewardStrip } from "../../common/ui/RewardStrip";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
+import { BattleSessionManager } from "../../battle/BattleSessionManager";
+import { BattleSessionStage } from "../../battle/ui/BattleSessionStage";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { ChapterEndView } from "../../battle/ui/ChapterEndView";
 import { BattleReplayUtils } from "../../battle/utils/BattleReplayUtils";
@@ -132,7 +132,7 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
     /** 当前战报是否已开始打开结算弹窗。 */
     private showingResult = false;
     /** 通用播放器返回的清理函数，待播资源就绪后接收。 */
-    private stopReplay: (() => void) | null = null;
+    private readonly playback = new BattleSessionStage();
 
     /** 绑定预制体入口与模块事件，再从服务器读取共享进度。 */
     public onOpen(args?: GuildDungeonViewArgs): void {
@@ -202,7 +202,12 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
             return;
         }
         const model = GuildDungeonModel.instance;
-        const playback = model.takePlayback();
+        const manager = BattleSessionManager.instance;
+        const session = manager.get("guild-dungeon");
+        if (session && session.payload.receipt.state.guildId !== this.args?.guildId) {
+            manager.clear(session);
+        }
+        const playback = manager.get("guild-dungeon")?.payload ?? model.takePlayback();
         if (playback) {
             this.play(playback);
             return;
@@ -415,22 +420,11 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
         this.panel!.node.active = false;
         this.battleBackground!.node.active = true;
         this.battleHost!.active = true;
-        const isCurrent = () => this.opened && this.activeBattleId === receipt.battleId;
-        const completed = async () => this.showResult(playback);
-        const playbackFailed = (error: unknown) => {
-            if (isCurrent()) {
-                GlobalLog.shared.classified("MODULE", "warn", "GuildDungeonView", "战报播放失败：" + String(error));
-                void completed();
-            }
-        };
-        void BattleReplayPreview.open(this.battleHost!, bytes, false, undefined, undefined, GlobalI18n.instance.t("guild.dungeon"),
-            true, completed, false, () => !isCurrent(), undefined, undefined, GlobalI18n.instance.t("guild.dungeonTeam"), playbackFailed).then(stop => {
-            if (isCurrent()) {
-                this.stopReplay = stop;
-            } else {
-                stop();
-            }
-        }, playbackFailed);
+        const manager = BattleSessionManager.instance;
+        const session = manager.get("guild-dungeon") ?? manager.start("guild-dungeon", bytes,
+            GlobalI18n.instance.t("guild.dungeon"), playback);
+        void this.playback.attach(session, this.battleHost!, () => this.showResult(playback),
+            GlobalI18n.instance.t("guild.dungeonTeam"));
     }
 
     /** 展示本场伤害、击杀状态及原回执奖品，回放也只读取这份冻结记录。 */
@@ -462,8 +456,11 @@ export class GuildDungeonView extends BaseView<GuildDungeonViewArgs> {
     private stopBattle(): void {
         this.activeBattleId = null;
         this.showingResult = false;
-        this.stopReplay?.();
-        this.stopReplay = null;
+        if (this.opened) {
+            this.playback.confirm();
+        } else {
+            this.playback.detach();
+        }
         if (this.panel && this.battleHost && this.battleBackground) {
             this.panel.node.active = true;
             this.battleHost.active = false;

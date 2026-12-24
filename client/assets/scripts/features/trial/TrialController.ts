@@ -11,6 +11,7 @@ import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import { Protocol, type ProtocolName, type TrialAssistance, type TrialCommand, type TrialSettlement, type TrialState } from "../../game/protocol/Protocol";
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
+import { BattleSessionManager } from "../battle/BattleSessionManager";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
 import type { RewardBinding } from "../reward/RewardBinding";
@@ -188,7 +189,14 @@ export class TrialController extends BaseController {
             throw new Error(GlobalI18n.instance.t("trial.invalidReplay"));
         }
         const replay = battle ? BattleReplayUtils.encodeVerified(battle.replay) : null;
-        TrialModel.instance.commit(state, replay);
+        const model = TrialModel.instance;
+        model.commit(state, replay);
+        // 同一冻结战报在重开地图时会再次下发，保留已有游标和未确认的发奖回执。
+        const sessions = BattleSessionManager.instance;
+        if (battle && replay && model.snapshot?.state === state && !model.hasClosedBattle(battle.battleId)
+            && !sessions.get("trial")) {
+            sessions.start("trial", replay, GlobalI18n.instance.t("trial.title"), battle);
+        }
     }
 
     /** 确认实际发奖，战斗奖励等战报关闭；跨日收到旧回执后补读当天进度。 */

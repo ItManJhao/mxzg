@@ -5,7 +5,7 @@ import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
 import { GameAssetPathUtils } from "../assets/scripts/game/config/GameAssetPathUtils";
-import { MainChapterHeroTalk } from "../assets/scripts/features/battle/ui/MainChapterHeroTalk";
+import { BattleSessionManager } from "../assets/scripts/features/battle/BattleSessionManager";
 
 /** 离线展示帧按Bundle的实际meta目录读取，客户端仍用原包名/包内路径。 */
 const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
@@ -15,7 +15,6 @@ import { ChapterRewardInfoCell } from "../assets/scripts/features/battle/ui/Chap
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
 import { SuperScroll } from "../assets/scripts/kernel/framework/ui/SuperScroll";
 import { SuperContent, SuperLayout } from "../assets/scripts/kernel/framework/ui/SuperContent";
-import { MainChapterIdleDisplay } from "../assets/scripts/features/battle/ui/MainChapterIdleDisplay";
 import { HeroTalkUtils } from "../assets/scripts/features/battle/utils/HeroTalkUtils";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { Button, Label, Mask, Node, Prefab, SpriteFrame, Tween, UIOpacity, UITransform, view as screenView } from "cc";
@@ -482,8 +481,7 @@ function checkIdleCollectionPresentation(): void {
     page.render = () => {};
     page.fitViewport = () => {};
     page.playChestClick = () => { clicks++; };
-    for (const key of ["panel", "battleHost", "idleChestHost", "idleBubble", "resourceFlightHost",
-        "resourceFlightTemplate", "resourceFlightTarget", "clearRewardDotAnchor"]) {
+    for (const key of ["panel", "battleHost", "idleChestHost", "idleBubble", "idleCards", "clearRewardDotAnchor"]) {
         page[key] = new Node(key);
         page[key].parent = node;
     }
@@ -499,8 +497,7 @@ function checkIdleCollectionPresentation(): void {
         button.parent = node;
         page[key] = button.addComponent(Button);
     }
-    page.resourceFlightTemplate.addComponent(Sprite);
-    page.resourceFlightFrames = [new SpriteFrame(), new SpriteFrame(), new SpriteFrame(), new SpriteFrame()];
+    page.idleQualityFrames = Array.from({ length: 6 }, () => new SpriteFrame());
     page.idleProgress = new Node("IdleProgress").addComponent(Sprite);
     page.idleProgress.node.parent = node;
     const comparison = new Node("IdleIncomeComparison");
@@ -725,6 +722,7 @@ function checkChapterNextTargetPresentation(): void {
         paint({ persistentChapter: true, won: true, nextTarget: target });
         GlobalUI.instance.open = (async (...values: unknown[]) => { opened.push(values); }) as any;
         GlobalUI.instance.openChild = (async () => { throw new Error("结算统计必须独立打开"); }) as any;
+        page.presented = true;
         page.args = { won: true, persistentChapter: true, units: [{ unitId: 1 }],
             onClosed: () => { closed++; } };
         page.openStatistics();
@@ -938,63 +936,11 @@ async function main(): Promise<void> {
     assert.equal(IdleChestUtils.percentage(29, 1000), 2);
     assert.equal(IdleChestUtils.percentage(-10, 1000), 0);
     assert.equal(IdleChestUtils.percentage(2000, 1000), 100);
-    const firstFlight = IdleChestUtils.flights(() => 0);
-    const lastFlight = IdleChestUtils.flights(() => 0.999999);
-    assert.equal(firstFlight.length, 8);
-    assert.equal(lastFlight.length, 12);
-    assert.deepEqual(firstFlight[0], { icon: 0, order: 1000, scale: 0.605, x: -49, y: -49, scaleSeconds: 0.905 });
-    assert.deepEqual(lastFlight[0], { icon: 3, order: 10000, scale: 0.8, x: 50, y: 50, scaleSeconds: 1 });
     const chestResource = JSON.parse(readFileSync("client/assets/bundles/resources/spine/res-block.json", "utf8"));
     for (const stage of [1, 2, 3, 4]) {
         assert(chestResource.animations["normal-" + stage], "宝箱档位必须有真实旧动画");
     }
-    // 遇敌借用和归还同一节点，重复关闭不得销毁行军英雄或重新创建显示。
-    const idleRoot = new Node("Idle");
-    const field = new Node("LayerField");
-    field.parent = idleRoot;
-    const allies = new Node("AllySlots");
-    allies.parent = field;
-    const home = new Node("Slot_A0");
-    home.parent = allies;
-    const heroNode = new Node("Hero");
-    heroNode.parent = home;
-    (heroNode as any).position = { x: 0, y: 0, z: 0, clone: () => ({ x: 0, y: 0, z: 0 }) };
-    const gestures: string[] = [];
-    const idleDisplay = new (MainChapterIdleDisplay as any)(idleRoot,
-        [{ node: heroNode, gesture: (name: string) => gestures.push(name) }]);
-    const borrowedSlot = new Node("EncounterSlot");
-    const lease = idleDisplay.borrow(1, borrowedSlot);
-    assert.equal(lease.actor.node, heroNode);
-    assert.equal(heroNode.parent, borrowedSlot);
-    lease.release();
-    lease.release();
-    idleDisplay.resume();
-    assert.equal(heroNode.parent, home);
-    assert.equal(gestures.at(-1), "run");
-    const sceneView: any = new Node("IdleView").addComponent(MainChapterView);
-    let returned = 0;
-    sceneView.idleDisplay = idleDisplay;
-    sceneView.stopIdleEncounter = () => returned++;
-    sceneView.idleEncounterActive = true;
-    sceneView.finishIdleEncounter();
-    sceneView.finishIdleEncounter();
-    assert.equal(returned, 1);
-    assert.equal(sceneView.idleDisplay, idleDisplay);
-    assert.equal(sceneView.idleEncounterActive, false);
-    // 模拟Creator延迟销毁：归还时home仍有效，也不得重挂到即将销毁的行军树。
-    (heroNode as any).position = { x: 0, y: 0, z: 0, clone: () => ({ x: 0, y: 0, z: 0 }) };
-    const closingLease = idleDisplay.borrow(1, borrowedSlot);
-    const destroyIdleRoot = idleRoot.destroy.bind(idleRoot);
-    idleRoot.destroy = () => {};
-    sceneView.stopIdleEncounter = () => closingLease.release();
-    sceneView.clearIdleDisplay();
-    closingLease.release();
-    assert.equal(home.isValid, true);
-    assert.equal(heroNode.parent, borrowedSlot, "关页归还不得向待销毁站位提交引擎排序请求");
-    idleRoot.destroy = destroyIdleRoot;
-    idleRoot.destroy();
-    borrowedSlot.destroy();
-    // 用户阵容布鲁：从实际配置经过旧覆盖到资源解析，避免只测固定验收英雄漏掉正常遇敌。
+    // 用户阵容布鲁：从实际配置经过旧覆盖到资源解析，避免只测固定验收英雄漏掉正式战斗。
     const buffRows = JSON.parse(readFileSync("client/assets/bundles/resources/config/buff.json", "utf8")).rows;
     for (const id of [3011101, 3011102, 3011103]) {
         const row = buffRows.find((value: { idx: number }) => value.idx === id);
@@ -1023,15 +969,21 @@ async function main(): Promise<void> {
             readFileSync(resolveBundleFile(path.replace("/spriteFrame", ".png")));
         }
     }
-    assert.equal(BattleInfoUtils.mainChapterSkipVisible(), false, "旧主线配置禁止展示跳过，不能套用等级50条件直接开放");
     assert.equal(BattleInfoUtils.defaultTimeScale(), 1.5, "默认档不是图标上的数学1倍");
     assert.match(BattleInfoUtils.speedLockedNotice(), /VIP 1.*VIP 5/);
     // 确认与定时关闭可能同帧触发：实际onClose必须只通知一次并停止两个结算音源。
+    const cancelled: any = new Node("CancelledDuringPreparation").addComponent(ChapterEndView);
+    cancelled.released = false;
+    cancelled.unscheduleAllCallbacks = () => {};
+    cancelled.args = { onClosed: () => assert.fail("未展示就取消不能确认战果") };
+    cancelled.onClose();
+    cancelled.node.destroy();
     const settlement: any = new Node("Settlement").addComponent(ChapterEndView);
     let closedSettlements = 0;
     let stoppedSounds = 0;
     let unscheduled = 0;
     settlement.released = false;
+    settlement.presented = true;
     settlement.args = { won: true, onClosed: () => closedSettlements++ };
     settlement.seconds = 4;
     settlement.closeHint = { string: "4 秒后关闭" };
@@ -1085,6 +1037,7 @@ async function main(): Promise<void> {
     }
     const destroyedSettlement: any = new Node("DestroyedSettlement").addComponent(ChapterEndView);
     destroyedSettlement.released = false;
+    destroyedSettlement.presented = true;
     destroyedSettlement.unscheduleAllCallbacks = () => {};
     destroyedSettlement.panel = { isValid: false, getComponent: () => { throw new Error("已销毁子节点不能查询组件"); } };
     destroyedSettlement.audio = { isValid: false, stop: () => { throw new Error("已销毁音源不能停止"); } };
@@ -1096,31 +1049,7 @@ async function main(): Promise<void> {
     destroyedSettlement.onClose();
     destroyedSettlement.onClose();
     assert.equal(destroyedClosed, 1, "子节点先销毁时仍安全且只通知关闭一次");
-    const talkRows = [{ level_min: 1, level_max: 300, lan: 70901 }];
-    const talkLanguage = new Map([[70901, "旧文案"]]);
-    const readTalkLanguage = (id: number) => talkLanguage.get(id);
-    assert.deepEqual(HeroTalkUtils.candidates(1, talkRows, readTalkLanguage), []);
-    assert.deepEqual(HeroTalkUtils.candidates(300, talkRows, readTalkLanguage), []);
-    assert.deepEqual(HeroTalkUtils.candidates(2, talkRows, readTalkLanguage), ["旧文案"]);
-    assert.deepEqual(HeroTalkUtils.candidates(2, talkRows, () => undefined), []);
     assert.equal(HeroTalkUtils.richText("<font color='#ec4529'>五星</font>"), "<color=#ec4529>五星</color>");
-    // 用最小节点替身验证跨宿主空档不提前清除台词；不模拟引擎排版。
-    const talk = Object.create(MainChapterHeroTalk.prototype) as any;
-    let removed = 0;
-    Object.assign(talk, { closed: false, elapsed: 3, remaining: 7,
-        speaker: { name: "Slot_A2", isValid: false, activeInHierarchy: false },
-        bubble: { isValid: true, active: true, destroy: () => removed++ },
-        activeHeroes: () => [] });
-    talk.update(1, true);
-    assert.equal(removed, 0);
-    assert.equal(talk.bubble.active, false);
-    assert.equal(talk.remaining, 6);
-    talk.update(0, false);
-    assert.equal(removed, 1);
-    assert.equal(talk.bubble, null);
-    assert.equal(talk.elapsed, 4);
-    talk.update(0, false);
-    assert.equal(removed, 1);
     const model = new MainChapterModel();
     const controller = new MainChapterController(model);
     controller.initialize();
@@ -1298,30 +1227,6 @@ async function main(): Promise<void> {
         assert.equal(effect.effect!.interval, 0.1);
     }
     if (process.argv.includes("--wire")) {
-        {
-        const encounter = GameProtocolCodecUtils.decodeGameFrame(new Uint8Array(readFileSync("backend/target/main-idle-encounter.pb")));
-        assert.equal(encounter.name, Protocol.CHAPTER_IDLE_ENCOUNTER);
-        const body = encounter.body as any;
-        const idleModel = new MainChapterModel();
-        const idleController = new MainChapterController(idleModel);
-        idleController.initialize();
-        idleModel.state = { maxCleared: body.stage, assetRevision: body.assetRevision, pendingBattleId: null };
-        idleModel.idle = { serverTime: 1000, startedAt: 900, maxSeconds: 3600, frequency: 60,
-            rewardStage: body.stage, lineupVersion: body.lineupVersion, rates: [], slots: [] };
-        idleController.onNotify(Protocol.CHAPTER_IDLE_ENCOUNTER, body);
-        assert(idleModel.idleReplay);
-        const idleUnits = BattleReplayUtils.units(idleModel.idleReplay.bytes);
-        assert.equal(idleUnits.filter(unit => unit.faction === 1).length, 3);
-        assert.equal(idleUnits.filter(unit => unit.faction === 2).length, 1);
-        assert(BattleReplayUtils.decode(idleModel.idleReplay.bytes).length > 0);
-        idleModel.idleReplay = null;
-        idleController.onNotify(Protocol.CHAPTER_IDLE_ENCOUNTER, { ...body, lineupVersion: body.lineupVersion + 1 });
-        assert.equal(idleModel.idleReplay, null, "不同阵容版本的演出不得播放");
-        assert.throws(() => idleController.onNotify(Protocol.CHAPTER_IDLE_ENCOUNTER,
-            { ...body, replay: { ...body.replay, scenario: "chapter:lineup:3" } }));
-        idleController.dispose();
-        console.log("PASS 三英雄挂机Java→TS战报及版本校验");
-        }
         const live = new MainChapterController(model);
         live.initialize();
         for (let mission = 1; mission <= 3; mission++) {
@@ -1372,12 +1277,43 @@ async function main(): Promise<void> {
     shared.state = { ...shared.state, pendingBattleId: battleId };
     rewardView.render();
     assert.equal(rewardView.challengeLabel.string, "恢复战斗");
-    const realPlay = rewardView.play;
-    let restored = "";
-    rewardView.play = async (id: string) => { restored = id; };
-    await rewardView.challenge();
-    assert.equal(restored, battleId, "待结算从战斗按钮恢复，不依赖已移除的重播按钮");
-    rewardView.play = realPlay;
+    // 模拟战报在离开页面后送达。主动恢复走真实控制器，由回包决定是否登记，不依赖旧 View。
+    const playbackController = MainChapterController.instance;
+    const oldReplay = playbackController.replay;
+    const oldReport = shared.replay;
+    const decode = BattleReplayUtils.parse;
+    const manager = BattleSessionManager.instance;
+    try {
+        let restored = "";
+        const report = { battleId, mission: 17, pending: [], bytes: new Uint8Array([17]) };
+        BattleReplayUtils.parse = () => ({
+            steps: [{ kind: "round.ready", readySeconds: 30 }], outcome: "ATTACKER_WIN",
+        } as ReturnType<typeof BattleReplayUtils.parse>);
+        playbackController.replay = async id => {
+            restored = id;
+            shared.replay = report;
+            return report;
+        };
+        await rewardView.challenge();
+        assert.equal(restored, battleId, "待结算从战斗按钮恢复，不依赖已移除的重播按钮");
+        assert.equal(manager.get("main")?.payload, report, "没有活动战场时由回包登记后台战斗");
+        assert.ok(manager.hasTimer);
+        rewardView.playing = true;
+        rewardView.render();
+        assert.equal(rewardView.stageLabel.string, "17", "演出中优先显示战报关卡");
+        assert.equal(rewardView.statusLabel.string, "", "待恢复说明不得叠在对阵栏");
+        manager.resetSession();
+        playbackController.replay = async () => report;
+        shared.replay = null;
+        await playbackController.startPlayback(battleId);
+        assert.equal(manager.hasTimer, false, "身份撤销后不能登记飞行中的旧战报");
+    } finally {
+        rewardView.playing = false;
+        shared.replay = oldReport;
+        playbackController.replay = oldReplay;
+        BattleReplayUtils.parse = decode;
+        manager.resetSession();
+    }
     await checkChallengeButtonAvailability(rewardView);
     await checkLateBattleOpen();
     shared.receipt = null;
@@ -1402,12 +1338,7 @@ async function main(): Promise<void> {
     }
     assert.throws(() => MainChapterModel.readIdle({ ...idle, lineupVersion: 1,
         slots: [{ heroId: "one", position: 1 }, { heroId: "one", position: 2 }] }, shared.state));
-    let disposedIdle = 0;
-    rewardView.idleDisplay = { dispose: () => disposedIdle++ };
-    rewardView.idleDisplayKey = "previous";
     shared.idle = null;
-    rewardView.refreshIdleDisplay();
-    assert.equal(disposedIdle, 1, "空挂机快照必须清除旧英雄");
 
     // 三种实际屏幕比例投影至设计高度，主线纸张不越出左右安全边距，背景铺满。
     const originalVisibleSize = screenView.getVisibleSize;
@@ -1651,48 +1582,42 @@ async function main(): Promise<void> {
     assert(children.indexOf("BattleHost") < children.indexOf("Panel"), "战场必须位于底部面板之下");
     const income = chapterPrefab.find((row: any) => row._name === "IdleIncomeComparison");
     assert.equal(income._active, false, "打开战斗页时保持隐藏");
-    assert(children.indexOf("IdleIncomeComparison") > children.indexOf("BattleHost"), "收益提示显示在行军与遇敌之上");
+    assert(children.indexOf("IdleIncomeComparison") > children.indexOf("BattleHost"), "收益提示显示在战场之上");
     const fieldPrefab = JSON.parse(readFileSync("client/assets/bundles/module/battle/prefabs/MainChapterBattleView.prefab", "utf8"));
     assert(!fieldPrefab.some((row: any) => row.__type__ === "cc.BlockInputEvents"), "页内战场不能阻断共享导航");
     assert(!fieldPrefab.some((row: any) => row._name === "PalaceBackground"), "全屏重复背景应退役");
-    const realEncounter = MainChapterController.instance.encounter;
-    let deliverEncounter!: (bytes: Uint8Array) => void;
-    MainChapterController.instance.encounter = () => new Promise(resolve => { deliverEncounter = resolve; });
-    let encounterOpens = 0;
-    const beforeEncounterOpen = BattleReplayPreview.open;
-    BattleReplayPreview.open = async () => { encounterOpens++; return () => {}; };
-    rewardView.closed = false;
-    rewardView.playing = false;
-    rewardView.idleDisplay = { stand: () => {}, dispose: () => {}, root: new Node("March") };
-    const pendingEncounter = rewardView.beginIdleEncounter();
-    rewardView.playing = true;
-    rewardView.clearIdleDisplay();
-    deliverEncounter(new Uint8Array([1]));
-    await pendingEncounter;
-    assert.equal(encounterOpens, 0, "挑战切换后到达的挂机战报不应打开播放器");
-    assert.equal(rewardView.idleEncounterActive, false);
-    MainChapterController.instance.encounter = realEncounter;
-    BattleReplayPreview.open = beforeEncounterOpen;
     const realOpen = BattleReplayPreview.open;
-    let finish: (stop: () => void) => void;
-    BattleReplayPreview.open = async () => new Promise(resolve => { finish = resolve; });
-    const node = new Node("MainChapterBattleView");
-    node.addComponent(UITransform);
-    const view = node.addComponent(MainChapterBattleView);
-    let released = 0, closed = 0;
-    view.onOpen({ report: { battleId, mission: 1, pending: [], bytes: new Uint8Array() }, onClosed: () => closed++ });
-    screenView.getVisibleSize = () => ({ width: 960, height: 1280 });
-    (view as any).fitViewport();
-    screenView.getVisibleSize = originalVisibleSize;
-    assert.equal(node.getComponent(UITransform)!.contentSize.width, 960);
-    assert.equal(node.getChildByName("PalaceBackground"), null, "页内战场不另造全屏背景");
-    const ready = view.whenReady().catch(() => {});
-    view.onClose(); view.onClose();
-    finish!(() => released++);
-    await ready; await Promise.resolve(); await Promise.resolve();
-    assert.equal(closed, 1, "重复关闭只通知一次");
-    assert.equal(released, 1, "迟到的播放器必须释放");
-    BattleReplayPreview.open = realOpen;
+    // 只阻塞渲染挂载，真实主线会话必须在提前关窗后继续保留，迟到渲染仍然撤销。
+    BattleReplayUtils.parse = () => ({
+        steps: [{ kind: "round.ready", readySeconds: 1 }], units: ranked, names: { attacker: "", defender: "" },
+        scenario: "chapter:lineup:1", outcome: "ATTACKER_WIN",
+    } as ReturnType<typeof BattleReplayUtils.parse>);
+    try {
+        let finish: (stop: () => void) => void;
+        BattleReplayPreview.open = async () => new Promise(resolve => { finish = resolve; });
+        const node = new Node("MainChapterBattleView");
+        node.addComponent(UITransform);
+        const view = node.addComponent(MainChapterBattleView);
+        let released = 0, closed = 0;
+        view.onOpen({ report: { battleId, mission: 1, pending: [], bytes: new Uint8Array() }, onClosed: () => closed++ });
+        screenView.getVisibleSize = () => ({ width: 960, height: 1280 });
+        (view as any).fitViewport();
+        screenView.getVisibleSize = originalVisibleSize;
+        assert.equal(node.getComponent(UITransform)!.contentSize.width, 960);
+        assert.equal(node.getChildByName("PalaceBackground"), null, "页内战场不另造全屏背景");
+        const ready = view.whenReady().catch(() => {});
+        view.onClose(); view.onClose();
+        finish!(() => released++);
+        await ready; await Promise.resolve(); await Promise.resolve();
+        assert.equal(closed, 1, "重复关闭只通知一次");
+        assert.equal(released, 1, "迟到的播放器必须释放");
+        assert.equal(BattleSessionManager.instance.get("main")?.payload.battleId, battleId);
+    } finally {
+        screenView.getVisibleSize = originalVisibleSize;
+        BattleSessionManager.instance.resetSession();
+        BattleReplayUtils.parse = originalParse;
+        BattleReplayPreview.open = realOpen;
+    }
     console.log("PASS 主线客户端状态、重试、回执、身份清理及窗口迟到取消");
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

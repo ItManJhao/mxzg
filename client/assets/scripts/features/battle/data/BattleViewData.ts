@@ -81,7 +81,7 @@ export interface SkillReplayFocusData {
 }
 
 export interface ISpineActor {
-    /** 骨架节点。挂机行军不挪父格，父格留在地砖槽上。 */
+    /** 战场单位的骨架节点。 */
     readonly node: Node;
     /** bundles/spine 下的套名。演武用它找技能帧。 */
     readonly stem: string;
@@ -149,12 +149,6 @@ export interface ChapterEndArgs {
     readonly nextTarget?: ChapterMilestoneHintData;
     /** 结果窗口关闭后通知主线返回主页；不触发结算。 */
     onClosed?: () => void;
-}
-
-export interface HangSpotData {
-    x: number;
-    y: number;
-    face: -1 | 1;
 }
 
 /** 页面提供的已就绪骨骼能力；返回值沿用实际引擎，不要求本类拥有引擎对象。 */

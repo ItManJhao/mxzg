@@ -240,7 +240,7 @@ export class GuildWarHistoryView extends BaseView<GuildWarHistoryArgs> {
         void GlobalUI.instance.openChild(this, GuildWarBattleInfoView, {
             duel,
             guildId,
-            play: this.args!.play,
+            play: (bytes: Uint8Array) => this.args!.play(bytes, duel === active?.currentDuel),
         }).catch(() => {
             // 预制体加载失败使用框架反馈。
         });

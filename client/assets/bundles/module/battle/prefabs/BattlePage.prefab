@@ -41,9 +41,6 @@
       },
       {
         "__id__": 808
-      },
-      {
-        "__id__": 1131
       }
     ],
     "_active": true,
@@ -10973,7 +10970,7 @@
         "__id__": 454
       },
       {
-        "__id__": 1143
+        "__id__": 1134
       }
     ],
     "_prefab": {
@@ -11195,7 +11192,7 @@
         "__id__": 1101
       },
       {
-        "__id__": 1140
+        "__id__": 1131
       }
     ],
     "_active": true,
@@ -11314,7 +11311,7 @@
         "__id__": 465
       },
       {
-        "__id__": 1144
+        "__id__": 1135
       }
     ],
     "_prefab": {
@@ -11482,7 +11479,7 @@
         "__id__": 473
       },
       {
-        "__id__": 1145
+        "__id__": 1136
       }
     ],
     "_prefab": {
@@ -11490,8 +11487,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 265,
-      "y": 42,
+      "x": 154,
+      "y": 0,
       "z": 0
     },
     "_lrot": {
@@ -11694,7 +11691,7 @@
         "__id__": 481
       },
       {
-        "__id__": 1146
+        "__id__": 1137
       }
     ],
     "_prefab": {
@@ -19000,7 +18997,7 @@
         "__id__": 774
       },
       {
-        "__id__": 1147
+        "__id__": 1138
       }
     ],
     "_prefab": {
@@ -19172,7 +19169,7 @@
         "__id__": 788
       },
       {
-        "__id__": 1148
+        "__id__": 1139
       }
     ],
     "_prefab": {
@@ -19180,7 +19177,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -125,
+      "x": -198,
       "y": -520,
       "z": 0
     },
@@ -19225,7 +19222,7 @@
         "__id__": 781
       },
       {
-        "__id__": 1149
+        "__id__": 1140
       }
     ],
     "_prefab": {
@@ -19553,7 +19550,7 @@
         "__id__": 802
       },
       {
-        "__id__": 1150
+        "__id__": 1141
       }
     ],
     "_prefab": {
@@ -19606,7 +19603,7 @@
         "__id__": 795
       },
       {
-        "__id__": 1151
+        "__id__": 1142
       }
     ],
     "_prefab": {
@@ -31325,7 +31322,7 @@
         "__id__": 1114
       },
       {
-        "__id__": 1152
+        "__id__": 1143
       }
     ],
     "_prefab": null,
@@ -31462,7 +31459,7 @@
         "__id__": 1117
       },
       {
-        "__id__": 1153
+        "__id__": 1144
       }
     ],
     "_prefab": null,
@@ -31833,7 +31830,7 @@
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
-      "__id__": 1140
+      "__id__": 1131
     },
     "_children": [],
     "_active": true,
@@ -31874,7 +31871,7 @@
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
-      "__id__": 1140
+      "__id__": 1131
     },
     "_children": [],
     "_active": true,
@@ -31884,400 +31881,6 @@
       "__type__": "cc.Vec3",
       "x": 0,
       "y": 369.5,
-      "z": 0
-    },
-    "_lrot": {
-      "__type__": "cc.Quat",
-      "x": 0,
-      "y": 0,
-      "z": 0,
-      "w": 1
-    },
-    "_lscale": {
-      "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
-    },
-    "_mobility": 0,
-    "_layer": 33554432,
-    "_euler": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    },
-    "_id": ""
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "IdleLayout",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_parent": {
-      "__id__": 1
-    },
-    "_children": [
-      {
-        "__id__": 1132
-      },
-      {
-        "__id__": 1133
-      },
-      {
-        "__id__": 1134
-      },
-      {
-        "__id__": 1135
-      },
-      {
-        "__id__": 1136
-      },
-      {
-        "__id__": 1137
-      },
-      {
-        "__id__": 1138
-      },
-      {
-        "__id__": 1139
-      }
-    ],
-    "_active": true,
-    "_components": [],
-    "_prefab": null,
-    "_lpos": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    },
-    "_lrot": {
-      "__type__": "cc.Quat",
-      "x": 0,
-      "y": 0,
-      "z": 0,
-      "w": 1
-    },
-    "_lscale": {
-      "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
-    },
-    "_mobility": 0,
-    "_layer": 33554432,
-    "_euler": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    },
-    "_id": ""
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "Ally1",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_parent": {
-      "__id__": 1131
-    },
-    "_children": [],
-    "_active": true,
-    "_components": [],
-    "_prefab": null,
-    "_lpos": {
-      "__type__": "cc.Vec3",
-      "x": -26.879999999999995,
-      "y": -73.34999999999991,
-      "z": 0
-    },
-    "_lrot": {
-      "__type__": "cc.Quat",
-      "x": 0,
-      "y": 0,
-      "z": 0,
-      "w": 1
-    },
-    "_lscale": {
-      "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
-    },
-    "_mobility": 0,
-    "_layer": 33554432,
-    "_euler": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    },
-    "_id": ""
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "Enemy1",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_parent": {
-      "__id__": 1131
-    },
-    "_children": [],
-    "_active": true,
-    "_components": [],
-    "_prefab": null,
-    "_lpos": {
-      "__type__": "cc.Vec3",
-      "x": 160,
-      "y": -73.34999999999991,
-      "z": 0
-    },
-    "_lrot": {
-      "__type__": "cc.Quat",
-      "x": 0,
-      "y": 0,
-      "z": 0,
-      "w": 1
-    },
-    "_lscale": {
-      "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
-    },
-    "_mobility": 0,
-    "_layer": 33554432,
-    "_euler": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    },
-    "_id": ""
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "Ally2",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_parent": {
-      "__id__": 1131
-    },
-    "_children": [],
-    "_active": true,
-    "_components": [],
-    "_prefab": null,
-    "_lpos": {
-      "__type__": "cc.Vec3",
-      "x": -181.76000000000005,
-      "y": 41.309999999999945,
-      "z": 0
-    },
-    "_lrot": {
-      "__type__": "cc.Quat",
-      "x": 0,
-      "y": 0,
-      "z": 0,
-      "w": 1
-    },
-    "_lscale": {
-      "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
-    },
-    "_mobility": 0,
-    "_layer": 33554432,
-    "_euler": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    },
-    "_id": ""
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "Enemy2",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_parent": {
-      "__id__": 1131
-    },
-    "_children": [],
-    "_active": true,
-    "_components": [],
-    "_prefab": null,
-    "_lpos": {
-      "__type__": "cc.Vec3",
-      "x": 256,
-      "y": -73.34999999999991,
-      "z": 0
-    },
-    "_lrot": {
-      "__type__": "cc.Quat",
-      "x": 0,
-      "y": 0,
-      "z": 0,
-      "w": 1
-    },
-    "_lscale": {
-      "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
-    },
-    "_mobility": 0,
-    "_layer": 33554432,
-    "_euler": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    },
-    "_id": ""
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "Ally3",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_parent": {
-      "__id__": 1131
-    },
-    "_children": [],
-    "_active": true,
-    "_components": [],
-    "_prefab": null,
-    "_lpos": {
-      "__type__": "cc.Vec3",
-      "x": -181.76000000000005,
-      "y": -188.01,
-      "z": 0
-    },
-    "_lrot": {
-      "__type__": "cc.Quat",
-      "x": 0,
-      "y": 0,
-      "z": 0,
-      "w": 1
-    },
-    "_lscale": {
-      "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
-    },
-    "_mobility": 0,
-    "_layer": 33554432,
-    "_euler": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    },
-    "_id": ""
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "Enemy3",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_parent": {
-      "__id__": 1131
-    },
-    "_children": [],
-    "_active": true,
-    "_components": [],
-    "_prefab": null,
-    "_lpos": {
-      "__type__": "cc.Vec3",
-      "x": 351.9999999999999,
-      "y": -73.34999999999991,
-      "z": 0
-    },
-    "_lrot": {
-      "__type__": "cc.Quat",
-      "x": 0,
-      "y": 0,
-      "z": 0,
-      "w": 1
-    },
-    "_lscale": {
-      "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
-    },
-    "_mobility": 0,
-    "_layer": 33554432,
-    "_euler": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    },
-    "_id": ""
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "ModelScale",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_parent": {
-      "__id__": 1131
-    },
-    "_children": [],
-    "_active": true,
-    "_components": [],
-    "_prefab": null,
-    "_lpos": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    },
-    "_lrot": {
-      "__type__": "cc.Quat",
-      "x": 0,
-      "y": 0,
-      "z": 0,
-      "w": 1
-    },
-    "_lscale": {
-      "__type__": "cc.Vec3",
-      "x": 0.6,
-      "y": 0.6,
-      "z": 1
-    },
-    "_mobility": 0,
-    "_layer": 33554432,
-    "_euler": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    },
-    "_id": ""
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "HpOffset",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "_parent": {
-      "__id__": 1131
-    },
-    "_children": [],
-    "_active": true,
-    "_components": [],
-    "_prefab": null,
-    "_lpos": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 150,
       "z": 0
     },
     "_lrot": {
@@ -32322,10 +31925,10 @@
     "_active": true,
     "_components": [
       {
-        "__id__": 1141
+        "__id__": 1132
       },
       {
-        "__id__": 1142
+        "__id__": 1133
       }
     ],
     "_prefab": null,
@@ -32364,7 +31967,7 @@
     "_objFlags": 0,
     "__editorExtras__": {},
     "node": {
-      "__id__": 1140
+      "__id__": 1131
     },
     "_enabled": true,
     "__prefab": null,
@@ -32406,7 +32009,7 @@
     "_lockFlags": 0,
     "_id": "",
     "node": {
-      "__id__": 1140
+      "__id__": 1131
     },
     "__prefab": null
   },

@@ -13,6 +13,8 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { BattleSessionManager } from "../../battle/BattleSessionManager";
+import { BattleSessionStage } from "../../battle/ui/BattleSessionStage";
 import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
 import { RulesView } from "../../common/ui/RulesView";
 import { FormationView } from "../../hero/ui/FormationView";
@@ -102,6 +104,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
     private stopReplay: (() => void) | null = null;
     /** 每次启动或取消回放变化，拒绝旧的加载承诺覆盖新页面。 */
     private replayGeneration = 0;
+    private readonly duel = new BattleSessionStage();
 
     /** 检查地图与编队静态绑定、接好城池入口，再读取当前公会的赛程。 */
     public onOpen(args?: GuildWarViewArgs): void {
@@ -131,6 +134,15 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         this.schedule(this.tick, 1);
         GuildWarController.instance.setVisible(args.guildId);
         this.render();
+        const manager = BattleSessionManager.instance;
+        const current = manager.get("guild-war");
+        if (current) {
+            if (current.payload.guildId === args.guildId) {
+                this.startReplay(current.bytes, true);
+            } else {
+                manager.clear(current);
+            }
+        }
     }
 
     /** 停止倒计时、地图演出与独立回放，归还窗口的赛程订阅。 */
@@ -139,6 +151,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
             return;
         }
         this.opened = false;
+        this.duel.detach();
         this.finishReplay();
         this.unschedule(this.tick);
         this.portalElapsed = 0;
@@ -263,7 +276,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
             void GlobalUI.instance.openChild(this, GuildWarHistoryView, {
                 road, ownName, opponentName: state.opponent?.name,
                 sides: [GlobalI18n.instance.t("guild.ownSide"), state.opponent ? `[${state.opponent.serverId}]` : GlobalI18n.instance.t("guild.enemySide")],
-                play: (bytes: Uint8Array) => this.startReplay(bytes),
+                play: (bytes: Uint8Array, current: boolean) => this.startReplay(bytes, current),
             }).catch(() => {
                 // 预制体加载失败使用框架反馈。
             });
@@ -286,7 +299,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
     }
 
     /** 从详情切到原公会战回放场景，双方称谓取自冻结战报，关闭后丢弃迟到加载。 */
-    private startReplay(bytes: Uint8Array): void {
+    private startReplay(bytes: Uint8Array, current: boolean): void {
         if (!this.opened) {
             return;
         }
@@ -297,6 +310,16 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
         this.background!.node.active = false;
         this.replayBackground!.node.active = true;
         this.replayHost!.active = true;
+        if (current) {
+            const manager = BattleSessionManager.instance;
+            const session = manager.get("guild-war") ?? manager.start("guild-war", bytes,
+                GlobalI18n.instance.t("guild.enemyFormation"), { guildId: this.args!.guildId });
+            void this.duel.attach(session, this.replayHost!, () => {
+                this.duel.confirm();
+                this.finishReplay();
+            }, session.report.names.attacker || GlobalI18n.instance.t("guild.warFormation"));
+            return;
+        }
         const stale = () => !this.opened || this.replayGeneration !== generation;
         const back = () => {
             if (!stale()) {
@@ -311,7 +334,7 @@ export class GuildWarView extends BaseView<GuildWarViewArgs> {
             }
         };
         void BattleReplayPreview.open(this.replayHost!, bytes, false, back, undefined, GlobalI18n.instance.t("guild.enemyFormation"), true,
-            async () => back(), false, stale, undefined, undefined, names => names.attacker || GlobalI18n.instance.t("guild.warFormation"), failed).then(stop => {
+            async () => back(), stale, names => names.attacker || GlobalI18n.instance.t("guild.warFormation"), failed).then(stop => {
                 if (stale()) {
                     stop();
                 } else {

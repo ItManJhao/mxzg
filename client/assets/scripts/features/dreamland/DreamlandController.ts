@@ -15,6 +15,7 @@ import {
 } from "../../game/protocol/Protocol";
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
+import { BattleSessionManager } from "../battle/BattleSessionManager";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
 import { FormationEvent } from "../hero/utils/FormationEvent";
@@ -271,7 +272,20 @@ export class DreamlandController extends BaseController {
             throw new Error("永恒梦境战报与当前层不符");
         }
         const replay = battle ? BattleReplayUtils.encodeVerified(battle.replay) : null;
-        DreamlandModel.instance.commit(state, replay);
+        const model = DreamlandModel.instance;
+        model.commit(state, replay);
+        if (model.snapshot?.state !== state) {
+            return;
+        }
+        // 只有服务端确认推进或退出后才丢弃本层，重复补读不能重置播放进度。
+        const sessions = BattleSessionManager.instance;
+        const current = sessions.get("dreamland");
+        if (current && current.payload.battle?.battleId !== battle?.battleId) {
+            sessions.clear(current);
+        }
+        if (battle && replay && current?.payload.battle?.battleId !== battle.battleId) {
+            sessions.start("dreamland", replay, GlobalI18n.instance.t("city.dream"), state);
+        }
     }
 
     /** 断线后保留请求和保存回调，明确失败时释放两者并读取最新进度。 */

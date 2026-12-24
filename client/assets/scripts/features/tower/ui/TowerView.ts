@@ -16,6 +16,7 @@ import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayout
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { RewardStrip } from "../../common/ui/RewardStrip";
+import { BattleSessionManager } from "../../battle/BattleSessionManager";
 import { SettledBattlePlayback } from "../../battle/ui/SettledBattlePlayback";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { RulesView } from "../../common/ui/RulesView";
@@ -158,13 +159,18 @@ export class TowerView extends BaseView {
         const model = TowerModel.instance;
         const controller = TowerController.instance;
         const state = model.state;
-        const battle = model.takeBattle();
+        const manager = BattleSessionManager.instance;
+        const resuming = manager.get("tower");
+        const battle = resuming?.payload ?? model.takeBattle();
         if (battle) {
             this.panel!.node.active = false;
             this.battleBackground!.active = true;
             this.battleHost!.active = true;
-            AudioPreferences.playMusic(this.battleMusic!);
-            this.playback!.play(battle);
+            const session = resuming ?? manager.start("tower", battle.bytes, GlobalI18n.instance.t("tower.title"), battle, battle.skipPlayback);
+            if (!session.finished) {
+                AudioPreferences.playMusic(this.battleMusic!);
+            }
+            this.playback!.play(session, () => AudioPreferences.stopMusic(this.battleMusic!));
             return;
         }
         this.refreshButton!.interactable = !controller.busy;

@@ -310,7 +310,7 @@ export class DevelopmentPreview {
                                 }
                             });
                         }
-                    }, undefined, false, undefined, false,
+                    }, undefined, false, undefined,
                         () => !current() || serial !== replaySerial).catch(error => {
                         // 旧准备失败只算取消，不能向较新的重播或身份弹出失败提示。
                         if (!current() || serial !== replaySerial) {
@@ -418,7 +418,7 @@ export class DevelopmentPreview {
         this.replayCleanup = restore;
         try {
             const cleanup = await BattleReplayPreview.open(this.layers.window, result.bytes, false, restore, undefined,
-                GlobalI18n.instance.t("preview.chapterReadOnly", result.mission), false, undefined, false, cancelled);
+                GlobalI18n.instance.t("preview.chapterReadOnly", result.mission), false, undefined, cancelled);
             if (cancelled()) {
                 cleanup();
                 throw new OpenCancelled();

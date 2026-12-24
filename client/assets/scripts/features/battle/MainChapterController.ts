@@ -1,4 +1,5 @@
 /** 主线控制器接收快照并发送挑战、战报、结算和领取请求。进度与资产采用服务端统一快照。 */
+import { BattleSessionManager } from "./BattleSessionManager";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { ChapterCommand } from "./data/BattleControllerData";
 import type {
@@ -90,7 +91,6 @@ export class MainChapterController extends BaseController {
             Protocol.CHAPTER_CHALLENGE,
             Protocol.CHAPTER_CLAIM,
             Protocol.CHAPTER_REPLAY,
-            Protocol.CHAPTER_IDLE_ENCOUNTER,
             Protocol.CHAPTER_IDLE_CLAIM,
             Protocol.CHAPTER_FIRST_REWARD_CLAIM,
             Protocol.CHAPTER_MILESTONE_CLAIM,
@@ -113,9 +113,6 @@ export class MainChapterController extends BaseController {
                 break;
             case Protocol.CHAPTER_REPLAY:
                 this.onReplay(value);
-                break;
-            case Protocol.CHAPTER_IDLE_ENCOUNTER:
-                this.onIdleEncounter(value);
                 break;
             case Protocol.CHAPTER_IDLE_CLAIM:
             case Protocol.CHAPTER_FIRST_REWARD_CLAIM:
@@ -278,49 +275,8 @@ export class MainChapterController extends BaseController {
         GlobalUI.instance.toast(message);
     }
 
-    /** 进入遇敌点后读取本次请求的演出战报；请求未交付或阵容、进度已改变时返回 null。 */
-    public async encounter(): Promise<Uint8Array | null> {
-        if (!this.operations || this.model.idleLoading || !this.model.idle?.slots?.length) {
-            return null;
-        }
-        this.model.idleLoading = true;
-        this.model.idleReplay = null;
-        let delivered: Uint8Array | undefined;
-        let failure: unknown = null;
-        await this.operations.deliver(Protocol.CHAPTER_IDLE_ENCOUNTER, {}, frame => {
-            ProtocolRouter.instance.dispatch(this, frame);
-            delivered = this.model.idleReplay?.bytes;
-            this.model.idleLoading = false;
-        }, error => {
-            this.model.idleLoading = false;
-            failure = error;
-        });
-        if (failure) {
-            throw failure;
-        }
-        const replay = this.model.idleReplay as MainChapterModel["idleReplay"];
-        if (!replay || replay.bytes !== delivered || replay.lineupVersion !== this.model.idle?.lineupVersion
-                || replay.stage !== this.model.idle?.rewardStage || replay.assetRevision !== this.model.state?.assetRevision) {
-            return null;
-        }
-        return replay.bytes;
-    }
-
-    /** 校验只读挂机场景和完整事件链，旧阵容版本只丢弃演出，不覆盖权威快照。 */
-    private onIdleEncounter(value: unknown): void {
-        const v = value as { stage: number; assetRevision: number; lineupVersion: number; replay: { scenario: string } };
-        if (!v || !MainChapterModel.isChapterIndex(v.stage) || !Number.isSafeInteger(v.assetRevision) || v.assetRevision < 0
-            || !Number.isSafeInteger(v.lineupVersion) || v.lineupVersion < 0
-            || v.replay?.scenario !== "idle:chapter:" + v.stage) throw new Error("挂机战报无效");
-        const bytes = BattleReplayUtils.encodeVerified(v.replay);
-        if (v.stage !== this.model.idle?.rewardStage || v.lineupVersion !== this.model.idle?.lineupVersion
-            || v.assetRevision !== this.model.state?.assetRevision) return;
-        this.model.idleReplay = Object.freeze({ stage: v.stage, assetRevision: v.assetRevision,
-            lineupVersion: v.lineupVersion, bytes });
-    }
-
     /** 首次生成编号前检查最新服务端范围；旧请求和未收口结算按原编号恢复，不受降范围或旧字段缺失影响。 */
-    public async challenge(): Promise<void> {
+    public async challenge(playOnReceipt = false): Promise<void> {
         if (this.model.busy || !this.model.state) {
             return;
         }
@@ -352,7 +308,20 @@ export class MainChapterController extends BaseController {
         const receipt = this.model.receipt;
         if (receipt?.action === "SETTLED" && receipt.battleId === battleId && !this.model.requestId) {
             await this.claim(receipt.battleId);
+        } else if (playOnReceipt && receipt?.action === "BATTLE" && receipt.battleId === battleId && !this.model.requestId) {
+            await this.startPlayback(battleId);
         }
+    }
+
+    /** 按当前操作交付的战报登记播放。请求飞行期间离页也能计时，旧页不持有异步挂载权。 */
+    public async startPlayback(battleId: string): Promise<void> {
+        const report = await this.replay(battleId);
+        if (!report || this.model.replay !== report) {
+            return;
+        }
+        BattleSessionManager.instance.start("main", report.bytes,
+            GlobalI18n.instance.t("battle.mainStage", report.mission), report);
+        GlobalEvent.instance.emit(MainChapterEvent.PlaybackReady, undefined);
     }
 
     /**

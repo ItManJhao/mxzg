@@ -28,7 +28,7 @@ import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayout
 import { BattleNumberPaintUtils } from "./BattleNumberPaintUtils";
 import { BATTLE_PREFAB_PATH, BattlePageUtils } from "./BattlePageUtils";
 import { ChapterEndView } from "./ChapterEndView";
-import { MainChapterIdleDisplay } from "./MainChapterIdleDisplay";
+import type { BattleReplayPlaybackOptions } from "../data/BattleRuntimeData";
 import { BattlePresentViewUtils } from "./BattlePresentViewUtils";
 import { BattleSpineService } from "./BattleSpineService";
 
@@ -79,7 +79,7 @@ export class BattleReplayPreview {
 
     /** 挂入战场即播放正式开场，同时准备单位与首组动作。开场到70%且出场资源就绪后出场，出场到60%渐入模型。
      * 后续动作按战报分组预取，整组素材就绪才开始本组计时；关闭或播放失败沿原宿主清理。
-     * 只读结果传原冻结名册，回合栏采用该玩法的上限；遇敌可借行军骨骼，关闭先归还再销毁。
+     * 续播只恢复断点前的表现，战斗会话、进度和结算由调用方保管。
      * @param formalTitle 其他正式玩法的左侧称谓，或从冻结战报名册选择称谓的函数；传入时跳过主线专用信息栏布局及按钮。
      * @param onPlaybackError 活跃播放失败并清理后调用一次，由外层展示已确认的业务结果。 */
     public static async open(
@@ -91,14 +91,13 @@ export class BattleReplayPreview {
         lineupTitle?: string,
         persistentChapter = false,
         onCompleted?: (won: boolean) => Promise<void>,
-        idleEncounter = false,
         isCancelled: () => boolean = () => false,
-        retainedIdle?: MainChapterIdleDisplay,
-        onIdleDeath?: (world: Readonly<Vec3>) => void,
         formalTitle?: string | ((names: ReturnType<typeof BattleReplayUtils.parse>["names"]) => string),
         onPlaybackError?: (error: unknown) => void,
+        options?: BattleReplayPlaybackOptions,
     ): Promise<() => void> {
-        const report = BattleReplayUtils.parse(bytes);
+        const report = options?.report ?? BattleReplayUtils.parse(bytes);
+        const start = options?.startStepIndex ?? 0;
         const { steps, units, names, maxRounds } = report;
         const goddesses = new Map((report.goddesses ?? []).map(unit => [unit.unitId, unit]));
         const guildWar = report.scenario.startsWith("guild-war:");
@@ -114,8 +113,20 @@ export class BattleReplayPreview {
         const actionGroups = new Map<number, Set<BuffRow>>();
         const healthChanges = new Set<number>();
         const namedStatuses = new Set<number>();
-        let groupStart = 0;
+        // 断点前只准备仍生效的状态。首个组可在技能中途，必须以续播索引为预取边界。
+        const restoredStatuses = new Map<string, BuffRow>();
+        let groupStart = start;
         for (const [index, step] of steps.entries()) {
+            if (index < start) {
+                if (step.kind === "buff.upsert") {
+                    const row = rows.get(step.configId)!;
+                    selected.set(row.idx, row);
+                    restoredStatuses.set(step.targetId + ":" + step.buffInstanceId, row);
+                } else if (step.kind === "buff.remove") {
+                    restoredStatuses.delete(step.targetId + ":" + step.buffInstanceId);
+                }
+                continue;
+            }
             if (step.kind === "skill.begin") {
                 groupStart = index;
             } else if (step.kind === "skill.end") {
@@ -133,7 +144,7 @@ export class BattleReplayPreview {
                 if (step.kind === "damage" || step.kind === "recovery" || step.kind === "revival") {
                     healthChanges.add(row.idx);
                 }
-                if (step.kind === "buff.upsert" && row.buff_name_lang > 0 && !idleEncounter) {
+                if (step.kind === "buff.upsert" && row.buff_name_lang > 0) {
                     namedStatuses.add(row.idx);
                 }
                 if (step.kind === "damage" && row.type === 100) BattleAttackUtils.damageSounds(row);
@@ -160,18 +171,19 @@ export class BattleReplayPreview {
             }
         }
         if (isCancelled() || !parent.isValid) throw new Error("战场打开已取消");
-        const shell = await BattlePageUtils.mountBattlePrefab(parent);
-        GlobalUiUtils.setText(shell.roundLabel, GlobalI18n.instance.t("battle.roundCounter", 1, maxRounds));
-        // 正式挑战先播旧 ZDKS 开场；加载期间不提前露出英雄和血条。
-        const formalOpening = persistentChapter && !idleEncounter;
-        if (idleEncounter) {
-            // 整个准备阶段不可见，不能让Prefab默认血条或异步骨骼先闪一帧。
-            shell.layerField.active = false;
-            shell.root.getChildByPath("LayerHud/HpBars")!.active = false;
+        const shell = await BattlePageUtils.mountBattlePrefab(parent, isCancelled);
+        if (isCancelled() || !parent.isValid || !shell.root.isValid) {
+            if (shell.root.isValid) {
+                shell.root.active = false;
+                shell.root.destroy();
+            }
+            throw new Error("战场打开已取消");
         }
-        // 只加速正式挑战的战报段；开场、挂机和结算继续使用各自的时钟。
+        GlobalUiUtils.setText(shell.roundLabel, GlobalI18n.instance.t("battle.roundCounter", steps[start - 1]?.round ?? 1, maxRounds));
+        // 仅首次挑战播开场。续播装配期间保持隐藏，恢复完整快照后才同时显示人物与血条。
+        const formalOpening = persistentChapter && start === 0;
         let playbackScale = 1;
-        if (formalOpening) {
+        if (persistentChapter) {
             shell.layerField.active = false;
             shell.root.getChildByPath("LayerHud/HpBars")!.active = false;
             const hud = shell.root.getChildByName("LayerHud")!;
@@ -182,14 +194,19 @@ export class BattleReplayPreview {
                 const stopSpeed = UIButton.bind(speedButton, explainSpeed);
                 shell.root.once(Node.EventType.NODE_DESTROYED, stopSpeed);
             }
-            hud.getChildByName("BtnSkip")!.active = formalTitle === undefined && BattleInfoUtils.mainChapterSkipVisible();
-        }
-        if (persistentChapter) {
+            hud.getChildByName("BtnSkip")!.active = !!options?.onSkip;
             ViewportLayoutUtils.bindVisibleRefresh(shell.root, () => {
-                const scale = BattleInfoUtils.contentScale(ViewportLayoutUtils.readVisibleBox().width);
+                const box = ViewportLayoutUtils.readVisibleBox();
+                const scale = BattleInfoUtils.contentScale(box.width);
                 shell.root.setScale(scale, scale, 1);
-                if (formalOpening && formalTitle === undefined) {
+                if (formalTitle === undefined) {
+                    // 主线底部保留收益面板和对阵栏。整场同移，人物、技能、飘字仍共享同一坐标系。
+                    const lift = BattleInfoUtils.chapterFieldOffset(box.height, scale);
+                    shell.root.setPosition(0, lift, 0);
                     BattlePageUtils.alignChapterInfo(shell, parent);
+                }
+                if (options?.onSkip) {
+                    BattlePageUtils.alignSkip(shell.root);
                 }
             });
             // 正式主线复用主页背景；测试开始/撤退/调试文字不混入玩家战场。
@@ -201,14 +218,8 @@ export class BattleReplayPreview {
                 }
             }
         }
-        if (idleEncounter) {
-            for (const path of ["LayerHud/MatchInfo", "LayerHud/TopBar", "LayerHud/BtnSpeed", "LayerHud/BtnSkip"]) {
-                const node = shell.root.getChildByPath(path);
-                if (node) node.active = false;
-            }
-        }
         // 提供结束回调时，结果窗口归调用方；播放器不能改宿主或清理调用方后来交接的结算。
-        const ownsSettlement = !idleEncounter && !onCompleted;
+        const ownsSettlement = !onCompleted;
         for (const path of ["LayerAppear", "LayerHud/SkillBars"]) {
             const node = shell.root.getChildByPath(path);
             if (node) node.active = false;
@@ -218,8 +229,6 @@ export class BattleReplayPreview {
         GlobalUiUtils.setText(shell.root.getChildByPath("LayerHud/MatchInfo/AllyNameLabel")!, allyTitle);
         GlobalUiUtils.setText(shell.root.getChildByPath("LayerHud/MatchInfo/EnemyNameLabel")!, names.defender || lineupTitle || (units.some(unit => unit.templateId === 10105011) ? GlobalI18n.instance.t("battle.testCharm") : units.every(unit => unit.templateId === 10505005) ? GlobalI18n.instance.t("battle.testBleed") : units.every(unit => unit.templateId === 10205023) ? GlobalI18n.instance.t("battle.testNanako") : units.length === 4 ? GlobalI18n.instance.t("battle.testMultiTarget") : units.length === 3 ? GlobalI18n.instance.t("battle.mainStage", 3) : units.find(unit => unit.faction === 2)!.templateId === 10505005 ? GlobalI18n.instance.t("battle.mainStage", 2) : GlobalI18n.instance.t("battle.mainStage", 1)));
         const actors = new Map<number, ISpineActor>();
-        // 借用的我方骨骼在所有退出路径先归还，不能随临时战场销毁。
-        const returnActors: (() => void)[] = [];
         const slots = new Map<number, Node>();
         /** 当前出场单位的血条和 Buff 图标行，随英雄槽移动，关场时随预制体销毁。 */
         const hpRows = new Map<number, Node>();
@@ -227,16 +236,12 @@ export class BattleReplayPreview {
         const positions = new Map(units.map(unit => [unit.unitId, unit.position]));
         // 入场上限是初值，助战接替不覆盖，按逐条生命上限事件调整血条比例。
         const maximumHp = new Map(units.map(unit => [unit.unitId, unit.maxHp]));
-        // 挂机挂点和模型比例独立保存在Prefab；正式八槽及技能台保持各自布局。
-        const idleLayout = shell.root.getChildByName("IdleLayout")!;
-        const heroScale = idleEncounter ? idleLayout.getChildByName("ModelScale")!.scale.x : 0.48;
-        const hpOffset = idleEncounter ? idleLayout.getChildByName("HpOffset")!.position.y : 120;
         /** 血条和 Buff 共用 HUD 锚点，每帧跟随槽世界坐标，绘制在全场骨骼之上。 */
         const syncHpRows = () => {
             for (const [id, row] of hpRows) {
                 const slot = slots.get(id);
                 if (!slot?.isValid || !row.isValid || !row.parent) continue;
-                const world = slot.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, hpOffset, 0));
+                const world = slot.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 120, 0));
                 row.setPosition(row.parent.getComponent(UITransform)!.convertToNodeSpaceAR(world));
             }
         };
@@ -283,7 +288,6 @@ export class BattleReplayPreview {
                 const opacity = actor.node.getComponent(UIOpacity);
                 if (opacity) Tween.stopAllByTarget(opacity);
             }
-            for (const release of returnActors) release();
             director.off(Director.EVENT_AFTER_UPDATE, syncHpRows);
             Tween.stopAllByTarget(shell.root);
             effectEpoch++;
@@ -314,7 +318,10 @@ export class BattleReplayPreview {
                 if (material.isValid) material.destroy();
             }
             controlMaterials.clear();
-            if (audio.isValid) audio.stop();
+            if (audio.isValid) {
+                audio.stop();
+                audio.clip = null;
+            }
             for (const finish of pending) finish();
         };
         /** 活跃战场失败时记录一次原因，停止表现并通知外层；关页或取消后的迟到失败直接丢弃。 */
@@ -336,13 +343,27 @@ export class BattleReplayPreview {
                 GlobalUI.instance.closeById("chapter-end");
             }
         };
-        // 异步开场尚未交出取消口时，父窗口销毁也必须释放计时与资源。
-        shell.root.once(Node.EventType.NODE_DESTROYED, () => {
+        /** 关页、跳过和节点销毁共用一次释放；脱离不通知业务完成，也不关闭接替者的结果页。 */
+        const release = () => {
+            if (closed) {
+                return;
+            }
             closed = true;
             player?.stop();
             stop();
             releaseSettlement();
-        });
+        };
+        shell.root.once(Node.EventType.NODE_DESTROYED, release);
+        const detach = () => {
+            if (closed) {
+                return;
+            }
+            release();
+            if (shell.root.isValid) {
+                shell.root.active = false;
+                shell.root.destroy();
+            }
+        };
         /** 延迟使用本场战报倍率与引擎时钟，随Creator暂停；关页结束等待，不改变全局导演速度。 */
         const wait = (seconds: number) => new Promise<void>(resolve => {
             if (closed || isCancelled() || !shell.root.isValid) { resolve(); return; }
@@ -402,8 +423,6 @@ export class BattleReplayPreview {
                 actors.get(id)!.play("stand");
             }
             for (const type of BattleAttackUtils.roundEffectTypes) {
-                // 旧挂机省略回合盾罩，普通及独立战报保留真实护盾表现。
-                if (idleEncounter && type === 1008) continue;
                 const active = values.some(configId => selected.get(configId)?.type === type);
                 const key = id + ":" + type;
                 const previous = roundEffects.get(key);
@@ -466,6 +485,21 @@ export class BattleReplayPreview {
         };
         const assets = ResourceAssetsUtils.forNode(shell.root);
         try {
+            options?.onDetachReady?.(detach);
+            if (closed || isCancelled()) {
+                throw new Error("战场打开已取消");
+            }
+            const button = shell.root.getChildByPath("LayerHud/BtnSkip")!;
+            if (options?.onSkip) {
+                GlobalUiUtils.setText(button.getChildByName("Label")!, GlobalI18n.instance.t("shelter.skip"));
+                shell.bindSkip(() => {
+                    if (closed || stopped || isCancelled()) {
+                        return;
+                    }
+                    detach();
+                    options.onSkip!();
+                });
+            }
             let buffTipStyle: BattleBuffTipStyle | undefined;
             /** 首组具名状态出现前准备旧飘字底图、字体和显示时长。 */
             const loadBuffTip = async (): Promise<void> => {
@@ -535,12 +569,8 @@ export class BattleReplayPreview {
                 const reserve = reserveSlots.get(id);
                 const slot = reserve?.slot ?? shell.slot(side, index);
                 const hpRow = reserve?.hpRow ?? shell.hpLabel(side, index)!.parent!;
-                slot.active = !(idleEncounter && unit.faction === 2);
-                hpRow.active = !reserve && !formalOpening && !(idleEncounter && unit.faction === 2);
-                if (idleEncounter && unit.faction === 2) {
-                    const order = units.filter(value => value.faction === 2).indexOf(unit) + 1;
-                    slot.setPosition(idleLayout.getChildByName("Enemy" + order)!.position);
-                }
+                slot.active = true;
+                hpRow.active = !reserve && !persistentChapter;
                 const template = ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType, unit.templateId);
                 const elem = template?.elem;
                 // 模板允许说明行省略元素，但真实战斗单位必须有1～5的已知元素，不能猜默认图标。
@@ -556,18 +586,16 @@ export class BattleReplayPreview {
                     const node = slot.getChildByName(name);
                     if (node) node.active = false;
                 }
-                // 等敌方骨骼和出场帧全部就绪再一次性移交，资源加载期间行军英雄保持可见。
-                const borrowed = idleEncounter && unit.faction === 1 && !!retainedIdle;
-                const actorReady = borrowed ? null : new Promise<ISpineActor>((resolve, reject) => {
+                const actorReady = new Promise<ISpineActor>((resolve, reject) => {
                     const actor = BattleSpineService.instance.mountBattleSpine(slot, String(unit.templateId),
                         () => reject(new Error("英雄骨骼加载失败")), {
                             face: unit.faction === 1 ? 1 : -1,
-                            scale: heroScale,
+                            scale: 0.48,
                             seatY: 0,
                             onReady: () => resolve(actor),
                         });
                     // 在骨骼资源完成前就隐藏模型，揭开战场或慢载出场图片时都不能先闪出角色。
-                    if (formalOpening || (idleEncounter && unit.faction === 2)) {
+                    if (formalOpening) {
                         (actor.node.getComponent(UIOpacity) || actor.node.addComponent(UIOpacity)).opacity = 0;
                     }
                 });
@@ -577,26 +605,20 @@ export class BattleReplayPreview {
                 if (stopped || isCancelled() || !shell.root.isValid) return;
                 element.getComponent(Sprite)!.spriteFrame = elementFrame;
                 element.active = true;
-                if (actor) {
-                    actors.set(id, actor);
-                    // 阵亡者和待命助阵均保留骨骼，后续由战报事件决定现身时机。
-                    if (unit.initialHp === 0 || reserve) {
-                        actor.node.active = false;
-                        const opacity = actor.node.getComponent(UIOpacity);
-                        if (opacity) {
-                            opacity.opacity = 255;
-                        }
+                actors.set(id, actor);
+                // 阵亡者和待命助阵均保留骨骼，后续由战报事件决定现身时机。
+                if (unit.initialHp === 0 || reserve) {
+                    actor.node.active = false;
+                    const opacity = actor.node.getComponent(UIOpacity);
+                    if (opacity) {
+                        opacity.opacity = 255;
                     }
-                    if (idleEncounter && unit.faction === 2) slot.active = true;
                 }
                 hp(id, unit.initialHp);
-                if (formalOpening || (idleEncounter && unit.faction === 2)) hpRow.active = false;
+                if (formalOpening) {
+                    hpRow.active = false;
+                }
                 paintBuffs(id);
-            };
-            /** 根据玩法选择双方或仅敌方的出场图；普通只读战报直接显示模型。 */
-            const loadEntry = async (): Promise<readonly [SpriteFrame[], SpriteFrame[]]> => {
-                if (formalOpening) return BattleReplayPreview.loadChallengeOpening(assets);
-                return [idleEncounter ? await BattleReplayPreview.loadAppearance(assets, "right") : [], []];
             };
             let numberFonts: Promise<void> | undefined;
             let buffTip: Promise<void> | undefined;
@@ -608,7 +630,7 @@ export class BattleReplayPreview {
                     await loadControlMaterial([type, GameAssetPathUtils.effectShader(type === 1004 ? "legacy-frozen" : "legacy-stone")]);
                 }
                 const roundType = BattleAttackUtils.roundEffectTypes.find(value => value === type);
-                if (roundType !== undefined && !(idleEncounter && roundType === 1008)) {
+                if (roundType !== undefined) {
                     const sequence = await Promise.all(BattleAttackUtils.roundEffect(roundType).paths
                         .map(path => assets.loadPath(path, "SpriteFrame")));
                     roundFrames.set(type, sequence);
@@ -751,28 +773,31 @@ export class BattleReplayPreview {
                 });
             }
             // 先提交开场骨骼，再启动模型与首招的读取。后段技能不参与入场条件。
-            const entry = loadEntry();
+            const entry = formalOpening ? BattleReplayPreview.loadChallengeOpening(assets)
+                : Promise.resolve<readonly [SpriteFrame[], SpriteFrame[]]>([[], []]);
             const unitsReady = Promise.all(units.map(loadUnit));
-            const helperEffect = steps.some(step => step.kind === "helper-enter")
+            const helperEffect = steps.some((step, index) => index >= start && step.kind === "helper-enter")
                 ? Promise.all(Array.from({ length: 11 }, (_, frame) => assets.loadPath(
                     GameAssetPathUtils.effectBattleStatus("skill-effect-revive", "skill-effect-revive_" + frame)
                         + "/spriteFrame", "SpriteFrame")))
                 : Promise.resolve([]);
             const goddessStems = new Set<string>();
-            for (const step of steps) {
+            for (let index = start; index < steps.length; index++) {
+                const step = steps[index];
                 const source = goddesses.get(step.sourceId);
                 if (step.kind === "goddess-energy" && step.goddessEnergy === 0 && source) {
                     goddessStems.add("jiban");
                     goddessStems.add(String(source.goddess.type + Math.max(1, source.goddess.skin) - 1));
                 }
             }
-            if (formalOpening) {
+            if (persistentChapter) {
                 prefetchGroup();
             }
             const [[rightFrames, leftFrames], helperFrames] = await whileOpen(Promise.all([
                 entry, helperEffect, unitsReady, openingProgress,
                 Promise.all(Array.from(goddessStems, stem => assets.loadPath(`spine/${stem}`, "SkeletonData"))),
-                formalOpening ? undefined : Promise.all(Array.from(layers.values(), prepareAction)
+                persistentChapter ? Promise.all(Array.from(restoredStatuses.values(), prepareAction))
+                    : Promise.all(Array.from(layers.values(), prepareAction)
                     .concat(Array.from(selected.values(), prepareAction))),
             ]));
             if (closed || isCancelled() || !shell.root.isValid) {
@@ -782,25 +807,7 @@ export class BattleReplayPreview {
             if (formalOpening) {
                 shell.layerField.active = true;
                 GlobalLog.shared.classified("MODULE", "debug", "BattleReplayPreview", "opening.effects.started");
-            }
-            if (idleEncounter || formalOpening) {
-                if (closed || isCancelled()) throw new Error("战斗进场已取消");
-                if (idleEncounter) {
-                    for (const unit of units.filter(value => value.faction === 1)) {
-                        if (!retainedIdle) continue;
-                        const slot = slots.get(unit.unitId)!;
-                        const retained = retainedIdle.borrow(unit.position, slot);
-                        returnActors.push(retained.release);
-                        actors.set(unit.unitId, retained.actor);
-                        origins.set(unit.unitId, slot.position.clone());
-                    }
-                    if (retainedIdle) retainedIdle.root.active = false;
-                    shell.layerField.active = true;
-                    shell.root.getChildByPath("LayerHud/HpBars")!.active = true;
-                    syncHpRows();
-                }
-                const entering = units.filter(unit => unit.position !== 9 && unit.initialHp > 0
-                    && (formalOpening || unit.faction === 2));
+                const entering = units.filter(unit => unit.position !== 9 && unit.initialHp > 0);
                 // 双方全部出场特效并行；正式挑战在特效60%处开始模型渐入，HP等待两路全部完成。
                 await Promise.all(entering.map(async unit => {
                     const slot = slots.get(unit.unitId)!;
@@ -815,8 +822,6 @@ export class BattleReplayPreview {
                     const actorNode = actors.get(unit.unitId)!.node;
                     const opacity = actorNode.getComponent(UIOpacity) || actorNode.addComponent(UIOpacity);
                     opacity.opacity = 0;
-                    // 挂机保留旧0时刻并行淡入；正式挑战的渐入等待由下方独立任务承担。
-                    if (idleEncounter) tween(opacity).to(1, { opacity: 255 }).start();
                     const entryFrames = unit.faction === 1 ? leftFrames : rightFrames;
                     const frameSeconds = 0.05;
                     const fadeAfterFrames = Math.ceil(entryFrames.length * 0.6);
@@ -825,7 +830,7 @@ export class BattleReplayPreview {
                     const entryCancelled = () => closed || isCancelled() || entryEpoch !== effectEpoch;
                     let releaseFadeProgress = () => {};
                     // gate归原waits持有；关页/失败stop与第9帧完成均可释放，Promise只兑现一次。
-                    const fadeProgress = !formalOpening ? Promise.resolve() : new Promise<void>(resolve => {
+                    const fadeProgress = new Promise<void>(resolve => {
                         const finish = () => { waits.delete(finish); resolve(); };
                         releaseFadeProgress = finish;
                         waits.add(finish);
@@ -836,14 +841,16 @@ export class BattleReplayPreview {
                             if (entryCancelled() || !node.isValid) break;
                             sprite.spriteFrame = entryFrames[index];
                             await wait(frameSeconds);
-                            if (formalOpening && index + 1 === fadeAfterFrames) releaseFadeProgress();
+                            if (index + 1 === fadeAfterFrames) {
+                                releaseFadeProgress();
+                            }
                         }
                         effects.delete(node);
                         if (node.isValid) node.destroy();
                         releaseFadeProgress();
                     })();
                     // 必须等完整第9帧结束；名义9*.05=.45秒，真实帧调度变慢时不能用独立墙钟提前渐入。
-                    const fading = !formalOpening ? Promise.resolve() : (async () => {
+                    const fading = (async () => {
                         await fadeProgress;
                         if (entryCancelled() || !node.isValid || !actorNode.isValid || !opacity.isValid) return;
                         GlobalLog.shared.classified("MODULE", "debug", "BattleReplayPreview",
@@ -854,25 +861,17 @@ export class BattleReplayPreview {
                     })();
                     // 立即持有两路拒绝与取消，避免渐入异步失败在帧序列结束前成为未处理拒绝。
                     await Promise.all([appearance, fading]);
-                    if (idleEncounter && actorNode.isValid && !closed && !isCancelled()) {
-                        await wait(0.25);
-                        if (opacity.isValid) opacity.opacity = 255;
-                        if (idleEncounter && hpRows.get(unit.unitId)?.isValid) hpRows.get(unit.unitId)!.active = true;
-                    }
                 }));
-                if (closed || isCancelled() || !shell.root.isValid) throw new Error("战斗进场已取消");
-                if (formalOpening) {
-                    await openingComplete;
-                    if (closed || isCancelled() || !shell.root.isValid) throw new Error("挑战开场已取消");
-                    GlobalLog.shared.classified("MODULE", "debug", "BattleReplayPreview", "opening.effects-and-fade.completed");
-                    // 所有单位的出场帧与1秒渐入均已结束，才放行双方HP和下方原战报入口。
-                    for (const unit of entering) {
-                        hpRows.get(unit.unitId)!.active = unit.initialHp > 0;
-                    }
-                    shell.root.getChildByPath("LayerHud/HpBars")!.active = true;
+                await openingComplete;
+                if (closed || isCancelled() || !shell.root.isValid) {
+                    throw new Error("挑战开场已取消");
                 }
-                GlobalLog.shared.classified("MODULE", "info", "BattleReplayPreview",
-                    formalOpening ? "opening.completed ZDKS; both teams ready" : "idle.entry.completed");
+                GlobalLog.shared.classified("MODULE", "debug", "BattleReplayPreview", "opening.effects-and-fade.completed");
+                for (const unit of entering) {
+                    hpRows.get(unit.unitId)!.active = unit.initialHp > 0;
+                }
+                shell.root.getChildByPath("LayerHud/HpBars")!.active = true;
+                GlobalLog.shared.classified("MODULE", "info", "BattleReplayPreview", "opening.completed ZDKS; both teams ready");
             }
             /** 交换战场挂点与对应位置，助阵现身后其动作、归位和血条沿用新位置。 */
             const promoteReserve = (step: BattleReplayStep): Node => {
@@ -899,28 +898,49 @@ export class BattleReplayPreview {
             /** 1451 先于变身施法安装，到期先移除。相同 type 13 动作据此决定正播或恢复。 */
             const inForm = (id: number) => Array.from(activeBuffs.get(id)!.values())
                 .some(configId => rows.get(configId)!.type === 1451);
-            /** 跳过动画时恢复所选技能前已记录的站位、生命上限和状态。 */
-            const restore = (step: typeof steps[number]) => {
+            // 控制材质与变身只在恢复完成后绘制一次，避免为已过期的状态创建临时节点。
+            const controls = new Map<number, { kind: "upsert" | "remove"; type: number }>();
+            const transformed = new Set<number>();
+            /** 沿原事件顺序重建阵位、上限和状态，最后一步的全体生命快照决定最终可见性。 */
+            const restore = (step: BattleReplayStep, last = true) => {
                 if (step.maxHpAfter !== undefined) {
                     maximumHp.set(step.targetId, step.maxHpAfter);
                 }
                 if (step.kind === "helper-enter") {
                     promoteReserve(step);
                 }
-                for (const unit of units) {
-                    const value = step.hpByUnit[unit.unitId];
-                    hp(unit.unitId, value);
-                    actors.get(unit.unitId)!.node.active = value > 0 && positions.get(unit.unitId) !== 9;
-                }
                 if (step.kind === "buff.upsert" || step.kind === "buff.remove") {
                     const active = activeBuffs.get(step.targetId)!;
-                    if (step.kind === "buff.upsert") active.set(step.buffInstanceId!, step.configId);
-                    else active.delete(step.buffInstanceId!);
-                    paintBuffs(step.targetId);
-                    if (rows.get(step.configId)!.type === 1451) {
-                        actors.get(step.targetId)!.setTransformed(inForm(step.targetId));
+                    if (step.kind === "buff.upsert") {
+                        active.set(step.buffInstanceId!, step.configId);
+                    } else {
+                        active.delete(step.buffInstanceId!);
+                    }
+                    const type = rows.get(step.configId)!.type;
+                    if (type === 1004 || type === 1006) {
+                        controls.set(step.targetId, { kind: step.kind === "buff.upsert" ? "upsert" : "remove", type });
+                    } else if (type === 1451) {
+                        transformed.add(step.targetId);
                     }
                 }
+                if (!last) {
+                    return;
+                }
+                GlobalUiUtils.setText(shell.roundLabel, GlobalI18n.instance.t("battle.roundCounter", step.round, maxRounds));
+                for (const unit of units) {
+                    const id = unit.unitId;
+                    const value = step.hpByUnit[id];
+                    hp(id, value);
+                    const actor = actors.get(id)!;
+                    actor.node.active = value > 0 && positions.get(id) !== 9;
+                    if (transformed.has(id)) {
+                        actor.setTransformed(inForm(id));
+                    }
+                    paintBuffs(id, controls.get(id));
+                }
+                syncHpRows();
+                shell.layerField.active = true;
+                shell.root.getChildByPath("LayerHud/HpBars")!.active = true;
             };
             const process: string[] = [];
             /** 展示最近三个真实事件，不把开发日志或推算结果当成战报。 */
@@ -999,7 +1019,7 @@ export class BattleReplayPreview {
                 restore,
                 /** 当前组在开场或上一组播放时已开始加载；到齐后再一起启动施法、位移和伤害。 */
                 beforeStep(index) {
-                    if (!formalOpening || groups[groupIndex]?.[0] !== index || !upcoming) {
+                    if (!persistentChapter || groups[groupIndex]?.[0] !== index || !upcoming) {
                         return;
                     }
                     return whileOpen(upcoming).then(() => {
@@ -1089,7 +1109,7 @@ export class BattleReplayPreview {
                         return;
                     }
                     const epoch = effectEpoch;
-                    const cancelled = () => closed || epoch !== effectEpoch;
+                    const cancelled = () => closed || isCancelled() || epoch !== effectEpoch;
                     if (cancelled()) return;
                     const skillImpacts = impacts;
                     const skillDamageEffects = sharedDamageEffects;
@@ -1154,7 +1174,7 @@ export class BattleReplayPreview {
                         } else {
                             record(GlobalI18n.instance.t("battle.bondEnergy", name, step.goddessEnergy));
                         }
-                    } else if (step.kind === "skill.end" && !idleEncounter) {
+                    } else if (step.kind === "skill.end") {
                         if (goddessAction) {
                             await goddessAction;
                             goddessAction = null;
@@ -1332,14 +1352,10 @@ export class BattleReplayPreview {
                         }
                         record(GlobalI18n.instance.t("battle.unitDamage", step.targetId, LocalizedNumberUtils.formatCompact(Math.abs(step.actualHpChange || 0))));
                         hp(step.targetId, step.hpByUnit[step.targetId]);
-                        const target = slots.get(step.targetId)!;
                         showHealthChange(step, step.activeSkillDamage ? "skill" : "dmg");
                         // 非致死反弹只浮字，避免打断受反弹者正在播放的施法。
                         const react = step.dead || row.type !== 236;
                         if (react) actors.get(step.targetId)!.play(step.dead ? "die" : "hit");
-                        if (idleEncounter && step.dead && !cancelled()) {
-                            onIdleDeath?.(target.worldPosition.clone());
-                        }
                         await wait(0.35);
                         if (!cancelled()) {
                             if (step.dead) actors.get(step.targetId)!.node.active = false;
@@ -1384,8 +1400,10 @@ export class BattleReplayPreview {
             });
             // 复用已有按钮启动，确保浏览器用户手势允许音频，不自动绕过音频策略。
             GlobalUiUtils.setText(shell.logLabel, audit ? audit.name + " Lv." + audit.level + (audit.passive ? GlobalI18n.instance.t("battle.testCompletePlayback") : GlobalI18n.instance.t("battle.testCastPlayback")) : persistentChapter ? GlobalI18n.instance.t("battle.battleReady") : lineupTitle ? GlobalI18n.instance.t("battle.testNoReward") : GlobalI18n.instance.t("battle.testReady"));
-            const button = shell.root.getChildByPath("LayerHud/BtnSkip")!;
-            GlobalUiUtils.setText(button.getChildByName("Label")!, defeatPresentation ? GlobalI18n.instance.t("battle.defeatPreview") : GlobalI18n.instance.t("battle.startReplay"));
+            if (!options?.onSkip) {
+                GlobalUiUtils.setText(button.getChildByName("Label")!, defeatPresentation
+                    ? GlobalI18n.instance.t("battle.defeatPreview") : GlobalI18n.instance.t("battle.startReplay"));
+            }
             let started = false;
             let replayReady = false;
             /** 启动一次已校验战报；正式主线默认档统一驱动骨骼、位移和帧等待。 */
@@ -1403,13 +1421,18 @@ export class BattleReplayPreview {
                     return;
                 }
                 started = true;
-                button.active = false;
-                playbackScale = formalOpening ? BattleInfoUtils.defaultTimeScale() : 1;
+                button.active = !!options?.onSkip;
+                playbackScale = persistentChapter ? options?.speed ?? BattleInfoUtils.defaultTimeScale() : 1;
+                options?.onSpeed?.(playbackScale);
+                if (closed || isCancelled()) {
+                    return;
+                }
                 for (const actor of actors.values()) {
                     actor.node.getComponent(sp.Skeleton)!.timeScale = playbackScale;
                 }
-                void player!.play(report, audit && !audit.passive ? { skillId: audit.skillId, level: audit.level } : undefined).then(async completed => {
-                    if (!closed && completed) {
+                const focus = audit && !audit.passive ? { skillId: audit.skillId, level: audit.level } : undefined;
+                void player!.play(report, focus, options).then(async completed => {
+                    if (!closed && !isCancelled() && completed) {
                         const last = steps[steps.length - 1];
                         const allyHp = units.filter(unit => unit.faction === 1)
                             .reduce((total, unit) => total + last.hpByUnit[unit.unitId], 0);
@@ -1422,7 +1445,7 @@ export class BattleReplayPreview {
                             GlobalUiUtils.setText(button.getChildByName("Label")!, GlobalI18n.instance.t("battle.replayAgain"));
                         }
                         const won = guildWar ? report.outcome === "ATTACKER_WIN" : allyHp > 0 && enemyHp === 0;
-                        if (persistentChapter && !idleEncounter) {
+                        if (persistentChapter) {
                             // 主线结束先撤下双方单位和头顶信息，再弹结算；主页背景与导航继续保留。
                             shell.root.getChildByName("LayerHud")!.active = false;
                             for (const actor of actors.values()) {
@@ -1453,41 +1476,27 @@ export class BattleReplayPreview {
                     }
                 }).catch(failPlayback);
             };
-            shell.bindSkip(startPlayback);
+            if (!options?.onSkip) {
+                shell.bindSkip(startPlayback);
+            }
             // 正常主线由已确认的出战操作启动；只读技能台保留手动开始和重播。
             if (isCancelled()) throw new Error("战场打开已取消");
             if (persistentChapter) {
                 startPlayback();
             }
             const close = () => {
-                if (closed) return;
-                closed = true;
-                releaseSettlement();
-                player?.stop();
-                stop();
-                if (shell.root.isValid) shell.root.destroy();
+                if (closed || isCancelled()) {
+                    return;
+                }
+                detach();
                 onClosed?.();
             };
             shell.bindRetreat(close);
             shell.bindClose(close);
         } catch (error) {
-            releaseSettlement();
-            stop();
-            if (shell.root.isValid) shell.root.destroy();
+            detach();
             throw error;
         }
-        // 退出按钮与应用切换可能先后调用同一清理函数；已关闭后不得再次操作销毁的节点。
-        return () => {
-            if (closed) {
-                return;
-            }
-            closed = true;
-            releaseSettlement();
-            player?.stop();
-            stop();
-            if (shell.root.isValid) {
-                shell.root.destroy();
-            }
-        };
+        return detach;
     }
 }

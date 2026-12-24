@@ -6,7 +6,7 @@
 
 [export_idle_rules.py](../tools/export_idle_rules.py) 按 `chapterreward.reward_base/drop_group` 导出全局1～850关的基础收益、随机掉落与各难度，拒绝重复、断档和非法奖励。第21关使用自己的基础周期量，例如首项270，第20关为260。主线新挑战独立由 `mxzg.main-chapter.challenge-limit` 限制，默认连续开放1～550关，权威 `MainChapterState.challengeLimit` 缺失表示未同步。服务启动预检实际开放范围。缩小范围后，原待结算挑战和原回执仍可恢复。551～850的奖励与守军三字段映射待确认。[当前进度](development-progress.md)
 
-角色尚未首胜时快照已有计时起点与VIP上限，收益关卡为0，速率与遇敌阵容为空。首胜后按当前最高已通关全局关卡投影基础速率及领取能力。只读快照使用服务器时钟和基础速率，领取在角色锁内读取完整输入。挂机遇敌战报供演出使用。挑战结算走 `chapter.claim`，独立里程碑使用配置键及V28回执。[主线里程碑](battle-controls.md#主线里程碑领取)
+角色尚未首胜时快照已有计时起点与VIP上限，收益关卡为0，速率与遇敌阵容为空。首胜后按当前最高已通关全局关卡投影基础速率及领取能力。只读快照使用服务器时钟和基础速率，领取在角色锁内读取完整输入。新版挂机页只显示当前已保存的六格阵容，不再发起遇敌请求。挑战结算走 `chapter.claim`，独立里程碑使用配置键及V28回执。[主线里程碑](battle-controls.md#主线里程碑领取)
 
 ## 当前实现入口与开放边界
 
@@ -50,7 +50,7 @@ V24维护唯一计时表与分类计数，V25维护成功回执。旧 `game_idle
 
 `quantity`统计普通原始掉落，不含VIP/神职/活动加成；`misses`记录该类别连续未中。缺类别可表示尚未触发的0，但持久非法类别/负数不能当空；保留跨关类别，不能只加载当前关卡使用的类别后丢弃其他项。窗口格式或重置规则不兼容时停止新领取，不能用当前配置自动取模并清空计数。
 
-选人仍归现有`game_main_chapter_idle_lineup`和阵容版本；遇敌战报不消耗累计状态。挑战结算、普通库存变化可能推进资产revision，但不推进挂机操作版本。技术修正若消费/改写累计状态，也必须增加操作版本并记录依据，不能让旧expected版本继续有效。
+服务端保留 `game_main_chapter_idle_lineup` 与既有阵容版本校验。客户端[静态卡片](battle-prefab-layout.md#挂机布局)读取完整出战阵容，卡片刷新不消费累计状态。挑战结算、普通库存变化可能推进资产revision，但不推进挂机操作版本。技术修正若消费/改写累计状态，也必须增加操作版本并记录依据，不能让旧expected版本继续有效。
 
 ### 成功回执冻结什么
 
@@ -249,7 +249,7 @@ V23的game_spirit每件保存独立UUID、角色归属、能力/技能及未开�
 
 `BattlePanelLayer.ccb` 的宝箱挂点包含 `menu.y=85`，640设计宽下相对面板中心的y为 `240+85-184.5=140.5`，`node_bubble` 无额外位置偏移。领取旧动作 `collect-N` 使用原档位，`normal-0` 的排队延迟1.5秒，2秒内普通刷新不覆盖收取动作。两段延迟均属于现场动画。旧 `BattleHandler.idleLineupAwardList/idleAwardReceive` 用3004读时钟、3005领宝箱，3002是挑战结算。旧 `BattlePanelLayer:onIdleReward` 检查 `idle_drop_frequency+5`，`goCoffeeCtr` 查 `tavern_point_max`，旧 `system.lua` 提供初始60秒、周期60秒与43200秒重置，`RoleVipService.getIdleMaxTime` 提供基础21600秒加VIP配置。旧5002与宝箱动画各自触发，新版按真实领取回包和通知处理。
 
-挂机阵亡跟随旧 `BattleIdleLayer` 的 `HeroDead/HANG_HERO_DEAD` 与 `runResCollectAction`。每次8～12张图只从900001/900002/900003/900101中取，起点各轴偏移-49～50、缩放0.605～0.8，1秒到旧收集点(80,270)，缩放0.905～1秒至0.6。新版收集点(-240,85.5)由飞行显示类换算，正式挑战不触发，图标只演出。关页先标记行军显示释放再停止遇敌，避免把借出的英雄还给同帧销毁的槽。
+旧版由敌方阵亡触发资源图标飞行。静态挂机已移除这段演出，宝箱收取仍跟随原领取回执。
 
 面板中央章节图标沿旧 `btn_icon → onRewardInfo`。旧 `MissionRewardInfoCtr:updateScrollView` 分开显示首通奖励与挂机候选，后者按类型去重 `reward_base/reward_unique`。新版 `ChapterRewardInfoUtils` 投影原顺序下的全部850关，纵向关卡及横向产物用静态 Prefab 与 SuperScroll，物品说明复用只读 BagInfoView。候选清单表示关卡产物种类。
 

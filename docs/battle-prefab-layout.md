@@ -16,8 +16,9 @@
 ## 挂机布局
 
 - MainChapterView 是主线入口。其 BattleHost 位于背景上方、收益面板下方，正式挑战使用 `main-chapter-field` 宿主；胜败结算使用共享 `remake-modal` 宿主。正式战场沿用主页背景和导航，独立演示保留自己的控制项。
-- BattlePage 的 IdleLayout 保存 Ally1 至 3、Enemy1 至 3、ModelScale 和 HpOffset。依据旧 BattleUtils.getHangHeroPosition 与 BattleInfoFactory 的队伍顺序映射，保留服务端 position 身份。挂机模型比例为 0.60，正式战斗为 0.48。挂机遇敌只播放一名敌方单位。
-- 主线常显面板包含挂机时长、金币、角色经验、英雄经验速率、关卡进度，以及战力提升、战斗和快速战斗入口。HeroTalkTemplate 保存气泡九宫格与 RichText，运行时实例化、填入旧文案并跟随英雄槽。出场、行军与遇敌使用独立演出，累计与领取读取服务端权威状态。[挂机快照与结算](main-chapter-idle-settlement.md)
+- `MainChapterView.prefab/IdleCards` 放我方前后两排，每排三列，使用公共品质框、英雄头像和等级。打开页面和名册变化时读取 `HeroRosterModel.instance.snapshot.mainFormation`，未上阵的格子只留底框。挑战和续播隐藏卡片，结算退出后回到最新阵容。挂机不再滚动背景、播放行军或请求遇敌战报。
+- [ComicBattleSlotUtils](../client/assets/scripts/features/battle/utils/ComicBattleSlotUtils.ts) 按阵位号升序匹配两排，1–4 为前排，5–8 为后排。两排先各取中、左、右，第四人补到对排空位。9 号助战仅按公会战战报的 `helper-enter` 接管原阵亡格，单挑双方使用前排中央。正式战斗现阶段仍使用下方 BattlePage，漫画格映射单独验收。
+- 主线面板保留挂机时长、宝箱、金币、角色经验、英雄经验速率、关卡进度，以及战力提升、战斗和快速战斗入口。累计与领取读取服务端权威状态，详见[挂机快照与结算](main-chapter-idle-settlement.md)。
 
 ## BattlePage 节点契约
 

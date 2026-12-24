@@ -4,11 +4,11 @@
  * 同时执行真实技能、持续控制和飘字回调，核骨骼切换、材质、共享循环帧及关页清理；不能替代Creator渲染验收。
  * 可设置 MXZG_PROPHET_REPLAY 指向后端五人竞技场原始 BattleReplay，追加整场回放和逐步交付检查。
  */
-import type { IBattleReplayPresentation } from "../assets/scripts/features/battle/data/BattleRuntimeData";
+import type { BattleReplayPlaybackOptions, IBattleReplayPresentation } from "../assets/scripts/features/battle/data/BattleRuntimeData";
 import type { BattleReplayStep } from "../assets/scripts/features/battle/data/BattleUtilityData";
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { BitmapFont, Button, director, Director, Label, Node, sp, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3 } from "cc";
+import { AudioSource, BitmapFont, Button, director, Director, Label, Node, sp, Sprite, SpriteFrame, tween, UIOpacity, UITransform, Vec3 } from "cc";
 import { OpeningClockRuntime } from "./OpeningClockRuntime";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
@@ -64,8 +64,10 @@ const units = [
 
 /** 单个用例的节点与边界替身，所有生产方法在finally恢复。 */
 class OpeningFixture {
-    /** 正式用例保留双边四单位；挂机回归只用一个我方和一个敌方，不扩大协议名册范围。 */
-    public readonly roster: typeof units;
+    /** 复用双边四单位，保留未占用的预制体槽。 */
+    public readonly roster = units;
+    /** 实际绑定给跳过按钮的回调，由测试模拟点击。 */
+    public skip?: () => void;
     /** 同时挂起最后一张敌方出场帧和首个骨骼，验证不阻塞其余资源发起加载。 */
     public readonly resource = deferred();
     /** 测试慢速技能包时只拦指定资源，由用例调用 releaseResources 放行。 */
@@ -115,14 +117,10 @@ class OpeningFixture {
         log: GlobalLog.shared.classified,
     };
 
-    /** 构造静态挂点与外部资源门闩；可选择挂机一对单位或指定战报步骤。 */
-    public constructor(blockResource = false, idleEncounter = false, selectedSteps: any[] = [], manualOpening = false) {
-        this.roster = idleEncounter ? [units[0], units[2]] : units;
+    /** 构造静态挂点与外部资源门闩；可指定战报步骤。 */
+    public constructor(blockResource = false, selectedSteps: any[] = [], manualOpening = false) {
         this.blocked = blockResource;
         const child = (path: string): Node => this.child(path);
-        child("IdleLayout/ModelScale");
-        child("IdleLayout/HpOffset");
-        child("IdleLayout/Enemy1");
         for (const side of ["ally", "enemy"]) {
             for (let index = 0; index < 8; index++) {
                 child("LayerField/" + side + "/Slot" + index);
@@ -166,7 +164,7 @@ class OpeningFixture {
             roundLabel: child("LayerHud/RoundLabel"),
             slot: (side: string, index: number) => child("LayerField/" + side + "/Slot" + index),
             hpLabel: (side: string, index: number) => child("LayerHud/HpBars/" + side + index + "/Label"),
-            bindSkip: () => {},
+            bindSkip: (action: () => void) => { this.skip = action; },
             bindRetreat: () => {},
             bindClose: () => {},
         };
@@ -279,7 +277,7 @@ class OpeningFixture {
     public useReplayPlayer(played?: BattleReplayStep[]): void {
         const fixture = this;
         const play = this.originals.play;
-        BattleReplayPlayer.prototype.play = function(bytes, focus) {
+        BattleReplayPlayer.prototype.play = function(bytes, focus, options) {
             fixture.playbackStarts.push(OpeningClockRuntime.now);
             if (played) {
                 const view: IBattleReplayPresentation = (this as any).presentation;
@@ -289,17 +287,17 @@ class OpeningFixture {
                     played.push(...(targets ?? [step]));
                 };
             }
-            return play.call(this, bytes, focus);
+            return play.call(this, bytes, focus, options);
         };
     }
 
-    /** 调用正式/挂机入口；传入后端原包时恢复真实解析，结算由用例接收。 */
-    public open(idleEncounter = false, bytes?: Uint8Array, onCompleted: (won: boolean) => Promise<void> = async () => {}): Promise<() => void> {
+    /** 调用实战或续播入口；传入后端原包时恢复真实解析，结算由用例接收。 */
+    public open(options?: BattleReplayPlaybackOptions, bytes?: Uint8Array, onCompleted: (won: boolean) => Promise<void> = async () => {}): Promise<() => void> {
         if (bytes) {
             BattleReplayUtils.parse = this.originals.parse;
         }
         return BattleReplayPreview.open(this.parent, bytes ?? new Uint8Array(), false, undefined,
-            undefined, undefined, true, onCompleted, idleEncounter);
+            undefined, undefined, true, onCompleted, undefined, undefined, undefined, options);
     }
 
     /** 返回真实出场节点，仅按业务节点名定位而不读取生产源码文字。 */
@@ -443,7 +441,7 @@ async function checkColdSkill(outcome: "ready" | "failed" | "closed"): Promise<v
         kind, configId, sourceId: 1, targetId: 3, round: 1,
         hpByUnit: { 1: 10, 2: 10, 3: 7, 4: 10 },
     });
-    const fixture = new OpeningFixture(false, false, [
+    const fixture = new OpeningFixture(false, [
         sample("skill.begin", 1), sample("presentation", 5061201), sample("skill.end", 1),
         sample("skill.begin", 2), sample("presentation", 4041101),
         { ...sample("damage", 1011401), actualHpChange: -3, reportedHpChange: -3, dead: false },
@@ -492,7 +490,7 @@ async function checkColdSkill(outcome: "ready" | "failed" | "closed"): Promise<v
 /** 即使墙钟已过很久仍按暂停轨道等待70%；出场可重叠，但完整开始骨骼未结束不能开战。 */
 async function checkActualSpineProgress(): Promise<void> {
     OpeningClockRuntime.reset();
-    const fixture = new OpeningFixture(false, false, [], true);
+    const fixture = new OpeningFixture(false, [], true);
     let close: (() => void) | undefined;
     let openError: unknown;
     const opening = fixture.open().then(value => { close = value; }, error => { openError = error; });
@@ -636,40 +634,146 @@ async function checkCancellation(): Promise<void> {
     }
 }
 
-/** 挂机仍从FX起点并行淡入，.75秒帧加原.25秒等待，不受正式60%时点影响。 */
-async function checkIdleUnchanged(): Promise<void> {
-    OpeningClockRuntime.reset();
-    const fixture = new OpeningFixture(false, true);
-    let close: (() => void) | undefined;
-    let openError: unknown;
-    const opening = fixture.open(true).then(value => { close = value; }, error => { openError = error; });
+/** 任意技能内断点都只播后缀。并发命中先完成的后一步不能越过仍在播放的前一步。 */
+async function checkStepCursor(): Promise<void> {
+    const steps = ["round.ready", "skill.begin", "damage", "damage", "skill.end", "round.ready"]
+        .map((kind, index) => ({ kind, targetId: index, round: 1 } as BattleReplayStep));
+    const fixture = new OpeningFixture(false, steps);
+    fixture.useReplayPlayer();
+    const report = BattleReplayUtils.parse(new Uint8Array());
     try {
+        for (const startStepIndex of [2, 3, 4, 5, 6, 1, 0]) {
+            const restored: number[] = [];
+            const played: number[] = [];
+            const progress: number[] = [];
+            const first = deferred();
+            const player = new BattleReplayPlayer({
+                restore: step => { restored.push(step.targetId); },
+                play: async step => {
+                    played.push(step.targetId);
+                    if (step.targetId === 2) {
+                        await first.promise;
+                    }
+                },
+                stop: () => {},
+            });
+            const playing = player.play(report, undefined, {
+                startStepIndex, onStepIndex: index => progress.push(index),
+            });
+            await OpeningClockRuntime.flush();
+            assert.deepEqual(restored, [0, 1, 2, 3, 4, 5].slice(0, startStepIndex), "必须恢复且只恢复断点前的步骤");
+            if (startStepIndex <= 2) {
+                assert(played.includes(3), "同技能不同目标仍应并行");
+                assert.equal(progress[progress.length - 1], 2, "后面的命中先完成不能跳过未完步骤");
+            }
+            first.resolve();
+            assert.equal(await playing, true);
+            assert.deepEqual(played, [0, 1, 2, 3, 4, 5].slice(startStepIndex));
+            assert.equal(progress[0], startStepIndex);
+            assert.equal(progress[progress.length - 1], 6);
+            assert(progress.every((value, index) => !index || progress[index - 1] < value));
+        }
+    } finally {
+        fixture.dispose();
+    }
+}
+
+/** 从半个技能中间续播，先恢复生命、阵亡、状态材质和回合；冷资源与旧开场不得重入。 */
+async function checkResumeAndDetach(): Promise<void> {
+    OpeningClockRuntime.reset();
+    const sample = (kind: string, configId = 0, targetId = 1) => ({
+        kind, configId, targetId, sourceId: 3, round: 4, hpByUnit: { 1: 6, 2: 0, 3: 10, 4: 10 },
+    });
+    const fixture = new OpeningFixture(false, [
+        sample("skill.begin"), sample("presentation", 5061201), sample("damage", 5061301, 2),
+        { ...sample("max-hp"), maxHpAfter: 12 },
+        { ...sample("buff.upsert", 2141301), buffInstanceId: "sleep1" },
+        { ...sample("buff.upsert", 2141301), buffInstanceId: "sleep2" },
+        { ...sample("buff.remove", 2141301), buffInstanceId: "sleep1" },
+        { ...sample("buff.upsert", 2051301), buffInstanceId: "freeze" },
+        sample("skill.end"), { ...sample("round.ready"), round: 5, readySeconds: 2 },
+        sample("skill.begin"), sample("presentation", 5061201), sample("skill.end"),
+    ]);
+    const played: BattleReplayStep[] = [];
+    const speeds: number[] = [];
+    const progress: number[] = [];
+    let detach: (() => void) | undefined;
+    let skipped = 0;
+    let completed = 0;
+    try {
+        fixture.useReplayPlayer(played);
+        const opening = fixture.open({
+            startStepIndex: 8, speed: 2, onSpeed: speed => speeds.push(speed),
+            onStepIndex: index => progress.push(index),
+            onDetachReady: stop => { detach = stop; }, onSkip: () => { skipped++; detach!(); },
+        }, undefined, async () => { completed++; });
         await OpeningClockRuntime.flush();
-        if (openError) {
-            throw openError;
-        }
-        assert.equal(fixture.zdksStarts.length, 0);
-        assert.equal(fixture.effects().length, 1);
-        await OpeningClockRuntime.advance(0.1);
-        const enemy = fixture.models[1];
-        assert(Math.abs(enemy.getComponent(UIOpacity)!.opacity - 25.5) < 1e-6,
-            "挂机仍在0时刻淡入，不能被正式.45秒等待延迟");
-        await OpeningClockRuntime.advance(0.65);
-        assert.equal(fixture.effects().length, 0);
-        assert.equal(fixture.playbackStarts.length, 0);
-        await OpeningClockRuntime.advance(0.25);
-        await opening;
-        if (openError) {
-            throw openError;
-        }
-        assert.equal(enemy.getComponent(UIOpacity)!.opacity, 255);
-        assert.equal(fixture.playbackStarts[0], 1);
+        assert.deepEqual(fixture.zdksStarts, [], "续播不能重复挑战开场");
+        assert(!fixture.loaded.some(path => path.includes("battle-appear-")));
+        const close = await opening;
+        assert.equal(close, detach);
+        assert.deepEqual(speeds, [2]);
+        assert.deepEqual(progress, [8]);
+        assert.deepEqual(fixture.damageSounds, []);
+        assert.equal(fixture.child("LayerHud/RoundLabel").getComponent(Label)!.string, "第4/15回合");
+        const row = fixture.hpRows()[0];
+        assert.equal(row.activeInHierarchy, true);
+        assert.equal(row.getChildByName("Fill")!.getComponent(Sprite)!.fillRange, 0.5);
+        assert.equal(row.getChildByPath("BuffRow/Buff_0/BuffLayerCount")!.getComponent(Label)!.string, "1");
+        assert.equal(fixture.models[0].activeInHierarchy, true);
+        assert.equal(fixture.models[0].getComponent(sp.Skeleton)!.paused, true);
+        assert.equal(fixture.models[0].getComponent(sp.Skeleton)!.timeScale, 2);
+        assert.equal(fixture.models[1].activeInHierarchy, false);
+        assert.equal(fixture.hpRows()[1].activeInHierarchy, false);
+        await OpeningClockRuntime.advance(0.26);
+        assert.deepEqual(played.map(step => step.kind), ["skill.end"]);
+        assert.deepEqual(progress, [8, 9]);
+        assert.equal(fixture.child("LayerHud/RoundLabel").getComponent(Label)!.string, "第5/15回合");
+        const audio = fixture.root.getComponent(AudioSource)!;
+        let stops = 0;
+        audio.stop = () => { stops++; };
+        assert(fixture.child("LayerHud/BtnSkip").activeInHierarchy);
+        assert.equal(fixture.child("LayerHud/BtnSkip").position.y, fixture.child("LayerHud/TopBar").position.y,
+            "实战跳过必须对齐回合栏，不能压在底部导航下");
+        fixture.skip!();
+        fixture.skip!();
+        close();
+        assert.equal(skipped, 1);
+        assert.equal(stops, 1);
+        assert.equal(audio.clip, null);
+        assert.equal(fixture.root.isValid, false);
+        await OpeningClockRuntime.advance(8);
+        assert.deepEqual(progress, [8, 9], "脱离后不再写旧进度");
+        assert.equal(completed, 0);
+        assert.equal(OpeningClockRuntime.pending(), 0);
         assert.deepEqual(fixture.errors, []);
-        close!();
+    } finally {
+        detach?.();
+        fixture.dispose();
+        OpeningClockRuntime.reset();
+    }
+}
+
+/** 资源加载阶段也必须交出同步取消口，迟到的素材不能启动旧战场或触发结算。 */
+async function checkEarlyDetach(): Promise<void> {
+    OpeningClockRuntime.reset();
+    const fixture = new OpeningFixture(true);
+    let detach: (() => void) | undefined;
+    try {
+        const opening = fixture.open({ onDetachReady: stop => { detach = stop; } });
         await OpeningClockRuntime.flush();
+        assert(detach);
+        detach();
+        assert.equal(fixture.root.isValid, false);
+        await assert.rejects(opening, /已关闭|已取消/);
+        fixture.releaseResources();
+        await OpeningClockRuntime.advance(4);
+        assert.deepEqual(fixture.playbackStarts, []);
+        assert.deepEqual(fixture.errors, []);
         assert.equal(OpeningClockRuntime.pending(), 0);
     } finally {
         fixture.dispose();
+        OpeningClockRuntime.reset();
     }
 }
 
@@ -680,7 +784,7 @@ async function checkControlLifecycle(): Promise<void> {
         kind, configId, buffInstanceId: instance, sourceId: 1, targetId: 1, round: 1,
         expiresAtRound: 3, buffValue: 1, hpByUnit: { 1: 10, 2: 10, 3: 10, 4: 10 },
     });
-    const fixture = new OpeningFixture(false, false,
+    const fixture = new OpeningFixture(false,
         [2051301, 5011301, 1081501, 2141401, 2141301, 1081301, 1133201, 2093201, 2105401]
             .map(id => step(id, "preload-" + id)));
     let close: (() => void) | undefined;
@@ -793,7 +897,7 @@ async function checkBattleNumbers(): Promise<void> {
         hpByUnit: { 1: 10, 2: 10, 3: 7, 4: 7 },
     });
     const hits = [step(3, -8, true), step(4, -5, false)];
-    const fixture = new OpeningFixture(false, false, hits);
+    const fixture = new OpeningFixture(false, hits);
     let close: (() => void) | undefined;
     try {
         const opening = fixture.open().then(value => { close = value; });
@@ -857,7 +961,7 @@ async function checkStationaryCast(): Promise<void> {
         buffInstanceId: null, expiresAtRound: null, buffValue: null, removalReason: null,
         hpByUnit: { 1: 10, 2: 10, 3: 10, 4: 10 },
     }));
-    const fixture = new OpeningFixture(false, false, steps);
+    const fixture = new OpeningFixture(false, steps);
     let close: (() => void) | undefined;
     try {
         const opening = fixture.open().then(value => { close = value; });
@@ -884,7 +988,7 @@ async function checkLayerCollision(): Promise<void> {
     const cast = { kind: "presentation", configId: 1200100, sourceId: 1, targetId: 3, round: 1,
         hpByUnit: { 1: 10, 2: 10, 3: 10, 4: 10 } } as BattleReplayStep;
     const buff = { ...cast, kind: "buff.upsert", configId: 12001001, buffInstanceId: "field" } as BattleReplayStep;
-    const fixture = new OpeningFixture(false, false, [cast, buff]);
+    const fixture = new OpeningFixture(false, [cast, buff]);
     let close: (() => void) | undefined;
     try {
         const opening = fixture.open();
@@ -906,7 +1010,7 @@ async function checkFormPlayback(): Promise<void> {
     const apply = { ...cast, kind: "buff.upsert", configId: 4183201, buffInstanceId: "dragon" } as BattleReplayStep;
     const expire = { ...apply, kind: "buff.remove", removalReason: "expire" } as BattleReplayStep;
     const shot = { ...cast, configId: 4185101, targetId: 3 };
-    const fixture = new OpeningFixture(false, false, [apply, cast, shot, expire, cast]);
+    const fixture = new OpeningFixture(false, [apply, cast, shot, expire, cast]);
     let close: (() => void) | undefined;
     try {
         const opening = fixture.open().then(value => { close = value; });
@@ -955,7 +1059,7 @@ async function checkReflectedDamage(): Promise<void> {
     const reflect = { kind: "damage", configId: 4151403, sourceId: 3, targetId: 1, round: 1, dead: false,
         actualHpChange: -3, reportedHpChange: -3, hpByUnit: { 1: 7, 2: 10, 3: 10, 4: 10 } } as BattleReplayStep;
     const lethal = { ...reflect, dead: true, actualHpChange: -7, reportedHpChange: -7, hpByUnit: { ...reflect.hpByUnit, 1: 0 } };
-    const fixture = new OpeningFixture(false, false, [cast, reflect, lethal]);
+    const fixture = new OpeningFixture(false, [cast, reflect, lethal]);
     let close: (() => void) | undefined;
     try {
         const opening = fixture.open();
@@ -987,7 +1091,7 @@ async function checkActionTiming(): Promise<void> {
     const hit = { ...shot, kind: "damage", configId: 1050200, reportedHpChange: -3,
         activeSkillDamage: false, hpByUnit: { 1: 10, 2: 10, 3: 7, 4: 10 } } as BattleReplayStep;
     const melee = { ...shot, configId: 1010100 };
-    const fixture = new OpeningFixture(false, false, [shot, hit, melee]);
+    const fixture = new OpeningFixture(false, [shot, hit, melee]);
     const scale = BattleInfoUtils.defaultTimeScale();
     let close: (() => void) | undefined;
     try {
@@ -1057,7 +1161,7 @@ async function checkDreamlandEffects(): Promise<void> {
     }));
     const foxHits = hits(fox, 4130300);
     const doomHits = hits(doom, 5061301);
-    const fixture = new OpeningFixture(false, false, [...fox, ...foxHits, ...doom, ...doomHits]);
+    const fixture = new OpeningFixture(false, [...fox, ...foxHits, ...doom, ...doomHits]);
     const scale = BattleInfoUtils.defaultTimeScale();
     let close: (() => void) | undefined;
     try {
@@ -1194,7 +1298,7 @@ async function checkProphetReplay(file: string): Promise<void> {
     let close: (() => void) | undefined;
     try {
         fixture.useReplayPlayer(played);
-        const opening = fixture.open(false, bytes, async won => { results.push(won); });
+        const opening = fixture.open(undefined, bytes, async won => { results.push(won); });
         await OpeningClockRuntime.advance(4);
         close = await opening;
         // 分段推进，若命中等待或技能组永不结束，十分钟模拟时间后明确失败。
@@ -1230,6 +1334,10 @@ async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
     checkDreamlandGuardActions();
     checkGoddessCastSounds();
+    await checkStepCursor();
+    await checkResumeAndDetach();
+    await checkEarlyDetach();
+    console.log("PASS 任意步骤续播、并发进度、回合与血量、阵亡与状态、倍速、跳过及加载中脱离");
     await checkOrdering();
     await checkLateActors();
     await checkColdSkill("ready");
@@ -1238,7 +1346,7 @@ async function main(): Promise<void> {
     await checkActualSpineProgress();
     await checkDelayedFrames();
     await checkCancellation();
-    await checkIdleUnchanged();
+
     await checkControlLifecycle();
     await checkBattleNumbers();
     await checkStationaryCast();

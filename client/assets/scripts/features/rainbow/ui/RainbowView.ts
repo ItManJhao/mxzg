@@ -14,10 +14,10 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
-import type { RainbowSettlement } from "../../../game/protocol/Protocol";
 import type { AccountModel } from "../../account/AccountModel";
 import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
-import { BattleReplayUtils } from "../../battle/utils/BattleReplayUtils";
+import { BattleSessionManager, type BattleSession } from "../../battle/BattleSessionManager";
+import { BattleSessionStage } from "../../battle/ui/BattleSessionStage";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { RulesView } from "../../common/ui/RulesView";
 import type { MainFormation } from "../../hero/data/HeroSnapshotData";
@@ -73,8 +73,8 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
     private activeBattleId: string | null = null;
     /** 战报返回的停止函数，退回地图或关闭时释放。 */
     private stopReplay: (() => void) | null = null;
-    /** 只有第一次结束回调可打开本次结果窗口。 */
-    private showingResult = false;
+    /** 实战通道与只读历史回放分别管理。 */
+    private readonly stage = new BattleSessionStage();
 
     /** 监听已校验的独立状态并请求六个座位。 */
     public onOpen(args?: RainbowViewArgs): void {
@@ -104,6 +104,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
         this.opened = false;
         this.unschedule(this.refreshSeats);
         RainbowController.instance.setVisible(false);
+        this.stage.detach();
         this.stopBattle();
         for (const row of this.actors.values()) {
             row.actor.node.destroy();
@@ -130,6 +131,11 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
     /** 渲染一次权威快照，空位仍展示对应类型守军。 */
     private paint(): void {
         if (!this.opened) {
+            return;
+        }
+        const session = BattleSessionManager.instance.get("rainbow");
+        if (session && !this.activeBattleId) {
+            this.playChallenge(session);
             return;
         }
         const state = RainbowModel.instance.state;
@@ -213,8 +219,7 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
             },
             complete: confirmed => {
                 if (confirmed && this.opened) {
-                    controller.challenge(seatId, evolution,
-                        (result, replay) => this.play(result.battleId, replay, result));
+                    controller.challenge(seatId, evolution);
                 }
             },
         }).catch(() => { /* 统一开窗入口反馈。 */ });
@@ -244,72 +249,76 @@ export class RainbowView extends BaseView<RainbowViewArgs> {
             seatId,
             replay: (battleId, stillOpen) => RainbowController.instance.loadReplay(seatId, battleId, bytes => {
                 if (stillOpen()) {
-                    this.play(battleId, bytes);
+                    this.playHistory(battleId, bytes);
                 }
             }),
         }).catch(() => { /* 统一开窗入口反馈。 */ });
     }
 
-    /** 使用共用播放器显示真实挑战或历史战报，关闭后恢复神位地图。 */
-    private play(battleId: string, bytes: Uint8Array, result?: RainbowSettlement): void {
-        if (!this.opened || this.activeBattleId) {
-            return;
-        }
+    /** 前台宿主共用，读取历史记录不会改动任何实战通道。 */
+    private showBattle(battleId: string): void {
         GlobalUI.instance.closeChildren(this);
         this.activeBattleId = battleId;
         this.layout!.node.active = false;
         this.battleBackground!.node.active = true;
         this.battleHost!.active = true;
-        const current = () => this.opened && this.activeBattleId === battleId;
-        const complete = async () => this.finishBattle(battleId, bytes, result);
+    }
+
+    /** 历史录像看完仅返回地图，关闭后异步加载结果立即释放。 */
+    private playHistory(battleId: string, bytes: Uint8Array): void {
+        if (!this.opened || this.activeBattleId) {
+            return;
+        }
+        this.showBattle(battleId);
+        const stale = () => !this.opened || this.activeBattleId !== battleId;
+        const complete = async () => {
+            if (!stale()) {
+                this.stopBattle();
+            }
+        };
         void BattleReplayPreview.open(this.battleHost!, bytes, false, undefined, undefined, GlobalI18n.instance.t("city.rainbow"),
-            true, complete, false, () => !current(), undefined, undefined, GlobalI18n.instance.t("rainbow.replayFormation"), complete).then(stop => {
-            if (current()) {
-                this.stopReplay = stop;
-            } else {
+            true, complete, stale, GlobalI18n.instance.t("rainbow.replayFormation"), complete).then(stop => {
+            if (stale()) {
                 stop();
+            } else {
+                this.stopReplay = stop;
             }
         }, error => {
-            if (current()) {
+            if (!stale()) {
                 GlobalLog.shared.classified("MODULE", "warn", "RainbowView", "彩虹圣殿战报播放失败：" + String(error));
-                void complete();
+                this.stopBattle();
             }
         });
     }
 
-    /** 只在新挑战获胜后显示所占神位及加成，历史回放只返回地图。 */
-    private finishBattle(battleId: string, bytes: Uint8Array, result?: RainbowSettlement): void {
-        if (!this.opened || this.activeBattleId !== battleId || this.showingResult) {
-            return;
-        }
-        if (!result?.won) {
-            if (result) {
-                GlobalUI.instance.toast(GlobalI18n.instance.t("progressUi.challengeFailed"));
+    /** 只在挑战获胜后显示原回执冻结的神位及加成；关页不消费未确认的结果。 */
+    private playChallenge(session: BattleSession<"rainbow">): void {
+        const result = session.payload;
+        this.showBattle(result.battleId);
+        const close = () => {
+            if (this.opened && this.activeBattleId === result.battleId && BattleSessionManager.instance.get("rainbow") === session) {
+                this.stage.confirm();
+                this.stopBattle();
+                this.paint();
             }
-            this.stopBattle();
-            return;
-        }
-        const seat = result.state.seats.find(row => row.id === result.seatId);
-        if (!seat) {
-            this.stopBattle();
-            return;
-        }
-        this.showingResult = true;
-        try {
-            const detail = BattleReplayUtils.parse(bytes);
-            void GlobalUI.instance.openChild(this, RainbowResultView, {
-                seat, units: detail.units, names: detail.names, backToTemple: () => this.stopBattle(),
-            }).catch(() => this.stopBattle());
-        } catch (error) {
-            GlobalLog.shared.classified("MODULE", "warn", "RainbowView", "彩虹圣殿结果读取失败：" + String(error));
-            this.stopBattle();
-        }
+        };
+        void this.stage.attach(session, this.battleHost!, async () => {
+            if (!result.won) {
+                GlobalUI.instance.toast(GlobalI18n.instance.t("progressUi.challengeFailed"));
+                close();
+                return;
+            }
+            const seat = result.state.seats.find(row => row.id === result.seatId)!;
+            const { units, names } = session.report;
+            await GlobalUI.instance.openChild(this, RainbowResultView, {
+                seat, units, names, backToTemple: close,
+            }).catch(close);
+        }, GlobalI18n.instance.t("rainbow.replayFormation"));
     }
 
     /** 撤销唯一活动战场，停用地图后方的播放背景和挂点。 */
     private stopBattle(): void {
         this.activeBattleId = null;
-        this.showingResult = false;
         this.stopReplay?.();
         this.stopReplay = null;
         if (this.layout && this.battleHost && this.battleBackground) {

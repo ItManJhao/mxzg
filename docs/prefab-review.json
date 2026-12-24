@@ -2491,7 +2491,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "cee934aedfef4663e49ff1d6bda1685891b1d6ca197357d34eac9f5d41abf5d7"
+    "sha256": "264c34c777bc156842a1a9201b7ea9acd855a7d2e8d00e8e24641e04300b28f7"
   },
   {
     "path": "client/assets/bundles/module/battle/prefabs/ChapterClearRewardCell.prefab",
@@ -3013,7 +3013,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "fbd27be58132753c313d31c7ae76ccbbac7cf6ecfd66b45a9afe7e244e57193a"
+    "sha256": "1dc4c63f60ca317c0b534d1ad1f2f6029168ef4f4154e5b66eab581326e10d2f"
   },
   {
     "path": "client/assets/bundles/module/battle/prefabs/SkillAuditCellView.prefab",

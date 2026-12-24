@@ -1,4 +1,3 @@
-import type { IdleResourceFlightSpecData } from "../data/BattleUtilityData";
 /** 挂机宝箱显示与收取表现的纯计算，由主线页面传入服务器当前时间。
  * 不发送领取请求、不计算奖励或修改持久起点；取整、四档和显示门槛沿用旧BattlePanelLayer。 */
 export class IdleChestUtils {
@@ -51,20 +50,6 @@ export class IdleChestUtils {
             throw new Error("挂机宝箱收取档位无效");
         }
         return "collect-" + stage;
-    }
-
-    /** 只生成旧版飞行表现参数；随机数取[0,1)，不用于掉落、资产或权威战报。 */
-    public static flights(random: () => number = Math.random): readonly IdleResourceFlightSpecData[] {
-        const integer = (minimum: number, maximum: number) => minimum + Math.floor(random() * (maximum - minimum + 1));
-        const count = integer(8, 12);
-        return Array.from({ length: count }, () => ({
-            icon: integer(0, 3),
-            order: integer(1000, 10000),
-            scale: 0.6 + integer(1, 40) / 200,
-            x: -50 + integer(1, 100),
-            y: -50 + integer(1, 100),
-            scaleSeconds: 0.9 + integer(1, 20) / 200,
-        }));
     }
 
     /** 按旧版显示两位小时和分钟，不把剩余秒数误作收益次数。 */

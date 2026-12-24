@@ -26,6 +26,8 @@ import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
 import { Protocol, type AuthenticatedGameProtocol } from "../assets/scripts/game/protocol/Protocol";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
+import { BattleSessionManager } from "../assets/scripts/features/battle/BattleSessionManager";
+import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
 import { RulesView } from "../assets/scripts/features/common/ui/RulesView";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
@@ -527,9 +529,13 @@ function checkStageCellReuse(): void {
 }
 
 /** 用真实视图和协议事件检查次数、只读说明、开战、重连、扫荡和离页取消。 */
-function checkBattleEntry(): void {
+async function checkBattleEntry(): Promise<void> {
     const restoreRedDot = RedDotFixture.stubLoad();
     const oldWarm = BattleReplayPreview.warmChallengeOpening;
+    const encode = BattleReplayUtils.encodeVerified;
+    const parse = BattleReplayUtils.parse;
+    const open = BattleReplayPreview.open;
+    const sessions = BattleSessionManager.instance;
     const account = new AccountModel();
     const root = new Node("GoldDungeonView");
     const page = root.addComponent(GoldDungeonView);
@@ -555,7 +561,6 @@ function checkBattleEntry(): void {
         _tabButtons: five.map(() => new Node().addComponent(Button)), _tabSelection: five.map(() => new Node()),
         _tabLocks: five.map(() => new Node()), _bannerFrames: five.map(() => new SpriteFrame()),
         _battleFrames: five.map(() => new SpriteFrame()), schedule() {}, unschedule() {},
-        playBattle() { played++; },
     });
     group.configure(["gold", "experience", "hero", "fetter", "spirit"].map((key,index) => ({ key,
         button: Reflect.get(page, "_tabButtons")[index], selectedNode: Reflect.get(page, "_tabSelection")[index] })), "gold");
@@ -609,8 +614,24 @@ function checkBattleEntry(): void {
         assert.equal(panel.active && !background.active, true, "扫荡直接留在列表");
         draw();
         assert.equal(warmed, 1, "同一副本页只预热一套开场");
-        model.applyBattle("gold", canPlay, { bytes: new Uint8Array(), won: true, rewards: [] });
-        Reflect.get(page, "render").call(page);
+        const bytes = new Uint8Array([42]);
+        BattleReplayUtils.encodeVerified = () => bytes;
+        BattleReplayUtils.parse = input => {
+            assert.equal(input, bytes);
+            return { steps: [{ kind: "round.ready", readySeconds: 30 }], outcome: "DEFENDER_WIN" } as ReturnType<typeof parse>;
+        };
+        BattleReplayPreview.open = async () => {
+            played++;
+            return () => {};
+        };
+        const reply = (request: TestRequest) => request.received({
+            version: 1, kind: "response", name: request.name, ok: true,
+            body: { ...request.body as object, state: canPlay, won: false, replay: {} },
+        });
+        reply(requests[5]);
+        resolveList(requests[6], canPlay);
+        click();
+        reply(requests[7]);
         assert.equal(host.active && background.active, true);
         assert.equal(played, 0, "战报装配不抢战场背景首帧");
         page.runClose();
@@ -618,12 +639,59 @@ function checkBattleEntry(): void {
         assert.equal(openedRules.length, 1, "离页后说明按钮不再响应");
         draw();
         assert.equal(played, 0, "背景显示后离页取消下一帧的播放");
+        const session = sessions.get("gold-dungeon");
+        assert.ok(session && session.bytes === bytes && sessions.hasTimer, "首帧前离页仍应保留副本战报");
+        page.runOpen({ account, backToHall() {} });
+        draw();
+        assert.equal(played, 1, "重开复用原会话且只挂载一次");
+        assert.equal(sessions.get("gold-dungeon"), session);
+        assert.equal(sessions.hasTimer, false);
+        page.runClose();
+        sessions.clear(session);
+
+        model.applyState("hero", canPlay);
+        controller.challenge("hero", 1);
+        const delayed = requests[requests.length - 1];
+        page.runOpen({ account, backToHall() {} });
+        assert.equal(Reflect.get(page, "kind"), "hero", "回包前重开要等待原副本，避免切到其他类型重复挑战");
+        page.runClose();
+        reply(delayed);
+        const backgroundBattle = sessions.get("gold-dungeon");
+        assert.ok(backgroundBattle?.payload.kind === "hero" && sessions.hasTimer, "离页后到达的战报立即开始后台计时");
+        sessions.finish(backgroundBattle);
+        ui.openChild = async () => { throw new Error("模拟结算窗口加载失败"); };
+        page.runOpen({ account, backToHall() {} });
+        draw();
+        await Promise.resolve();
+        await Promise.resolve();
+        assert.equal(sessions.get("gold-dungeon"), backgroundBattle, "开窗失败不能确认结果");
+        const retry = Reflect.get(page, "_retryButton") as Button;
+        assert.ok(panel.active && retry.node.active && retry.interactable, "开窗失败可手动重试");
+        const beforeRetry = requests.length;
+        const closes: Array<() => void> = [];
+        ui.openChild = ((owner, _view, args) => {
+            assert.equal(owner, page);
+            closes.push((args as { onClosed: () => void }).onClosed);
+            return Promise.resolve(null);
+        }) as typeof ui.openChild;
+        retry.node.emit(Button.EventType.CLICK);
+        draw();
+        await Promise.resolve();
+        assert.equal(requests.length, beforeRetry, "重试只恢复原结果，不补发挑战");
+        assert.equal(played, 1, "已结束的副本不重放战斗");
+        assert.equal(closes.length, 1);
+        closes[0]();
+        assert.equal(sessions.get("gold-dungeon"), undefined);
     } finally {
         page.runClose();
         root.destroy();
         controller.dispose();
         manager.reset();
         ui.openChild = openChild;
+        sessions.resetSession();
+        BattleReplayUtils.encodeVerified = encode;
+        BattleReplayUtils.parse = parse;
+        BattleReplayPreview.open = open;
         BattleReplayPreview.warmChallengeOpening = oldWarm;
         restoreRedDot();
     }

@@ -621,7 +621,7 @@ async function checkBattlePresentationLifetime(): Promise<void> {
     let cancelled: (() => boolean) | undefined;
     let released = 0;
     BattleReplayPreview.open = async (...args) => {
-        cancelled = args[9];
+        cancelled = args[8];
         await loading.promise;
         return () => { released++; };
     };

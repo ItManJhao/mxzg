@@ -7,7 +7,6 @@ import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { DreamlandViewArgs } from "../data/DreamlandViewData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
-import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -21,7 +20,8 @@ import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayout
 import type { DreamlandStateData } from "../../../game/protocol/Protocol";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
-import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
+import { BattleSessionManager, type BattleSession } from "../../battle/BattleSessionManager";
+import { BattleSessionStage } from "../../battle/ui/BattleSessionStage";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { RulesView } from "../../common/ui/RulesView";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
@@ -140,8 +140,8 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
     private opened = false;
     /** 正在展示的战报身份，关页/结束/撤回时清空并使回调失效。 */
     private activeBattleId: string | null = null;
-    /** 当前战场回收函数，成功挂载后记录并随播放结束或关页释放。 */
-    private stopPlayback: (() => void) | null = null;
+    /** 关闭页面只解除挂载，服务端确认下一层后再释放会话。 */
+    private readonly stage = new BattleSessionStage();
     /** 同一次开页已播放的战报编号，防止倒计时重复播放。 */
     private shownBattleId = "";
     /** 最近一次自动补读的服务器秒；失败时仍限频，以免在断线期间连续请求。 */
@@ -207,7 +207,6 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
         this.unschedule(this.advanceFromNext);
         this.finishPlayback();
         AudioPreferences.stopMusic(this.lobbyMusic!);
-        AudioPreferences.stopMusic(this.battleMusic!);
     }
 
     /** 按视口缩放原比例板块，保留常驻导航空间。 */
@@ -225,15 +224,19 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
         if (!this.opened) {
             return;
         }
-        if (this.activeBattleId && this.activeBattleId === state?.battle?.battleId) {
+        const session = BattleSessionManager.instance.get("dreamland");
+        if (this.activeBattleId && this.activeBattleId === session?.payload.battle?.battleId) {
             this.battleExitButton!.interactable = !DreamlandController.instance.busy;
+            if (session.finished) {
+                this.advanceAfterBattle();
+            }
             return;
         }
         if (this.activeBattleId) {
             this.finishPlayback();
         }
-        if (snapshot?.replay && state?.battle && state.battle.battleId !== this.shownBattleId && !this.confirmingExit) {
-            this.playBattle(state, snapshot.replay);
+        if (session && session.payload.battle!.battleId !== this.shownBattleId && !this.confirmingExit) {
+            this.playBattle(session);
             return;
         }
         if (!state || state.phase === "READY" || state.phase === "SELECT_BUFF") {
@@ -359,7 +362,8 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
     }
 
     /** 播放冻结战报。结束后确认服务端战果，逐层推进；退出由玩家另行确认。 */
-    private playBattle(state: DreamlandStateData, bytes: Uint8Array): void {
+    private playBattle(session: BattleSession<"dreamland">): void {
+        const state = session.payload;
         const battle = state.battle!;
         this.activeBattleId = battle.battleId;
         this.shownBattleId = battle.battleId;
@@ -371,38 +375,27 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
         this.battleFloorLabel!.string = GlobalI18n.instance.t("progressUi.floor", battle.floor);
         this.battleRewardLabel!.string = this.rewardCaption(state);
         this.battleExitButton!.interactable = !DreamlandController.instance.busy;
-        AudioPreferences.playMusic(this.battleMusic!);
-        const current = () => this.opened && battle.battleId === this.activeBattleId;
-        const settle = () => {
-            if (!current()) {
-                return;
-            }
-            this.finishPlayback();
-            if (!this.confirmingExit) {
-                DreamlandController.instance.act("NEXT");
-            }
-        };
-        const failed = (error: unknown) => {
-            if (current()) {
-                GlobalLog.shared.classified("MODULE", "warn", "DreamlandView", `梦境第 ${battle.floor} 层战报播放失败：${String(error)}`);
-                settle();
-            }
-        };
-        void BattleReplayPreview.open(this.battleHost!, bytes, false, settle, undefined, GlobalI18n.instance.t("city.dream"), true,
-            async () => settle(), false, () => !current(), undefined, undefined, GlobalI18n.instance.t("dreamland.formation"), failed).then(stop => {
-            if (current()) {
-                this.stopPlayback = stop;
-            } else {
-                stop();
-            }
-        }, failed);
+        if (!session.finished) {
+            AudioPreferences.playMusic(this.battleMusic!);
+        }
+        void this.stage.attach(session, this.battleHost!, () => this.advanceAfterBattle(),
+            GlobalI18n.instance.t("dreamland.formation"), () => AudioPreferences.stopMusic(this.battleMusic!));
+    }
+
+    /** 重开时如正在补读状态，等权威回包再推进。后台和退出确认期间都不自动发起下一层。 */
+    private advanceAfterBattle(): void {
+        const controller = DreamlandController.instance;
+        if (!this.opened || !this.activeBattleId || controller.busy || this.confirmingExit) {
+            return;
+        }
+        this.finishPlayback();
+        controller.act("NEXT");
     }
 
     /** 播放退出后归还旧页面内容，取消迟到的战场资源。 */
     private finishPlayback(): void {
         this.activeBattleId = null;
-        this.stopPlayback?.();
-        this.stopPlayback = null;
+        this.stage.detach();
         this.battleHost!.active = false;
         this.battleBackground!.active = false;
         this.battleHud!.active = false;
@@ -495,9 +488,6 @@ export class DreamlandView extends BaseView<DreamlandViewArgs> {
         this.unschedule(this.advanceFromNext);
         const cancel = () => {
             this.confirmingExit = false;
-            if (!this.activeBattleId && DreamlandModel.instance.snapshot?.state.phase === "RESULT" && this.shownBattleId) {
-                DreamlandController.instance.act("NEXT");
-            }
             this.render();
         };
         void GlobalUI.instance.openChild(this, ConfirmView, {

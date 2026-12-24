@@ -84,8 +84,8 @@ export interface GuildWarHistoryArgs {
     readonly opponentName: string | undefined;
     /** 双方的区服标题，供战况卡片显示。 */
     readonly sides: readonly [string, string];
-    /** 将已确认的战报交还战场播放。 */
-    readonly play: (bytes: Uint8Array) => void;
+    /** 仅正在交战的对局进入公会战通道，其余历史战报只读播放。 */
+    readonly play: (bytes: Uint8Array, current: boolean) => void;
 }
 
 /** 己方队列选中的角色，公会和轮次仍由控制器确认。 */

@@ -32,10 +32,6 @@ export class MainChapterModel extends BaseModel {
     public quickBattleBusy = false;
     /** 结果不明时保留原授权操作，显式重试复用它，确认结果后清除。 */
     public quickBattleRequest: MainChapterQuickBattleRequest | null = null;
-    /** 最近一次已校验的挂机演出，仅页面消费，不作为挑战或领奖凭证。 */
-    public idleReplay: { stage: number; assetRevision: number; lineupVersion: number; bytes: Uint8Array } | null = null;
-    /** 当前挂机战报请求；不占用挑战按钮的业务忙状态。 */
-    public idleLoading = false;
     /** 当前网络请求尚未结束，阻止重复按钮点击。 */
     public busy = false;
     /** 未确认挑战编号；显式重试复用，成功后清空，关闭页面保留。 */
@@ -90,7 +86,7 @@ export class MainChapterModel extends BaseModel {
 
     /**
      * 校验挂机时间与对应关卡。首胜前只同步创角时钟，不能携带关卡收益、遇敌阵容或领取能力。
-     * 可选领取状态另行冻结，未来未知格式只丢弃领取能力，保留旧挂机时钟和演出。
+     * 可选领取状态另行冻结，未来未知格式只丢弃领取能力，保留挂机时钟和收益。
      */
     public static readIdle(value: unknown, chapter: MainChapterState | null): MainChapterIdleState | null {
         if (value == null) {
@@ -180,8 +176,6 @@ export class MainChapterModel extends BaseModel {
         this.quickBattle = null;
         this.quickBattleBusy = false;
         this.quickBattleRequest = null;
-        this.idleReplay = null;
-        this.idleLoading = false;
         this.busy = false;
         this.requestId = null;
         this.receipt = null;

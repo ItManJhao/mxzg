@@ -107,16 +107,18 @@ def check():
                 sprite = next(c for c in components if c["__type__"] == "cc.Sprite")
                 assert sprite["_type"] == 1, (node["_name"], "可拉伸底板必须使用Sliced")
     battle = read(bundle_asset_path("battle", "prefabs/BattlePage.prefab"))
-    idle = next(n for n in battle if n.get("_name") == "IdleLayout")
-    anchors = {battle[r["__id__"]]["_name"]: battle[r["__id__"]] for r in idle["_children"]}
-    # 旧挂机按队内序号而非八槽位置定位，我方前一后二；显示参数留在Prefab供人工修改。
-    for index in range(1, 4):
-        expected_x = 640 * (0.7 - 0.22 * (1 + index // 2) * 1.1) - 320
-        expected_y = 637 * 0.9 * (0.5 + (0.2 if index == 2 else -0.2 if index == 3 else 0)) - 360
-        point = anchors[f"Ally{index}"]["_lpos"]
-        assert abs(point["x"] - expected_x) < 0.001
-        assert abs(point["y"] - expected_y) < 0.001
-    assert anchors["ModelScale"]["_lscale"]["x"] == 0.6
+    chapter = read(bundle_asset_path("battle", "prefabs/MainChapterView.prefab"))
+    cards = next(n for n in chapter if n.get("_name") == "IdleCards")
+    slots = {chapter[r["__id__"]]["_name"]: chapter[r["__id__"]] for r in cards["_children"]}
+    assert len(slots) == 6
+    # 我方两排保留漫画格间距，整体居中于挂机展示区。
+    for row, y in (("Front", 131), ("Back", -131)):
+        for col, x in (("L", -238), ("C", 0), ("R", 238)):
+            slot = slots[f"P_{row}_{col}"]
+            assert (slot["_lpos"]["x"], slot["_lpos"]["y"]) == (x, y)
+            ui = next(chapter[c["__id__"]] for c in slot["_components"]
+                      if chapter[c["__id__"]]["__type__"] == "cc.UITransform")
+            assert (ui["_contentSize"]["width"], ui["_contentSize"]["height"]) == (226, 248)
     check_buff_hud(battle)
     print(f"PASS {len(paths)} battle/settlement prefabs: 640 design width; {count} sliced sprites; 16 HUD Buff rows")
 

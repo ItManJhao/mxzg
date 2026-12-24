@@ -7,7 +7,6 @@ import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { TrialViewArgs } from "../data/TrialViewData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
-import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
@@ -15,11 +14,11 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
-import type { TrialBattle, TrialState } from "../../../game/protocol/Protocol";
-import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
+import type { TrialState } from "../../../game/protocol/Protocol";
+import { BattleSessionManager, type BattleSession } from "../../battle/BattleSessionManager";
+import { BattleSessionStage } from "../../battle/ui/BattleSessionStage";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { ChapterEndView } from "../../battle/ui/ChapterEndView";
-import { BattleReplayUtils } from "../../battle/utils/BattleReplayUtils";
 import { RulesView } from "../../common/ui/RulesView";
 import type { MainFormation, OwnedHeroData } from "../../hero/data/HeroSnapshotData";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
@@ -83,12 +82,8 @@ export class TrialView extends BaseView<TrialViewArgs> {
     private choosing = false;
     /** 正在显示的战报 ID，换场或关页后异步回调失效。 */
     private activeBattleId: string | null = null;
-    /** 一次进页只自动播放同一冻结战报一次。 */
-    private displayedBattleId: string | null = null;
-    /** 真时战场初始化后返回的停止操作，关页或结算退场时归还。 */
-    private stopReplay: (() => void) | null = null;
-    /** 战报和资源失败回调都可能触发结算，只显示一次。 */
-    private settling = false;
+    /** 结果及奖励留在对应会话和试炼 Model，页面只持有前台挂载。 */
+    private readonly stage = new BattleSessionStage();
     /** 最近主动补读的日界秒，避免跨日查询失败持续连发。 */
     private refreshedBoundary = 0;
     /** 原版剑光资源加载后替换可挑战节点的静态提示。 */
@@ -133,10 +128,10 @@ export class TrialView extends BaseView<TrialViewArgs> {
         this.opened = false;
         this.unschedule(this.refreshPeriod);
         TrialController.instance.setVisible(false);
-        this.stopBattle();
-        if (this.mapMusic && this.battleMusic) {
+        this.stage.detach();
+        this.activeBattleId = null;
+        if (this.mapMusic) {
             AudioPreferences.stopMusic(this.mapMusic);
-            AudioPreferences.stopMusic(this.battleMusic);
         }
     }
 
@@ -168,13 +163,12 @@ export class TrialView extends BaseView<TrialViewArgs> {
         const snapshot = model.snapshot;
         const state = snapshot?.state;
         const i18n = GlobalI18n.instance;
-        const battle = state?.battle;
         if (this.activeBattleId) {
             return;
         }
-        if (battle && snapshot?.replay && battle.battleId !== this.displayedBattleId
-            && !model.hasClosedBattle(battle.battleId)) {
-            this.playBattle(battle, snapshot.replay);
+        const session = BattleSessionManager.instance.get("trial");
+        if (session) {
+            this.playBattle(session);
             return;
         }
         AudioPreferences.playMusic(this.mapMusic!);
@@ -306,67 +300,42 @@ export class TrialView extends BaseView<TrialViewArgs> {
         void GlobalUI.instance.openChild(this, TrialSupportView, undefined).catch(() => { /* 统一反馈。 */ });
     }
 
-    /** 进入已结算的正式战场，战报失败时仍以冻结胜负展示结果。 */
-    private playBattle(battle: TrialBattle, bytes: Uint8Array): void {
+    /** 已在后台播完则直接展示结果，未播完的场次重新挂载原战报和音源。 */
+    private playBattle(session: BattleSession<"trial">): void {
         GlobalUI.instance.closeChildren(this);
-        this.activeBattleId = battle.battleId;
-        this.displayedBattleId = battle.battleId;
+        this.activeBattleId = session.payload.battleId;
         this.presentation!.setState("battle");
-        AudioPreferences.playMusic(this.battleMusic!);
-        const current = () => this.opened && this.activeBattleId === battle.battleId;
-        void BattleReplayPreview.open(this.battleHost!, bytes, false, undefined, undefined, GlobalI18n.instance.t("trial.title"),
-            true, () => this.settle(battle, bytes), false, () => !current(), undefined, undefined, GlobalI18n.instance.t("trial.lineup"),
-            () => { void this.settle(battle, bytes); }).then(stop => {
-            if (current()) {
-                this.stopReplay = stop;
-            } else {
-                stop();
-            }
-        }, error => {
-            if (current()) {
-                GlobalLog.shared.classified("MODULE", "warn", "TrialView", `试炼关卡 ${battle.node} 战报播放失败：${String(error)}`);
-                void this.settle(battle, bytes);
-            }
-        });
+        const mute = () => AudioPreferences.stopMusic(this.battleMusic!);
+        if (!session.finished) {
+            AudioPreferences.playMusic(this.battleMusic!);
+        }
+        void this.stage.attach(session, this.battleHost!, () => this.settle(session),
+            GlobalI18n.instance.t("trial.lineup"), mute);
     }
 
-    /** 按服务器报告展示真实胜负、奖励和战斗统计，关掉结算返回最新地图。 */
-    private async settle(battle: TrialBattle, bytes: Uint8Array): Promise<void> {
-        if (!this.opened || this.settling || this.activeBattleId !== battle.battleId) {
-            return;
-        }
-        this.settling = true;
-        const close = () => this.returnFromBattle(battle.battleId);
+    /** 关页保留回执。只有当前结果窗主动关闭才确认本场并恢复地图。 */
+    private async settle(session: BattleSession<"trial">): Promise<void> {
+        const { battleId, won } = session.payload;
+        const { units, names } = session.report;
+        const rewards = TrialModel.instance.battleRewards(battleId);
+        const close = () => {
+            if (!this.opened || this.activeBattleId !== battleId || BattleSessionManager.instance.get("trial") !== session) {
+                return;
+            }
+            this.stage.confirm();
+            this.activeBattleId = null;
+            TrialController.instance.closeBattle(battleId);
+            this.presentation!.setState("map");
+            this.paint();
+        };
         try {
-            const { units, names } = BattleReplayUtils.parse(bytes);
-            const rewards = TrialModel.instance.battleRewards(battle.battleId);
             await GlobalUI.instance.openChild(this, ChapterEndView, {
-                units, names, rewards, won: battle.won, settledBattle: true,
+                units, names, rewards, won, settledBattle: true,
                 notice: rewards.length ? GlobalI18n.instance.t("trial.earned") : GlobalI18n.instance.t("trial.replaySaved"),
                 onClosed: close,
             });
         } catch {
             close();
-        }
-    }
-
-    /** 同一结算只还原一次，回到地图后使用新关卡和继承生命。 */
-    private returnFromBattle(battleId: string): void {
-        if (this.opened && this.activeBattleId === battleId) {
-            this.stopBattle();
-            this.paint();
-            TrialController.instance.closeBattle(battleId);
-        }
-    }
-
-    /** 清除场景播放，再恢复独立页面，取消所有迟到的挂载。 */
-    private stopBattle(): void {
-        this.activeBattleId = null;
-        this.settling = false;
-        this.stopReplay?.();
-        this.stopReplay = null;
-        if (this.presentation?.isValid) {
-            this.presentation.setState("map");
         }
     }
 }

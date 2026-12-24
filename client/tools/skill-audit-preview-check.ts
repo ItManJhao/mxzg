@@ -353,7 +353,7 @@ async function checkConcurrentReplay(): Promise<void> {
         replay();
         replay();
         assert.equal(f.attempts.length, 3);
-        assert.equal(f.attempts[1].args[9]!(), true, "较旧open的取消谓词必须立即失效");
+        assert.equal(f.attempts[1].args[8]!(), true, "较旧open的取消谓词必须立即失效");
         f.resolve(2);
         await flush();
         f.resolve(1);
@@ -417,7 +417,7 @@ async function checkCloseAbortsBodyAndOpen(): Promise<void> {
             .then(() => null, error => error);
         await flush();
         current.cancel();
-        assert.equal(f.attempts[0].args[9]!(), true);
+        assert.equal(f.attempts[0].args[8]!(), true);
         f.resolve(0);
         assert(await play instanceof OpenCancelled);
         assert.equal(f.attempts[0].closes, 1);

@@ -13,7 +13,8 @@ import { MainChapterModel } from "../MainChapterModel";
 import { ChapterEndView } from "./ChapterEndView";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
-import { BattleReplayPreview } from "./BattleReplayPreview";
+import { BattleSessionManager } from "../BattleSessionManager";
+import { BattleSessionStage } from "./BattleSessionStage";
 import { BattleReplayUtils } from "../utils/BattleReplayUtils";
 import { ChapterMilestoneUtils } from "../utils/ChapterMilestoneUtils";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
@@ -40,7 +41,7 @@ interface MainChapterBattleArgs {
 @ccclass("MainChapterBattleView")
 export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
     /** 本窗口播放器清理口，关闭立即释放动画、资源和结算弹层。 */
-    private stopReplay: (() => void) | null = null;
+    private readonly playback = new BattleSessionStage();
     /** 关闭后阻止迟到资源挂回，和账号网络隔离无关。 */
     private closed = false;
     /** null尚未播完；设置后合并同帧多次结束回调，重连不再重播演出。 */
@@ -72,13 +73,20 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
             void this.completeBattle(true);
             return;
         }
-        void BattleReplayPreview.open(this.node, args.report.bytes, false, () => this.close(),
-            undefined, GlobalI18n.instance.t("battle.mainStage", args.report.mission), true, won => this.completeBattle(won), false, () => this.closed).then(stop => {
-            if (this.closed) {
-                stop();
+        const manager = BattleSessionManager.instance;
+        const current = manager.get("main");
+        const session = current?.payload.battleId === args.report.battleId ? current
+            : manager.start("main", args.report.bytes, GlobalI18n.instance.t("battle.mainStage", args.report.mission), args.report);
+        // 后台已到终步时先完成窗口登记，否则立即结算找不到所属战场。
+        const direct = session.finished;
+        if (direct) {
+            this.fitViewport();
+            this.finishOpen();
+        }
+        void this.playback.attach(session, this.node, won => this.completeBattle(won)).then(() => {
+            if (this.closed || direct) {
                 return;
             }
-            this.stopReplay = stop;
             this.fitViewport();
             this.finishOpen();
         }).catch(error => {
@@ -99,6 +107,7 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
         const receipt = model.receipt;
         const settlement = model.settlement;
         if (settlement?.battleId === battleId && settlement.presentation === "reward") {
+            this.playback.confirm();
             this.close();
             return;
         }
@@ -160,11 +169,15 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
                 GlobalUI.instance.toast(GlobalI18n.instance.t("battle.settlementOpenFailed"));
                 GlobalLog.shared.classified("MODULE", "warn", "MainChapterBattleView", String(error));
             }
+            if (!this.closed) {
+                this.close();
+            }
         }
     }
 
     /** 匹配双确认且实际展示的这场首通，关闭战场后由主线页播放收益变化。 */
     private finishResult(receipt: MainChapterReceipt | null): void {
+        this.playback.confirm();
         if (receipt) {
             const settlement = MainChapterModel.instance.settlement;
             const mission = this.args?.report.mission;
@@ -194,8 +207,7 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
         this.closed = true;
         GlobalEvent.instance.offTarget(this);
         this.failOpen(new Error("主线战报窗口已关闭"));
-        this.stopReplay?.();
-        this.stopReplay = null;
+        this.playback.detach();
         this.args?.onClosed(this.firstClearStage);
     }
 }

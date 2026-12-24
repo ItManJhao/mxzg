@@ -21,6 +21,7 @@ import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import type { GuildWorldBossRankKind, GuildWorldBossState } from "../../../game/protocol/Protocol";
+import { BattleSessionManager } from "../../battle/BattleSessionManager";
 import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { SettledBattlePlayback } from "../../battle/ui/SettledBattlePlayback";
@@ -200,6 +201,16 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
             return;
         }
         const model = GuildWorldBossModel.instance;
+        const manager = BattleSessionManager.instance;
+        const current = manager.get("guild-world-boss");
+        if (current) {
+            if (current.payload.guildId === this.args?.guildId) {
+                this.showField(current.payload.boss);
+                this.settlement!.play(current);
+                return;
+            }
+            manager.clear(current);
+        }
         const playback = model.takePlayback();
         if (playback) {
             this.play(playback);
@@ -437,24 +448,33 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
         };
     }
 
-    /** 新战斗显示伤害与积分，历史战报直接回放原始攻防。 */
-    private play(playback: GuildWorldBossPlaybackData): void {
+    /** 新战斗与续播共用战场，掠夺保留原来的攻防地图。 */
+    private showField(boss: boolean): void {
         GlobalUI.instance.closeChildren(this);
         this.layout!.node.active = false;
         this.background!.node.active = false;
         this.battleBackground!.node.active = true;
         this.battleHost!.active = true;
+        this.battleBackground!.getComponent(Sprite)!.spriteFrame = this.battleMaps[boss ? 0 : 1];
+    }
+
+    /** 新战斗显示伤害与积分，历史战报直接回放原始攻防。 */
+    private play(playback: GuildWorldBossPlaybackData): void {
         const receipt = playback.receipt;
-        this.battleBackground!.getComponent(Sprite)!.spriteFrame = this.battleMaps[receipt?.kind === "CHALLENGE" ? 0 : 1];
+        const boss = receipt?.kind === "CHALLENGE";
+        this.showField(boss);
         if (receipt) {
             const points = receipt.addedPoints;
-            this.settlement!.play({
+            const session = BattleSessionManager.instance.start("guild-world-boss", playback.bytes,
+                GlobalI18n.instance.t("guild.worldBoss"), {
+                guildId: receipt.state.guildId, boss,
                 bytes: playback.bytes,
                 // 原版首领战结算表示已完成挑战，以实际伤害和积分为准；掠夺显示真实胜负。
                 won: receipt.kind === "CHALLENGE" || receipt.replay.outcome === "ATTACKER_WIN",
                 notice: GlobalI18n.instance.t("guild.bossSettlement", LocalizedNumberUtils.formatCompact(receipt.damage), LocalizedNumberUtils.formatCompact(points)),
                 rewards: [],
             });
+            this.settlement!.play(session);
             return;
         }
         this.reviewing = true;
@@ -467,7 +487,7 @@ export class GuildWorldBossView extends BaseView<{ guildId: string }> {
             }
         };
         void BattleReplayPreview.open(this.battleHost!, playback.bytes, false, undefined, undefined, GlobalI18n.instance.t("guild.worldBoss"),
-            true, async () => this.restoreLayout(), false, stale, undefined, undefined, GlobalI18n.instance.t("guild.worldBossTeam"), failed).then(stop => {
+            true, async () => this.restoreLayout(), stale, GlobalI18n.instance.t("guild.worldBossTeam"), failed).then(stop => {
             if (stale()) {
                 stop();
             } else {

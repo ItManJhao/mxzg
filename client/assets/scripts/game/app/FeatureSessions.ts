@@ -2,6 +2,7 @@
  * 为当前场景装配需要随角色切换清理的玩法操作，每个控制器在启动时登记一次。
  * ApplicationModules 将本对象交给资产绑定重置，并在退出场景时释放。快照交付与页面恢复由应用协调。
  */
+import { BattleSessionManager } from "../../features/battle/BattleSessionManager";
 import type { AccountController } from "../../features/account/AccountController";
 import type { AccountModel } from "../../features/account/AccountModel";
 import type { AccountOperations } from "../../features/account/AccountOperations";
@@ -174,6 +175,7 @@ export class FeatureSessions {
 
     /** 换号时先取消主线宝箱确认，然后清空各玩法的在途操作与角色状态。 */
     public resetSession(): void {
+        BattleSessionManager.instance.resetSession();
         this.chapter.resetSession();
         for (const controller of this.controllers) {
             controller.resetSession();
@@ -182,6 +184,7 @@ export class FeatureSessions {
 
     /** 场景结束时按换号次序释放玩法监听，主线控制器的协议绑定另由资产绑定释放。 */
     public dispose(): void {
+        BattleSessionManager.instance.resetSession();
         this.chapter.dispose();
         for (const controller of this.controllers) {
             controller.dispose();

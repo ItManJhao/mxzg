@@ -22,9 +22,9 @@ export class BattlePageUtils {
     private constructor() { }
 
     /** 加载并绑定完整战斗预制体，父节点失效或绑定缺失时拒绝打开。 */
-    public static async mountBattlePrefab(parent: Node): Promise<IBattlePrefabShell> {
+    public static async mountBattlePrefab(parent: Node, isCancelled?: () => boolean): Promise<IBattlePrefabShell> {
         const prefab = await PrefabLoader.loadPrefab(BATTLE_PREFAB_PATH);
-        if (!parent.isValid) {
+        if (!parent.isValid || isCancelled?.()) {
             throw new Error("战斗页面已关闭");
         }
         const root = PrefabLoader.spawnPrefab(prefab, parent);
@@ -59,6 +59,13 @@ export class BattlePageUtils {
             const anchor = PrefabLoader.requireNode(dock, anchorName);
             PrefabLoader.requireNode(hud, viewName).setPosition(transform.convertToNodeSpaceAR(anchor.worldPosition));
         }
+    }
+
+    /** 实战跳过沿用原按钮，跟随回合行纵向对齐，避开底部导航与主线收益面板。 */
+    public static alignSkip(root: Node): void {
+        const button = PrefabLoader.requireNode(root, "LayerHud/BtnSkip");
+        const bar = PrefabLoader.requireNode(root, "LayerHud/TopBar");
+        button.setPosition(button.position.x, bar.position.y, 0);
     }
 
     /** 核对预制体必需节点并生成显示操作，布局仍由预制体保存。 */

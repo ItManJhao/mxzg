@@ -216,25 +216,6 @@ export interface ChapterRewardInfoRow {
     readonly idleItems: readonly number[];
 }
 
-/** 挂机对话规则：沿用旧 herotalk 的开区间等级筛选，文案读取 language；不改变角色或资产。 */
-export interface HeroTalkRow { level_min: number; level_max: number; lan: number; }
-
-/** 一个临时资源图标的视觉参数，不包含物品数量或任何奖励结果。 */
-export interface IdleResourceFlightSpecData {
-    /** 四种旧资源图片的下标，0至3。 */
-    readonly icon: number;
-    /** 旧随机叠放顺序，1000至10000，仅影响图标遮挡。 */
-    readonly order: number;
-    /** 起始缩放，0.605至0.8，结束时为0.6。 */
-    readonly scale: number;
-    /** 相对死亡点的横向偏移，设计像素。 */
-    readonly x: number;
-    /** 相对死亡点的纵向偏移，设计像素。 */
-    readonly y: number;
-    /** 缩放用时，秒；飞行动作始终为1秒。 */
-    readonly scaleSeconds: number;
-}
-
 /** 一份已通过当前播放器配置预检、确实出现过的技能出手。 */
 export interface SkillAuditEvidenceData {
     /** 战报sourceId对应的真实英雄模板，不以文件名推断。 */

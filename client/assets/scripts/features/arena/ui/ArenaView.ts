@@ -18,6 +18,7 @@ import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayout
 import type { AccountModel } from "../../account/AccountModel";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
+import { BattleSessionManager } from "../../battle/BattleSessionManager";
 import { SettledBattlePlayback } from "../../battle/ui/SettledBattlePlayback";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { MarketBuyView } from "../../market/ui/MarketBuyView";
@@ -215,13 +216,18 @@ export class ArenaView extends BaseView<ArenaViewArgs> {
             return;
         }
         const model = ArenaModel.instance;
-        const battle = model.takeBattle();
+        const manager = BattleSessionManager.instance;
+        const current = manager.get("arena");
+        const battle = current?.payload ?? model.takeBattle();
         if (battle) {
             this.panel!.node.active = false;
             this.battleBackground!.active = true;
             this.battleHost!.active = true;
-            AudioPreferences.playMusic(this.battleMusic!);
-            this.playback!.play(battle);
+            const session = current ?? manager.start("arena", battle.bytes, i18n.t("arena.title"), battle, battle.skipPlayback);
+            if (!session.finished) {
+                AudioPreferences.playMusic(this.battleMusic!);
+            }
+            this.playback!.play(session, () => AudioPreferences.stopMusic(this.battleMusic!));
             return;
         }
         const tab = tabs.indexOf(this.tab);

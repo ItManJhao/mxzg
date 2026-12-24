@@ -2,7 +2,7 @@
  * 战报播放协调器：技能间顺序执行，同技能不同目标保持并行，Buff按真实实例维护因果顺序。
  * 耗尽移除等待对应命中，格挡等扩展由显示能力显式确认，死亡/重施不被旧回调覆盖；不改业务Model或数值。
  */
-import type { IBattleReplayPresentation } from "./data/BattleRuntimeData";
+import type { BattleReplayPlaybackOptions, IBattleReplayPresentation } from "./data/BattleRuntimeData";
 import type { BattleReplayStep, ParsedBattleReplayData } from "./data/BattleUtilityData";
 import { BattleReplayUtils } from "./utils/BattleReplayUtils";
 
@@ -22,12 +22,19 @@ export class BattleReplayPlayer {
      * 原始字节先校验整包；已由战场解析的报告直接使用同一组步骤。定位时恢复前置状态，再按技能与实例依赖播放。
      * 宿主可在一组动作开始前等待素材；同一技能仍并行，耗尽移除等待对应命中。false 表示播放取消。
      */
-    public async play(report: Uint8Array | ParsedBattleReplayData, focus?: { skillId: number; level: number }): Promise<boolean> {
+    public async play(
+        report: Uint8Array | ParsedBattleReplayData,
+        focus?: { skillId: number; level: number },
+        options?: Pick<BattleReplayPlaybackOptions, "startStepIndex" | "onStepIndex">,
+    ): Promise<boolean> {
         const steps = "steps" in report ? report.steps : BattleReplayUtils.decode(report);
         const start = focus ? steps.findIndex(step => step.kind === "skill.begin"
-            && step.configId === focus.skillId && step.skillLevel === focus.level) : 0;
+            && step.configId === focus.skillId && step.skillLevel === focus.level) : options?.startStepIndex ?? 0;
         if (start < 0) {
             throw new Error("战报中没有选定技能等级");
+        }
+        if (start > steps.length) {
+            throw new Error("战报续播位置超出范围");
         }
         if (start > 0 && !this.presentation.restore) {
             throw new Error("播放宿主不支持状态定位");
@@ -36,19 +43,41 @@ export class BattleReplayPlayer {
         const generation = this.generation;
         this.active = true;
         try {
-            // 回合流血也会先记耗尽移除再记damage，显示能力确认的额外耗尽同样不能跨阶段借命中。
-            const roundRemovals: BattleReplayStep[] = [];
+            let insideSkill = false;
             for (let index = 0; index < start; index++) {
                 if (generation !== this.generation) {
                     return false;
                 }
-                this.presentation.restore!(steps[index]);
+                const step = steps[index];
+                if (step.kind === "skill.begin" || step.kind === "skill.end") {
+                    insideSkill = step.kind === "skill.begin";
+                }
+                this.presentation.restore!(step, index === start - 1);
             }
+            if (generation !== this.generation) {
+                return false;
+            }
+            // 并行施法和护盾耗尽可能乱序完成；恢复断点只越过连续完成的步骤。
+            let cursor = start;
+            const finished = new Set<number>();
+            const complete = (index: number) => {
+                if (!options?.onStepIndex || generation !== this.generation || !this.active) {
+                    return;
+                }
+                finished.add(index);
+                if (index === cursor) {
+                    while (finished.delete(cursor)) {
+                        cursor++;
+                    }
+                    options.onStepIndex(cursor);
+                }
+            };
+            options?.onStepIndex?.(start);
+            const roundRemovals: number[] = [];
             for (let index = start; index < steps.length; index++) {
                 if (generation !== this.generation) {
                     return false;
                 }
-                const step = steps[index];
                 const ready = this.presentation.beforeStep?.(index);
                 if (ready) {
                     await ready;
@@ -56,43 +85,52 @@ export class BattleReplayPlayer {
                         return false;
                     }
                 }
-                if (this.requiresFollowingHit(step)) {
-                    if (!this.hasRoundFollowingHit(steps, index)) {
-                        throw new Error("状态耗尽缺少同阶段对应命中");
-                    }
-                    roundRemovals.push(step);
-                    continue;
-                }
-                await this.presentation.play(step);
-                if (generation !== this.generation) {
-                    return false;
-                }
-                if (step.kind === "damage") {
-                    for (let removalIndex = 0; removalIndex < roundRemovals.length;) {
-                        const removal = roundRemovals[removalIndex];
-                        if (removal.targetId !== step.targetId) {
-                            removalIndex++;
-                            continue;
+                const step = steps[index];
+                if (!insideSkill) {
+                    if (this.requiresFollowingHit(step)) {
+                        if (!this.hasRoundFollowingHit(steps, index)) {
+                            throw new Error("状态耗尽缺少同阶段对应命中");
                         }
-                        roundRemovals.splice(removalIndex, 1);
-                        await this.presentation.play(removal);
-                        if (generation !== this.generation) {
-                            return false;
+                        roundRemovals.push(index);
+                        continue;
+                    }
+                    await this.presentation.play(step);
+                    complete(index);
+                    if (generation !== this.generation) {
+                        return false;
+                    }
+                    if (step.kind === "damage") {
+                        for (let pending = 0; pending < roundRemovals.length;) {
+                            const removal = roundRemovals[pending];
+                            if (steps[removal].targetId !== step.targetId) {
+                                pending++;
+                                continue;
+                            }
+                            roundRemovals.splice(pending, 1);
+                            await this.presentation.play(steps[removal]);
+                            complete(removal);
+                            if (generation !== this.generation) {
+                                return false;
+                            }
                         }
                     }
+                    if (step.kind !== "skill.begin") {
+                        continue;
+                    }
+                    index++;
                 }
-                if (step.kind !== "skill.begin") {
-                    continue;
+                // 从技能中间恢复时，只为剩余效果重新配对命中与依赖，避免等待已略过的动作。
+                insideSkill = false;
+                const first = index;
+                while (index < steps.length && steps[index].kind !== "skill.end") {
+                    index++;
                 }
-                const effects: BattleReplayStep[] = [];
-                while (++index < steps.length && steps[index].kind !== "skill.end") {
-                    effects.push(steps[index]);
-                }
-                await this.playSkill(effects, generation);
+                await this.playSkill(steps.slice(first, index), generation, offset => complete(first + offset));
                 if (generation !== this.generation) {
                     return false;
                 }
                 await this.presentation.play(steps[index]);
+                complete(index);
             }
             if (generation === this.generation && this.presentation.finish) {
                 await this.presentation.finish();
@@ -112,10 +150,13 @@ export class BattleReplayPlayer {
      * 普通死亡清理在技能结束执行。同技能还有复活的目标先完成受击和该次死亡清理，再显示复活。
      * 依赖和Promise只活在本技能中，取消后不再启动迟到任务，也不另存一份战斗状态。
      */
-    private async playSkill(effects: readonly BattleReplayStep[], generation: number): Promise<void> {
+    private async playSkill(
+        effects: readonly BattleReplayStep[], generation: number, complete: (offset: number) => void,
+    ): Promise<void> {
         this.presentation.prepareSkill?.(effects);
         const groups: BattleReplayStep[][] = [];
-        const deathRemovals: BattleReplayStep[] = [];
+        const groupOffsets: number[][] = [];
+        const deathRemovals: number[] = [];
         const lastRevival = new Map<number, number>();
         for (const [index, effect] of effects.entries()) {
             if (effect.kind === "revival") {
@@ -125,15 +166,17 @@ export class BattleReplayPlayer {
         for (const [index, effect] of effects.entries()) {
             if (effect.kind === "buff.remove" && effect.removalReason === "death"
                 && (lastRevival.get(effect.targetId) ?? -1) <= index) {
-                deathRemovals.push(effect);
+                deathRemovals.push(index);
                 continue;
             }
             const previous = groups[groups.length - 1];
             if (effect.kind === "presentation" && previous && previous[0].kind === "presentation"
                 && previous[0].configId === effect.configId && previous[0].sourceId === effect.sourceId) {
                 previous.push(effect);
+                groupOffsets[groupOffsets.length - 1].push(index);
             } else {
                 groups.push([effect]);
+                groupOffsets.push([index]);
             }
         }
         const dependencies = groups.map(() => new Set<number>());
@@ -205,7 +248,10 @@ export class BattleReplayPlayer {
             const ready = Array.from(dependencies[index], dependency => playGroup(dependency));
             const task = Promise.all(ready).then(async () => {
                 if (generation === this.generation && this.active) {
-                    await this.presentation.play(groups[index][0], Object.freeze(groups[index]));
+                    await this.presentation.play(groups[index][0], groups[index]);
+                    for (const offset of groupOffsets[index]) {
+                        complete(offset);
+                    }
                 }
             });
             tasks.set(index, task);
@@ -216,7 +262,8 @@ export class BattleReplayPlayer {
             if (generation !== this.generation || !this.active) {
                 return;
             }
-            await this.presentation.play(removal);
+            await this.presentation.play(effects[removal]);
+            complete(removal);
         }
     }
 

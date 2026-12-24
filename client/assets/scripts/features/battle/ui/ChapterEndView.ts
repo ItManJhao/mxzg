@@ -86,6 +86,8 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
     private panelScale = 1;
     /** 已确认真实主线胜利时启用四秒关闭；结算未确认或只读演示不自动关闭。 */
     private victoryCountdown = false;
+    /** 准备失败或未展示就被撤销的结算不等同于用户确认。 */
+    private presented = false;
     /** 本页经验动画已推进的0.1秒步数，关闭停止调度。 */
     private experienceTick = 0;
 
@@ -98,6 +100,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         }
         this.beginOpen();
         this.released = false;
+        this.presented = false;
         if (args.persistentChapter && args.won) {
             this.bindMainVictory();
         }
@@ -137,6 +140,7 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         this.onClick(confirm, close);
         void this.prepare(args).then(() => {
             if (!this.released) {
+                this.presented = true;
                 this.finishOpen();
             }
         }).catch(error => {
@@ -461,6 +465,8 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
             }
         }
         this.finishOpen();
-        this.args?.onClosed?.();
+        if (this.presented) {
+            this.args?.onClosed?.();
+        }
     }
 }

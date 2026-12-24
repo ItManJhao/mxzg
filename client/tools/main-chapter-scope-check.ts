@@ -299,16 +299,6 @@ function bytes(report: any): Uint8Array {
     return mxzg.game.BattleReplay.encode(mxzg.game.BattleReplay.fromObject(report)).finish();
 }
 
-/** 挂机只改全局关卡定位，仍保留最多三人、单敌1生命和普攻的既有只读演出契约。 */
-function idleReplay(index = 850): any {
-    const report = replay(index, "idle:chapter");
-    report.units = report.units.filter((unit: any) => unit.faction === 1 || unit.unitId === 9);
-    Object.assign(report.units.find((unit: any) => unit.unitId === 9), { initialHp: 1, maxHp: 1 });
-    const events = report.phases[1].events;
-    report.phases[1].events = [events[0], { ...events[1], actualHpChange: -1, reportedHpChange: -1 }, events[events.length - 1]];
-    return report;
-}
-
 /** 检查完整解析一次交付三个冻结结果，兼容旧名称缺失，并保留所有场景、名册和事件校验。 */
 function genericReplay(): void {
     for (const index of [1, 3, 4, 21, 850, 0xffffffff]) {
@@ -368,18 +358,7 @@ function genericReplay(): void {
     reject(report => { report.units[2].finalHp = 1; });
     reject(report => { report.phases[1].events[1].actualHpChange = "-9007199254740992"; });
     reject(report => { report.phases[1].events[1].kind = "unknown-damage"; });
-    assert(BattleReplayUtils.decode(bytes(idleReplay())).length > 0);
-    const invalidIdle = (change: (report: any) => void) => {
-        const report = idleReplay();
-        change(report);
-        assert.throws(() => BattleReplayUtils.decode(bytes(report)));
-    };
-    invalidIdle(report => { report.phases[1].events[0].skillType = 1; });
-    invalidIdle(report => { report.units[2].initialHp = 2; report.units[2].maxHp = 2; });
-    invalidIdle(report => { report.units.push({ ...report.units[0], unitId: 1, position: 1 },
-        { ...report.units[0], unitId: 3, position: 3 }); });
-    const tooManyEnemies = replay(850, "idle:chapter");
-    assert.throws(() => BattleReplayUtils.decode(bytes(tooManyEnemies)));
+    assert.throws(() => BattleReplayUtils.decode(bytes(replay(850, "idle:chapter"))), /场景/);
 }
 
 /** 正式回放与独立只读试战都按全局idx匹配；错关回包仍拒绝，解码高关卡不修改玩家范围。 */
@@ -394,14 +373,6 @@ async function routes(): Promise<void> {
     assert.equal(model.state!.challengeLimit, 3);
     assert.throws(() => controller.onNotify(Protocol.CHAPTER_REPLAY,
         { battleId: BATTLE_ID, mission: 849, pending: [], replay: replay() }));
-    model.state = MainChapterModel.readState(state(850, 3));
-    model.idle = MainChapterModel.readIdle({ serverTime: 1000, startedAt: 900,
-        maxSeconds: 120, frequency: 5, rewardStage: 850, rates: [{ itemId: 900001, quantity: 1 }],
-        lineupVersion: 1 }, model.state);
-    controller.onNotify(Protocol.CHAPTER_IDLE_ENCOUNTER, { stage: 850, assetRevision: 1,
-        lineupVersion: 1, replay: idleReplay() });
-    assert.equal(model.idleReplay!.stage, 850);
-    assert.equal(model.state!.challengeLimit, 3, "高关卡挂机只读演出不扩大挑战范围");
     const preview = new BattlePreviewController({
         deliver: async (protocol, body, received) => {
             assert.equal(protocol, Protocol.BATTLE_PREVIEW);
@@ -418,46 +389,6 @@ async function routes(): Promise<void> {
         }
     } finally {
         preview.dispose();
-        controller.dispose();
-    }
-}
-
-/** 旧遇敌请求被连接层撤销后，新一轮相同版本的战报也只返回给真正收到它的调用。 */
-async function encounterDelivery(): Promise<void> {
-    const model = new MainChapterModel();
-    const controller = new MainChapterController(model);
-    let release!: () => void;
-    const cancelled = new Promise<void>(done => { release = done; });
-    let first = true;
-    controller.configure({
-        deliver: async (name, _body, received) => {
-            assert.equal(name, Protocol.CHAPTER_IDLE_ENCOUNTER);
-            if (first) {
-                first = false;
-                await cancelled;
-                return;
-            }
-            received(frame(name, { stage: 850, assetRevision: 1, lineupVersion: 1, replay: idleReplay() }));
-        },
-    });
-    const restore = (): void => {
-        model.state = state(850, 3);
-        model.idle = {
-            serverTime: 1000, startedAt: 900, maxSeconds: 3600, frequency: 60,
-            rewardStage: 850, lineupVersion: 1, rates: [], slots: [{ heroId: "hero-1", position: 1 }],
-        };
-    };
-    controller.initialize();
-    try {
-        restore();
-        const old = controller.encounter();
-        controller.resetSession();
-        restore();
-        assert((await controller.encounter())?.length, "新请求应收到自己的战报");
-        release();
-        assert.equal(await old, null, "原请求未交付不能借用新请求的战报");
-    } finally {
-        release();
         controller.dispose();
     }
 }
@@ -510,7 +441,6 @@ async function main(): Promise<void> {
     await playerIdleEntry();
     genericReplay();
     await routes();
-    await encounterDelivery();
     await interop();
     console.log("PASS main chapter scope: server limit, historical recovery and strict global-index replay");
 }

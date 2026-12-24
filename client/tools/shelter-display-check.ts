@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { Node } from "cc";
 import type { BattleDetailArgs } from "../assets/scripts/features/battle/data/BattleViewData";
+import { BattleSessionManager } from "../assets/scripts/features/battle/BattleSessionManager";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
 import { ShelterModel } from "../assets/scripts/features/shelter/ShelterModel";
 import { ShelterResultView } from "../assets/scripts/features/shelter/ui/ShelterResultView";
@@ -143,6 +144,7 @@ async function playback(): Promise<void> {
         assert.deepEqual([layout.active, background.active, host.active], [true, false, false]);
 
         emit(true, defeat);
+        await Promise.resolve();
         assert.equal(plays.length, 1, "跳过时不启动战场");
         assert.equal(windows[1].ctor, ShelterResultView);
         const result = windows[1].args;
@@ -196,7 +198,7 @@ async function playback(): Promise<void> {
         view.runDispose();
 
         emit(false);
-        plays[1][13]!(new Error("专项受控战场加载失败"));
+        plays[1][10]!(new Error("专项受控战场加载失败"));
         await plays[1][7]!(true);
         assert.equal(windows.length, 3, "播放失败和迟到回调只交付一次结果");
         assert.equal(windows[2].ctor, ShelterResultView);
@@ -204,7 +206,7 @@ async function playback(): Promise<void> {
         emit(false);
         ShelterModel.instance.commit({ ...state, roundId: 2 });
         GlobalEvent.instance.emit(ShelterEvent.Updated, undefined);
-        assert.equal(plays[2][9]!(), true);
+        assert.equal(plays[2][8]!(), true);
         await plays[2][7]!(true);
         assert.equal(windows.length, 3, "换轮后旧战报不得弹窗");
         assert.deepEqual([layout.active, background.active, host.active], [true, false, false]);
@@ -213,7 +215,34 @@ async function playback(): Promise<void> {
         assert.equal(closed, 4);
         assert.equal(stopped, 3, "旧战场异步挂点必须全部回收");
         assert.equal(windows.length, 3);
+        const manager = BattleSessionManager.instance;
+        assert.equal(manager.get("shelter"), undefined, "换轮清理旧战报");
+        const next = new ShelterBattlePlayback(page, layout, background, host, () => true);
+        GlobalEvent.instance.emit(ShelterEvent.Settled, { operation: "CHALLENGE", battleReport: victory,
+            skipReplay: false, state: ShelterModel.instance.state } as ShelterActionReceipt);
+        await Promise.resolve();
+        plays[3][11]!.onStepIndex!(2);
+        next.close();
+        const session = manager.get("shelter")!;
+        assert.ok(session.stepIndex >= 2);
+        assert.equal(manager.hasTimer, true);
+        await plays[3][7]!(true);
+        assert.equal(windows.length, 3);
+        manager.finish(session);
+        const again = new ShelterBattlePlayback(page, layout, background, host, () => false);
+        await Promise.resolve();
+        assert.equal(plays.length, 4, "已完成的后台战报无需重播");
+        assert.equal(windows.length, 4);
+        again.close();
+        windows[3].args.onClosed();
+        assert.equal(manager.get("shelter"), session, "随父页关闭的结果不算主动确认");
+        const last = new ShelterBattlePlayback(page, layout, background, host, () => false);
+        await Promise.resolve();
+        windows[4].args.onClosed();
+        assert.equal(manager.get("shelter"), undefined);
+        last.close();
     } finally {
+        BattleSessionManager.instance.resetSession();
         playback.close();
         ShelterModel.instance.reset();
         GlobalUI.instance.closeChildren = original.close;

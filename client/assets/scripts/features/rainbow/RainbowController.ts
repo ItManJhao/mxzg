@@ -12,6 +12,7 @@ import { Protocol, type AuthenticatedGameProtocol, type ProtocolName, type Rainb
     type RainbowHistory, type RainbowLineup, type RainbowSettlement, type RainbowState } from "../../game/protocol/Protocol";
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
+import { BattleSessionManager } from "../battle/BattleSessionManager";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { FormationSaveRequest } from "../hero/data/FormationData";
 import { RainbowModel } from "./RainbowModel";
@@ -19,8 +20,7 @@ import { RainbowEvent } from "./utils/RainbowEvent";
 
 type Pending =
     | { name: typeof Protocol.RAINBOW_LINEUP_SAVE; body: FormationSaveRequest; done: (success: boolean) => void }
-    | { name: typeof Protocol.RAINBOW_CHALLENGE; body: RainbowChallengeRequest;
-        done: (result: RainbowSettlement, replay: Uint8Array) => void };
+    | { name: typeof Protocol.RAINBOW_CHALLENGE; body: RainbowChallengeRequest };
 
 export class RainbowController extends BaseController {
     /** 应用创建和清理的模块实例。 */
@@ -78,14 +78,13 @@ export class RainbowController extends BaseController {
     }
 
     /** 提交本次神位和进化选择，仅使用已确认的独立阵容。 */
-    public challenge(seatId: number, evolution: number,
-        done: (result: RainbowSettlement, replay: Uint8Array) => void): void {
+    public challenge(seatId: number, evolution: number): void {
         const lineup = RainbowModel.instance.state?.lineup;
         if (!lineup || !this.operations || this.busy) {
             return;
         }
         const body = { requestId: RequestIdUtils.create(), seatId, evolution, expectedLineupVersion: lineup.version };
-        this.requests.enqueue({ name: Protocol.RAINBOW_CHALLENGE, body, done });
+        this.requests.enqueue({ name: Protocol.RAINBOW_CHALLENGE, body });
         this.sendPending();
     }
 
@@ -208,8 +207,9 @@ export class RainbowController extends BaseController {
         }
         const replay = BattleReplayUtils.encodeVerified(result.replay);
         RainbowModel.instance.commit(result.state);
+        // 挑战回执可以在关页后到达，先登记实战再通知当前打开的地图。
+        BattleSessionManager.instance.start("rainbow", replay, GlobalI18n.instance.t("city.rainbow"), result);
         this.finish();
-        pending.done(result, replay);
     }
 
     /** 清理已确认的等待，通知各窗口读取同一次快照。 */

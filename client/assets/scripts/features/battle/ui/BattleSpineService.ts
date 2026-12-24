@@ -15,19 +15,6 @@ import { TrackedTimers } from "../../../kernel/framework/TrackedTimers";
 import { SpineJsonUtils } from "../../../kernel/framework/assets/SpineJsonUtils";
 import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import type { BattleAnimationClip } from "../data/BattleAnimationData";
-/** 挂机行走中应固定身体根位移的旧动作名；不影响攻击、技能和待机。 */
-const PLANTED_CLIPS = ["run", "walk", "run2"];
-/** 旧资源可能使用的身体根骨骼名，仅移除上述行走动作的translate轨道。 */
-const PLANTED_BONES = ["root", "root_1", "bone"];
-/** 挂机行走修正需要的骨骼轨道子集；不替代完整Spine资源类型。 */
-interface SpineLocomotionAnimation {
-    /** 骨骼名到位移轨道；未定义时表示该动作不修改身体位移。 */
-    bones?: {
-        [name: string]: {
-            translate?: unknown;
-        };
-    };
-}
 /** 同一运行骨架及可选旧预乘材质共用原有拥有者集合，最后节点释放后一起销毁。 */
 interface RuntimeSpinePack {
     /** 原3.7数据转换副本，不修改源SkeletonData。 */
@@ -46,37 +33,6 @@ export class BattleSpineService {
 
     /** 骨架资源键到运行副本及使用节点；最后使用节点销毁后释放副本。 */
     private readonly runtimePacks = new Map<string, RuntimeSpinePack>();
-    /**
-     * 固定运行副本中挂机跑/走动作的身体根位移，避免英雄浮离地砖。
-     * 调用方传入可修改的内存副本；原资源、攻击及待机轨道保持原样。
-     */
-    private plantHangLocomotion(raw: unknown): unknown {
-        if (!raw || typeof raw !== "object") {
-            return raw;
-        }
-        const animations = (raw as {
-            animations?: {
-                [name: string]: SpineLocomotionAnimation;
-            };
-        }).animations;
-        if (!animations) {
-            return raw;
-        }
-        for (const clip of PLANTED_CLIPS) {
-            const animation = animations[clip];
-            if (!animation?.bones) {
-                continue;
-            }
-            for (const name of PLANTED_BONES) {
-                const bone = animation.bones[name];
-                if (bone?.translate) {
-                    delete bone.translate;
-                }
-            }
-        }
-        return raw;
-    }
-
     /** Web 引擎未初始化时，连原始 SkeletonData 的销毁都依赖 wasmUtil，必须在加载前结束。 */
     private runtimeReady(): boolean {
         if (sys.isNative || sp.spine.wasmUtil) {
@@ -477,7 +433,7 @@ export class BattleSpineService {
             }
             dst._uuid = uuid;
             const upgraded = SpineJsonUtils.upgradeSpine37Json(raw);
-            dst.skeletonJson = BattleSpineService.instance.plantHangLocomotion(upgraded === raw ? JSON.parse(JSON.stringify(upgraded)) : upgraded) as typeof copy.skeletonJson;
+            dst.skeletonJson = (upgraded === raw ? JSON.parse(JSON.stringify(upgraded)) : upgraded) as typeof copy.skeletonJson;
             if (legacyEffect) {
                 material = new Material();
                 material.initialize({ effectAsset: legacyEffect });

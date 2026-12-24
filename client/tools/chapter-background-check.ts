@@ -31,7 +31,7 @@ interface ScopeRecord {
 }
 
 const table = JSON.parse(readFileSync("client/assets/bundles/resources/config/chapterreward.json", "utf8"));
-const names = ["PalaceBackground", "PalaceBackgroundLoop", "PalaceFloor", "PalaceFloorLoop"];
+const names = ["PalaceBackground", "PalaceFloor"];
 
 /** 放行有限微任务，让真实Promise.all和迟到catch完成，不等待墙钟或帧动画。 */
 async function flush(): Promise<void> {
@@ -147,7 +147,7 @@ async function checkOwnership(): Promise<void> {
         await flush();
         assert(view.node.getChildByName("PalaceBackground")!.active);
         for (const name of names.slice(1)) {
-            assert(!view.node.getChildByName(name)!.active, "正式整图不应叠加循环远景或地板");
+            assert(!view.node.getChildByName(name)!.active, "正式整图不应叠加挂机地板");
         }
         (view as any).playing = false;
         refresh();

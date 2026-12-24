@@ -629,8 +629,6 @@ async function mountReplayCleanup(parent: Node, completed?: (won: boolean) => Pr
         }
         return current;
     };
-    child("IdleLayout/ModelScale");
-    child("IdleLayout/HpOffset");
     child("LayerHud/MatchInfo/AllyNameLabel").addComponent(Label);
     child("LayerHud/MatchInfo/EnemyNameLabel").addComponent(Label);
     child("LayerHud/BtnSkip/Label").addComponent(Label);
@@ -725,7 +723,7 @@ async function checkBattleResultOwnership(): Promise<void> {
 
             // 旧父仍在场时，末次参数已被独立结果替换，不能把共享Promise成功误认为旧奖励展示。
             const third = await test.ui.open(MainChapterBattleView, args);
-            (third as any).stopReplay = await mountReplayCleanup(third.node!, async () => {});
+            (third as any).playback.detach = await mountReplayCleanup(third.node!, async () => {});
             let presented = 0;
             MainChapterController.instance.markSettlementPresented = () => { presented++; };
             wait = deferred<void>();
@@ -739,7 +737,7 @@ async function checkBattleResultOwnership(): Promise<void> {
             assert.equal(presented, 0, "已被接管的共享开窗完成不能消费旧战斗的展示确认");
             assert.equal(test.ui.ownsChild(third, currentResult), false);
             test.ui.close(third);
-            assert.equal(test.ui.isOpen(currentResult), true, "真实播放器stopReplay清理同样不得误关外层接管结果");
+            assert.equal(test.ui.isOpen(currentResult), true, "真实播放器解绑清理同样不得误关外层接管结果");
             test.ui.close(currentResult);
 
             wait = null;

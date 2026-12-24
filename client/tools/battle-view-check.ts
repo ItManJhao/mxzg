@@ -1,24 +1,12 @@
-/** 战斗表现回归：检查站位边界、骨架资源释放、飘字轨迹和多目标战报的并行交付。 */
+/** 战斗表现回归：检查骨架资源释放、飘字轨迹和多目标战报的并行交付。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { Node, resources, sp } from "cc";
 import { BattleReplayPlayer } from "../assets/scripts/features/battle/BattleReplayPlayer";
 import { BattlePresentationUtils } from "../assets/scripts/features/battle/utils/BattlePresentationUtils";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
-import { IdleHangSkirmishPlanUtils } from "../assets/scripts/features/battle/utils/IdleHangSkirmishPlanUtils";
 import { mxzg } from "../assets/scripts/game/protocol/GameProtocol.generated";
 
-/** 八个站位两侧都必须给等级/血条留足边距，宽屏不放大；非法尺寸不能产生 NaN。 */
-function checkCombatBounds(): void {
- for(const width of [360,576,640,960]) {
-  const scale=IdleHangSkirmishPlanUtils.hangStageScale(width);
-  for(let position=1;position<=8;position++)for(const ally of [true,false]) {
-   const point=IdleHangSkirmishPlanUtils.hangFormationPoint(position,ally);
-   assert((Math.abs(point.x)+90)*scale<=width/2,"最外侧血条超出视口");
-  }
- }
- assert.equal(IdleHangSkirmishPlanUtils.hangStageScale(960),1);assert(Number.isFinite(IdleHangSkirmishPlanUtils.hangStageScale(NaN)));
-}
 /** Creator 预览未装入 Spine 时，原资产也无法安全析构，两种入口都必须在请求前降级。 */
 async function checkMissingSpineRuntime(): Promise<void> {
     const { wasmUtil } = sp.spine;
@@ -197,9 +185,8 @@ async function checkPlaybackFinishCancellation(): Promise<void> {
     assert.equal(stopped, 1, "主动关闭后不再重复执行自然结束清理");
 }
 
-/** 执行站位、资源、动画参数和战报交付回归，失败时以非零状态退出。 */
+/** 执行资源、动画参数和战报交付回归，失败时以非零状态退出。 */
 async function main() {
-    checkCombatBounds();
     await checkMissingSpineRuntime();
     await checkOptionalClips();
     await checkSharedSkeleton();

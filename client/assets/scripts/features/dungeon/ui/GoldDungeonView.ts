@@ -6,7 +6,6 @@ import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { DAILY_DUNGEON_ENTRIES, DAILY_DUNGEON_KINDS, type DailyDungeonKind } from "../data/DailyDungeonData";
 import type {
-    DailyDungeonBattleData,
     DailyDungeonItem,
     DailyDungeonStage,
     DailyDungeonState,
@@ -16,7 +15,8 @@ import { _decorator, Button, director, Director, Label, Node, Sprite, SpriteFram
 import { EntryGateUtils } from "../../../game/config/EntryGateUtils";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
-import { GlobalLog } from "../../../kernel/core/GlobalLog";
+import { BattleSessionManager, type BattleSession } from "../../battle/BattleSessionManager";
+import { BattleSessionStage } from "../../battle/ui/BattleSessionStage";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
@@ -29,7 +29,6 @@ import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { BattleReplayPreview } from "../../battle/ui/BattleReplayPreview";
 import { ChapterEndView } from "../../battle/ui/ChapterEndView";
-import { BattleReplayUtils } from "../../battle/utils/BattleReplayUtils";
 import { RulesView } from "../../common/ui/RulesView";
 import { DailyDungeonController } from "../DailyDungeonController";
 import { DailyDungeonModel } from "../DailyDungeonModel";
@@ -83,10 +82,9 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
     /** 按页签顺序绑定的原副本战场。 */
     @property([SpriteFrame]) private _battleFrames: SpriteFrame[] = [];
 
-    /** 当前显示的副本，页面重开从旧默认的金币开始。 */
+    /** 当前副本优先恢复未结束的挑战，空闲时按指定类型或金币打开。 */
     private kind: DailyDungeonKind = "gold";
-    /** 关闭时用来停止共享播放器并清理战场。 */
-    private stopReplay: (() => void) | null = null;
+    private readonly playback = new BattleSessionStage();
     /** 从接管战报到结果关闭之间为 true，禁止重复呈现。 */
     private presenting = false;
     /** 已开始打开本次结算窗口，播放完成或异常回调都只交付一次。 */
@@ -113,10 +111,18 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         this.checkedReset = 0;
         this.onClick(this._backButton, args.backToHall);
         this.onClick(this._rulesButton, this.openRules.bind(this));
-        this.onClick(this._retryButton, () => DailyDungeonController.instance.refreshVisible());
+        this.onClick(this._retryButton, () => {
+            if (this.presenting) {
+                this.presenting = false;
+                this.render();
+            } else {
+                DailyDungeonController.instance.refreshVisible();
+            }
+        });
         this.bindPanelScale(this._panel!);
         this.onEvent(DailyDungeonEvent.Updated, this.onDungeonUpdated);
-        this.kind = args.initialKind ?? "gold";
+        this.kind = BattleSessionManager.instance.get("gold-dungeon")?.payload.kind
+            ?? DailyDungeonController.instance.pendingBattleKind() ?? args.initialKind ?? "gold";
         this._tabGroup.select(this.kind, false);
         this.ownListener(this._tabGroup.onChange(key => this.selectKind(key as DailyDungeonKind)));
         this._tabGroup.onLockedClick = key => this.selectKind(key as DailyDungeonKind);
@@ -137,8 +143,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
     public onClose(): void {
         this.closed = true;
         DailyDungeonController.instance.setVisible(null);
-        this.stopReplay?.();
-        this.stopReplay = null;
+        this.playback.detach();
         this.presenting = false;
         this.settling = false;
     }
@@ -195,14 +200,19 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         }
         const model = DailyDungeonModel.instance;
         const controller = DailyDungeonController.instance;
-        const battle = model.takeBattle(this.kind);
+        const session = BattleSessionManager.instance.get("gold-dungeon");
         const entering = controller.awaitingBattle(this.kind);
-        this._panel!.node.active = !entering && !battle;
-        this._battleBackground!.active = entering || !!battle;
-        this._battleHost!.active = !!battle;
-        if (battle) {
+        this._panel!.node.active = !entering && !session;
+        this._battleBackground!.active = entering || !!session;
+        this._battleHost!.active = !!session;
+        if (session) {
             this.presenting = true;
-            this.afterDraw(() => this.playBattle(battle));
+            this.afterDraw(() => {
+                if (BattleSessionManager.instance.get("gold-dungeon") === session) {
+                    void this.playback.attach(session, this._battleHost!, () => this.showSettlement(session),
+                        i18n.t("dungeon.formation", session.title));
+                }
+            });
             return;
         }
         if (entering) {
@@ -339,34 +349,15 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         });
     }
 
-    /** 在战场背景已绘制后复用正式开场、战报和结束时序，播放出错仍显示真实结算。 */
-    private playBattle(battle: DailyDungeonBattleData): void {
-        const title = this.dungeonTitle();
-        void BattleReplayPreview.open(this._battleHost!, battle.bytes, false, undefined, undefined, title,
-            true, () => this.showSettlement(battle), false, () => this.closed, undefined, undefined, i18n.t("dungeon.formation", title),
-            () => { void this.showSettlement(battle); })
-            .then(stop => {
-                if (this.closed) {
-                    stop();
-                } else {
-                    this.stopReplay = stop;
-                }
-            }).catch(error => {
-                if (!this.closed) {
-                    GlobalLog.shared.classified("MODULE", "warn", "GoldDungeonView", `${title}战报播放失败：${String(error)}`);
-                    void this.showSettlement(battle);
-                }
-            });
-    }
-
     /** 战报结束显示权威胜负与奖励，关闭后恢复关卡页。 */
-    private async showSettlement(battle: DailyDungeonBattleData): Promise<void> {
+    private async showSettlement(session: BattleSession<"gold-dungeon">): Promise<void> {
         if (this.closed || !this.presenting || this.settling) {
             return;
         }
         this.settling = true;
         try {
-            const { units, names } = BattleReplayUtils.parse(battle.bytes);
+            const { units, names } = session.report;
+            const battle = session.payload;
             await GlobalUI.instance.openChild(this, ChapterEndView, {
                 won: battle.won,
                 rewards: battle.rewards,
@@ -376,8 +367,23 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
                 onClosed: () => this.restoreStage(),
             });
         } catch {
-            this.restoreStage();
+            this.showSettlementRetry(session);
         }
+    }
+
+    /** 结算窗打开失败只解除渲染，保留原战报。重试按钮重新显示本场结果，不再提交挑战。 */
+    private showSettlementRetry(session: BattleSession<"gold-dungeon">): void {
+        if (this.closed || BattleSessionManager.instance.get("gold-dungeon") !== session) {
+            return;
+        }
+        this.playback.detach();
+        this.settling = false;
+        this._battleHost!.active = false;
+        this._battleBackground!.active = false;
+        this._panel!.node.active = true;
+        this._stageStates.setState("retry");
+        this._retryButton!.interactable = true;
+        this._retryLabel!.string = i18n.t("dungeon.retry");
     }
 
     /** 收起本场播放，重新读取当前副本状态后展示列表，不触发新的结算或发奖。 */
@@ -385,8 +391,7 @@ export class GoldDungeonView extends BaseView<GoldDungeonArgs> {
         if (this.closed) {
             return;
         }
-        this.stopReplay?.();
-        this.stopReplay = null;
+        this.playback.confirm();
         this.presenting = false;
         this.settling = false;
         this.render();

@@ -277,7 +277,6 @@ export class BattleReplayUtils {
             }
         }
         const chapter = this.chapterScenario(report.scenario);
-        const idleMission = chapter?.idle ? chapter.index : 0;
         const configuredRoster = this.configuredRoster(report.scenario);
         const dreamland = !!configuredRoster && report.scenario.startsWith("dreamland:");
         const guildDungeon = !!configuredRoster && report.scenario.startsWith("guild-dungeon:");
@@ -333,11 +332,6 @@ export class BattleReplayUtils {
             }
             hp.set(unit.unitId, unit.initialHp);
         }
-        if (idleMission && (roster.filter(unit => unit.faction === 1).length > 3
-            || roster.filter(unit => unit.faction === 2).length !== 1
-            || roster.some(unit => unit.faction === 2 && unit.initialHp !== 1))) {
-            throw new Error("挂机战报名册不符");
-        }
         const queue = new BattleReplayQueue(roster, hp, report.scenario);
         const steps: BattleReplayStep[] = [];
         // 记录真实实例施加时点和原期限；一次属性仍有实例，下一回合过期不能凭配置ID猜测。
@@ -383,7 +377,6 @@ export class BattleReplayUtils {
                 if (Object.prototype.hasOwnProperty.call(event, "goddessEnergy") !== goddessTick) {
                     throw new Error("战报女神能量字段无效");
                 }
-                if (idleMission && isSkill && event.skillType !== 2) throw new Error("挂机战报只能使用普攻");
                 if (isSkill) {
                     this.required(event, ["skillLevel", "skillType"]);
                     if (!Number.isInteger(event.skillLevel) || event.skillLevel < 0
@@ -764,16 +757,16 @@ export class BattleReplayUtils {
      * 通用主线身份使用同源表全局idx；只接受规范正uint32十进制，不把章节内序号或含糊后缀当关卡。
      * 此处不读GlobalConfigStore，登录首包和历史回放不依赖页面配置准备，也不据战报身份开放新挑战。
      */
-    private static chapterScenario(scenario: string): Readonly<{ index: number; idle: boolean }> | null {
-        const match = /^(idle:chapter|(?:audit|chapter):lineup):([1-9][0-9]*)$/.exec(scenario);
+    private static chapterScenario(scenario: string): number | null {
+        const match = /^(?:audit|chapter):lineup:([1-9][0-9]*)$/.exec(scenario);
         if (!match) {
             return null;
         }
-        const index = Number(match[2]);
+        const index = Number(match[1]);
         if (!Number.isInteger(index) || index > 0xffffffff) {
             throw new Error("战报关卡索引无效");
         }
-        return { index, idle: match[1] === "idle:chapter" };
+        return index;
     }
 
     /**

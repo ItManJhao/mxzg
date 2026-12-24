@@ -1,7 +1,7 @@
 /** 日常副本协议控制器。查看、挑战与扫荡经认证通道发送，服务器在挑战回包前完成结算。 */
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
-import { DAILY_DUNGEON_ENTRIES, type DailyDungeonKind } from "./data/DailyDungeonData";
+import { DAILY_DUNGEON_ENTRIES, DAILY_DUNGEON_KINDS, type DailyDungeonKind } from "./data/DailyDungeonData";
 import type { DailyDungeonState } from "./data/DungeonModelData";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { BaseController } from "../../kernel/framework/BaseController";
@@ -12,6 +12,7 @@ import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import type { AccountOperations } from "../account/AccountOperations";
+import { BattleSessionManager } from "../battle/BattleSessionManager";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { RewardBinding } from "../reward/RewardBinding";
 import { RewardUtils } from "../reward/utils/RewardUtils";
@@ -89,6 +90,11 @@ export class DailyDungeonController extends BaseController {
     public awaitingBattle(kind: DailyDungeonKind): boolean {
         const request = this.requests[kind];
         return request.pending && request.command?.sweep === false;
+    }
+
+    /** 离开后在途挑战仍归原页签，重开时等待该回包，避免同时发起另一场。 */
+    public pendingBattleKind(): DailyDungeonKind | undefined {
+        return DAILY_DUNGEON_KINDS.find(kind => this.awaitingBattle(kind));
     }
 
     /** 等待服务端确认的原关卡，切换到其他关卡时不替换该次操作。 */
@@ -255,7 +261,7 @@ export class DailyDungeonController extends BaseController {
         }, error => this.failed(kind, !!command, error));
     }
 
-    /** 挑战交给既有战报播放器，扫荡直接交给通用奖励提示，库存始终来自统一快照。 */
+    /** 挑战收到回包即登记战报并计时，离页不影响进度，扫荡直接交给通用奖励提示，库存始终来自统一快照。 */
     private acceptBattle(kind: DailyDungeonKind, result: DungeonReceipt): void {
         const model = DailyDungeonModel.instance;
         if (result.sweep) {
@@ -267,11 +273,14 @@ export class DailyDungeonController extends BaseController {
             throw new Error("日常副本挑战回包缺少战报");
         }
         const notice = result.won ? RewardUtils.fromActual(result.battleId, result.assetRevision, result.actual) : null;
-        model.applyBattle(kind, result.state, {
-            bytes: BattleReplayUtils.encodeVerified(result.replay),
+        const bytes = BattleReplayUtils.encodeVerified(result.replay);
+        BattleSessionManager.instance.start("gold-dungeon", bytes, GlobalI18n.instance.t("dungeon." + kind), {
+            kind,
+            bytes,
             won: result.won,
             rewards: notice?.items.map(item => ({ itemId: item.itemId, quantity: item.credited })) ?? [],
         });
+        model.applyState(kind, result.state);
     }
 
     /** 确定失败刷新权威次数与价格，连接中断保留原操作等待同会话恢复。 */

@@ -15,12 +15,16 @@ import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import { MainChapterController } from "../MainChapterController";
 import { MainChapterSession } from "../MainChapterSession";
+import { BattleSessionManager } from "../BattleSessionManager";
 import { MainChapterModel } from "../MainChapterModel";
 import type { IdleClaimConfirmationData, IdleClaimReceipt } from "../data/MainChapterIdleClaimData";
 
-import { BattleReplayPreview } from "./BattleReplayPreview";
-import { MainChapterHeroTalk } from "./MainChapterHeroTalk";
-import { MainChapterIdleDisplay } from "./MainChapterIdleDisplay";
+import { ComicBattleSlotUtils } from "../utils/ComicBattleSlotUtils";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
+import { HeroCatalog } from "../../hero/utils/HeroCatalog";
+import { HeroPortraitDisplayUtils } from "../../hero/utils/HeroPortraitDisplayUtils";
+import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { FormationView } from "../../hero/ui/FormationView";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
@@ -29,7 +33,6 @@ import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { IdleChestUtils } from "../utils/IdleChestUtils";
 import { BattleSpineService } from "./BattleSpineService";
-import { MainChapterIdleResources } from "./MainChapterIdleResources";
 import { MainChapterIdleChest } from "./MainChapterIdleChest";
 import { MainChapterMilestoneCard } from "./MainChapterMilestoneCard";
 import { ChapterClearRewardView } from "./ChapterClearRewardView";
@@ -62,12 +65,10 @@ interface MainChapterOpenArgs {
 export class MainChapterView extends BaseView<MainChapterOpenArgs> {
     /** 当前操作已反馈的结果，开始新请求后清空，防止时钟刷新重复飘字。 */
     private lastResultMessage = "";
-    /** 对话由本页持有，跨遇敌保留冷却，挑战与关闭时隐藏。 */
-    private heroTalk: MainChapterHeroTalk | null = null;
-    /** 到达行军路程后等待/播放挂机战报，期间停止背景。 */
-    private idleEncounterActive = false;
-    /** 挂机播放器的取消口，与正式挑战分开，不打开结算。 */
-    private stopIdleEncounter: (() => void) | null = null;
+    /** 静态前后排卡片位于正式战场下方，开战隐藏，关页清除头像请求。 */
+    @property(Node) private idleCards: Node | null = null;
+    /** 依名册品质顺序排列，首帧是空位底图。 */
+    @property([SpriteFrame]) private idleQualityFrames: SpriteFrame[] = [];
     /** 主线底部面板，挑战期间保留；按钮由播放状态禁用。 */
     @property(Node) panel: Node | null = null;
     /** 序列化战场宿主，位于背景之上、底部面板之下，不覆盖主城导航。 */
@@ -127,16 +128,6 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
     private chestAudio: AudioSource | null = null;
     /** 累计进度条，使用旧版整数百分比，不代表可领取资产比例。 */
     @property(Sprite) idleProgress: Sprite | null = null;
-    /** 资源飞行独立层，不与临时战场一起销毁。 */
-    @property(Node) resourceFlightHost: Node | null = null;
-    /** 隐藏的图标模板，尺寸和Sprite样式保存在Prefab。 */
-    @property(Node) resourceFlightTemplate: Node | null = null;
-    /** 面板内旧收集终点，适配跟随面板。 */
-    @property(Node) resourceFlightTarget: Node | null = null;
-    /** 金币、钻石、角色经验、英雄经验四种静态图标，不携带数量。 */
-    @property([SpriteFrame]) resourceFlightFrames: SpriteFrame[] = [];
-    /** 当前页面的临时飞行管理，关闭时清空并释放引用。 */
-    private idleResources: MainChapterIdleResources | null = null;
     /** 页面关闭后拒绝迟到的画面加载，与网络会话隔离无关。 */
     private closed = false;
     /** 本次显示期的无业务标识引用；打开和关闭均换新，旧请求不能在后来页面补播。 */
@@ -148,23 +139,11 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
     /** 已结束正常结算但还在等待升级弹窗的关卡，播出、开战或离开页面时清空。 */
     private pendingIncomeStage: number | null = null;
 
-    /** 当前行军节点，仅本页持有，不影响权威阵容。 */
-    private idleDisplay: MainChapterIdleDisplay | null = null;
-    /** 已请求的阵容和外观签名，避免每帧重复加载。 */
-    private idleDisplayKey = "";
-    /** 本页显示加载代次，用于取消关页或开战前尚未完成的资源请求。 */
-    private idleDisplayEpoch = 0;
-    /** 近远景滚动偏移，单位为设计像素，不参与游戏规则。 */
-    private marchOffset = 0;
-    /** 远景独立偏移，制造旧版的前后景速度差。 */
-    private skyOffset = 0;
     /** 最近请求的地图与演出模式；同一地图内刷新快照不重复加载，打开本页时清空。 */
     private backgroundKey = "";
-    /** 已实际切到画面的资源身份；与请求不同期间暂停行军背景，避免旧地图继续循环。 */
-    private appliedBackgroundKey = "";
     /** 本页背景切换代次；新地图和关闭时递增，迟到图片不能覆盖当前地图。 */
     private backgroundEpoch = 0;
-    /** 当前四张显示节点共用的图片作用域，切换全部成功后才撤回旧图持有。 */
+    /** 当前静态远景与地板共用的图片作用域，切换全部成功后才撤回旧图持有。 */
     private backgroundScope: IAssetScope | null = null;
     /** 正在准备的候选图片作用域；被新地图替代或关页时立即释放，不另造资源池。 */
     private pendingBackgroundScope: IAssetScope | null = null;
@@ -176,24 +155,16 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             || !this.goldRateLabel || !this.roleExpRateLabel || !this.heroExpRateLabel || !this.idleClaimButton) throw new Error("主线页面绑定缺失");
         this.closed = false;
         this.backgroundKey = "";
-        this.appliedBackgroundKey = "";
         this.idleCollectionToken = {};
         this.lastResultMessage = MainChapterModel.instance.message;
-        if (!this.idleProgress || !this.resourceFlightHost || !this.resourceFlightTemplate || !this.resourceFlightTarget) {
-            throw new Error("挂机进度或资源飞行绑定缺失");
+        if (!this.idleProgress || !this.idleCards || this.idleQualityFrames.length !== 6) {
+            throw new Error("挂机进度或静态卡牌绑定缺失");
         }
-        this.idleResources = new MainChapterIdleResources(this.resourceFlightHost, this.resourceFlightTemplate,
-            this.resourceFlightTarget, this.resourceFlightFrames);
         if (!this.idleIncomeOpacity || this.previousIncomeLabels.length !== chapterIdleIncomeIds.length
             || this.currentIncomeLabels.length !== chapterIdleIncomeIds.length) {
             throw new Error("主线收益对比绑定缺失");
         }
         this.clearIdleIncome();
-        const talkTemplate = this.node.getChildByName("HeroTalkTemplate");
-        if (talkTemplate) {
-            this.heroTalk = new MainChapterHeroTalk(talkTemplate, this.battleHost,
-                () => MainChapterSession.current?.currentRole?.level ?? 0);
-        }
         this.ownListener(GlobalUI.instance.setResidentHost("main-chapter-field",
             () => !this.closed && this.battleHost?.isValid ? this.battleHost : null));
         this.ownListener(ViewportLayoutUtils.bindVisibleRefresh(this.node, () => this.fitViewport()));
@@ -247,8 +218,13 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 }
             },
         });
+        this.onEvent(HeroRosterEvent.Updated, this.refreshIdleCards);
         this.onEvent(MainChapterEvent.Updated, this.render);
+        this.onEvent(MainChapterEvent.PlaybackReady, this.resumeBattle);
         this.onEvent(MainChapterEvent.IdleCollection, this.onIdleCollection);
+        if (this.resumeBattle()) {
+            return;
+        }
         this.render();
         void MainChapterController.instance.recoverPendingOnEntry().catch(error => {
             if (!this.closed) {
@@ -357,17 +333,15 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                     await this.play(model.settlement.battleId, true);
                 }
             } else if (model.state.pendingBattleId && !model.requestId) {
-                await this.play(model.state.pendingBattleId);
+                await controller.startPlayback(model.state.pendingBattleId);
             } else {
                 const previousReceipt = model.receipt;
-                await controller.challenge();
+                await controller.challenge(true);
                 // 布阵期间范围可能缩小；没有新交付回执时，不能把上一场结果当成本次挑战播放。
                 if (model.receipt === previousReceipt) {
                     return;
                 }
-                if (!this.closed && !model.requestId && model.receipt?.action === "BATTLE") {
-                    await this.play(model.receipt.battleId);
-                } else if (!this.closed && !model.requestId && model.receipt?.action === "SETTLED") {
+                if (!this.closed && !model.requestId && model.receipt?.action === "SETTLED") {
                     await this.play(model.receipt.battleId, true);
                 }
             }
@@ -376,6 +350,16 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         }
     }
 
+    /** 回包与重新进入共用装配入口。关掉的视图不会收到新会话。 */
+    private resumeBattle = (): boolean => {
+        const session = BattleSessionManager.instance.get("main");
+        if (!session) {
+            return false;
+        }
+        void this.play(session.payload.battleId);
+        return true;
+    };
+
     /** 显示页内战场或继续原结算；开战停止上一关提示，正常首通关闭战场后准备新提示。 */
     private async play(battleId: string, settlementOnly = false): Promise<void> {
         if (this.closed || this.playing) {
@@ -383,11 +367,12 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         }
         this.playing = true;
         this.clearIdleIncome();
-        this.clearIdleDisplay();
         this.render();
         try {
+            const current = BattleSessionManager.instance.get("main");
             const cached = MainChapterModel.instance.replay;
-            const report = settlementOnly && cached?.battleId === battleId ? cached
+            const report = current?.payload.battleId === battleId ? current.payload
+                : settlementOnly && cached?.battleId === battleId ? cached
                 : await MainChapterController.instance.replay(battleId);
             if (this.closed || !report) return;
             // 战场在主页内部播放，底部面板与共享导航继续显示。
@@ -468,6 +453,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         if (this.milestoneCard?.isValid) {
             this.milestoneCard.node.active = !this.playing && !this.milestoneCard.completed;
         }
+        this.refreshIdleCards();
         this.refreshChapterBackground();
         const model = MainChapterModel.instance;
         const state = model.state;
@@ -482,7 +468,9 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         }
         const completed = this.isChapterRangeComplete();
         const scopePending = !!state && state.challengeLimit === undefined;
-        this.stageLabel!.string = !state ? GlobalI18n.instance.t("battle.mainPending") : scopePending ? GlobalI18n.instance.t("battle.scopePending")
+        // 挑战结果可先于演出推进主线快照。播放期间仍显示冻结战报的关卡。
+        const mission = this.playing ? BattleSessionManager.instance.get("main")?.payload.mission : undefined;
+        this.stageLabel!.string = mission ? String(mission) : !state ? GlobalI18n.instance.t("battle.mainPending") : scopePending ? GlobalI18n.instance.t("battle.scopePending")
             : String(state.maxCleared < state.challengeLimit! ? state.maxCleared + 1 : state.maxCleared);
         if (model.busy) {
             this.lastResultMessage = "";
@@ -492,7 +480,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         }
         const settlementPending = !!model.settlement && (!model.settlement.presented || model.settlement.feedbackReady);
         const retryReward = settlementPending && model.settlement!.feedbackReady && model.settlement!.phase === "confirmed";
-        this.statusLabel!.string = retryReward ? GlobalI18n.instance.t("battle.rewardPresentationPending")
+        this.statusLabel!.string = this.playing ? "" : retryReward ? GlobalI18n.instance.t("battle.rewardPresentationPending")
             : settlementPending ? GlobalI18n.instance.t("battle.settlementPending")
             : completed ? GlobalI18n.instance.t("battle.allStagesCleared", state!.challengeLimit!)
             : model.busy ? GlobalI18n.instance.t("battle.processing") : state?.pendingBattleId ? GlobalI18n.instance.t("battle.battlePending")
@@ -517,20 +505,17 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             && (!model.settlement || (model.settlement.presented && !model.settlement.feedbackReady));
     }
 
-    /** 每帧刷新挂机计时、宝箱、行军和对话表现。 */
+    /** 只推进宝箱与挂机时钟，阵容展示由名册事件驱动。 */
     public update(dt: number): void {
         if (!this.closed) {
             this.idleChest?.update(dt);
             this.renderIdle();
-            this.updateMarch(dt);
-            this.heroTalk?.update(dt, !this.playing);
         }
     }
 
     /** 按公共时钟显示挂机累计，等待校时保留收取画面，首胜后把基础收益换算为每分钟。 */
     private renderIdle(): void {
         const state = MainChapterModel.instance.idle;
-        this.refreshIdleDisplay();
         if (!this.idleTimeLabel) {
             return;
         }
@@ -656,125 +641,35 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         });
     }
 
-    /** 快照选人或英雄外观变化时重建，未接通挂机或正式挑战期间不显示替代英雄。 */
-    private refreshIdleDisplay(): void {
-        const state = MainChapterModel.instance.idle;
-        if (this.playing || !state?.slots?.length || !this.battleHost) {
-            if (this.idleDisplay || this.idleDisplayKey) {
-                this.clearIdleDisplay();
-            }
+    /** 用当前完整出战阵容填六格。正式挑战中暂停赋图，结算退出后直接投影最新名册。 */
+    private refreshIdleCards = (): void => {
+        const cards = this.idleCards;
+        if (this.closed || !cards) {
             return;
         }
-        const roster = HeroRosterModel.instance.snapshot;
-        const key = JSON.stringify([state.slots, roster.heroes.map(hero => [hero.id, hero.templateId, hero.level])]);
-        if (key === this.idleDisplayKey) {
+        cards.active = !this.playing;
+        if (this.playing) {
             return;
         }
-        this.clearIdleDisplay(false);
-        this.idleDisplayKey = key;
-        const epoch = this.idleDisplayEpoch;
-        void MainChapterIdleDisplay.open(this.battleHost, state).then(display => {
-            if (this.closed || this.playing || epoch !== this.idleDisplayEpoch) {
-                display.dispose();
-                return;
-            }
-            this.idleDisplay = display;
-        }).catch(error => {
-            if (!this.closed && epoch === this.idleDisplayEpoch) {
-                GlobalLog.shared.classified("MODULE", "warn", "MainChapter", "挂机显示加载失败：" + String(error));
-            }
-        });
-    }
-
-    /** 近景120、远景20沿旧BattleIdleLayer；两份静态背景循环，不创建每帧节点。 */
-    private updateMarch(dt: number): void {
-        if (!this.idleDisplay || this.playing || this.idleEncounterActive
-            || this.backgroundKey !== this.appliedBackgroundKey) {
-            return;
+        const { heroes, mainFormation } = HeroRosterModel.instance.snapshot;
+        for (const slot of ComicBattleSlotUtils.mapSide("P", mainFormation?.slots ?? [])) {
+            const cell = cards.getChildByName(slot.id)!;
+            const heroId = slot.unit?.heroId;
+            const hero = heroId ? heroes.find(row => row.id === heroId) : null;
+            const icon = hero ? HeroCatalog.find(hero.templateId)?.icon : null;
+            const portrait = cell.getChildByName("Portrait")!;
+            const source = icon ? [icon, HERO_FACE_FALLBACK] : HERO_FACE_FALLBACK;
+            // 与布阵同样先撤下旧英雄，避免换位时新等级短暂覆盖在旧头像上。
+            portrait.getComponent(Sprite)!.spriteFrame = null;
+            GlobalRes.setSprite(portrait, hero ? source : null);
+            cell.getComponent(Sprite)!.spriteFrame = this.idleQualityFrames[HeroPortraitDisplayUtils.qualityIndex(hero?.star ?? 0)];
+            HeroPortraitDisplayUtils.paintLevel(cell.getChildByName("Level")!.getComponent(Label)!, hero?.level ?? null);
         }
-        const floor = this.node.getChildByName("PalaceFloor")!;
-        const width = floor.getComponent(UITransform)!.contentSize.width;
-        const travelled = this.marchOffset + Math.max(0, dt) * 120;
-        this.marchOffset = travelled % width;
-        this.skyOffset = (this.skyOffset + Math.max(0, dt) * 20) % width;
-        for (const [name, offset] of [["PalaceFloor", this.marchOffset], ["PalaceBackground", this.skyOffset]] as const) {
-            this.node.getChildByName(name)?.setPosition(-offset, 0, 0);
-            this.node.getChildByName(name + "Loop")?.setPosition(width - offset, 0, 0);
-        }
-        if (travelled >= width) void this.beginIdleEncounter();
-    }
-
-    /** 一张地面宽度后请求真实遇敌战报，借用现有英雄播放；结束归还，挑战或关页取消，不结算奖励。 */
-    private async beginIdleEncounter(): Promise<void> {
-        if (this.idleEncounterActive || this.closed || this.playing || !this.idleDisplay) return;
-        this.idleEncounterActive = true;
-        this.idleDisplay.stand();
-        const epoch = this.idleDisplayEpoch;
-        try {
-            const bytes = await MainChapterController.instance.encounter();
-            if (this.closed || this.playing || epoch !== this.idleDisplayEpoch) return;
-            if (!bytes) {
-                this.finishIdleEncounter();
-                return;
-            }
-            const stop = await BattleReplayPreview.open(this.battleHost!, bytes, false, undefined, undefined,
-                GlobalI18n.instance.t("battle.idleEncounter"), true, async () => {
-                    if (!this.closed && epoch === this.idleDisplayEpoch) this.finishIdleEncounter();
-                }, true, () => this.closed || this.playing || epoch !== this.idleDisplayEpoch, this.idleDisplay!, world => {
-                    if (!this.closed && !this.playing && epoch === this.idleDisplayEpoch) {
-                        this.idleResources?.play(world);
-                    }
-                });
-            if (this.closed || this.playing || epoch !== this.idleDisplayEpoch || !this.idleEncounterActive) {
-                stop();
-            } else {
-                this.stopIdleEncounter = stop;
-            }
-        } catch (error) {
-            if (!this.closed && epoch === this.idleDisplayEpoch) {
-                GlobalLog.shared.classified("MODULE", "warn", "MainChapter", "挂机遇敌暂不可用：" + String(error));
-                this.finishIdleEncounter();
-            }
-        }
-    }
-
-    /** 结束本次遇敌并归还骨骼后恢复行军，不销毁行军显示或重置背景，避免切换空帧。 */
-    private finishIdleEncounter(): void {
-        const stop = this.stopIdleEncounter;
-        this.stopIdleEncounter = null;
-        stop?.();
-        this.idleEncounterActive = false;
-        this.idleDisplay?.resume();
-    }
-
-    /** 切换挑战、阵容和关页共用清理；先释放行军归还入口，再停止遇敌，避免同帧归还到待销毁站位。 */
-    private clearIdleDisplay(resetBackground = true): void {
-        this.idleResources?.clear();
-        this.idleDisplayEpoch++;
-        this.idleEncounterActive = false;
-        this.idleDisplay?.dispose();
-        this.stopIdleEncounter?.();
-        this.stopIdleEncounter = null;
-        this.idleDisplay = null;
-        this.idleDisplayKey = "";
-        if (!resetBackground) return;
-        this.resetBackgroundOffsets();
-    }
-
-    /** 重置近远景的两份循环位置；图片成套切换和清理行军时共用，不重建静态节点。 */
-    private resetBackgroundOffsets(): void {
-        this.marchOffset = 0;
-        this.skyOffset = 0;
-        for (const name of ["PalaceFloor", "PalaceBackground"]) {
-            const node = this.node.getChildByName(name);
-            node?.setPosition(0, 0, 0);
-            this.node.getChildByName(name + "Loop")?.setPosition(node?.getComponent(UITransform)?.contentSize.width || 640, 0, 0);
-        }
-    }
+    };
 
     /**
      * 从已安装配置包选择当前背景，候选图片全部就绪后成套替换；失败保留原图并记录明确原因。
-     * 正式整图隐藏地板与循环副本，挂机两层继续复用原速度；关闭或换景会撤销迟到交付。
+     * 正式战斗显示整图，挂机常态叠加静态地板；关闭或换景会撤销迟到交付。
      */
     private refreshChapterBackground(): void {
         let plan: ChapterBackgroundPlan;
@@ -801,8 +696,8 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 scope.dispose();
                 return;
             }
-            // 先检查全部静态绑定，避免第四个节点缺失时前三个已经换成随后释放的候选图片。
-            const targets = ["PalaceBackground", "PalaceBackgroundLoop", "PalaceFloor", "PalaceFloorLoop"].map(name => {
+            // 先检查全部静态绑定，避免部分节点已换成随后释放的候选图片。
+            const targets = ["PalaceBackground", "PalaceFloor"].map(name => {
                 const node = this.node.getChildByName(name);
                 const sprite = node?.getComponent(Sprite);
                 if (!node || !sprite) {
@@ -811,14 +706,12 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
                 return { name, node, sprite };
             });
             for (const { name, node, sprite } of targets) {
-                sprite.spriteFrame = name.startsWith("PalaceBackground") ? backgroundFrame : floorFrame;
+                sprite.spriteFrame = name === "PalaceBackground" ? backgroundFrame : floorFrame;
                 node.active = !!floorFrame || name === "PalaceBackground";
             }
             const previous = this.backgroundScope;
             this.backgroundScope = scope;
             this.pendingBackgroundScope = null;
-            this.appliedBackgroundKey = target.key;
-            this.resetBackgroundOffsets();
             previous?.dispose();
         }).catch(error => {
             scope.dispose();
@@ -839,15 +732,23 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         if (this.closed || !this.panel) {
             return;
         }
-        this.idleResources?.clear();
         const box = ViewportLayoutUtils.fitVisibleRoot(this.node);
         const scale = Math.min(1, Math.max(0.1, (box.width - 24) / 640));
         this.panel.setScale(scale, scale, 1);
         this.panel.setPosition(0, -box.height / 2 + 150 + 84 * scale, 0);
+        if (this.idleCards) {
+            // 卡片在里程碑底沿和底栏宝箱气泡之间等比缩放，长屏保持居中，窄屏留出两侧边距。
+            const top = 170;
+            const bottom = this.panel.position.y + 248 * scale;
+            const size = this.idleCards.getComponent(UITransform)!.contentSize;
+            const cardScale = Math.max(0.1, Math.min(0.64, (box.width - 40) / size.width, (top - bottom) / size.height));
+            this.idleCards.setScale(cardScale, cardScale, 1);
+            this.idleCards.setPosition(0, Math.max(0, (top + bottom) / 2), 0);
+        }
         const incomeScale = Math.min(1, box.width / 640);
         this.idleIncomeOpacity?.node.setScale(incomeScale, incomeScale, 1);
         this.idleIncomeOpacity?.node.setPosition(0, box.height * 0.108, 0);
-        for (const name of ["PalaceBackground", "PalaceFloor", "PalaceBackgroundLoop", "PalaceFloorLoop"]) {
+        for (const name of ["PalaceBackground", "PalaceFloor"]) {
             const background = this.node.getChildByName(name);
             background?.getComponent(UITransform)?.setContentSize(box.width, box.height);
         }
@@ -858,7 +759,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         this.closed = true;
         this.clearIdleIncome();
         this.backgroundEpoch++;
-        for (const name of ["PalaceBackground", "PalaceBackgroundLoop", "PalaceFloor", "PalaceFloorLoop"]) {
+        for (const name of ["PalaceBackground", "PalaceFloor"]) {
             const sprite = this.node.getChildByName(name)?.getComponent(Sprite);
             if (sprite) {
                 sprite.spriteFrame = null;
@@ -869,7 +770,6 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
         this.backgroundScope?.dispose();
         this.backgroundScope = null;
         this.backgroundKey = "";
-        this.appliedBackgroundKey = "";
         this.idleCollectionToken = {};
         this.idleChest?.dispose();
         this.idleChest = null;
@@ -878,10 +778,11 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             this.chestAudio.clip = null;
         }
         this.chestAudio = null;
-        this.heroTalk?.dispose();
-        this.heroTalk = null;
-        this.clearIdleDisplay();
-        this.idleResources = null;
+        if (this.idleCards?.isValid) {
+            for (const cell of this.idleCards.children) {
+                GlobalRes.setSprite(cell.getChildByName("Portrait"), null);
+            }
+        }
         this.stopReplay?.();
         this.stopReplay = null;
     }

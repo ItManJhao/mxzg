@@ -21,12 +21,17 @@ export class HeroPortraitDisplayUtils {
             && !!view.rosterStarBadgeNumber?.getComponent(Sprite);
     }
 
+    /** 名册、布阵和主线静态卡片共用同一套六档品质底图。 */
+    public static qualityIndex(star: number): number {
+        return star <= 0 ? 0 : star >= 10 ? 5 : Math.min(4, Math.max(1, star - 1));
+    }
+
     /**
      * 按名册星级规则更新品质、金紫星和高星翼徽。
      * @param isCurrent 异步翼徽赋图时判断列表格是否仍显示这轮数据；阵位由同节点请求栅栏负责取消旧图。
      */
     public static paintRank(view: HeroPortraitRankBindingsData, star: number, isCurrent?: () => boolean): void {
-        const rarity = star <= 0 ? 0 : star >= 10 ? 5 : Math.min(4, Math.max(1, star - 1));
+        const rarity = HeroPortraitDisplayUtils.qualityIndex(star);
         view.rosterFrame!.spriteFrame = view.rosterFrames[rarity];
         const appearance = HeroGrowthDisplayUtils.starAppearance(star);
         const frame = view.rosterStarFrames[star > 5 ? 1 : 0];
