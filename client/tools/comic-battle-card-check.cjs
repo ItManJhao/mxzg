@@ -46,6 +46,9 @@ class Graphics {
 }
 class Node {
     constructor(record) {
+        if (typeof record === "string") {
+            record = { _name: record, _children: [], _components: [], _active: true, _lpos: { x: 0, y: 0, z: 0 } };
+        }
         this.name = record._name;
         this.active = record._active;
         this.position = record._lpos;
@@ -57,7 +60,7 @@ class Node {
             const value = data[ref.__id__];
             const type = value.__type__.replace(/^cc\./, "");
             this.components[type] = Object.assign(type === "Graphics" ? new Graphics() : {}, {
-                node: this, opacity: value._opacity, setContentSize(w, h) { this.width = w; this.height = h; },
+                node: this, opacity: value._opacity, outlineWidth: value._outlineWidth, setContentSize(w, h) { this.width = w; this.height = h; },
             });
         }
     }
@@ -66,8 +69,13 @@ class Node {
     getComponentsInChildren(ctor) { return [this.getComponent(ctor), ...this.children.flatMap(c => c.getComponentsInChildren(ctor))].filter(Boolean); }
     setPosition(x, y, z = 0) { this.position = { x, y, z }; }
     setScale(x, y, z = 1) { this.scale = { x, y, z }; }
+    setSiblingIndex(index) {
+        const list = this.parent.children;
+        list.splice(list.indexOf(this), 1);
+        list.splice(index < 0 ? list.length : index, 0, this);
+    }
     setParent(to) {
-        this.parent.children = this.parent.children.filter(c => c !== this);
+        if (this.parent) this.parent.children = this.parent.children.filter(c => c !== this);
         this.parent = to;
         to.children.push(this);
     }
@@ -75,9 +83,10 @@ class Node {
 const cc = { Node, Graphics, Color, Label: class Label {}, Sprite: class Sprite {}, SpriteFrame: class SpriteFrame {},
     UITransform: class UITransform {}, UIOpacity: class UIOpacity {}, Component: class Component {},
     _decorator: { ccclass: () => ctor => ctor, property: () => () => {} } };
+cc.Label.CacheMode = { CHAR: 2 };
 let actor;
 class ComicRoleActor {
-    constructor() { actor = this; this.elapsed = 0; }
+    constructor(host, unit, order) { actor = this; this.elapsed = 0; this.order = order; }
     update(seconds) { this.elapsed += seconds; }
     setSpeed(speed) { this.speed = speed; }
     setDamaged() { this.damaged = true; }
@@ -87,7 +96,7 @@ class ComicRoleActor {
 }
 const mocks = { cc, ComicRoleActor: { ComicRoleActor },
     ProjectConfigStore: { ProjectConfigStore: { instance: {
-        getConfig: () => ({ elem: 1, star: 5 }), getFileByPath: () => ({ rows: [] }),
+        getConfig: (_, id) => ({ elem: 1, star: id === 2 ? 4 : 5 }), getFileByPath: () => ({ rows: [] }),
     } } }, GlobalConfig: { GlobalConfig: {} }, GlobalRes: { GlobalRes: { setSprite() {} } },
     BattleAttackUtils: { BattleAttackUtils: { buffIconPath: () => null } },
     BattlePresentationUtils: { BattlePresentationUtils: { overheadLevelText: n => "Lv." + n } } };
@@ -204,4 +213,80 @@ for (const [skill, scale, impact] of [["skill1", 1.35, .933], ["skill3", 1.12, .
 }
 slot.dispose();
 assert(actor.disposed);
+
+// 从生产卡槽验证普通层、提层、震动、死亡和换人，反复往返不得累积位移。
+const grid = new Node("Grid");
+const row = new Node("Row_1");
+row.setParent(grid);
+const bossRow = new Node("Boss");
+bossRow.setParent(grid);
+const Card = mocks.ComicBattleCardSlot.ComicBattleCardSlot;
+const layers = Card.createLayers(grid);
+assert.deepEqual(grid.children.map(n => n.name), ["CardBacks", "Row_1", "CardSurfaces", "CardLevels", "Boss"]);
+root.setParent(row);
+root.setPosition(238, 139);
+const joined = new Card(root, layers, 1);
+const regular = { ...state, boss: false, ready: false, pvp: true };
+const right = { ...cell, x: 238, y: 139 };
+const bg = find("Card_BG"), level = find("Label_Level"), overflow = find("Overflow");
+const bottom = find("Bottom_UI_Layer"), rim = find("Slot_Frame_Layer");
+const mask = find("Slot_Mask_Group"), breakout = find("Role_Breakout_BottomClip");
+joined.render(right, regular);
+assert.equal(actor.order, 0);
+assert.equal(level.getComponent(cc.Label).cacheMode, 2);
+assert.equal(overflow.getComponent(cc.Label).cacheMode, 2);
+assert.equal(level.getComponent(cc.Label).spacingX, -3);
+const original = { ...level.position };
+function shared() {
+    assert.equal(bg.parent, layers.backs);
+    assert.deepEqual(layers.surfaces.children, [rim, bottom]);
+    assert.equal(level.parent, layers.levels);
+    assert.deepEqual(level.position, original);
+    assert(!breakout.active && !find("Speed_Lines").active && !find("Card_Sweep_VFX").active);
+    assert(!overflow.active && !find("Overflow_BG", bottom).active);
+}
+shared();
+for (let i = 0; i < 3; i++) {
+    joined.setRaised(true);
+    assert.equal(bg.parent, find("Living_Card"));
+    assert.equal(bottom.parent, rim.parent);
+    assert.equal(level.parent, bottom);
+    assert.equal(level.position.x, original.x - 238);
+    assert.equal(level.position.y, original.y - 139);
+    joined.cast("skill1", i);
+    joined.update(.4);
+    assert(breakout.active && find("Speed_Lines").active);
+    joined.update(2);
+    assert.equal(rim.parent, find("Living_Card"));
+    joined.setRaised(false);
+    shared();
+}
+joined.hit();
+assert.equal(rim.parent, find("Living_Card"));
+joined.update(.2);
+shared();
+joined.die();
+assert.equal(bg.parent, find("Living_Card"));
+joined.update(.51);
+assert(!find("Living_Card").active && layers.levels.children.length === 0);
+joined.render({ ...right, unit: { ...unit, unitId: 9 } }, regular);
+assert.equal(actor.order, 1);
+shared();
+joined.render({ ...right, unit: { ...unit, unitId: 100 } }, state);
+assert.equal(bg.parent, mask);
+assert(breakout.active);
+actor.usesSpine = true;
+joined.update(.016);
+assert.equal(find("Actor").position.y, 124 * 1.2);
+joined.render({ ...right, row: "Row_0", unit: { ...unit, templateId: 2, unitId: 101 } }, regular);
+assert.equal(actor.order, 2);
+joined.cast("skill3", 7);
+joined.update(.4);
+assert(mask.active && breakout.active && find("Card_Sweep_VFX").active);
+joined.update(.2);
+assert(!mask.active && breakout.active);
+joined.update(2);
+assert(mask.active && !breakout.active);
+joined.dispose();
+assert(Object.values(layers).every(n => n.children.length === 0));
 console.log("PASS comic card: static art, normal/boss/PVP, two buff rows, hit stop, breakout, death and reserve");

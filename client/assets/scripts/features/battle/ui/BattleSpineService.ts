@@ -34,7 +34,7 @@ export class BattleSpineService {
     /** 骨架资源键到运行副本及使用节点；最后使用节点销毁后释放副本。 */
     private readonly runtimePacks = new Map<string, RuntimeSpinePack>();
     /** Web 引擎未初始化时，连原始 SkeletonData 的销毁都依赖 wasmUtil，必须在加载前结束。 */
-    private runtimeReady(): boolean {
+    public runtimeReady(): boolean {
         if (sys.isNative || sp.spine.wasmUtil) {
             return true;
         }

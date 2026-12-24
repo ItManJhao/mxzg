@@ -1,13 +1,14 @@
 /** 漫画卡槽的角色显示。ComicBattleCardSlot 持有实例并负责破框与局部顿帧。
  * 角色独占本格的图像、轨道和命中闸门，命中只通知演出，数值始终由战报决定。
  */
-import { assetManager, Color, Node, sp, Sprite, SpriteFrame, UITransform } from "cc";
+import { assetManager, Color, director, Director, Node, sp, Sprite, SpriteFrame, UITransform } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { HeroPortraitUtils } from "../../hero/utils/HeroPortraitUtils";
 import type { BattleReplayUnitData } from "../data/BattleUtilityData";
 import { ComicAction, ComicBattleTimelineUtils } from "../utils/ComicBattleTimelineUtils";
+import { BattleSpineService } from "./BattleSpineService";
 
 type RoleAction = ComicAction | "idle" | "hit";
 
@@ -23,6 +24,9 @@ const duration = { idle: Infinity, hit: 0.35, attack: 0.65, skill1: 2, skill3: 1
 
 
 export class ComicRoleActor {
+    private static readonly pending = new Map<ComicRoleActor, sp.SkeletonData>();
+    private static readonly warm = new WeakSet<sp.SkeletonData>();
+
     private readonly assets = ResourceAssetsUtils.createAssetScope();
     private readonly consumed = new Map<string | number, Set<number>>();
     private skeleton: sp.Skeleton | null = null;
@@ -41,7 +45,8 @@ export class ComicRoleActor {
     private slots: sp.spine.Slot[] = [];
 
     /** 登录阶段已加载 spine 包。先查包索引，缺少新标准骨架时不发缺失资源请求。 */
-    public constructor(private readonly host: Node, private readonly unit: BattleReplayUnitData) {
+    public constructor(private readonly host: Node, private readonly unit: BattleReplayUnitData, private readonly order = 0) {
+        host.once(Node.EventType.NODE_DESTROYED, this.dispose, this);
         void this.mount();
     }
 
@@ -146,7 +151,12 @@ export class ComicRoleActor {
 
     /** 关闭或换人时先失效旧回调，再释放本格创建的节点与资源引用。 */
     public dispose(): void {
+        if (this.disposed) {
+            return;
+        }
         this.disposed = true;
+        this.host.off(Node.EventType.NODE_DESTROYED, this.dispose, this);
+        this.dequeue();
         this.current = null;
         this.track = null;
         this.slots = [];
@@ -166,24 +176,86 @@ export class ComicRoleActor {
         const path = GameAssetPathUtils.comicRole(this.unit.templateId);
         const address = ResourceAssetsUtils.address(path, "SkeletonData");
         const bundle = assetManager.getBundle(address.bundle);
-        if (bundle?.getInfoWithPath?.(address.loadPath, sp.SkeletonData)) {
+        if (bundle?.getInfoWithPath?.(address.loadPath, sp.SkeletonData) && BattleSpineService.instance.runtimeReady()) {
             try {
                 const data = await this.assets.loadPath(path, "SkeletonData");
                 if (this.disposed || !this.host.isValid) {
                     return;
                 }
-                this.attach(data);
+                this.schedule(data);
                 return;
             } catch (error) {
                 if (this.disposed || !this.host.isValid) {
                     return;
                 }
-                this.skeleton?.node.destroy();
-                this.skeleton = null;
                 this.warn(path, error);
             }
         }
         await this.portrait();
+    }
+
+    /** 只标记已解析的数据对象。释放后重新加载的同名资源仍须占用冷解析预算。 */
+    private schedule(data: sp.SkeletonData): void {
+        if (ComicRoleActor.warm.has(data)) {
+            this.bind(data);
+            return;
+        }
+        if (!ComicRoleActor.pending.size) {
+            director.on(Director.EVENT_BEFORE_UPDATE, ComicRoleActor.drain);
+        }
+        ComicRoleActor.pending.set(this, data);
+    }
+
+    /** 所有战场合计每帧只选一份冷数据。同一模板只解析一次，正在出手的角色优先。 */
+    private static drain(): void {
+        const pending = ComicRoleActor.pending;
+        let selected: ComicRoleActor | undefined;
+        for (const actor of pending.keys()) {
+            if (!selected || actor.priority < selected.priority) {
+                selected = actor;
+            }
+        }
+        if (!selected) {
+            return;
+        }
+        const data = pending.get(selected)!;
+        selected.dequeue();
+        selected.bind(data);
+        if (ComicRoleActor.warm.has(data)) {
+            for (const [actor, item] of pending) {
+                if (item === data) {
+                    actor.dequeue();
+                    actor.bind(item);
+                }
+            }
+        }
+    }
+
+    private get priority(): number {
+        return this.current ? -1 : this.order;
+    }
+
+    /** 最后一个角色离队时同步移除帧监听，暂停或换号均不留待执行任务。 */
+    private dequeue(): void {
+        if (ComicRoleActor.pending.delete(this) && !ComicRoleActor.pending.size) {
+            director.off(Director.EVENT_BEFORE_UPDATE, ComicRoleActor.drain);
+        }
+    }
+
+    /** 加载后的下一帧仍可能已切页。解析失败隔离在当前角色，其他角色继续按帧处理。 */
+    private bind(data: sp.SkeletonData): void {
+        if (this.disposed || !this.host.isValid) {
+            return;
+        }
+        try {
+            this.attach(data);
+            ComicRoleActor.warm.add(data);
+        } catch (error) {
+            this.skeleton?.node.destroy();
+            this.skeleton = null;
+            this.warn(GameAssetPathUtils.comicRole(this.unit.templateId), error);
+            void this.portrait();
+        }
     }
 
     /** 在首帧渲染前确立 idle 基准。挂点骨已含父骨变换，读取一次相对 root 的位移即可。 */

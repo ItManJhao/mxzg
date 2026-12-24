@@ -61,7 +61,7 @@ export class ComicBattleStage extends Component {
     private readonly active = new Map<number, ComicCast>();
     private readonly weights = new Map<number, number>();
     private readonly ready = new Set<number>();
-    private readonly home = new Map<Node, Node>();
+    private readonly home = new Map<ComicBattleCardSlot, Node>();
     private readonly impact = new Set<number>();
     private audio?: ComicBattleAudio;
     private sound: AudioSource | null = null;
@@ -111,6 +111,8 @@ export class ComicBattleStage extends Component {
 
     /** 初始化直接跳转已播断点，不补播历史音效、数字或阵亡动画。 */
     private mount(options: StageOptions, report: ParsedBattleReplayData, template: Prefab): void {
+        // 宿主直接销毁时，组件 onDestroy 晚于子节点析构。趁共享层仍在先收回卡面并退队。
+        this.node.once(Node.EventType.NODE_DESTROYED, this.cleanup, this);
         this.options = options;
         this.report = report;
         const playback = options.playback;
@@ -140,13 +142,15 @@ export class ComicBattleStage extends Component {
             }
         }
         const grid = this.field.getChildByName("Panel_Grid_Normal")!;
+        const layers = ComicBattleCardSlot.createLayers(grid);
+        const first = Array.from(this.plan.casts.values()).find(cast => cast.id >= this.stepIndex && cast.action !== "passive");
         for (const slot of ComicBattleSlotUtils.replay(report, this.stepIndex)) {
             const parent = grid.getChildByName(slot.unit && slot.unit.unitId === this.boss ? "Boss" : slot.row)!;
             const root = PrefabLoader.spawnPrefab(template, parent);
             root.name = slot.id;
             root.setPosition(slot.x, slot.y);
-            this.home.set(root, parent);
-            const card = new ComicBattleCardSlot(root);
+            const card = new ComicBattleCardSlot(root, layers, first?.source);
+            this.home.set(card, parent);
             this.cards.set(slot.id, card);
             card.setSpeed(this.speed);
         }
@@ -466,9 +470,11 @@ export class ComicBattleStage extends Component {
                 }
             }
         }
-        for (const [node, home] of this.home) {
+        for (const [card, home] of this.home) {
+            const node = card.root;
             const parent = raised.get(node) ?? home;
             if (node.parent !== parent) {
+                card.setRaised(parent !== home);
                 node.parent = parent;
             }
         }

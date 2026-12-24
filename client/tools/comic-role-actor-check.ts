@@ -1,7 +1,8 @@
 /** 漫画角色插槽回归。用可控的实时轨道替身驱动真实 Actor，覆盖事件竞争、延迟加载和静态立绘。 */
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { assetManager, Node, sp, Sprite, SpriteFrame, UITransform } from "cc";
+import { assetManager, director, Director, Node, sp, Sprite, SpriteFrame, UITransform } from "cc";
+import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { ComicRoleActor } from "../assets/scripts/features/battle/ui/ComicRoleActor";
 import type { BattleReplayUnitData } from "../assets/scripts/features/battle/data/BattleUtilityData";
 import { HeroPortraitUtils } from "../assets/scripts/features/hero/utils/HeroPortraitUtils";
@@ -19,9 +20,13 @@ let available = true;
 let late: (() => void) | null = null;
 let waitForData = false;
 const paths: string[] = [];
+const loaded: sp.SkeletonData[] = [];
+const parsed: string[] = [];
+const frame = () => director.emit(Director.EVENT_BEFORE_UPDATE);
 
 /** 仅本进程补齐 Creator 的实时轨道能力，记录换肤期间所有可能重置动作的操作。 */
 function install(): void {
+    Object.assign(Director, { EVENT_BEFORE_UPDATE: "before-update" });
     Object.assign(sp.Skeleton, { AnimationCacheMode: { REALTIME: 0 } });
     Object.assign(sp.Skeleton.prototype, {
         setAnimationCacheMode(mode: number) { calls.push("cache:" + mode); },
@@ -48,14 +53,23 @@ function install(): void {
     });
     assetManager.getBundle = (name: string) => ({
         getInfoWithPath(path: string) {
-            return name !== "spine" || (available && path === "comic/10105008/role") ? {} : null;
+            return name !== "spine" || (available && path.startsWith("comic/")) ? {} : null;
         },
         load(path: string, type: unknown, done: Function) {
             paths.push(name + "/" + path);
             if (type === sp.SkeletonData) {
+                const runtime = { version: "3.8.99", findSkin: (key: string) => skins.has(key) ? { name: key } : null };
+                let cold = true;
                 const data = Object.assign(new sp.SkeletonData(), {
-                    getRuntimeData: () => ({ version: "3.8.99", findSkin: (key: string) => skins.has(key) ? { name: key } : null }),
+                    getRuntimeData() {
+                        if (cold) {
+                            parsed.push(path);
+                            cold = false;
+                        }
+                        return runtime;
+                    },
                 });
+                loaded.push(data);
                 if (waitForData) {
                     late = () => done(null, data);
                 } else {
@@ -73,6 +87,7 @@ async function checkRealtime(): Promise<void> {
     const host = new Node("Role");
     const actor = new ComicRoleActor(host, unit);
     await flush();
+    frame();
     const view = host.getChildByName("Role_Spine")!;
     const skeleton = view.getComponent(sp.Skeleton)!;
     assert.equal(skeleton.premultipliedAlpha, false);
@@ -147,6 +162,7 @@ async function checkTwelve(): Promise<void> {
     actors[9].setDamaged();
     const callStart = calls.length;
     await flush();
+    frame();
     assert.equal(paths.length, before + 1);
     assert.equal(calls.slice(callStart).filter(v => v === "damaged").length, 1);
     const views = hosts.map(host => host.getChildByName("Role_Spine")!.getComponent(sp.Skeleton)!);
@@ -234,7 +250,99 @@ async function checkFallback(): Promise<void> {
     const before = calls.length;
     late!();
     await flush();
+    frame();
     assert.equal(calls.length, before);
+    assert.equal(loaded.at(-1)!.refCount, 0);
+}
+
+/** Web 缺少 WASM 的窗口内，同一套素材只告警一次，资源池不能收到任何骨骼请求。 */
+async function checkRuntimeUnavailable(): Promise<void> {
+    const previous = sp.spine.wasmUtil;
+    const mirror = GlobalLog.shared.mirrorConsole;
+    const before = paths.length;
+    const hosts = [new Node("NoRuntime1"), new Node("NoRuntime2")];
+    GlobalLog.shared.mirrorConsole = false;
+    Object.assign(sp.spine, { wasmUtil: undefined });
+    const actors = hosts.map(host => new ComicRoleActor(host, unit));
+    try {
+        await flush();
+        frame();
+        assert.deepEqual(paths.slice(before), ["hero/portraits/10105008_01/spriteFrame"]);
+        assert.equal(GlobalLog.shared.recent().filter(e => e.tag === "BattleSpine" && e.level === "warn").length, 1);
+        for (const host of hosts) {
+            assert(!host.getChildByName("Role_Spine"));
+            assert(host.getChildByName("Role_Portrait")!.getComponent(Sprite)!.spriteFrame);
+        }
+    } finally {
+        actors.forEach(actor => actor.dispose());
+        Object.assign(sp.spine, { wasmUtil: previous });
+        GlobalLog.shared.mirrorConsole = mirror;
+    }
+}
+
+/** 两侧并发 12 份异步资源，同一帧只解析一个冷模板。已有缓存绕过队列。 */
+async function checkColdStart(): Promise<void> {
+    const before = parsed.length;
+    const start = loaded.length;
+    const hosts = Array.from({ length: 12 }, (_, i) => new Node("Independent" + i));
+    const actors = hosts.map((host, i) => new ComicRoleActor(host, {
+        ...unit, templateId: unit.templateId + i, unitId: i + 1, faction: i % 2 ? 1 : 2,
+    }, i === 11 ? 0 : i % 2 ? 1 : 2));
+    await flush();
+    assert.equal(loaded.length - start, 12);
+    assert.equal(parsed.length, before, "资源同时就绪不能同步解析全部 12 份");
+    assert(actors.every(actor => !actor.usesSpine));
+    const callStart = calls.length;
+    actors[11].setDamaged();
+    let hits = 0;
+    actors[11].play("skill3", 101, () => { hits++; });
+    actors[11].update(.15);
+    frame();
+    assert(actors[11].usesSpine);
+    assert.equal(tracks.at(-1)!.name, "skill3");
+    assert.equal(tracks.at(-1)!.trackTime, .15);
+    assert.equal(calls.slice(callStart).filter(call => call === "damaged").length, 1);
+    const cached = new ComicRoleActor(new Node("LateCached"), { ...unit, templateId: unit.templateId + 11 });
+    await flush();
+    assert(cached.usesSpine, "同一份热资源不等待下帧");
+    cached.dispose();
+    actors[0].play("skill1", 102, () => { hits++; });
+    actors[0].update(1);
+    assert.equal(hits, 1, "排队时不得阻塞战报时点");
+    const order = [11, 0, 1, 3, 5, 7, 9, 2, 4, 6, 8, 10];
+    for (let i = 1; i < order.length; i++) {
+        frame();
+        assert.equal(actors.filter(actor => actor.usesSpine).length, i + 1);
+        assert(actors[order[i]].usesSpine);
+        if (i === 1) {
+            const entry = tracks.at(-1)!;
+            assert.equal(entry.trackTime, 1);
+            entry.emit!(entry, { data: { name: "hit" }, intValue: 0, time: .933 });
+            assert.equal(hits, 1, "异步挂载不能重复消费已补发段");
+        }
+    }
+    assert.deepEqual(parsed.slice(before), order.map(i => "comic/" + (unit.templateId + i) + "/role"));
+    actors.forEach(actor => actor.dispose());
+    assert(loaded.slice(start).every(data => data.refCount === 0));
+}
+
+/** 关页、宿主销毁和换号均须当场退队，不等待下一次帧调度释放资源。 */
+async function checkCancellation(): Promise<void> {
+    const hosts = [new Node("A"), new Node("B"), new Node("C")];
+    const start = loaded.length;
+    const actors = hosts.map((host, i) => new ComicRoleActor(host, { ...unit, templateId: unit.templateId + i }, i === 2 ? 0 : 1));
+    await flush();
+    hosts[0].destroy();
+    assert.equal(loaded[start].refCount, 0);
+    frame();
+    assert(actors[2].usesSpine && !actors[1].usesSpine, "尚未出招时也优先挂载首个出手角色");
+    actors.forEach(actor => actor.dispose());
+    assert(loaded.slice(start).every(data => data.refCount === 0));
+    const after = parsed.length;
+    frame();
+    frame();
+    assert.equal(parsed.length, after);
+    assert(actors.every(actor => !actor.usesSpine));
 }
 
 /** 逐项验证当前英雄和怪物可从模板命中立绘或真实头像。 */
@@ -252,10 +360,13 @@ function checkPictures(): void {
 async function main(): Promise<void> {
     checkPictures();
     install();
+    await checkRuntimeUnavailable();
     await checkRealtime();
     await checkTwelve();
+    await checkColdStart();
+    await checkCancellation();
     await checkFallback();
-    console.log("ComicRoleActor passed: 109 heroes, monsters, 12 concurrent slots, REALTIME, focus, skins, segment gate, fallback, speed, lifecycle");
+    console.log("ComicRoleActor passed: 109 heroes, monsters, WASM fallback, 12 concurrent slots, 12 cold frames, cancellation, REALTIME, focus, skins, segment gate, fallback, speed, lifecycle");
 }
 
 void main().catch(error => { console.error(error); process.exitCode = 1; });

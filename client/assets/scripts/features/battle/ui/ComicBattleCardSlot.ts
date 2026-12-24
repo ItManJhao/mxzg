@@ -21,6 +21,12 @@ interface CardState {
     readonly buffs: readonly number[];
 }
 
+interface CardLayers {
+    readonly backs: Node;
+    readonly surfaces: Node;
+    readonly levels: Node;
+}
+
 interface BuffArt {
     readonly idx: number;
     readonly buff_icon: number;
@@ -34,6 +40,12 @@ export class ComicBattleCardSlot {
     private readonly skin: ComicBattleCardSkin;
     private readonly body: Node;
     private readonly layer: Node;
+    private readonly background: Node;
+    private readonly border: Node;
+    private readonly level: Node;
+    private raised = false;
+    private shared = false;
+    private special = false;
     private readonly normal: Node;
     private readonly actorHost: Node;
     private readonly breakout: Node;
@@ -59,8 +71,24 @@ export class ComicBattleCardSlot {
     private damaged = false;
     private glowAlpha = 0;
 
+    /** 普通卡共用三个同原点容器，角色仍在原行独立裁切。Boss 保持在常规网格最上方。 */
+    public static createLayers(grid: Node): CardLayers {
+        const layer = (name: string) => {
+            const node = new Node(name);
+            node.layer = grid.layer;
+            node.setParent(grid);
+            return node;
+        };
+        const backs = layer("CardBacks");
+        backs.setSiblingIndex(0);
+        const surfaces = layer("CardSurfaces");
+        const levels = layer("CardLevels");
+        grid.getChildByName("Boss")?.setSiblingIndex(-1);
+        return { backs, surfaces, levels };
+    }
+
     /** root 始终由舞台定位与提层，横震只移动卡内图层。 */
-    public constructor(public readonly root: Node) {
+    public constructor(public readonly root: Node, private readonly layers?: CardLayers, private readonly first?: number) {
         this.skin = root.getComponent(ComicBattleCardSkin)!;
         this.body = root.getChildByName("Living_Card")!;
         this.layer = this.body.getChildByName("Slot_Mask_Group")!;
@@ -72,7 +100,18 @@ export class ComicBattleCardSlot {
         this.buffGrid = this.hud.getChildByName("Buff_Grid_Layout")!;
         this.badge = this.hud.getChildByName("Badge_Boss_or_Elite")!;
         this.dead = root.getChildByName("Defeated_Frame")!;
-        this.glow = this.body.getChildByName("Slot_Frame_Layer")!.getChildByName("Ready_Glow")!;
+        this.background = this.layer.getChildByName("Card_BG")!;
+        this.border = this.body.getChildByName("Slot_Frame_Layer")!;
+        this.glow = this.border.getChildByName("Ready_Glow")!;
+        this.level = this.hud.getChildByName("Label_Level")!;
+        // CHAR 将两侧描边也算入每个字符的步进，扣回这段间距，避免等级和 +N 提前缩字。
+        for (const node of [this.level, this.buffGrid.getChildByName("Overflow")!]) {
+            const label = node.getComponent(Label)!;
+            label.cacheMode = Label.CacheMode.CHAR;
+            label.spacingX = -Math.round(2 * label.outlineWidth);
+        }
+        // 随卡提层时底条、血条与属性标保持相邻，文字仍在徽章和状态图标下方。
+        this.level.setSiblingIndex(3);
         this.motes = this.layer.getChildByName("SSR_Mote_Particles")!;
         this.sweep = this.layer.getChildByName("Card_Sweep_VFX")!;
         this.lines = this.layer.getChildByName("Speed_Lines")!;
@@ -96,6 +135,12 @@ export class ComicBattleCardSlot {
             const boss = unit.faction === 2 && !state.pvp && !!state.boss;
             this.idleScale = boss ? 1.2 : 1;
             this.skin.paint(cell, state.pvp, boss, !!state.elite);
+            this.special = boss || !!state.elite;
+            // 常规底纹自带透明斜边。首领和精英可能用加宽的跨列底纹，仍须梯形裁切。
+            if (!this.special) {
+                this.background.setParent(this.body);
+                this.background.setSiblingIndex(0);
+            }
             this.placeActor(this.idleScale, boss);
         }
         if (cell.state === "Defeated" && this.deathTime >= 0.5) {
@@ -109,7 +154,8 @@ export class ComicBattleCardSlot {
             this.showLiving();
         }
         if (!this.actor) {
-            this.actor = new ComicRoleActor(this.actorHost, unit);
+            const front = cell.row === "Row_1" || cell.row === "Row_2";
+            this.actor = new ComicRoleActor(this.actorHost, unit, unit.unitId === this.first ? 0 : front ? 1 : 2);
             this.actor.setSpeed(this.speed);
         }
         if (state.damaged && !this.damaged) {
@@ -123,6 +169,38 @@ export class ComicBattleCardSlot {
         }
         if (cell.state === "Defeated") {
             this.die();
+        } else {
+            this.syncLayers();
+        }
+    }
+
+    /** 舞台切换高亮层或施法层时把静态部分一起带走，回原层后才允许合批。 */
+    public setRaised(raised: boolean): void {
+        this.raised = raised;
+        this.syncLayers();
+    }
+
+    /** 只在边界重挂。行、卡体和 HUD 原点一致，平移一次即可保持世界位置与斜边翻转。 */
+    private syncLayers(): void {
+        const share = !!this.actor && !this.special && !this.raised && !this.motion && this.hitTime < 0 && this.deathTime < 0;
+        if (this.shared === share || !this.layers) {
+            return;
+        }
+        this.shared = share;
+        const { x, y } = this.root.position;
+        const move = (node: Node, parent: Node) => {
+            node.setParent(parent);
+            node.setPosition(node.position.x + (share ? x : -x), node.position.y + (share ? y : -y), 0);
+        };
+        move(this.background, share ? this.layers.backs : this.body);
+        move(this.border, share ? this.layers.surfaces : this.body);
+        move(this.hud, share ? this.layers.surfaces : this.body);
+        move(this.level, share ? this.layers.levels : this.hud);
+        if (!share) {
+            this.background.setSiblingIndex(0);
+            this.border.setSiblingIndex(2);
+            this.hud.setSiblingIndex(4);
+            this.level.setSiblingIndex(3);
         }
     }
 
@@ -142,6 +220,7 @@ export class ComicBattleCardSlot {
         }
         if (action !== "passive") {
             this.motion = { action, elapsed: 0, release: releaseAt };
+            this.syncLayers();
             this.paintMotion();
         }
         this.actor.play(action, castId, onHit);
@@ -157,6 +236,7 @@ export class ComicBattleCardSlot {
         }
         this.actor.setSpeed(0);
         this.hitTime = 0;
+        this.syncLayers();
         this.flash.active = true;
         this.skin.overlay(this.flash, new Color(255, 255, 255, 230));
     }
@@ -167,6 +247,7 @@ export class ComicBattleCardSlot {
             return;
         }
         this.deathTime = immediate ? 0.5 : 0;
+        this.syncLayers();
         this.glow.active = false;
         this.actor?.setGrayscale(true);
         this.paintDeath();
@@ -200,12 +281,17 @@ export class ComicBattleCardSlot {
             this.body.setPosition(shake, 0, 0);
             if (this.hitTime >= 0.18) {
                 this.hitTime = -1;
+                this.syncLayers();
             }
         }
         if (dt <= 0) {
             return;
         }
         this.elapsed += dt;
+        // 首领的骨架可能排队数帧才就绪，首个待机帧即从立绘中心切至骨架底边支点。
+        if (!this.motion && this.idleScale > 1 && this.actor.usesSpine && this.actorHost.position.y === 124) {
+            this.placeActor(this.idleScale, true);
+        }
         if (this.motion) {
             this.motion.elapsed += dt;
             this.paintMotion();
@@ -233,6 +319,11 @@ export class ComicBattleCardSlot {
         this.actor?.dispose();
         this.actor = null;
         this.unitId = null;
+        this.syncLayers();
+        if (this.background.parent !== this.layer) {
+            this.background.setParent(this.layer);
+            this.background.setSiblingIndex(0);
+        }
         this.elapsed = 0;
         this.damaged = false;
         this.paintBuffs([]);
@@ -242,6 +333,7 @@ export class ComicBattleCardSlot {
     /** 撤销死亡半透与旧角色局部震动，恢复不随舞台提层而变的本地原点。 */
     private showLiving(): void {
         this.motion = null;
+        this.layer.active = true;
         this.hitTime = -1;
         this.deathTime = -1;
         this.dead.active = false;
@@ -258,6 +350,7 @@ export class ComicBattleCardSlot {
             sprite.grayscale = false;
         }
         this.placeActor(this.idleScale, this.idleScale > 1);
+        this.syncLayers();
     }
 
     /** 战损换肤与死亡灰度独立。死亡完成释放演员，避免隐形 Spine 继续更新。 */
@@ -316,8 +409,11 @@ export class ComicBattleCardSlot {
         if (this.sweep.active) {
             this.sweep.setPosition(-220 + 440 * t / 0.52, 0, 0);
         }
+        // 普通卡的角色已破框且没有粒子或光带时，空模板无需清除、写入。
+        this.layer.active = !this.breakout.active || this.special || this.motes.active || this.lines.active || this.sweep.active;
         if (retreat >= 1) {
             this.motion = null;
+            this.syncLayers();
         }
     }
 

@@ -119,6 +119,20 @@ function mapLease(): void {
 }
 mapLease();
 
+/** 宿主先销毁、播放会话随后解绑、最后组件析构，同一批演员只能撤销一次。 */
+function detachOnce(): void {
+    let count = 0;
+    const stage = Object.assign(Object.create(ComicBattleStage.prototype), {
+        cards: new Map([["P_Front_C", { dispose() { count++; } }]]),
+        node: { destroy() { assert.fail("已销毁宿主不能再次销毁"); } },
+    });
+    stage.cleanup();
+    stage.release();
+    stage.onDestroy();
+    assert.equal(count, 1);
+}
+detachOnce();
+
 /** 固定守军按配置键重译，真人历史记录保留冻结昵称。 */
 function opponentNames(): void {
     const config = ProjectConfigStore.instance;

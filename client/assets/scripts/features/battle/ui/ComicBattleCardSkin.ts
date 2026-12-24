@@ -136,7 +136,7 @@ export class ComicBattleCardSkin extends Component {
         }
     }
 
-    /** 常态立绘、底图与金框光点共用斜切遮罩。 */
+    /** 常态立绘、特殊底纹与金框光点共用斜切遮罩。 */
     private drawEffects(group: Node, golden: boolean): void {
         this.overlay(group, new Color(255, 255, 255, 0));
         this.overlay(this.node.getChildByName("Defeated_Frame")!, new Color(23, 25, 29, 64), new Color(59, 61, 65, 64));
