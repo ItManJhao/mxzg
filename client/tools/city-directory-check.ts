@@ -1,0 +1,274 @@
+/** 玩法目录离线专项。读取真实语言包、门槛和 Prefab，验证主城红点、弹窗准入及既有导航。 */
+import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import { Button, Label, Node, Prefab, Sprite, SpriteFrame, UITransform } from "cc";
+import { AccountModel } from "../assets/scripts/features/account/AccountModel";
+import type { QuestViewArgs } from "../assets/scripts/features/quest/data/QuestViewData";
+import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
+import { CITY_DIRECTORY, type CityDirectoryEntry } from "../assets/scripts/features/home/data/CityDirectoryData";
+import { CityDirectoryBinding } from "../assets/scripts/features/home/ui/CityDirectoryBinding";
+import { CityDirectoryCell } from "../assets/scripts/features/home/ui/CityDirectoryCell";
+import { CityDirectoryView } from "../assets/scripts/features/home/ui/CityDirectoryView";
+import { CityDirectoryUtils } from "../assets/scripts/features/home/utils/CityDirectoryUtils";
+import { HomeFeatureNavigation } from "../assets/scripts/game/app/HomeFeatureNavigation";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
+import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
+import { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
+import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { RedDotBinding } from "../assets/scripts/kernel/framework/ui/RedDotBinding";
+import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
+import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
+import { installUiLocale } from "./LocalizedUiFixture";
+
+const pages = {
+    main_summon: "first-summon", main_hero_make: "hero-creation", main_prophet_tree: "prophet-tree",
+    main_hero_palace: "hero-palace", main_blessingpool: "blessing-pool", main_altar: "altar", smith: "smith",
+    main_shop: "market", main_black_market: "black-market", main_pub_task: "tavern-dispatch",
+    main_pvp: "arena", main_fantasy_tower: "tower", main_rank: "ranking", "video-hall": "video-hall",
+};
+
+function checkPrefab(): void {
+    const spec = UIRegistry.viewSpecOf(CityDirectoryView)!;
+    const read = (file: string) => JSON.parse(readFileSync("client/assets/" + file, "utf8"));
+    assert.equal(spec.hostId, "remake-modal");
+    assert.equal(spec.allowMultiple, false);
+    const data = read(spec.prefab + ".prefab");
+    const component = data.find(row => row.entriesScroll);
+    const panelUuid = read("bundles/module/common/prefabs/CommonPanel2.prefab.meta").uuid;
+    assert.equal(data.filter(row => row.asset?.__uuid__ === panelUuid).length, 1);
+    assert.deepEqual(data.filter(row => row.__type__ === "CCPropertyOverrideInfo").map(row => row.propertyPath[0]).sort(),
+        ["_contentSize", "langKey"], "只覆写母版尺寸和标题");
+    assert(data.some(row => row.propertyPath?.[0] === "closeButton" && row.targetInfo));
+    const list = data.find(row => row.cellPrefab);
+    const cellPath = "bundles/module/home/prefabs/CityDirectoryCell.prefab";
+    const cell = read(cellPath);
+    assert.equal(list.cellPrefab.__uuid__, read(cellPath + ".meta").uuid);
+    for (const doc of [data, cell]) {
+        JSON.stringify(doc, (name, value) => {
+            if (name === "__id__") {
+                assert(doc[value], "目录 Prefab 引用越界 " + value);
+            }
+            return value;
+        });
+    }
+    const cellSize = cell.find(row => row.__type__ === "cc.UITransform")._contentSize;
+    const port = data[data[list.node.__id__]._parent.__id__];
+    const size = data[port._components[0].__id__]._contentSize;
+    assert(list.columns * cellSize.width + (list.columns - 1) * list.spacingX + list.paddingLeft + list.paddingRight <= size.width);
+    const rows = Math.ceil(CITY_DIRECTORY.length / list.columns);
+    assert(rows * cellSize.height + (rows - 1) * list.spacingY + list.paddingTop + list.paddingBottom <= size.height);
+    assert.equal(new Set(CITY_DIRECTORY.map(entry => component.icons[entry.icon].__uuid__)).size, 14);
+    assert(cell.some(row => row._name === "RedDotAnchor"));
+}
+
+function checkAccess(): void {
+    assert.deepEqual(CITY_DIRECTORY.map(entry => entry.id), Object.keys(pages));
+    for (const entry of CITY_DIRECTORY) {
+        const gate = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, entry.gateId);
+        assert(CityDirectoryUtils.access(entry, gate.level).open, entry.id);
+        const locked = CityDirectoryUtils.access(entry, gate.level - 1);
+        assert(!locked.open && locked.status.includes(String(gate.level)) && locked.hint.includes(String(gate.level)));
+    }
+    const item = CITY_DIRECTORY[0];
+    const gate = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, item.gateId);
+    const original = ProjectConfigStore.instance.getConfig;
+    try {
+        ProjectConfigStore.instance.getConfig = (() => ({ ...gate, open_server_day: 3 })) as typeof original;
+        const early = CityDirectoryUtils.access(item, 20, 2);
+        assert(!early.open && early.hint.includes("3") && early.status.includes("3"));
+        assert(CityDirectoryUtils.access(item, 20, 3).open);
+    } finally {
+        ProjectConfigStore.instance.getConfig = original;
+    }
+}
+
+function child(parent: Node, name: string): Node {
+    const node = new Node(name);
+    node.parent = parent;
+    node.addComponent(UITransform).setContentSize(64, 64);
+    return node;
+}
+
+async function checkDirectory(): Promise<void> {
+    const owner = new Node("Home").addComponent(BaseView);
+    const button = child(owner.node, "BtnDirectory");
+    const title = child(button, "Title").addComponent(Label);
+    const anchor = child(button, "RedDotAnchor");
+    const account = new AccountModel();
+    const setLevel = (level: number) => account.replace({ busy: false, error: "", role: {
+        id: "test", nickname: "test", level, gold: 0, diamonds: 0,
+    } });
+    const history: string[] = [];
+    const toast: string[] = [];
+    let quest: QuestViewArgs | undefined;
+    const flow = new HomeFeatureNavigation({
+        keepOnly() {}, back: () => true,
+        openById: async (id, args) => {
+            history.push(id);
+            if (id === "quest") {
+                quest = args as QuestViewArgs;
+            }
+        },
+    }, { account, authorized: () => true, current: () => "remake-home", notice: text => {
+        if (text) { toast.push(text); }
+    }, openPrayer() {} });
+    const ui = GlobalUI.instance;
+    const original = { openChild: ui.openChild, toast: ui.toast };
+    const dots = GlobalRedDot.instance;
+    const load = PrefabLoader.loadPrefab;
+    RedDotBinding.configurePrefab("bundles/module/common/prefabs/RedDot");
+    PrefabLoader.loadPrefab = async () => Object.assign(new Prefab(), { _instantiate: () => new Node("RedDot") });
+    const flush = () => new Promise<void>(resolve => setImmediate(resolve));
+    const select = new Node("Grid");
+    const cell = child(select, "Cell").addComponent(CityDirectoryCell);
+    const caption = child(cell.node, "Title").addComponent(Label);
+    const icon = child(cell.node, "Icon").addComponent(Sprite);
+    const marker = child(cell.node, "RedDotAnchor");
+    Object.assign(cell, { icon, title: caption, backdrop: cell.node.addComponent(Sprite), redDotAnchor: marker,
+        status: child(cell.node, "Status").addComponent(Label), lock: child(cell.node, "Lock") });
+    let directory: CityDirectoryView | null = null;
+    const icons = CITY_DIRECTORY.map(() => Object.assign(new SpriteFrame(), { originalSize: { width: 72, height: 80 } }));
+    let items: readonly CityDirectoryEntry[] = [];
+    let focused = CITY_DIRECTORY[3];
+    let rendered = 0;
+    const refresh = () => {
+        rendered++;
+        select.emit(SuperContent.RENDER_ITEM, cell.node, focused);
+    };
+    const list = { node: select, refresh, setData: (rows: readonly CityDirectoryEntry[]) => { items = rows; refresh(); } };
+    const openView = () => {
+        const view = new Node("CityDirectoryView").addComponent(CityDirectoryView);
+        Object.assign(view, { closeButton: child(view.node, "Close").addComponent(Button),
+            panel: child(view.node, "Panel").getComponent(UITransform), entriesScroll: { list }, icons,
+            close: () => {
+                history.push("close");
+                view.runDispose();
+                view.node.destroy();
+                directory = null;
+            },
+        });
+        return view;
+    };
+    ui.openChild = (async (parent, view, args) => {
+        assert.equal(parent, owner);
+        assert.equal(view, CityDirectoryView);
+        directory ??= openView();
+        directory.runOpen(args);
+        return directory;
+    }) as typeof ui.openChild;
+    ui.toast = text => { toast.push(text); };
+    setLevel(1);
+    const binding = new CityDirectoryBinding(owner, button, {
+        level: () => account.snapshot.role?.level ?? 0, openFeature: id => flow.open(id),
+    });
+    try {
+        assert.equal(title.string, "玩法目录");
+        const open = () => button.emit(Button.EventType.CLICK);
+        const click = () => select.emit(SuperContent.SELECT_ITEM, focused);
+        dots.setMany({ [GameRedDotKey.HERO_PALACE]: true, [GameRedDotKey.RANKING]: true, [GameRedDotKey.MAIL]: true });
+        open();
+        open();
+        assert.deepEqual(items, CITY_DIRECTORY);
+        assert(icon.grayscale);
+        click();
+        assert.deepEqual(history, []);
+        assert.deepEqual(toast, ["角色达到 20 级开启英雄殿堂"]);
+        await flush();
+        assert(!anchor.getChildByName("RedDot") && !marker.getChildByName("RedDot"));
+        setLevel(20);
+        const beforeUpgrade = rendered;
+        binding.refresh();
+        assert.equal(rendered - beforeUpgrade, 1, "同一目录重复打开只订阅一次等级刷新");
+        await flush();
+        assert(!icon.grayscale && marker.getChildByName("RedDot")?.active && anchor.getChildByName("RedDot")?.active);
+        dots.set(GameRedDotKey.HERO_PALACE, false);
+        assert(!marker.getChildByName("RedDot")?.active && anchor.getChildByName("RedDot")?.active);
+        dots.set(GameRedDotKey.RANKING, false);
+        assert(!anchor.getChildByName("RedDot")?.active, "无关邮件红点不能点亮目录");
+        dots.set(GameRedDotKey.SUMMON_NORMAL, true);
+        assert(anchor.getChildByName("RedDot")?.active);
+        dots.reset();
+        assert(!anchor.getChildByName("RedDot")?.active);
+        for (const entry of CITY_DIRECTORY) {
+            if (!entry.redDot) {
+                continue;
+            }
+            const gate = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, entry.gateId);
+            setLevel(gate.level - 1);
+            binding.refresh();
+            dots.set(entry.redDot, true);
+            assert(!anchor.getChildByName("RedDot")?.active, entry.id + " 未开放时不能参与聚合");
+            setLevel(gate.level);
+            binding.refresh();
+            assert(anchor.getChildByName("RedDot")?.active, entry.id + " 达级后应立即点亮");
+            dots.reset();
+        }
+        for (const [index, entry] of CITY_DIRECTORY.entries()) {
+            const gate = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, entry.gateId);
+            setLevel(gate.level);
+            binding.refresh();
+            focused = entry;
+            if (index > 0) { open(); }
+            refresh();
+            assert.equal(caption.string, GlobalI18n.instance.t(entry.titleKey));
+            assert.equal(icon.spriteFrame, icons[entry.icon]);
+            click();
+            click();
+            assert.deepEqual(history.splice(0), ["close", pages[entry.id]], "先关目录再导航，关窗后重复点击无效");
+        }
+        setLevel(20);
+        flow.openQuest("daily");
+        assert.deepEqual(history.splice(0), ["quest"]);
+        assert(quest?.navigate && quest.canNavigate);
+        for (const destination of ["main_summon", "main_pvp", "main_fantasy_tower", "main_shop", "main_black_market",
+            "main_altar", "main_prophet_tree", "main_blessingpool", "main_pub_task", "main_smith_shop"]) {
+            assert(quest.canNavigate(destination));
+            assert(quest.navigate(destination));
+            const key = destination === "main_smith_shop" ? "smith" : destination;
+            assert.deepEqual(history.splice(0), [pages[key]], "任务跳转仍然直达，无目录中转");
+        }
+        assert.equal(quest.canNavigate("unknown"), false);
+        binding.dispose();
+        open();
+        click();
+        dots.set(GameRedDotKey.HERO_CREATION, true);
+        await flush();
+        assert(!anchor.getChildByName("RedDot") && !history.length);
+    } finally {
+        binding.dispose();
+        flow.dispose();
+        directory?.runDispose();
+        owner.node.destroy();
+        select.destroy();
+        directory?.node.destroy();
+        Object.assign(ui, original);
+        PrefabLoader.loadPrefab = load;
+        dots.reset();
+        RedDotBinding.configurePrefab(null);
+    }
+}
+
+async function main(): Promise<void> {
+    await ConfigFixtureUtils.installReal();
+    await installUiLocale();
+    checkPrefab();
+    checkAccess();
+    await checkDirectory();
+    assert.deepEqual(CITY_DIRECTORY.map(entry => GlobalI18n.instance.t(entry.titleKey)),
+        "召唤法阵 英雄制造 先知之树 英雄殿堂 祈福池 祭坛 铁匠铺 市场 黑市 酒馆派遣 竞技场 幻境之塔 排行榜 录像馆".split(" "));
+    await installUiLocale("ja");
+    assert.equal(GlobalI18n.instance.t("city.directory"), "コンテンツ");
+    assert.deepEqual(CITY_DIRECTORY.map(entry => GlobalI18n.instance.t(entry.titleKey)),
+        "召喚魔法陣 ヒーロー作成 先知大樹 ヒーロー殿堂 祈願の池 祭壇 鍛冶屋 市場 闇市 酒場派遣 競技場 幻境の塔 ランキング 映像館".split(" "));
+    checkAccess();
+    console.log("city-directory-check passed: 14 routes, native panel, grid bounds, locks, red dots, close order and zh-Hans / ja");
+}
+
+void main().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+});

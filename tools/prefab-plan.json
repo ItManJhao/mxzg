@@ -450,7 +450,8 @@
       "reason": "当前已实现View、MainScene 场景及动态启动/战场入口的序列化依赖闭包",
       "names": [
         "CityChromeView",
-        "CityHubView",
+        "CityDirectoryCell",
+        "CityDirectoryView",
         "HomeView"
       ]
     },

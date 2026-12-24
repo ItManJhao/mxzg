@@ -2,7 +2,7 @@
  * 主城黑市全屏页。用服务端货架和统一资产投影刷新各页签，购买交给黑市控制器。
  * 裁剪、横向页签、三列货架和元素栏均由预制体配置；页面关闭时停止轮询时钟并解除监听。
  */
-import { _decorator, Button, Label, Node, Sprite, UITransform } from "cc";
+import { _decorator, Button, Label, Node, Sprite } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
@@ -56,8 +56,6 @@ const { ccclass, property } = _decorator;
 })
 @ccclass("BlackMarketView")
 export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
-    /** 全屏页的固定设计构图，视口改变时整体等比缩放。 */
-    @property(UITransform) private _panel: UITransform | null = null;
     /** 黑市老板 Spine 演出挂点。 */
     @property(Node) private _portraitHost: Node | null = null;
     /** 右上返回主城按钮。 */
@@ -108,7 +106,6 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
                 content.off(SuperContent.SELECT_ITEM, this.selectTab, this);
             }
         });
-        this.bindPanelScale(this._panel!);
         this.onEvent(BlackMarketEvent.Updated, this.render);
         const refreshAssets = this.createRefreshListener(this.render);
         this.onEvent(BagEvent.BagUpdate, refreshAssets);
@@ -129,7 +126,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
 
     /** 检查编辑器绑定的视口、静态节点和筛选按钮。 */
     private validateBindings(): void {
-        if (!this._panel || !this._portraitHost || !this._back || !this._tabs || !this._shelf || !this._prophetShelf
+        if (!this._portraitHost || !this._back || !this._tabs || !this._shelf || !this._prophetShelf
                 || !this._elements || !this._currencyCounter || !this._currencyIcon || !this._balance
                 || !this._resetFooter || !this._shelfNotice || !this._status || !this._elementTabs) {
             throw new Error("BlackMarketView.prefab 缺少黑市页面绑定");

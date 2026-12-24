@@ -19,6 +19,7 @@ import { ApplicationResources } from "./ApplicationResources";
 import { ApplicationModules } from "./ApplicationModules";
 import { BootChrome } from "./BootChrome";
 import { DevelopmentPreview } from "./DevelopmentPreview";
+import { PageLayers } from "./PageLayers";
 import { LoginEntry } from "./LoginEntry";
 import { LogoSplashUtils, type LogoSplashHandle } from "./LogoSplashUtils";
 import { StartupFlowUtils, StartupCancelled } from "./StartupFlowUtils";
@@ -111,9 +112,10 @@ export class MainApp extends Component {
 
     /** 启动唯一连接、业务模块和页面路由，再执行登录恢复及三段资源准备。 */
     private async initialize(): Promise<void> {
-        this.development = new DevelopmentPreview(this.pageHost, this.startupHost, () => this.isValid);
+        const layers = this.pageHost ? new PageLayers(this.pageHost) : null;
+        this.development = new DevelopmentPreview(layers, this.startupHost, () => this.isValid);
         if (await this.development.start()) return;
-        if (!this.loadingPrefab || !this.pageHost || !this.startupHost) throw new Error("Remake 场景未绑定本地加载 Prefab 或启动宿主，请重新打开已更新的 MainScene.scene");
+        if (!this.loadingPrefab || !layers || !this.startupHost) throw new Error("Remake 场景未绑定本地加载 Prefab 或启动宿主，请重新打开已更新的 MainScene.scene");
         const account = await AccountComposition.create(this.socketUrl);
         const {model, controller, servers} = account;
         if (!this.isValid) {
@@ -132,7 +134,7 @@ export class MainApp extends Component {
             () => this.clearRolePages(), text => this.pages?.showNotice(text),
             () => this.pages?.showAchievements() ?? false);
         this.pages = new ApplicationPages({
-            pageHost: this.pageHost,
+            layers,
             account,
             role: this.modules.role,
             entry,

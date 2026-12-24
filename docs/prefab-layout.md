@@ -20,7 +20,7 @@
 
 ## 静态编辑与视口
 
-修改静态布局直接编辑对应完整 Prefab，保留使用中的资产 UUID 与绑定。背景、纸面和列表容器保存为静态节点，HeroBoard 只保留容器和 Widget。固定布局由 Widget 维护，ViewportScale 按可用宽度统一缩放 target。外根 fitVisibleRoot 负责桥接 LiveShell 视口，适配由这一层统一完成。
+修改静态布局直接编辑对应完整 Prefab，保留使用中的资产 UUID 与绑定。背景、纸面和列表容器保存为静态节点，HeroBoard 只保留容器和 Widget。固定布局由 Widget 维护，ViewportScale 按可用宽度统一缩放 target。旧页外根 fitVisibleRoot 直接使用所在层的可见尺寸。新页可改用 SafeAreaViewport，内容根按 750×1334 居中完整显示，长背景按 750×1720 等比铺满。两种适配组件只选一种。
 
 Widget、Layout、Mask 在 Prefab 中编辑。业务列表保存静态 view/Mask/content 层级。SuperContent 默认 `virtual=true`、`bufferLines=1`，运行时管理逻辑总量与有限 Cell 节点池，保留 Cell 的锚点与正缩放。view/content 局部缩放须为 1，祖先节点可做等比适配。数据或几何变化保留有效滚动位置，滚动换绑保持惯性，编辑器样板使用原生 Layout。[列表维护](super-scroll-authoring.md)
 

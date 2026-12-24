@@ -17,7 +17,7 @@ const { ccclass, property } = _decorator;
     id: "month-fund-preview",
     prefab: "bundles/module/commerce/prefabs/MonthFundPreviewView",
     layer: UILayer.Popup,
-    hostId: "remake-feature",
+    hostId: "remake-modal",
     cache: false,
     allowMultiple: false,
     openFailedKey: "commerce.feedback.openFailed",

@@ -16,6 +16,7 @@ import { BaseView } from "../assets/scripts/kernel/framework/ui/BaseView";
 import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
+import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
 import { UIButton } from "../assets/scripts/kernel/framework/ui/UIButton";
 import { installUiLocale } from "./LocalizedUiFixture";
 
@@ -73,6 +74,7 @@ function verifyOfferBadgeClearance(): void {
 }
 
 function verifyPreview(): void {
+    assert.equal(UIRegistry.viewSpecOf(MonthFundPreviewView)?.hostId, "remake-modal", "月度基金奖励预览应覆盖底栏");
     const preview = new Node("MonthFundPreviewView").addComponent(MonthFundPreviewView);
     const content = new Node("content");
     const closeButton = new Node("CloseButton").addComponent(Button);

@@ -5,7 +5,8 @@ import { createRequire } from "node:module";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
+import os from "node:os";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const output = resolve(root, "client/temp/project-checks");
@@ -199,6 +200,7 @@ const suites = [
   ["campaign-rules", "python", "tools/export_campaign_rules.py"],
   ["remake-navigation", "ts", "client/tools/remake-navigation-check.ts"],
   ["feature-navigation", "ts", "client/tools/feature-navigation-check.ts"],
+  ["flat-navigation", "ts", "client/tools/flat-navigation-check.ts"],
   ["login-presentation", "ts", "client/tools/login-presentation-check.ts"],
   ["home-presentation", "ts", "client/tools/home-presentation-check.ts"],
   ["startup", "ts", "client/tools/startup-check.ts"],
@@ -221,6 +223,7 @@ const suites = [
   ["backpack", "ts", "client/tools/backpack-view-check.ts"],
   ["modal-layer", "ts", "client/tools/modal-layer-check.ts"],
   ["viewport-scale", "ts", "client/tools/viewport-scale-check.ts"],
+  ["safe-area-viewport", "ts", "client/tools/safe-area-viewport-check.ts"],
   ["super-scroll", "ts", "client/tools/super-scroll-check.ts"],
   ["hero-detail", "ts", "client/tools/hero-detail-check.ts"],
   ["hero-illustration", "ts", "client/tools/hero-illustration-check.ts"],
@@ -228,6 +231,7 @@ const suites = [
   ["hero-equipment", "ts", "client/tools/hero-equipment-check.ts"],
   ["hero", "ts", "client/tools/hero-view-check.ts"],
   ["city", "ts", "client/tools/city-view-check.ts"],
+  ["city-directory", "ts", "client/tools/city-directory-check.ts"],
   ["battle", "ts", "client/tools/battle-view-check.ts"],
   ["shield-depleted", "ts", "client/tools/shield-depleted-check.ts"],
   ["retirement", "python", "tools/check_retirement.py"],
@@ -241,18 +245,49 @@ const replacements = new Map([
 ]);
 const args = process.argv.slice(2);
 if (args.includes("--help")) {
-  console.log("node client/tools/check-project.mjs [--suite " + suites.map(([id]) => id).join("|") + "]");
+  console.log("node client/tools/check-project.mjs [--suite " + suites.map(([id]) => id).join("|") + "] [--jobs N]");
+  console.log("--jobs N (-j N) overrides MXZG_CHECK_JOBS. Default: 4-6 jobs by CPU. Use --jobs 1 for serial execution.");
   process.exit(0);
 }
-const suiteId = replacements.get(args[1]) ?? args[1];
-if (args.length && (args.length !== 2 || args[0] !== "--suite" || !suites.some(([id]) => id === suiteId))) {
+
+function invalidArguments() {
   console.error("Invalid arguments. Use --help.");
   process.exit(2);
 }
-if (suiteId !== args[1]) {
-  console.log(`旧检查 ${args[1]} 已退役，执行当前专项 ${suiteId}。`);
+
+/** 支持任意参数顺序，保留旧专项名称作为报告文件名。 */
+function parseOptions() {
+  let requested, count;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--suite" && requested === undefined) {
+      requested = args[++i];
+      if (!requested) invalidArguments();
+    } else if ((arg === "--jobs" || arg === "-j") && count === undefined) {
+      count = args[++i];
+      if (!count) invalidArguments();
+    } else if (/^-j\d+$/.test(arg) && count === undefined) {
+      count = arg.slice(2);
+    } else {
+      invalidArguments();
+    }
+  }
+  const suiteId = replacements.get(requested) ?? requested;
+  const selected = requested ? suites.filter(([id]) => id === suiteId) : suites;
+  const cores = os.availableParallelism?.() ?? os.cpus().length;
+  count ??= process.env.MXZG_CHECK_JOBS ?? Math.max(4, Math.min(6, cores));
+  if (!selected.length || !/^[1-9]\d*$/.test(count) || !Number.isSafeInteger(Number(count))) {
+    invalidArguments();
+  }
+  if (suiteId !== requested) {
+    console.log(`旧检查 ${requested} 已退役，执行当前专项 ${suiteId}。`);
+  }
+  return { requested, selected, jobs: Math.min(Number(count), selected.length) };
 }
-const selected = args.length ? suites.filter(([id]) => id === suiteId) : suites;
+
+const { requested, selected, jobs } = parseOptions();
+// 部分 Node 检查也会启动 Python，统一禁止并发改写共享的 __pycache__。
+const childEnv = { ...process.env, PYTHONDONTWRITEBYTECODE: "1" };
 const require = createRequire(import.meta.url);
 let esbuild;
 if (selected.some(([, kind]) => kind === "ts")) {
@@ -265,15 +300,26 @@ if (selected.some(([, kind]) => kind === "ts")) {
   }
 }
 await mkdir(output, { recursive: true });
-const results = [];
 // 业务 UI 与导航按上线时的顺序读取真实中文语言包；语言装配专项自行构造启动状态。
 const localizedUiSuites = new Set(["video-controller", "video-display",
   "shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
   "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
-  "chat-controller", "feature-navigation", "remake-navigation", "city", "blessing-pool", "account-operations",
+  "chat-controller", "feature-navigation", "remake-navigation", "flat-navigation", "city", "blessing-pool", "account-operations",
   "hero-piece-compose", "item-detail", "reward-binding", "reward-controller", "formation-view", "formation-matrix", "hero-level-quote", "guild-client", "guild-technology-controller", "game-protocol", "game-socket",
   "battle-presentation", "main-chapter", "main-chapter-settlement", "main-chapter-scope", "main-chapter-entry-recovery", "chapter-milestone-card", "chapter-clear-reward", "idle-claim-intent", "overlay-lifecycle", "skill-audit-view", "skill-audit-preview", "battle-opening", "battle"]);
-for (const [id, kind, source, ...scriptArgs] of selected) {
+
+/** 异步执行，按原约定把 stdout 和 stderr 依次写入同一日志。非零退出时避免重复打印 stderr。 */
+function runCommand(command, args, options) {
+  return new Promise(finish => {
+    execFile(command, args, options, (error, stdout, stderr) => {
+      const reason = typeof error?.code === "string" ? String(error) : error?.killed ? "ETIMEDOUT" : "";
+      finish({ passed: !error, output: stdout + stderr + reason });
+    });
+  });
+}
+
+/** 在独立进程执行单个检查，编译、启动及运行失败都计入本项，不中止其他检查。 */
+async function runSuite([id, kind, source, ...scriptArgs]) {
   const started = Date.now();
   let result;
   try {
@@ -302,26 +348,68 @@ for (const [id, kind, source, ...scriptArgs] of selected) {
       commandArgs = [source];
     }
     // 父进程以 UTF-8 记录日志，Windows 上 Python 的管道输出也须使用同一编码。
-    const run = spawnSync(command, [...commandArgs, ...scriptArgs], {
+    result = await runCommand(command, [...commandArgs, ...scriptArgs], {
+      windowsHide: true,
       cwd: root,
-      env: kind === "python" ? { ...process.env, PYTHONIOENCODING: "utf-8" } : process.env,
+      env: kind === "python" ? { ...childEnv, PYTHONIOENCODING: "utf-8" } : childEnv,
       encoding: "utf8",
-      // 配置范围套件串行导出多组工作簿，单独预留全量导出时间。
-      timeout: id === "client-config-scope" ? 300000 : 120000,
+      // 多组工作簿串行导出、并发时的 Babel 转换和配置包夹具需要更长的时间。
+      timeout: id === "client-config-scope" || (jobs > 1 && ["creator-compat", "config-package-build"].includes(id))
+        ? 300000 : 120000,
       maxBuffer: 16 * 1024 * 1024,
     });
-    result = { id, passed: run.status === 0 && !run.error, output: (run.stdout || "") + (run.stderr || "") + (run.error ? String(run.error) : "") };
   } catch (error) {
-    result = { id, passed: false, output: String(error.stack || error) };
+    result = { passed: false, output: String(error.stack || error) };
   }
-  result.elapsedMs = Date.now() - started;
+  const elapsedMs = Date.now() - started;
   await writeFile(resolve(output, id + ".log"), result.output);
-  console.log(`${result.passed ? "PASS" : "FAIL"} ${id} (${result.elapsedMs} ms)`);
-  if (!result.passed) console.error(result.output.trim().split(/\r?\n/).slice(0, 7).join("\n"));
-  results.push({ id, passed: result.passed, elapsedMs: result.elapsedMs, log: `client/temp/project-checks/${id}.log` });
+  return {
+    summary: { id, passed: result.passed, elapsedMs, log: `client/temp/project-checks/${id}.log` },
+    failure: result.passed ? "" : result.output.trim().split(/\r?\n/, 7).join("\n"),
+  };
 }
+
+/** 同组按注册顺序串行。creator-compat 内嵌 super-scroll，两者写同一份 virtual-list-unit-metrics.json。 */
+function createQueue() {
+  const queue = [];
+  const scrollChecks = [];
+  for (const [index, [id]] of selected.entries()) {
+    if (jobs > 1 && (id === "creator-compat" || id === "super-scroll")) {
+      scrollChecks.push(index);
+    } else if (jobs > 1 && id === "config-package-build") {
+      // 耗时较长的配置包和 Creator 转换优先启动，避免整轮等待末尾的重任务。
+      queue.unshift([index]);
+    } else {
+      queue.push([index]);
+    }
+  }
+  if (scrollChecks.length) queue.unshift(scrollChecks);
+  return queue;
+}
+
+const queue = createQueue();
+const completed = [];
+const results = [];
+
+/** 工作进程槽位按组领取任务。只保留摘要和失败预览，终端及报告仍按注册顺序输出。 */
+async function worker() {
+  while (queue.length) {
+    const group = queue.shift();
+    for (const index of group) {
+      completed[index] = await runSuite(selected[index]);
+      while (completed[results.length]) {
+        const { summary, failure } = completed[results.length];
+        console.log(`${summary.passed ? "PASS" : "FAIL"} ${summary.id} (${summary.elapsedMs} ms)`);
+        if (!summary.passed) console.error(failure);
+        results.push(summary);
+      }
+    }
+  }
+}
+
+await Promise.all(Array.from({ length: Math.min(jobs, queue.length) }, worker));
 // 全套汇总保留在results.json；单项检查有自己的报告，避免文档复查覆盖业务检查结果。
-const reportFile = args.length ? `results.${args[1]}.json` : "results.json";
+const reportFile = requested ? `results.${requested}.json` : "results.json";
 await writeFile(resolve(output, reportFile), JSON.stringify(results, null, 2) + "\n");
 console.log(`${results.filter(r => r.passed).length}/${results.length} active suites passed. Logs: client/temp/project-checks/`);
 process.exitCode = results.every(r => r.passed) ? 0 : 1;

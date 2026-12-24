@@ -1,0 +1,40 @@
+/** 玩法目录与主城聚合红点共用的显示门槛。配置和等级只读，导航仍由主城负责。 */
+import { EntryGateUtils } from "../../../game/config/EntryGateUtils";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { GlobalRedDot } from "../../../kernel/framework/ui/GlobalRedDot";
+import { CITY_DIRECTORY, type CityDirectoryEntry } from "../data/CityDirectoryData";
+
+export class CityDirectoryUtils {
+    private constructor() {}
+
+    /** 与主城导航一致，尚无可信开服日时按 0 处理，不按设备时间推算。 */
+    public static access(entry: CityDirectoryEntry, level: number, openDay = 0) {
+        const gate = ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, entry.gateId);
+        const i18n = GlobalI18n.instance;
+        const title = i18n.t(entry.titleKey);
+        if (!gate) {
+            return { open: false, title, status: i18n.t("city.needCondition"), hint: i18n.t("city.pending", title) };
+        }
+        if (EntryGateUtils.isEntryOpen(gate, level, openDay)) {
+            return { open: true, title, status: i18n.t("city.directory.open"), hint: "" };
+        }
+        if (gate.condition_type === 1 && level < gate.level) {
+            return {
+                open: false, title, status: i18n.t("city.directory.level", gate.level),
+                hint: i18n.t("city.levelGate", gate.level, title),
+            };
+        }
+        return {
+            open: false, title, status: i18n.t("city.directory.day", gate.open_server_day),
+            hint: i18n.t("city.locked", title, i18n.t("city.needDay", gate.open_server_day)),
+        };
+    }
+
+    /** 必须逐项过滤锁态，不能用包含无关分支的主城总红点替代。 */
+    public static hasReminder(level: number): boolean {
+        return CITY_DIRECTORY.some(entry => entry.redDot && GlobalRedDot.instance.isVisible(entry.redDot)
+            && CityDirectoryUtils.access(entry, level).open);
+    }
+}

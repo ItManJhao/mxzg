@@ -108,7 +108,7 @@ herolevel.xlsx → herolevel.json → client-schema 的 HeroLevel（level、exp_
 
 LoadingPlan是唯一人工加载时机入口：login准备2份启动表；enterGame先执行`{configPackage:true}`，由应用层的 [MainConfigUtils](../client/assets/scripts/game/app/MainConfigUtils.ts) 准备完整配置包，再允许进入主城；background只按现有页面或美术目标继续。原city、hero、heroDetail、inventory四组方法，以及各页面注册中的配置prepare已移除，不再在开页时补下载或扩大模块准备范围。普通资源目标即使类型为JsonAsset，也只加载该资产，不再根据路径隐式提交ProjectConfigStore；需要启动配置时显式使用config目标。“文件已下载”与“配置已校验提交”分别记录完成，同地址实际下载仍由原资源池合并；先加载原始JSON也不能跳过后续显式配置解析，已有回归覆盖。游戏页面直接查询同一仓库，缺必需配置明确失败，不用静默空表或另一套缓存兜底。
 
-业务代码优先用现有GlobalConfig类型查询，尚未类型化的表使用getFileByPath读取同一仓库，不新增路径映射或模块加载清单。CityHubView已移除旧loadConfig注入、三表Promise.all及缺表回退null，直接同步读取三张主城表，未安装时由开页就绪状态明确失败；图片、特效和骨骼的真实异步加载仍保留。MainChapterHeroTalk通过纯查询回调复用ProjectConfigStore的Language主键索引，不再在每个挂机页复制整张语言表建立Map。
+业务代码优先用现有GlobalConfig类型查询，尚未类型化的表使用getFileByPath读取同一仓库，不新增路径映射或模块加载清单。单屏主城使用静态背景，玩法目录从已安装的开放条件读取入口门槛。保留旧主城表的配置数据，进城不再单独预载横拖地图特效。MainChapterHeroTalk通过纯查询回调复用ProjectConfigStore的Language主键索引，不再在每个挂机页复制整张语言表建立Map。
 
 ProjectConfigStore是业务配置唯一驻留仓库：启动源复制隔离；解包后的对象直接移交仓库，类型化表逐字段校验、建立唯一主键索引并深冻结，其余包内源表也深冻结并支持按路径同步查询。类型化查询、路径查询和索引共享同一份行对象，不再建立另一套解析结果缓存；临时ZIP字节和解包容器不保存在静态工具中。安装全部校验完成后原子提交，失败、取消或迟到结果保留原先可用快照，成功前不更新包版本。BufferAsset使用现有资源池的临时作用域，成功、失败或取消均在finally撤回持有，不作为应用长期预载目标；撤回引用不等于进程内存立即下降。
 

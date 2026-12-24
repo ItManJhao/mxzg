@@ -6,10 +6,10 @@ import type { Node } from "cc";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import type { IPageNav } from "../../kernel/framework/ui/GlobalUI";
 
-/** 主城提供功能页挂点和选中状态入口；内容显隐由主城页面自己处理。 */
-export interface FeaturePageHost {
-    /** 功能页可挂载时返回主城内容区，非功能页或主城未准备好时返回null。 */
-    parent(id: string): Node | null;
+/** 应用判定功能页并同步选中状态，所有页面只使用同一个页面层。 */
+export interface IFeatureNavigation {
+    /** 功能页保留根页，其他页面替换会话根。 */
+    isFeature(id: string): boolean;
 
     /** 同步更新功能选中与主城内容显隐；null表示恢复主城内容。 */
     changed(id: string | null): void;
@@ -19,57 +19,45 @@ export interface FeaturePageHost {
 export class MainNavigation implements IPageNav {
     /** 当前已经挂载的页面ID；初始化前和销毁后为null，不表示尚在准备的意图。 */
     current: string | null = null;
-    /** 当前页面的真实宿主节点；替换或销毁时清理，不持有准备中的页面。 */
-    private currentHost: Node | null = null;
-    /** 打开功能页时保存的主城根，返回时恢复；会话根替换或应用销毁时释放。 */
-    private root: { id: string; host: Node } | null = null;
+    /** 功能页打开期间保留的根页标识；实例及资源统一由 GlobalUI 持有。 */
+    private root: string | null = null;
 
     /**
-     * 保存统一页面管理器、场景挂点与可选主城宿主，不创建动画或另存页面缓存。
+     * 保存统一页面管理器、页面层与可选业务路由。
      * @param ui 应用已装配的页面管理器，负责生命周期和实例缓存。
-     * @param parent 登录/主城根页面的场景挂点。
-     * @param features 主城的功能页挂点与显隐通知；未提供时所有页面按根页面替换。
+     * @param parent 登录、主城与所有功能页的平级挂点。
+     * @param features 功能页判定与显隐通知；未提供时所有页面按根页面替换。
      */
     constructor(
         private readonly ui: GlobalUI,
         private readonly parent: Node,
-        private readonly features?: FeaturePageHost,
+        private readonly features?: IFeatureNavigation,
     ) {
     }
 
     /** 将准备好的页面挂入导航；更换登录/主城根时清空旧页面缓存。 */
     openChild(id: string): void {
-        const featureParent = this.features?.parent(id);
         const next = this.ui.createPageHost(id);
         if (!next) {
             throw new Error("页面未准备好：" + id);
         }
-        if (featureParent?.isValid && this.current && this.currentHost) {
-            const previous = this.root ? this.current : null;
-            if (!this.root) {
-                this.root = {id: this.current, host: this.currentHost};
-            }
-            next.parent = featureParent;
-            this.current = id;
-            this.currentHost = next;
-            this.features?.changed(id);
-            if (previous) {
+        const previous = this.current;
+        next.parent = this.parent;
+        this.current = id;
+        if (previous && this.features?.isFeature(id)) {
+            const replacing = this.root !== null;
+            this.root ??= previous;
+            this.features.changed(id);
+            if (replacing) {
                 this.ui.noteClosed(previous);
             }
             return;
         }
-        // 准备失败不会进入挂载阶段，原可见页面继续保留，避免失败时出现空白。
-        const previous = this.current;
-        next.parent = this.parent;
-        // 换号时取名等弹窗可能先于主城挂载，根页始终放在它们下面。
-        next.setSiblingIndex(0);
-        this.current = id;
-        this.currentHost = next;
         if (previous) {
             this.ui.noteClosed(previous);
         }
         if (this.root) {
-            this.ui.noteClosed(this.root.id);
+            this.ui.noteClosed(this.root);
             this.root = null;
         }
         this.ui.clearCached();
@@ -82,10 +70,9 @@ export class MainNavigation implements IPageNav {
         if (!root) {
             return false;
         }
-        this.ui.keepOnly(root.id);
+        this.ui.keepOnly(root);
         const previousId = this.current!;
-        this.current = root.id;
-        this.currentHost = root.host;
+        this.current = root;
         this.root = null;
         this.features?.changed(null);
         this.ui.noteClosed(previousId);
@@ -99,11 +86,10 @@ export class MainNavigation implements IPageNav {
             this.ui.noteClosed(this.current);
         }
         if (this.root) {
-            this.ui.noteClosed(this.root.id);
+            this.ui.noteClosed(this.root);
             this.root = null;
         }
         this.current = null;
-        this.currentHost = null;
         this.ui.uninstall(this);
     }
 }

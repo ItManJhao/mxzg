@@ -5,7 +5,8 @@
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
 import type { BattlePreviewResult } from "../../features/battle/data/BattleModelData";
 import type { SkillAuditEntry, SkillAuditEvidenceData } from "../../features/battle/data/BattleUtilityData";
-import {Node} from "cc";
+import { Node } from "cc";
+import type { PageLayers } from "./PageLayers";
 import {PREVIEW} from "cc/env";
 import type { AccountController } from "../../features/account/AccountController";
 import type { AccountModel } from "../../features/account/AccountModel";
@@ -90,11 +91,11 @@ export class DevelopmentPreview {
 
     /**
      * 保存应用提供的开发宿主和存活判断，不在构造时打开页面。
-     * @param pageHost 场景已有页面宿主，null表示本场景不支持开发演示。
+     * @param layers 与正式导航共用的场景层，null 表示本场景不支持开发演示。
      * @param startupHost 独立演示时隐藏的启动画面宿主，null表示无启动画面。
      * @param valid 判断所属应用是否仍存活，防止迟到演示覆盖新页面。
      */
-    constructor(private readonly pageHost: Node | null, private readonly startupHost: Node | null,
+    constructor(private readonly layers: PageLayers | null, private readonly startupHost: Node | null,
                 private readonly valid: () => boolean) {
     }
 
@@ -137,8 +138,8 @@ export class DevelopmentPreview {
 
     /** 独立预览先安装同版配置，再注册只读展示；true表示正常会话装配必须停止。 */
     public async start(): Promise<boolean> {
-        if (this.pageHost) {
-            this.unregister.push(GlobalUI.instance.setResidentHost("skill-audit-host", () => this.pageHost));
+        if (this.layers) {
+            this.unregister.push(GlobalUI.instance.setResidentHost("skill-audit-host", () => this.layers?.window ?? null));
         }
         if (!PREVIEW) {
             return false;
@@ -147,7 +148,7 @@ export class DevelopmentPreview {
             window.addEventListener("keydown", this.diagnosticKey, true);
         }
         const query = typeof location !== "undefined" ? new URLSearchParams(location.search) : null;
-        if (this.pageHost && (query?.get("skillAudit") === "1" || query?.get("battleReplay") === "1")) {
+        if (this.layers && (query?.get("skillAudit") === "1" || query?.get("battleReplay") === "1")) {
             if (!/^http:\/\/(localhost|127\.0\.0\.1):7456\//.test(location.href)) {
                 throw new Error("独立战报仅允许本机Creator预览");
             }
@@ -158,9 +159,9 @@ export class DevelopmentPreview {
             if (!this.valid()) {
                 return true;
             }
-            this.unregister.push(GlobalUI.instance.setResidentHost("remake-modal", () => this.pageHost));
+            this.unregister.push(GlobalUI.instance.setResidentHost("remake-modal", () => this.layers?.window ?? null));
         }
-        if (this.pageHost && query?.get("skillAudit") === "1") {
+        if (this.layers && query?.get("skillAudit") === "1") {
             if (this.startupHost) {
                 this.startupHost.active = false;
             }
@@ -169,7 +170,7 @@ export class DevelopmentPreview {
         }
 
         if (query?.get("battleReplay") === "1") {
-            if (!/^http:\/\/(localhost|127\.0\.0\.1):7456\//.test(location.href) || !this.pageHost) {
+            if (!/^http:\/\/(localhost|127\.0\.0\.1):7456\//.test(location.href) || !this.layers) {
                 throw new Error("独立战报仅允许本机Creator预览");
             }
             // 固定只读二进制资源服务，不建立游戏连接，不读取登录凭证。
@@ -221,7 +222,7 @@ export class DevelopmentPreview {
             if (!response.ok) {
                 throw new Error("独立战报文件读取失败");
             }
-            this.replayCleanup = await BattleReplayPreview.open(this.pageHost, new Uint8Array(await response.arrayBuffer()),
+            this.replayCleanup = await BattleReplayPreview.open(this.layers.page, new Uint8Array(await response.arrayBuffer()),
                 query.get("chapterEnd") === "defeat",
                 undefined, undefined, fixtureType === "configured" ? GlobalI18n.instance.t("preview.configuredChapter", mission)
                     : fixtureType === "mixed" ? GlobalI18n.instance.t("preview.mixedChapter", mission) : undefined);
@@ -235,7 +236,7 @@ export class DevelopmentPreview {
 
     /** 打开技能配置目录。Creator 读取实时战报，独立 H5 读取随包发布的只读目录。 */
     public async openSkillAudit(): Promise<void> {
-        if (!this.pageHost) {
+        if (!this.layers) {
             return;
         }
         const root = PREVIEW ? REPLAY_RESOURCE_ROOT : PACKAGED_SKILL_REPLAYS;
@@ -287,12 +288,12 @@ export class DevelopmentPreview {
                     throw new Error("演示战报校验失败，请重试（" + reason + "）");
                 }
                 const show = async () => {
-                    if (!current() || !this.pageHost?.isValid) {
+                    if (!current() || !this.layers?.page.isValid) {
                         throw new OpenCancelled();
                     }
                     const serial = ++replaySerial;
                     this.replayCleanup?.();
-                    const cleanup = await BattleReplayPreview.open(this.pageHost, replayBytes, false, () => {
+                    const cleanup = await BattleReplayPreview.open(this.layers.window, replayBytes, false, () => {
                         if (current() && serial === replaySerial) {
                             returned();
                         }
@@ -394,14 +395,14 @@ export class DevelopmentPreview {
 
     /** 播放已校验的阵容试战。准备时关窗会恢复主城，开播后由战场负责关闭。 */
     public async openLineupBattle(result: BattlePreviewResult, stillOpen: () => boolean = () => true): Promise<void> {
-        if (!this.pageHost || !this.valid() || !stillOpen()) {
+        if (!this.layers || !this.valid() || !stillOpen()) {
             throw new OpenCancelled();
         }
         this.cancelReplay();
         const epoch = this.replayEpoch;
         let opened = false;
         const cancelled = () => epoch !== this.replayEpoch || !this.valid() || (!opened && !stillOpen());
-        const hidden = this.pageHost.children.filter(node => node.active);
+        const hidden = [this.layers.page, this.layers.chrome, ...this.layers.window.children].filter(node => node.active);
         hidden.forEach(node => {
             node.active = false;
         });
@@ -416,7 +417,7 @@ export class DevelopmentPreview {
         // 新演示接替旧演示前先恢复主城，各次清理只恢复自己隐藏过的节点。
         this.replayCleanup = restore;
         try {
-            const cleanup = await BattleReplayPreview.open(this.pageHost, result.bytes, false, restore, undefined,
+            const cleanup = await BattleReplayPreview.open(this.layers.window, result.bytes, false, restore, undefined,
                 GlobalI18n.instance.t("preview.chapterReadOnly", result.mission), false, undefined, false, cancelled);
             if (cancelled()) {
                 cleanup();
@@ -446,10 +447,10 @@ export class DevelopmentPreview {
 
     /** 只选取当前仍显示的主线页面，不重新打开页面或创建测试资产。 */
     private idleChestView(): MainChapterView | null {
-        if (!this.pageHost?.isValid) {
+        if (!this.layers?.page.isValid) {
             return null;
         }
-        return this.pageHost.getComponentsInChildren(MainChapterView)
+        return this.layers.page.getComponentsInChildren(MainChapterView)
             .find(view => view.isValid && view.node.activeInHierarchy) || null;
     }
 

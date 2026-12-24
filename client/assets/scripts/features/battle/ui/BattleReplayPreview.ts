@@ -18,7 +18,6 @@ import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
 import { ResourceAssetsUtils, type IAssetScope } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
-import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { GlobalUiUtils } from "../../../kernel/framework/ui/GlobalUiUtils";
 import { BattleReplayPlayer } from "../BattleReplayPlayer";
 import { BattleAttackUtils } from "../utils/BattleAttackUtils";
@@ -210,11 +209,6 @@ export class BattleReplayPreview {
         }
         // 提供结束回调时，结果窗口归调用方；播放器不能改宿主或清理调用方后来交接的结算。
         const ownsSettlement = !idleEncounter && !onCompleted;
-        const unregisterEnd = !ownsSettlement ? () => {} : UIRegistry.bindViewRuntime(ChapterEndView, {
-            hostId: persistentChapter ? "remake-modal" : "battle-settlement",
-        });
-        // 正常结算必须在应用弹层，避免完整旧胜利页被挂机面板遮挡；技能台仍归本地战场清理。
-        const releaseEndHost = !ownsSettlement || persistentChapter ? () => {} : GlobalUI.instance.setResidentHost("battle-settlement", () => shell.root.isValid ? shell.root : null);
         for (const path of ["LayerAppear", "LayerHud/SkillBars"]) {
             const node = shell.root.getChildByPath(path);
             if (node) node.active = false;
@@ -336,13 +330,11 @@ export class BattleReplayPreview {
             stop();
             onPlaybackError?.(error);
         };
-        /** 只读演示释放自己装配的结算入口；带结束回调的主线/遇敌只清播放器，不接管外层结果。 */
+        /** 只读演示与正式主线共用应用结算窗口，带结束回调的播放器不接管外层结果。 */
         const releaseSettlement = () => {
             if (ownsSettlement) {
                 GlobalUI.instance.closeById("chapter-end");
             }
-            releaseEndHost();
-            unregisterEnd();
         };
         // 异步开场尚未交出取消口时，父窗口销毁也必须释放计时与资源。
         shell.root.once(Node.EventType.NODE_DESTROYED, () => {

@@ -386,7 +386,6 @@ function checkSources(): void {
   assert(detail.indexOf("320, 480") < 0, "遮罩不再写死 320,480");
   assert(detail.indexOf("720, 1100") < 0, "遮罩不再写死 720×1100");
   const manager = read("client/assets/scripts/kernel/framework/ui/GlobalUI.ts");
-  assert(manager.indexOf("shell.destroy()") >= 0, "加载失败要销毁还没进栈的壳");
   assert(manager.indexOf("mountBagPage") < 0 && manager.indexOf("backpackMount") < 0, "GlobalUI 不写死背包挂载");
   assert(manager.indexOf("keepOnly") >= 0, "打开意图可以被后来的页面取消");
   assert(manager.indexOf("onPageOpened") >= 0, "入栈成功才通知底栏");
@@ -1013,7 +1012,7 @@ async function checkOpenFailure(): Promise<void> {
       openChild(id: string) {
         opens += 1;
         const host = GlobalUI.instance.createPageHost(id);
-        assert(host !== null && host.isValid, "进栈的壳必须已经装好");
+        assert(host !== null && host.isValid, "进栈前必须完成页面准备");
         host.parent = root;
         stack.push(id);
       },
@@ -1021,8 +1020,6 @@ async function checkOpenFailure(): Promise<void> {
         if (stack.length <= 1) return false;
         backs += 1;
         const id = stack.pop() || "";
-        const host = root.getChildByName("LiveShell");
-        if (host) host.destroy();
         if (id) GlobalUI.instance.noteClosed(id);
         return true;
       },
@@ -1061,12 +1058,10 @@ async function checkOpenFailure(): Promise<void> {
   assert(opens === 0, "预制加载失败不能压进页面栈");
   assert(backs === 0, "还没进栈就不用再 pop");
   assert(stack.length === 1 && stack[0] === "city", "失败后仍停在原来的页");
-  assert(root.children.length === 0, "失败后页面层上没有壳");
+  assert(root.children.length === 0, "失败后页面层上没有占位节点");
   assert(toasts[toastAt] === "背包没有打开", "失败要 Toast，不能只打日志");
   assert(highlights.length === 0, "加载失败不能改底栏高亮");
-  const shells = createdNodes.slice(mark).filter((node) => node.name === "LiveShell");
-  assert(shells.length === 1, "失败路径会先建壳再拆掉");
-  assert(shells[0].isValid === false && shells[0].parent === null, "失败的 LiveShell 不能留在场景里挡点击");
+  assert(createdNodes.length === mark, "加载失败前不能创建占位节点");
   assert(GlobalUI.instance.createPageHost("bag") === null, "失败后不能再交出空壳");
 
   PrefabLoader.clearPrefabCache();
@@ -1091,8 +1086,8 @@ async function checkOpenFailure(): Promise<void> {
   assert(opens === 0, "没有视图组件也不能压进页面栈");
   assert(toasts[toastBare] === "背包没有打开", "缺组件也要 Toast");
   assert(highlights.length === 0, "缺组件不能改底栏高亮");
-  const bareShells = createdNodes.slice(markBare).filter((node) => node.name === "LiveShell");
-  assert(bareShells.length === 1 && bareShells[0].isValid === false && bareShells[0].parent === null, "缺组件的壳也要销毁");
+  const invalid = createdNodes.slice(markBare);
+  assert(invalid.length === 1 && invalid[0].name === "bare" && !invalid[0].isValid && !invalid[0].parent, "缺组件的预制根也要销毁");
   assert(root.children.length === 0, "缺组件时页面层仍是空的");
 
   PrefabLoader.clearPrefabCache();
@@ -1114,11 +1109,11 @@ async function checkOpenFailure(): Promise<void> {
   assert(opens === 1 && stack[stack.length - 1] === "bag", "装好之后才进栈");
   assert(highlights.length === 1 && highlights[0] === "bag", "进栈之后才通知底栏");
   assert(opened.node.isValid && opened.node.parent !== null, "装好的视图留在页面上");
-  const live = root.getChildByName("LiveShell");
-  assert(live !== null && live.isValid && live.parent === root, "进栈的是装好的壳");
+  assert(root.children.length === 1 && root.children[0] === opened.node, "背包根直接进栈");
   assert(GlobalUI.instance.close(opened) === true, "装好的背包可以关");
   assert(backs === 1 && stack[stack.length - 1] === "city", "关闭后回到原来的页");
-  assert(root.getChildByName("LiveShell") === null, "关闭后壳不留在页面层");
+  assert(root.children.length === 0 && !opened.node.parent && !opened.node.active, "缓存页隐藏并脱离页面层");
+  GlobalUI.instance.clearCached();
   PrefabLoader.clearPrefabCache();
 }
 
@@ -1141,7 +1136,7 @@ function installHarness(cacheClose: boolean): Harness {
       openChild(id: string) {
         box.opens += 1;
         const host = GlobalUI.instance.createPageHost(id);
-        assert(host !== null && host.isValid, "进栈的壳必须已经装好");
+        assert(host !== null && host.isValid, "进栈前必须完成页面准备");
         host.parent = box.root;
         stack.push(id);
       },
@@ -1263,9 +1258,8 @@ async function checkOpenRaces(): Promise<void> {
   assert(nav.opens === 0, "取消后不能再压栈");
   assert(toasts.length === toastAt, "取消不 Toast");
   assert(nav.highlights.length === 0, "取消不改底栏高亮");
-  assert(nav.root.children.length === 0, "取消后页面层上没有壳");
-  const switchedShells = createdNodes.slice(mark).filter((item) => item.name === "LiveShell");
-  assert(switchedShells.length === 1 && switchedShells[0].isValid === false, "取消的 LiveShell 要销毁");
+  assert(nav.root.children.length === 0, "取消后页面层上没有占位节点");
+  assert(createdNodes.length === mark, "下载期间取消不产生节点");
   nav.stack.pop();
 
   PrefabLoader.clearPrefabCache();

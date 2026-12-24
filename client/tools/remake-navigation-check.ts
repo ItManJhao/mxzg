@@ -47,7 +47,7 @@ async function checkIdentityCleanup(): Promise<void> {
   }
   class IdentityPopup extends BaseView {}
   const nav = new MainNavigation(ui, root, {
-    parent: id => id === "identity-feature" ? root : null,
+    isFeature: id => id === "identity-feature",
     changed: id => { content.active = id === null; },
   });
   ui.install(nav, { showToast: () => {} });
@@ -60,12 +60,8 @@ async function checkIdentityCleanup(): Promise<void> {
     UIRegistry.registerView(IdentityFeature, { id: "identity-feature", prefab: "test", layer: UILayer.Page,
       cache: true, allowMultiple: false, load: async () => prefab(IdentityFeature) }),
   ];
-  // 切到新号时取名窗可能比新主城更早到达同一宿主。
-  const dialog = new Node("RoleDialog");
-  dialog.parent = root;
   const home = await ui.open(IdentityHome);
-  assert(home.node.parent!.getSiblingIndex() < dialog.getSiblingIndex(), "换号后主城根页必须位于已有弹窗之下");
-  dialog.destroy();
+  assert.equal(home.node.parent, root, "主城根直接进入页面层");
   const feature = await ui.open(IdentityFeature);
   assert.equal(listening, true);
   assert.equal(content.active, false, "功能页挂载完成时主城内容已隐藏");
@@ -293,10 +289,9 @@ async function main() {
   unregisterOld(); assert.equal(UIRegistry.viewCtorById("test-remake-login"), LoginFixture, "old application cleanup must not unregister the new owner");
   unregisterCurrent(); assert.equal(UIRegistry.viewCtorById("test-remake-login"), null);
 
-  let slot: Node | null = null;
   const changes: Array<string | null> = [];
   const featureNav = new MainNavigation(ui, parent, {
-    parent: id => id === "test-remake-feature" || id === "test-remake-feature-alt" ? slot : null,
+    isFeature: id => id === "test-remake-feature" || id === "test-remake-feature-alt",
     changed: id => { changes.push(id); },
   });
   ui.install(featureNav, { showToast: () => {} });
@@ -306,9 +301,9 @@ async function main() {
   register(LoginFixture, "test-remake-login");
   await ui.open(HomeFixture);
   const keptHomeNode = hosts.get("test-remake-home")!;
-  slot = new Node("MiddleContent"); slot.parent = keptHomeNode;
   await ui.open(FeatureFixture);
-  assert.equal(hosts.get("test-remake-feature")!.parent!.parent, slot);
+  assert.equal(hosts.get("test-remake-feature")!.parent, parent);
+  assert.equal(keptHomeNode.parent, parent);
   assert(ui.isOpen("test-remake-home") && keptHomeNode.isValid);
   assert.equal(keptHome.closed, 0, "feature keeps the shared home and HUD controller alive");
   const cachedFeature = hosts.get("test-remake-feature")!;
@@ -320,10 +315,12 @@ async function main() {
   assert.equal(featureNav.back(), false, "home cannot return to a previous session");
   await ui.open(FeatureFixture);
   assert.equal(hosts.get("test-remake-feature"), cachedFeature, "重新打开复用原实例");
-  assert.equal(cachedFeature.parent!.active, true, "缓存宿主重开恢复激活");
+  assert.equal(cachedFeature.active, true, "缓存宿主重开恢复激活");
+  assert.equal(cachedFeature.parent, parent);
   await ui.open(AlternateFeatureFixture);
   assert.equal(feature.closed, 2, "新功能页准备成功后立即关闭旧页监听，不等待动画计时");
-  assert.equal(cachedFeature.parent!.active, false, "旧功能页立即隐藏并交回缓存");
+  assert.equal(cachedFeature.active, false, "旧功能页立即隐藏并交回缓存");
+  assert.equal(cachedFeature.parent, null);
   assert.equal(alternateFeature.closed, 0);
   const alternateHost = hosts.get("test-remake-feature-alt")!;
   await ui.open(FeatureFixture);
@@ -338,7 +335,6 @@ async function main() {
   assert.equal(parent.children.length, 1);
   assert(changes.includes("test-remake-feature") && changes[changes.length - 1] === null);
   await ui.open(HomeFixture);
-  slot = new Node("NextMiddleContent"); slot.parent = hosts.get("test-remake-home")!;
   let finishFeature!: (prefab: Prefab) => void;
   const slowFeature = register(FeatureFixture, "test-remake-feature", () => new Promise(resolve => { finishFeature = resolve; }));
   const cancelledFeature = ui.open(FeatureFixture);
@@ -353,7 +349,7 @@ async function main() {
   const cacheUi = new GlobalUI();
   const cacheRoot = new Node("CacheRoot");
   const cacheNav = new MainNavigation(cacheUi, cacheRoot, {
-    parent: id => id.startsWith("cache-") ? cacheRoot : null,
+    isFeature: id => id.startsWith("cache-"),
     changed: () => {},
   });
   cacheUi.install(cacheNav, { showToast: () => {} });
@@ -465,10 +461,10 @@ async function main() {
 
   const assets = join(process.cwd(), "client/assets");
   const prefab = JSON.parse(readFileSync(join(assets, "bundles/module/home/prefabs/HomeView.prefab"), "utf8"));
-  const view = prefab.find((row: Record<string, unknown>) => row.cityHost && row.chromeHost);
+  const view = prefab.find((row: Record<string, unknown>) => row.contentRoot && row.chromePrefab);
   assert.equal(view.noticeLabel, undefined, "主城操作反馈统一使用全局飘字");
   assert.equal(view.noticePanel, undefined, "主城不再保留独立提示面板");
-  assert.equal(prefab[view.cityHost.__id__].__type__, "cc.Node");
+  assert.equal(prefab[view.contentRoot.__id__]._name, "SafeContent");
   const scene = JSON.parse(readFileSync(join(assets, "scenes/MainScene.scene"), "utf8"));
   assert(scene.some((row: Record<string, unknown>) => row.loadingPrefab && row.socketUrl));
   console.log("remake-navigation-check passed: explicit registration, shared GlobalUI, controller cleanup, replacement, failure/cancellation, logout and Prefab bindings");

@@ -8,13 +8,6 @@
       "status": "结构检查通过但视觉待验收",
       "scope": "公共模板沿用原底栏红点图片、尺寸及相对位置，实际挂载画面待复验。",
       "inspector": "本轮未操作 Creator Inspector。"
-    },
-    "client/assets/bundles/module/home/prefabs/HomeView.prefab": {
-      "sha256": "a519a0b81a21c0ccdd0c7a0f0a2366dacef2316f34326726abcc24f9d4be978f",
-      "date": "2026-11-14",
-      "status": "实际预览通过",
-      "scope": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。移除旧Notice，导航与全局反馈正常，资料页与GM打开不依赖旧主城提示层。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
-      "inspector": "未操作Creator原生窗口；非负责人Inspector签收。"
     }
   },
   "evidenceDirectories": [
@@ -2198,6 +2191,18 @@
         "status": "实际预览通过",
         "scope": "393×852 隔离服实测三格一行的共享宝箱、另一个成员的已开格及本人领取后的状态。",
         "inspector": "Creator 浏览器隔离服，范围限上述尺寸和操作。"
+      }
+    },
+    {
+      "path": "client/assets/bundles/module/home/prefabs/HomeView.prefab",
+      "supersededOn": "2026-12-23",
+      "reason": "主城改为固定单屏，原组合页的预览记录仅适用于旧版本。",
+      "record": {
+        "sha256": "a519a0b81a21c0ccdd0c7a0f0a2366dacef2316f34326726abcc24f9d4be978f",
+        "date": "2026-11-14",
+        "status": "实际预览通过",
+        "scope": "仅本轮Creator浏览器竖屏预览（设备选项393×852、浏览器1280×720）。移除旧Notice，导航与全局反馈正常，资料页与GM打开不依赖旧主城提示层。 详见docs/validation/gm-toast-review-20261114.json；不代表真机或新发布包。",
+        "inspector": "未操作Creator原生窗口；非负责人Inspector签收。"
       }
     }
   ]

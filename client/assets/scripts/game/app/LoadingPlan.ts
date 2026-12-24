@@ -8,7 +8,6 @@ import type { ConfigName } from "../config/GlobalConfig";
 import type { ViewClass } from "../../kernel/framework/ui/UIRegistry";
 import { ServerPickerView } from "../../features/account/ui/ServerPickerView";
 import { HomeView } from "../../features/home/ui/HomeView";
-import { CityEffectPlayUtils } from "../../features/city/ui/CityEffectPlayUtils";
 import { BagView } from "../../features/bag/ui/BagView";
 import { BagInfoView } from "../../features/bag/ui/BagInfoView";
 import { HeroListView } from "../../features/hero/ui/HeroListView";
@@ -48,7 +47,6 @@ export const LOADING_PLAN: {
     enterGame: [
         // 工具自动打包login启动表以外的全部配置，不在此逐张或逐模块重复列出。
         { configPackage: true },
-        { labelKey: "boot.cityEffects", assets: CityEffectPlayUtils.preloadAssets() },
         { page: HomeView },
         { page: BagView },
     ],

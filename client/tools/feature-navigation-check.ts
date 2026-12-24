@@ -13,12 +13,12 @@ import { HeroIllustrationView } from "../assets/scripts/features/hero/ui/HeroIll
 import { FormationView } from "../assets/scripts/features/hero/ui/FormationView";
 import { HomeView } from "../assets/scripts/features/home/ui/HomeView";
 import type { IHomeActions } from "../assets/scripts/features/home/data/HomeViewData";
+import { PageLayers } from "../assets/scripts/game/app/PageLayers";
 import { ApplicationPages } from "../assets/scripts/game/app/ApplicationPages";
 import { HomeFeatureNavigation } from "../assets/scripts/game/app/HomeFeatureNavigation";
 import { CityNavigationUtils } from "../assets/scripts/game/config/CityNavigationUtils";
 import type { OpenConditionRow } from "../assets/scripts/game/config/GlobalConfig";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
-import { CityMapLayoutUtils } from "../assets/scripts/features/city/utils/CityMapLayoutUtils";
 import { OpenCancelled, GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
@@ -336,7 +336,7 @@ async function cityPlays(): Promise<void> {
         city.flow.open("main_fantasy_tower");
         await settle();
         assert.equal(city.state.opens[3].id, "tower");
-        assert.equal(CityMapLayoutUtils.cityAtomRoute("main_black_market")?.panel, "main_black_market");
+        assert.equal(CityNavigationUtils.findNavEntry("main_black_market")?.gateId, "main_black_market");
         assert.equal(city.flow.open("main_black_market"), true);
         await settle();
         const market = city.state.opens[4];
@@ -355,7 +355,7 @@ async function cityPlays(): Promise<void> {
         assert.equal(city.state.opens[7].id, "market");
 
         account.replace({ busy: false, error: "", role: { ...role, level: 4 } });
-        assert.equal(CityMapLayoutUtils.cityAtomRoute("main_smith_shop")?.panel, "smith");
+        assert.equal(CityNavigationUtils.findNavEntry("smith")?.gateId, "main_smith_shop");
         assert.equal(city.flow.open("main_smith_shop"), true);
         await settle();
         assert.equal(city.state.opens.length, 8);
@@ -443,7 +443,7 @@ async function tavernNavigation(): Promise<void> {
     const {flow, state, messages} = fixture(account);
     state.instant = true;
     try {
-        assert.equal(CityMapLayoutUtils.cityAtomRoute("main_pub_task")?.panel, "cafe");
+        assert.equal(CityNavigationUtils.findNavEntry("cafe")?.gateId, "main_pub_task");
         account.replace({ busy: false, error: "", role });
         assert.equal(flow.open("cafe"), true);
         assert.equal(state.opens.length, 0);
@@ -471,7 +471,7 @@ async function altarNavigation(): Promise<void> {
     const { flow, state, messages } = fixture(account);
     state.instant = true;
     try {
-        assert.equal(CityMapLayoutUtils.cityAtomRoute("main_altar")?.panel, "main_altar");
+        assert.equal(CityNavigationUtils.findNavEntry("main_altar")?.gateId, "main_altar");
         account.replace({ busy: false, error: "", role });
         assert.equal(flow.open("main_altar"), true);
         assert.equal(state.opens.length, 0);
@@ -499,15 +499,16 @@ async function prophetNavigation(): Promise<void> {
     state.instant = true;
     try {
         account.replace({ busy: false, error: "", role });
-        assert.equal(CityMapLayoutUtils.cityAtomRoute(atom)?.panel, atom);
-        assert.equal(CityMapLayoutUtils.cityAtomLocked(atom, 19, 0, gates), true);
+        const entry = CityNavigationUtils.findNavEntry(atom)!;
+        assert.equal(entry.gateId, atom);
+        assert.equal(!CityNavigationUtils.entryAccess(entry, 19, 0, gates).open, true);
         assert.equal(flow.open(atom), true);
         assert.equal(messages().at(-1), "角色达到 20 级开启先知之树");
         assert.equal(activity("PROPHECY", 0), false, "未解锁时保留原活动窗");
         assert.equal(state.opens.length, 0);
 
         account.replace({ busy: false, error: "", role: { ...role, level: 20 } });
-        assert.equal(CityMapLayoutUtils.cityAtomLocked(atom, 20, 0, gates), false);
+        assert.equal(!CityNavigationUtils.entryAccess(entry, 20, 0, gates).open, false);
         assert.equal(activity("SUMMON", 3), true);
         assert.equal(state.current, "first-summon");
         assert.equal(activity("PROPHECY", 0), true);
@@ -533,7 +534,7 @@ async function heroAdviceNavigation(): Promise<void> {
     const { openChild, openById } = ui;
     const host = new Node("Host");
     const pages = new ApplicationPages({
-        pageHost: host, account: { model }, inHome: () => true,
+        layers: new PageLayers(host), account: { model }, inHome: () => true,
     } as ConstructorParameters<typeof ApplicationPages>[0]);
     const home = host.addComponent(HomeView);
     let actions!: IHomeActions;

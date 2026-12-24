@@ -350,6 +350,16 @@ function checkHeroBindings(): void {
     const read = (name: string) => JSON.parse(readFileSync(
         `client/assets/bundles/module/blackmarket/prefabs/${name}.prefab`, "utf8"));
     const rows = read("BlackMarketView");
+    const viewport = rows.find(row => row.backgroundRoot && row.contentRoot);
+    assert(viewport, "黑市背景和货架应分别缩放");
+    const bg = rows[viewport.backgroundRoot.__id__];
+    const goods = rows[viewport.contentRoot.__id__];
+    assert.equal(bg._name, "Background");
+    assert.equal(goods._name, "Storefront");
+    assert.deepEqual(bg._parent, goods._parent);
+    assert.deepEqual(bg._parent, viewport.node);
+    assert.deepEqual([viewport.designWidth, viewport.designHeight, viewport.backgroundWidth, viewport.backgroundHeight],
+        [640, 1280, 640, 1280], "保留原稿的 640×1280，背景等比覆盖而货架完整显示");
     const view = rows.find(row => row._currencyCounter && row._shelf);
     const shelf = rows[rows[view._shelf.__id__].node.__id__];
     const notice = rows[rows[view._shelfNotice.__id__].node.__id__];
@@ -413,7 +423,7 @@ async function checkHeroShelf(): Promise<void> {
     const panel = new Node().addComponent(UITransform);
     panel.setContentSize(640, 1280);
     let tick: (() => void) | null = null;
-    Object.assign(page, { node: panel.node, _panel: panel, _portraitHost: new Node(), _back: new Node().addComponent(Button),
+    Object.assign(page, { node: panel.node, _portraitHost: new Node(), _back: new Node().addComponent(Button),
         _currencyCounter: new Node(), _currencyIcon: currency, _balance: balance, _shelfNotice: notice,
         _resetFooter: reset, _status: status, _shelf: shelfScroll, _prophetShelf: scroll(), _tabs: scroll(),
         _elements: new Node(), _elementTabs: { onChange: () => () => {}, select() {} },

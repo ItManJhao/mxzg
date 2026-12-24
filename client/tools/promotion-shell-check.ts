@@ -38,6 +38,7 @@ import { PromotionLayoutUtils } from "../assets/scripts/features/commerce/utils/
 import { HeroListView } from "../assets/scripts/features/hero/ui/HeroListView";
 import type { IHomeActions } from "../assets/scripts/features/home/data/HomeViewData";
 import { HomeView } from "../assets/scripts/features/home/ui/HomeView";
+import { PageLayers } from "../assets/scripts/game/app/PageLayers";
 import { ApplicationPages } from "../assets/scripts/game/app/ApplicationPages";
 import { PrefabLoader } from "../assets/scripts/kernel/framework/assets/PrefabLoader";
 import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
@@ -220,7 +221,7 @@ async function verifyPromotionSupersedesPendingHero(): Promise<void> {
     model.replace({ busy: false, error: "", role: { id: "pending-hero", nickname: "Hero", level: 20, gold: 0, diamonds: 0 } });
     type Context = ConstructorParameters<typeof ApplicationPages>[0];
     const pages = new ApplicationPages({
-        pageHost, account: { model } as Context["account"],
+        layers: new PageLayers(pageHost), account: { model } as Context["account"],
         role: {} as Context["role"], entry: {} as Context["entry"], inHome: () => true,
         openGmFromProfile: () => {}, syncRoute: () => {}, showToast: () => {},
     });
@@ -242,10 +243,8 @@ async function verifyPromotionSupersedesPendingHero(): Promise<void> {
         if (path.endsWith("HomeView")) {
             return Promise.resolve(makePrefab(() => {
                 const node = new Node("Home");
-                const cityHost = new Node("CityMapHost");
-                cityHost.parent = node;
                 Object.assign(node.addComponent(HomeView), {
-                    cityHost, onOpen: () => {}, onClose: () => {},
+                    onOpen: () => {}, onClose: () => {},
                     render: () => {}, showFeature: () => {}, showPromotion: () => {},
                     bind: (bound: IHomeActions) => { actions = bound; return () => {}; },
                 });
@@ -270,6 +269,7 @@ async function verifyPromotionSupersedesPendingHero(): Promise<void> {
         actions.openFeature("recharge-shop");
         await atFrameEnd();
         assert(ui.isOpen(PromotionShell));
+        assert(pageHost.getChildByName("PageLayer")!.children.some(node => node.getComponent(PromotionShell)), "商业化全屏壳在公共底栏之下");
         finishHero(hero);
         await atFrameEnd();
         assert(!ui.isOpen(HeroListView), "较早的英雄页完成加载后不能盖住活动壳");

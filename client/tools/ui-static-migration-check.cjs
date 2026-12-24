@@ -11,9 +11,8 @@ const { assertAutoAtlas } = require('./auto-atlas.cjs');
 const { resolveUiImage } = require('./ui-image-evidence.cjs');
 const { bundleInfo, resolveAssetPath, resolveBundleFile } = require('../../tools/bundle-paths.cjs');
 // 前置范围检查合并每批独立addedPrefabs证据（含本批HeroRewardView），不回写旧迁移清单。
-require('./current-resource-scope-check.cjs');
-const current = JSON.parse(fs.readFileSync(path.join(root, 'docs/validation/current-resource-scope-cleanup-20261111.json')));
-const currentPrefabs = new Map(current.retainedPrefabs.map(row => [resolveAssetPath(row.path), row]));
+const { retainedPrefabs } = require('./current-resource-scope-check.cjs');
+const currentPrefabs = new Map(retainedPrefabs.map(row => [resolveAssetPath(row.path), row]));
 const currentPrefabText = new Map([...currentPrefabs.keys()].map(file => [file, fs.readFileSync(file, 'utf8')]));
 // 仅登记离线迁移证据，不作为运行时模块资源清单。
 const manifests = ['hero-static-migration-20261111.json', 'battle-static-migration-20261111.json'];

@@ -745,6 +745,8 @@ async function checkBattleResultOwnership(): Promise<void> {
             wait = null;
             const stopStandalone = await mountReplayCleanup(test.root);
             const standalone = await test.ui.open(ChapterEndView, { ...report, won: false });
+            assert.equal(standalone.node.parent, test.root, "只读演示结算与遮罩复用应用窗口层");
+            assert.equal(test.root.getChildByName("SharedModalLayer")?.parent, test.root);
             stopStandalone();
             assert.equal(test.ui.isOpen(standalone), false, "独立只读演示仍关闭自己原流程中的结果");
         } finally {

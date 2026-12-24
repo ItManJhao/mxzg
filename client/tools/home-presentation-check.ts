@@ -10,7 +10,6 @@ import { HomeView } from "../assets/scripts/features/home/ui/HomeView";
 import { RolePersonalChoiceView } from "../assets/scripts/features/account/ui/RolePersonalChoiceView";
 import { RoleProfileView } from "../assets/scripts/features/account/ui/RoleProfileView";
 import { RoleSettingsView } from "../assets/scripts/features/account/ui/RoleSettingsView";
-import { CityHubView } from "../assets/scripts/features/city/ui/CityHubView";
 import { ServerPickerView } from "../assets/scripts/features/account/ui/ServerPickerView";
 import { ServerCellView } from "../assets/scripts/features/account/ui/ServerCellView";
 import { ServerSelectionController } from "../assets/scripts/features/account/ServerSelectionController";
@@ -33,18 +32,11 @@ import { ConfigUnavailable } from "../assets/scripts/kernel/config/GlobalConfigS
 import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
 import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
 
-class CityFixture extends CityHubView {
-  closedCount = 0; disposedCount = 0; refreshCount = 0;
-  onOpen(): void { this.beginOpen(); }
-  completeLoading(): void { this.finishOpen(); }
-  refreshLocks(): void { this.refreshCount++; }
-  onClose(): void { this.closedCount++; }
-  dispose(): void { this.disposedCount++; }
-}
 class ChromeFixture extends CityChromeView {
   closedCount = 0; disposedCount = 0;
   identity = ""; currencies: string[] = []; level = ""; power = ""; tabs: any[] = [];
-  onOpen(): void {}
+  onOpen(): void { this.beginOpen(); }
+  completeLoading(): void { this.finishOpen(); }
   setIdentity(name: string): void { this.identity = name; }
   setCurrencies(gold: string, diamonds: string): void { this.currencies = [gold, diamonds]; }
   setLevelBadge(level: string): void { this.level = level; }
@@ -58,11 +50,24 @@ class ChromeFixture extends CityChromeView {
 /** 装配主城及当前个人空间与独立设置窗的序列化控件替身。 */
 function fixture() {
   const home = new Node("Home").addComponent(HomeView);
-  const cityNode = new Node("CityHubView"); const city = cityNode.addComponent(CityFixture);
+  const cityNode = home.contentRoot = new Node("SafeContent");
+  cityNode.parent = home.node;
+  home.backgroundRoot = new Node("LongBackground");
+  home.backgroundRoot.parent = home.node;
+  home.btnMainline = new Node("BtnMainline");
+  home.btnMainline.parent = cityNode;
+  home.btnMainline.addComponent(Button);
+  home.btnDirectory = new Node("BtnDirectory");
+  home.btnDirectory.parent = cityNode;
+  home.btnDirectory.addComponent(Button);
+  const title = new Node("Title");
+  title.parent = home.btnDirectory;
+  title.addComponent(Label);
+  const anchor = new Node("RedDotAnchor");
+  anchor.parent = home.btnDirectory;
   const chromeNode = new Node("CityChromeView"); const chrome = chromeNode.addComponent(ChromeFixture);
-  home.cityPrefab = { _instantiate: () => cityNode } as unknown as Prefab;
   home.chromePrefab = { _instantiate: () => chromeNode } as unknown as Prefab;
-  home.cityHost = new Node("CityMapHost"); home.chromeHost = new Node("CityChromeHost");
+  home.chromeHost = new Node("ChromeLayer");
   const profileNode=new Node("RoleProfileView"),profile=profileNode.addComponent(RoleProfileView);
   profile.gmBadgeButton = new Node("PersonalSpaceBadge").addComponent(Button);
   profile.nickname=new Node("Name").addComponent(Label);profile.roleId=new Node("Id").addComponent(Label);profile.level=new Node("Level").addComponent(Label);
@@ -94,7 +99,7 @@ function fixture() {
   settings.logoutButton = new Node("LogoutButton").addComponent(Button);
   chrome.experienceFill = new Node("ExperienceFill").addComponent(Sprite);
   chrome.avatar=new Node("Avatar");chrome.avatar.addComponent(Button);
-  return { home, city, chrome, profile, settings };
+  return { home, cityNode, chrome, profile, settings };
 }
 
 /** 使用实际列表和区服格子，在引擎替身中验证重绘与复用后的点击。 */
@@ -379,22 +384,15 @@ async function checkGlobalFeedback(): Promise<void> {
     }
 }
 
-/** 未安装配置包时主城必须明确开页失败，不能吞掉缺表后使用默认位置继续展示。 */
+/** 未安装配置包时不应展示缺少准入配置的主城或残留公共栏。 */
 async function checkCityConfigGate(): Promise<void> {
-  const node = new Node("CityBeforeConfiguration");
-  const city: any = node.addComponent(CityHubView);
-  // 此例只验证配置就绪门槛，节点绑定由下方既有Prefab检查覆盖。
-  city.collect = () => {};
-  city.requireBound = () => {};
-  city.runOpen({
-    onAtom: () => {},
-    onMainline: () => {},
-    query: { level: () => 1, openDay: () => 0, db: () => null },
-  });
-  await assert.rejects(city.whenReady(), ConfigUnavailable);
-  city.runClose();
-  city.runDispose();
-  node.destroy();
+  const { home, chrome } = fixture();
+  home.runOpen();
+  chrome.completeLoading();
+  await assert.rejects(home.whenReady(), ConfigUnavailable);
+  home.runDispose();
+  assert.equal(home.chromeHost!.children.length, 0);
+  home.node.destroy();
 }
 
 /** 用缩放、位移均不同的节点验证自由拖放、点击隔离、边界和关闭清理。 */
@@ -627,7 +625,7 @@ async function main() {
   await checkGlobalFeedback();
   checkRoleProfileGmGesture();
   await checkProfileCaptions();
-  const { home, city, chrome, profile, settings } = fixture();
+  const { home, cityNode, chrome, profile, settings } = fixture();
   // 验证正常经验、升级清零、满级及缺失数据，避免沿用上一角色比例。
   chrome.setExperience(66,120); assert.equal(chrome.experienceFill!.fillRange,0.55);
   chrome.setExperience(0,150); assert.equal(chrome.experienceFill!.fillRange,0);
@@ -636,10 +634,13 @@ async function main() {
   chrome.setExperience(-1,120); assert.equal(chrome.experienceFill!.fillRange,0);
   chrome.setExperience(undefined,undefined); assert.equal(chrome.experienceFill!.fillRange,0);
   let logouts = 0;
-  const unbind = home.bind({ openFeature: () => {} });
+  const clicked: string[] = [];
+  const unbind = home.bind({ openFeature: id => clicked.push(id) });
   home.runOpen();
   home.runOpen();
-  assert.equal((home as any).childNodes.length, 2, "主城重复打开只挂载一张地图与一套顶底栏");
+  assert.equal(home.chromeHost!.children.length, 1, "主城重复打开只挂载一套顶底栏");
+  home.btnMainline!.emit(Button.EventType.CLICK);
+  assert.deepEqual(clicked, ["mainline"], "主线按钮不重复绑定");
   home.render({ busy: false, error: "", role: { id: "role-id", nickname: "玩家甲", level: 7, gold: 0, diamonds: 123 } });
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(chrome.identity, "玩家甲");
@@ -653,18 +654,18 @@ async function main() {
   home.render({ busy: false, error: "", role });
   assert.equal(chrome.power, "", "未同步的旧快照不能沿用之前的战力");
   assert(chrome.tabs.every(tab => tab.state === (tab.id === "city" ? "selected" : "locked")));
-  city.completeLoading(); await home.whenReady();
+  chrome.completeLoading(); await home.whenReady();
   const featureUnbind = home.bind({ openFeature: () => {}, availableFeatures: ["hero"] });
   assert.equal(chrome.tabs.find(tab => tab.id === "hero").state, "open");
   home.showFeature("hero");
-  assert.equal(home.featureHost, home.cityHost);
-  assert.equal(city.node.active, false, "feature hides only the city, preserving shared chrome");
+  assert.equal(chrome.node.parent, home.chromeHost);
+  assert.equal(cityNode.active, false, "feature hides only the city, preserving shared chrome");
   assert.equal(chrome.tabs.find(tab => tab.id === "hero").state, "selected");
   assert.equal(chrome.tabs.find(tab => tab.id === "city").state, "open");
   home.showFeature("summon");
-  assert.equal(city.node.active, false, "召唤法阵占用主城内容区");
+  assert.equal(cityNode.active, false, "召唤法阵占用主城内容区");
   assert.equal(chrome.tabs.find(tab => tab.id === "city").state, "selected", "召唤页保留底栏主城选中");
-  home.showFeature("city"); assert.equal(city.node.active, true);
+  home.showFeature("city"); assert.equal(cityNode.active, true);
   chrome.guildWarButton = new Node("ActivityClanWar");
   assert.doesNotThrow(() => home.render({ busy: false, error: "", role: { ...role, level: 18 } }),
     "达到公会战等级的未入会角色仍能进入主城");
@@ -713,6 +714,7 @@ async function main() {
   await ui.openById("role-profile", roleArgs);
   const choice = new Node("Choice").addComponent(RolePersonalChoiceView);
   choice.onBind = () => {};
+  choice.unschedule = () => {};
   choice.onOpen = args => {
     choice["mode"] = args!.mode;
     choice["selected"] = 1;
@@ -732,7 +734,7 @@ async function main() {
   assert.equal(profile.nickname!.string,"玩家乙","关闭后已退订，不能继续刷新销毁的页面");
   rebound();unbind();unregisterSettings();unregister();releaseHost();
   home.runDispose(); home.onDestroy();
-  assert.equal(city.closedCount, 1); assert.equal(city.disposedCount, 1);
+  assert.equal(home.chromeHost!.children.length, 0);
   assert.equal(chrome.closedCount, 1); assert.equal(chrome.disposedCount, 1);
 
   // 配置已在进入页面前安装；关闭时释放已创建但尚未就绪的子View，并忽略其迟到完成。
@@ -740,13 +742,12 @@ async function main() {
   const cancelled = assert.rejects(slow.home.whenReady(), /页面已关/);
   slow.home.runDispose(); await cancelled;
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(slow.city.disposedCount, 1, "等待主城子View就绪期间关闭，必须释放已创建页面");
   assert.equal(slow.chrome.disposedCount, 1, "关闭同时释放顶栏子View");
-  slow.city.completeLoading();
+  slow.chrome.completeLoading();
   await Promise.resolve();
-  assert.equal(slow.home.cityHost!.children.length, 0);
+  assert.equal(slow.home.chromeHost!.children.length, 0);
 
-  // 父节点直接销毁时，顶栏入口节点可能已被引擎销毁，主城仍必须清理两个子视图。
+  // 父节点直接销毁时，顶栏入口节点可能已被引擎销毁，主城仍必须清理外部托管的公共栏。
   const detached = fixture();
   detached.home.runOpen();
   const detachedOpen = assert.rejects(detached.home.whenReady(), /页面已关/);
@@ -757,7 +758,7 @@ async function main() {
   };
   assert.doesNotThrow(() => detached.home.onDestroy());
   await detachedOpen;
-  assert.equal(detached.city.disposedCount, 1);
+  assert.equal(detached.home.chromeHost!.children.length, 0);
   assert.equal(detached.chrome.disposedCount, 1);
 
   // 引擎先销毁按钮组件时其 node 会被清空，资料页稍后释放也不应抛错。
@@ -788,19 +789,21 @@ async function main() {
   assert(order.indexOf("ExperienceBg")>order.indexOf("Bg"),"经验条不能被背景盖住");
   assert(order.indexOf("ExperienceFill")>order.indexOf("ExperienceBg"),"填充绘制在经验底图之上");
   const prefab = JSON.parse(readFileSync("client/assets/bundles/module/home/prefabs/HomeView.prefab", "utf8"));
-  const binding = prefab.find((row: any) => row.cityPrefab && row.chromePrefab);
-  assert(binding, "existing city Prefabs are serialized references, not copied layouts");
-  for (const [key, name] of [["cityPrefab", "CityHubView"], ["chromePrefab", "CityChromeView"]]) {
-    const meta = JSON.parse(readFileSync(`client/assets/bundles/module/home/prefabs/${name}.prefab.meta`, "utf8"));
-    assert.equal(binding[key].__uuid__, meta.uuid);
+  const binding = prefab.find((row: any) => row.contentRoot && row.chromePrefab);
+  const meta = JSON.parse(readFileSync("client/assets/bundles/module/home/prefabs/CityChromeView.prefab.meta", "utf8"));
+  assert.equal(binding.chromePrefab.__uuid__, meta.uuid);
+  for (const [key, name] of [["contentRoot", "SafeContent"], ["backgroundRoot", "LongBackground"],
+      ["btnDirectory", "BtnDirectory"], ["btnMainline", "BtnMainline"]]) {
+    assert.equal(prefab[binding[key].__id__]._name, name);
   }
+  assert(!binding.cityHost && !binding.chromeHost && !binding.cityPrefab, "主城不再持有嵌套宿主或旧地图");
   assert(!prefab.some((row:any)=>row._name==="AccountButton"||row._name==="AccountPanel"),"临时账号框已从预制移除");
   const profileMeta=JSON.parse(readFileSync("client/assets/bundles/module/role/prefabs/RoleProfileView.prefab.meta","utf8"));
   assert.equal(profileMeta.uuid,"1aedb5a3-4e33-552f-843c-c419fd8174a4");
   assert.equal(binding.profilePrefab,undefined,"主城不能再私自持有资料预制体");
   const config = JSON.parse(readFileSync("client/settings/v2/packages/project.json", "utf8"));
   assert.deepEqual(config.general.designResolution, { width: 640, height: 1280, fitWidth: false, fitHeight: true });
-  const citySource = readFileSync("client/assets/scripts/features/city/ui/CityHubView.ts", "utf8");
+  const citySource = readFileSync("client/assets/scripts/features/home/ui/HomeView.ts", "utf8");
   assert(!/\b(?:async\s+)?start\s*\(/.test(citySource), "view initialization must not collide with engine start");
   console.log("home-presentation-check passed: canonical city/HUD assets, live role values, unavailable entries, close/cancel cleanup, resolution baseline and no duplicate engine start");
 }

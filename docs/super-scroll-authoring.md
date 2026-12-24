@@ -20,7 +20,7 @@
 
 层级迁移、Mask 移动和 ScrollView.content 已保存在源 Prefab，打开页面时不再改父子关系、补 Mask、关闭裁剪或生成替代界面。原页面和 Cell UUID 保留，资源仍按原有背包功能边界加载；图标仍按资源路径加载，没有直接引用全量道具图片。
 
-页面固定布局在Prefab编辑Widget；外根fitVisibleRoot仅桥接LiveShell视口，ViewportScale绑定Content并按designWidth=640、maxScale=1等比缩放。ParchmentLayout、heroMount/heroChrome及旧页面壳已退役，不再按页面名覆盖纸面、页签或列表坐标。SuperContent仍独占动态Cell排列，不能在列表content加竞争位置/尺寸的Widget。
+页面固定布局在Prefab编辑Widget；外根 fitVisibleRoot 从父层读取视口尺寸，ViewportScale绑定Content并按designWidth=640、maxScale=1等比缩放。ParchmentLayout、heroMount/heroChrome及旧页面壳已退役，不再按页面名覆盖纸面、页签或列表坐标。SuperContent仍独占动态Cell排列，不能在列表content加竞争位置/尺寸的Widget。
 
 ## 修改布局
 

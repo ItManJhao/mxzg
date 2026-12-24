@@ -47,6 +47,20 @@ assert.equal(sample.order.length, count + 4, "缓存页重开重新按当前视�
 sample.adapter.maxScale = 1.2;
 sample.adapter.lateUpdate();
 assert.equal(sample.content.scale.x, 1.2, "显式最大比例由Prefab参数控制");
+// 缓存页重新挂载时根宽度可能晚于 Widget 的窗口事件更新，背景不能沿用上个视口。
+const backdrop = new Node("Backdrop");
+backdrop.parent = sample.root;
+const widget = backdrop.addComponent(Widget);
+let backgroundWidth = 0;
+Object.assign(widget, { enabled: true, isAlignLeft: true, isAlignRight: true, isAlignTop: true, isAlignBottom: true });
+widget.updateAlignment = () => { backgroundWidth = sample.bounds.width; };
+sample.adapter.onEnable();
+sample.bounds.setContentSize(960, 1280);
+sample.adapter.lateUpdate();
+assert.equal(backgroundWidth, 960, "重开后全屏背景按新视口对齐");
+sample.bounds.setContentSize(590, 1280);
+sample.adapter.lateUpdate();
+assert.equal(backgroundWidth, 590, "背景与内容分别适配");
 sample.root.destroy();
 
 const invalid = new ViewportScale();

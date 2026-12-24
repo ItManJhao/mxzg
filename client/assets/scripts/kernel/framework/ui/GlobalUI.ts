@@ -2,7 +2,7 @@
  * 统一界面管理：协调异步加载、打开取消、返回、缓存和释放，具体业务由应用注册的页面适配器提供。
  */
 import { GlobalI18n } from "../../config/GlobalI18n";
-import { director, Director, Node, Prefab } from "cc";
+import { director, Director, instantiate, Node, Prefab } from "cc";
 import { GlobalErrorUtils } from "../../core/GlobalErrorUtils";
 import { GlobalLog } from "../../core/GlobalLog";
 import { PrefabLoader } from "../assets/PrefabLoader";
@@ -489,7 +489,7 @@ export class GlobalUI {
         }
         const ctor = UIRegistry.viewCtorById(id);
         const spec = ctor ? UIRegistry.viewSpecOf(ctor) : null;
-        if (spec && spec.cache && page.host.isValid && page.view.node && page.view.node.isValid) {
+        if (spec?.cache && page.host.isValid) {
             page.host.active = false;
             page.host.removeFromParent();
             const previous = this.cached.get(id);
@@ -927,7 +927,7 @@ export class GlobalUI {
         }
         this.cached.delete(id);
         this.scheduleCacheCollection();
-        if (!page.host.isValid || !page.view.node || !page.view.node.isValid) {
+        if (!page.host.isValid) {
             return null;
         }
         return page;
@@ -947,7 +947,7 @@ export class GlobalUI {
     /** 下载完成后重新检查导航意图。等待就绪时取消也会释放已经挂载的页面。 */
     private async openNew(ctor: ViewClass<unknown>, spec: ViewSpec, args: unknown): Promise<BaseView<unknown>> {
         const started = GlobalLog.monoNow();
-        const shell = new Node("LiveShell");
+        let root: Node | null = null;
         const origin = this.nav ? this.nav.current : null;
         const intent = this.issuePageIntent(spec.id);
         let view: BaseView<unknown> | null = null;
@@ -955,14 +955,24 @@ export class GlobalUI {
             const validate = () => this.ensureCurrent(intent, origin);
             const prefab = await Promise.race([this.loadViewPrefab(spec, validate), intent.cancelled]);
             validate();
-            view = this.mount(shell, ctor, spec, args, prefab);
+            // 在场景外准备真实根；依赖随该根缓存或释放，缺组件和绑定失败也能回收。
+            root = instantiate(prefab);
+            PrefabLoader.retainPrefabForNode(prefab, root);
+            view = root.getComponent(ctor);
+            if (!view) {
+                throw new Error(spec.prefab + " 上没有视图组件");
+            }
+            if (spec.createBinding) {
+                view.attachBinding(spec.createBinding(view));
+            }
+            view.runOpen(args);
             await Promise.race([view.whenReady(), intent.cancelled]);
             validate();
-            this.stage(spec, shell, view, intent);
+            this.stage(spec, view, intent);
             this.noteOpened(view, spec, started);
         }
         catch (err) {
-            throw this.abandon(spec, shell, view, intent, err);
+            throw this.abandon(spec, root, view, intent, err);
         }
         this.notify(spec.id);
         return view;
@@ -978,14 +988,14 @@ export class GlobalUI {
                 await Promise.race([spec.prepare(), intent.cancelled]);
             }
             this.ensureCurrent(intent, origin);
-            if (!page.host.isValid || !page.view.node?.isValid) {
+            if (!page.host.isValid) {
                 throw new OpenCancelled();
             }
             page.host.active = true;
             page.view.runOpen(args);
             await Promise.race([page.view.whenReady(), intent.cancelled]);
             this.ensureCurrent(intent, origin);
-            this.stage(spec, page.host, page.view, intent);
+            this.stage(spec, page.view, intent);
             this.noteOpened(page.view, spec, started);
         }
         catch (err) {
@@ -1009,14 +1019,14 @@ export class GlobalUI {
     }
 
     /** 装好了才登记进栈。只清掉这一次的意图，别的打开还留着。 */
-    private stage(spec: ViewSpec, shell: Node, view: BaseView<unknown>, intent: PageIntent): void {
+    private stage(spec: ViewSpec, view: BaseView<unknown>, intent: PageIntent): void {
         if (!this.nav) {
             throw new Error("GlobalUI 还没接上页面栈");
         }
-        if (!shell.isValid || !view.node?.isValid) {
+        if (!view.node?.isValid) {
             throw new OpenCancelled();
         }
-        this.prepared.set(spec.id, { id: spec.id, host: shell, view });
+        this.prepared.set(spec.id, { id: spec.id, host: view.node, view });
         this.armed.add(spec.id);
         if (spec.allowMultiple || this.nav.current !== spec.id) {
             this.nav.openChild(spec.id);
@@ -1034,18 +1044,19 @@ export class GlobalUI {
         }
     }
 
-    /** 终止尚未完成的打开，关闭View并销毁外壳；主动取消不作为加载失败重复报告。 */
-    private abandon(spec: ViewSpec, shell: Node, view: BaseView<unknown> | null, intent: PageIntent, err: unknown): Error {
+    /** 终止尚未完成的打开，释放已创建的视图和真实根；主动取消不作为加载失败重复报告。 */
+    private abandon(spec: ViewSpec, root: Node | null, view: BaseView<unknown> | null, intent: PageIntent, err: unknown): Error {
         const pending = this.pageIntents.delete(intent);
         const cancelled = GlobalUI.isOpenCancelled(err) || !pending;
-        if (this.prepared.get(spec.id)?.host === shell) {
+        if (this.prepared.get(spec.id)?.host === root) {
             this.armed.delete(spec.id);
             this.prepared.delete(spec.id);
         }
         if (view) {
-            this.releasePage({ id: spec.id, host: shell, view });
-        } else if (shell.isValid) {
-            shell.destroy();
+            this.releaseView(spec.id, view);
+        }
+        if (root?.isValid) {
+            root.destroy();
         }
         if (!cancelled) {
             this.reportOpenFailed(spec, err);
@@ -1072,33 +1083,6 @@ export class GlobalUI {
             }
             throw new Error(spec.prefab + " " + GlobalErrorUtils.messageOf(error));
         }
-    }
-
-    /** 为宿主保留预制依赖并同步绑定视图，调用方持有实例后再等待异步就绪。 */
-    private mount(shell: Node, ctor: ViewClass<unknown>, spec: ViewSpec, args: unknown, prefab: Prefab): BaseView<unknown> {
-        if (!shell.isValid) {
-            throw new Error("页面已关");
-        }
-        PrefabLoader.retainPrefabForNode(prefab, shell);
-        const viewNode = PrefabLoader.spawnPrefab(prefab, shell);
-        if (!shell.isValid || !viewNode.isValid) {
-            throw new Error("页面已关");
-        }
-        const found = viewNode.getComponent(ctor);
-        if (!found) {
-            throw new Error(spec.prefab + " 上没有视图组件");
-        }
-        try {
-            if (spec.createBinding) {
-                found.attachBinding(spec.createBinding(found));
-            }
-            found.runOpen(args);
-        }
-        catch (error) {
-            this.releaseView(spec.id, found);
-            throw error;
-        }
-        return found;
     }
 
     /**

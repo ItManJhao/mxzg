@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "118c08f7-43eb-477d-ab62-50f3ec65294f",
+  "uuid": "b9635437-3f64-4fe6-bfd7-26ff3176aa82",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "CityHubView"
+    "syncNodeName": "CityDirectoryCell"
   }
 }

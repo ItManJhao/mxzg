@@ -3,11 +3,9 @@ import { strict as assert } from "node:assert";
 import { webcrypto } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
-import { Button, Node, Sprite, UITransform } from "cc";
+import { Button, Node, UITransform } from "cc";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
-import { CityHubView } from "../assets/scripts/features/city/ui/CityHubView";
-import { CityMapLayoutUtils } from "../assets/scripts/features/city/utils/CityMapLayoutUtils";
 import { RolePersonalChoiceUtils } from "../assets/scripts/features/account/utils/RolePersonalChoiceUtils";
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
 import { HeroPalaceSeatSlot } from "../assets/scripts/features/heropalace/ui/HeroPalaceSeatSlot";
@@ -141,9 +139,6 @@ function checkSeatFallback(): void {
 
 /** 同一角色 ID 出现在另一原服时也不可领。膜拜次数跨服共享，永久奖励按本服独立显示。 */
 function checkBoards(): void {
-    const city = JSON.parse(readFileSync("client/assets/bundles/module/home/prefabs/CityHubView.prefab", "utf8"));
-    const spot = city.find(node => node._name === "spot-main_hero_palace");
-    assert.equal(spot._children.filter(ref => city[ref.__id__]._name === "RedDotAnchor").length, 1);
     const own = Display.server(status);
     const remote = Display.server(status, "local-2");
     assert.equal(Display.server(status, "removed"), own);
@@ -175,40 +170,24 @@ function checkEntry(): void {
         account, authorized: () => true, current: () => "remake-home",
         notice: message => home.showNotice(message), openPrayer: () => {},
     });
-    const hub = new Node("City").addComponent(CityHubView);
-    const spot = new Node("spot-" + atom);
-    spot.parent = hub.node;
-    spot.addComponent(Button);
-    const icon = spot.addComponent(Sprite);
-    const plate = new Node("NamePlate");
-    plate.parent = spot;
-    const title = plate.addComponent(Sprite);
     Object.assign(home, { closed: false });
-    Object.assign(hub, {
-        started: true, views: new Map([[spot.name, spot]]),
-        layout: CityMapLayoutUtils.buildCityMapLayout({ main: [{ atom, x: 0, y: 0, zorder: 2 }] }, null, null),
-    });
     const toast = GlobalUI.instance.toast;
     GlobalUI.instance.toast = message => { notices.push(message); };
     try {
-        assert.deepEqual(CityMapLayoutUtils.cityAtomRoute(atom), { panel: atom, via: "open" });
+        const gate = CityNavigationUtils.findNavEntry(atom)!;
+        assert.equal(gate.gateId, atom);
         account.replace({ busy: false, role, error: "" });
-        hub.runOpen({ onAtom: id => navigation.open(id), onMainline: () => {},
-            query: { level: () => account.snapshot.role!.level, openDay: () => 0, db: CityNavigationUtils.readCityGates } });
-        (hub as unknown as { bindSpots(): void }).bindSpots();
-        hub.refreshLocks();
-        assert.ok(icon.grayscale && title.grayscale);
-        spot.emit(Button.EventType.CLICK);
+        assert.equal(CityNavigationUtils.entryAccess(gate, role.level, 0, CityNavigationUtils.readCityGates()).open, false);
+        navigation.open(atom);
         assert.match(notices[0], /20/);
         assert.deepEqual(pages, []);
         account.replace({ busy: false, role: { ...role, level: 20 }, error: "" });
-        hub.refreshLocks();
-        assert.ok(!icon.grayscale && !title.grayscale);
-        spot.emit(Button.EventType.CLICK);
+        assert.equal(CityNavigationUtils.entryAccess(gate, 20, 0, CityNavigationUtils.readCityGates()).open, true);
+        navigation.open(atom);
         assert.deepEqual(pages, ["hero-palace"]);
     } finally {
         navigation.dispose();
-        hub.runDispose();
+        home.node.destroy();
         GlobalUI.instance.toast = toast;
     }
 }

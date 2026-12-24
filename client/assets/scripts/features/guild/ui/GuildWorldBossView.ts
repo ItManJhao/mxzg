@@ -46,7 +46,7 @@ const { ccclass, property } = _decorator;
     cache: false,
     allowMultiple: false,
     hostId: "remake-feature",
-    modal: { mask: false, closeOnOutside: false },
+    // 全屏背景与战场背景均已绑定 BlockInputEvents，切换时保留公共导航。
 })
 @ccclass("GuildWorldBossView")
 export class GuildWorldBossView extends BaseView<{ guildId: string }> {

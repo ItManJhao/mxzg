@@ -9,6 +9,7 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { unzipSync } from "fflate";
 import { Node } from "cc";
+import { PageLayers } from "../assets/scripts/game/app/PageLayers";
 import { DevelopmentPreview } from "../assets/scripts/game/app/DevelopmentPreview";
 import { MainConfigUtils } from "../assets/scripts/game/app/MainConfigUtils";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
@@ -64,7 +65,7 @@ class PreviewFixture {
     /** 应用既有宿主；不运行Creator组件渲染。 */
     public readonly host = new Node("SkillAuditPreviewHost");
     /** 真实应用装配器，被测方法仅通过公开入口调用。 */
-    public readonly preview = new DevelopmentPreview(this.host, null, () => true);
+    public readonly preview = new DevelopmentPreview(new PageLayers(this.host), null, () => true);
     /** GlobalUI收到的真实窗口参数，测试按目录生命周期调用它们。 */
     public readonly catalogues: SkillAuditOpenArgs[] = [];
     /** 实际请求URL和选项，检查凭证及取消信号，不复制网络策略。 */

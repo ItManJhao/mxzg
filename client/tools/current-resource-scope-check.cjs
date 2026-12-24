@@ -33,7 +33,12 @@ const upgradeFeedback = JSON.parse(fs.readFileSync(path.join(root, 'docs/validat
 const heroFeedback = JSON.parse(fs.readFileSync(path.join(root, 'docs/validation/hero-reward-ui-scope-20261117.json'), 'utf8'));
 const prefabPlan = read(path.join(root, 'tools/prefab-plan.json'));
 // 已批准的历史资产继续校验原身份，当前范围由实际准入计划维护。
-const approvedPrefabs = [...evidence.retainedPrefabs, ...spiritDetail.addedPrefabs, ...gmSplit.addedPrefabs,
+// 旧清单仍保留横拖主城的身份。只注销这一个预制体，拒绝在任意资源目录复用其 UUID。
+const retiredCity = 'client/assets/bundles/home/prefabs/CityHubView.prefab';
+const oldCityUuid = '118c08f7-43eb-477d-ab62-50f3ec65294f';
+assert.equal(evidence.retainedPrefabs.find(row => row.path === retiredCity)?.uuid, oldCityUuid);
+const retainedPrefabs = evidence.retainedPrefabs.filter(row => row.path !== retiredCity);
+const approvedPrefabs = [...retainedPrefabs, ...spiritDetail.addedPrefabs, ...gmSplit.addedPrefabs,
     ...equipmentDetail.addedPrefabs, ...commonFeedback.addedPrefabs, ...upgradeFeedback.addedPrefabs,
     ...heroFeedback.addedPrefabs];
 
@@ -295,6 +300,7 @@ for (const file of resourceFiles.filter(file => file.endsWith('.meta'))) {
     collectUuids(read(file), knownUuids);
 }
 for (const file of resourceFiles.filter(file => /\.(prefab|scene|anim|mtl)$/.test(file))) inspect(read(file), file, knownUuids);
+assert(!knownUuids.has(oldCityUuid), '横拖主城预制体已退役');
 for (const row of approvedPrefabs) {
     assert.equal(read(resolveAssetPath(row.path + '.meta')).uuid, row.uuid, '当前Prefab身份变化：' + row.path);
 }
@@ -362,3 +368,5 @@ assert.equal(bundleEntries().filter(entry => entry.meta.userData.bundleConfigID 
 const roster = read(resolveBundleFile('hero/prefabs/HeroListView.prefab'));
 assert(!roster.some(row => row._name === 'btn_permanent_skin'), '未实现皮肤商店的隐藏资源依赖不可恢复');
 console.log(`当前资源范围通过：${actualBundles.length}包/${actualPrefabs.length}Prefab/${viewPrefabs.size}独立View、原UUID、全部序列化引用及${effectsChanges.size}项有据特效增量、W6留存1629份转入文件、W5末级特效图集313组；虚拟还原${effectsMove.snapshot.after.files}份原特效整树/UUID摘要。实际下载和构建另验。`);
+
+module.exports = { retainedPrefabs };

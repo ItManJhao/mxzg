@@ -57,6 +57,16 @@ export class ViewportScale extends Component {
         this.lastWidth = bounds.width;
         this.lastHeight = bounds.height;
         target.setScale(ratio, ratio, 1);
+        // 缓存重挂时窗口事件可能先于根尺寸更新。全屏背景与内容平级，需要按最终尺寸再对齐一次。
+        for (const sibling of this.node.children) {
+            if (sibling === target) {
+                continue;
+            }
+            const widget = sibling.getComponent(Widget);
+            if (widget?.enabled && widget.isAlignLeft && widget.isAlignRight && widget.isAlignTop && widget.isAlignBottom) {
+                widget.updateAlignment();
+            }
+        }
         this.alignWidgets(target);
     }
 

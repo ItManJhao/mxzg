@@ -118,7 +118,7 @@ MainChapterController 管理挑战、结算、战报、挂机及通关领奖。I
 
 标准羊皮底板、带关闭钮的二级弹窗和暗棕详情分别嵌套 [CommonPanel1、CommonPanel2、CommonPanel3](common-ui-components.md)。业务实例只覆盖根尺寸和位置、标题语言键及可选按钮显隐。换皮统一修改母版的底图、吊牌与样式。页签、列表和玩法内容在业务 Prefab 内编辑，保留原有脚本绑定。
 
-固定尺寸、定位、上下留白和拉伸优先使用Widget。需要窄屏整体缩小时，在完整页面外根绑定ViewportScale的target内容容器、designWidth=640、maxScale=1；它只按可用宽度计算统一比例，不按页面名称修补坐标或维护机型表。外根fitVisibleRoot仅把LiveShell的视口尺寸桥接到页面根，不与另一份全屏Widget竞争根位置。动态列表的content仍由SuperContent排版，不加竞争尺寸或位置的Widget。
+固定尺寸、定位、上下留白和拉伸优先使用Widget。需要窄屏整体缩小时，在完整页面外根绑定ViewportScale的target内容容器、designWidth=640、maxScale=1；它只按可用宽度计算统一比例，不按页面名称修补坐标或维护机型表。外根 fitVisibleRoot 直接从父层读取视口尺寸，不与另一份全屏Widget竞争根位置。动态列表的content仍由SuperContent排版，不加竞争尺寸或位置的Widget。
 
 英雄、背包、产物说明和胜利奖励的列表由所属页面订阅 SuperContent 的渲染与选择事件，关闭时解除订阅。以英雄列表为例，页面用 setData 传入格子数据，点击持有英雄按实例 ID 打开详情，点击图鉴按当前筛选后的条目顺序打开只读介绍。[英雄列表交互](../client/assets/scripts/features/hero/ui/HeroListView.ts) · [滚动列表维护](super-scroll-authoring.md)
 
@@ -163,7 +163,7 @@ GlobalUI打印“打开HeroInfoView”仍是框架层蓝色；HeroInfoView打印
 新增或迁移素材前，先按[资源管理规范](resource-management.md)核对目录、UUID、动态地址和提交前检查。
 
 - MainApp 负责启动、根页面切换和场景生命周期。AccountComposition 建立会话，ApplicationModules 接好各模块的依赖，ApplicationPages 绑定登录、主城页面和宿主。各页通过自身的 @UIRegistry.view 登记。ApplicationResources 调度三段 LoadingPlan 并持有阶段资源，DevelopmentPreview 管理开发入口。
-- HomeView 唯一持有 CityHubView / CityChromeView 子节点，负责打开、关闭、失败清理；子视图不再单独登记为 Hud。
+- PageHost 下按 PageLayer、ChromeLayer、WindowLayer、OverlayLayer 分层。页面根直接平级挂载，顶底栏由主城管理生命周期并独立挂在 ChromeLayer。弹窗和遮罩只进 WindowLayer。新页面可在根上挂 SafeAreaViewport，分别绑定居中的内容与长背景。
 - GlobalUI 在预制体加载完成后复查打开意图。切页取消时释放已挂载但尚未就绪的页面。旧页关闭异常留在框架日志，故障实例直接释放。
 - 页面在 `onClose` 解除显示期监听，依附父页的弹窗使用 `openChild`。Creator 销毁父组件前可能已销毁子节点并清空子组件的 `node` 引用，销毁回调解绑时先判定实际节点是否仍可用。
 - 操作反馈统一调用 GlobalUI.toast，由 GlobalToast 复用 MainScene.scene 的三个 ApplicationNotice 提示槽。登录前和独立技能台同样可用。每条反馈独立上浮和消失，满槽后依次播放。业务奖励按已确认的回执编号防重。页面正文保留加载进度、玩法状态和固定说明。换号调用 clear，应用销毁调用 dispose。已由 GlobalUI 报告的开窗异常无需再次提示。

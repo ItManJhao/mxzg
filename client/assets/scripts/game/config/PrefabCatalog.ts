@@ -4,7 +4,6 @@
  */
 /** 相对 assets，不是 resources 路径。 */
 export const CITY_CHROME_PREFAB_PATH = "bundles/module/home/prefabs/CityChromeView";
-export const CITY_HUB_PREFAB_PATH = "bundles/module/home/prefabs/CityHubView";
 
 /** 与 .prefab.meta 的 uuid 一致。供离线绑定检查使用；运行时按Bundle路径加载，不按UUID回退。 */
 export const PREFAB_UUID: Readonly<Record<string, string>> = {
@@ -218,7 +217,8 @@ export const PREFAB_UUID: Readonly<Record<string, string>> = {
   "bundles/module/heropalace/prefabs/HeroPalaceSeatInfoView": "ca4b3b63-f49a-4c90-8ae6-f1b3f323f998",
   "bundles/module/heropalace/prefabs/HeroPalaceView": "f51c4b4e-5775-5dcb-bf5e-5a0449849c3b",
   "bundles/module/home/prefabs/CityChromeView": "c97efb56-db67-4c93-84d5-e29436794e86",
-  "bundles/module/home/prefabs/CityHubView": "118c08f7-43eb-477d-ab62-50f3ec65294f",
+  "bundles/module/home/prefabs/CityDirectoryCell": "b9635437-3f64-4fe6-bfd7-26ff3176aa82",
+  "bundles/module/home/prefabs/CityDirectoryView": "f83f2f60-cd69-443d-a531-667985f70d01",
   "bundles/module/home/prefabs/HomeView": "bd1203e8-e72a-5d44-bc5c-ab68a868898a",
   "bundles/module/login/prefabs/AccountLoginView": "61d32fd8-b35a-5ddc-bf5f-ea5026c8c23b",
   "bundles/module/login/prefabs/LanguagePickerView": "39286077-1aa8-40b6-b2f8-b7f17d8b7070",

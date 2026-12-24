@@ -5,7 +5,7 @@
  * 当前应用撤销时解除自己的依赖绑定，恢复View自身定义，不持有第二份业务状态。
  */
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
-import {Node} from "cc";
+import type { PageLayers } from "./PageLayers";
 import "../../features/battle/ui/MainChapterBattleView";
 import { MainChapterView } from "../../features/battle/ui/MainChapterView";
 import "../../features/battle/ui/BattleDetailLayer";
@@ -98,7 +98,6 @@ import "../../features/mail/ui/MailView";
 import {AccountLoginBinding} from "../../features/account/ui/AccountLoginBinding";
 import {AccountLoginView} from "../../features/account/ui/AccountLoginView";
 import { LanguagePickerView } from "../../features/account/ui/LanguagePickerView";
-import { CityMapService } from "../../features/city/ui/CityMapService";
 import {HomePageBinding} from "../../features/home/ui/HomePageBinding";
 import {HomeView} from "../../features/home/ui/HomeView";
 import type { BaseView } from "../../kernel/framework/ui/BaseView";
@@ -112,8 +111,8 @@ import {LoginEntry} from "./LoginEntry";
 
 /** 应用拥有的依赖和动作；View参数不保存账号凭证或复制模块状态。 */
 interface ApplicationPageContext {
-    /** 当前场景的公共弹窗宿主，应用销毁时解除绑定。 */
-    pageHost: Node;
+    /** 正式导航与独立开发预览共用的场景层。 */
+    layers: PageLayers;
 
     /** 装配登录、主城和全屏公会活动的宿主与页面生命周期。 */
     account: ApplicationAccount;
@@ -163,7 +162,7 @@ const activityTaskRoutes: Readonly<Record<Exclude<HeroPassTaskKind | AdventureDi
 };
 
 export class ApplicationPages {
-    /** 当前主城的功能宿主和提示栏，主城创建前、销毁后为 null。 */
+    /** 当前会话的主城，负责同步角色、快捷入口和顶底栏。 */
     private home: HomeView | null = null;
     /** 登录页/主城互替、功能页挂接和返回共用一份导航历史。 */
     private readonly navigation: MainNavigation;
@@ -172,10 +171,10 @@ export class ApplicationPages {
     /** 本场景运行时对宿主和页面交互的绑定，销毁时一次撤销。 */
     private readonly unregister: Array<() => void>;
 
-    /** 装配根页导航和浮层宿主；世界首领挂接主城内容区，保留公共顶底栏。 */
+    /** 装配平级导航与弹窗宿主；全屏活动保留公共底栏。 */
     public constructor(context: ApplicationPageContext) {
         const {model, controller, servers} = context.account;
-        const {entry} = context;
+        const {entry, layers} = context;
         const ui = GlobalUI.instance;
         const authorized = () => context.inHome() && !model.snapshot.busy && !!model.snapshot.role;
         const commerceOpen = () => authorized() && (model.snapshot.role?.level ?? 0) >= 1;
@@ -315,9 +314,15 @@ export class ApplicationPages {
                 openPromotionShell("recharge", "packs-daily");
             }
         } };
-        this.navigation = new MainNavigation(ui, context.pageHost, {
-            parent: id => HomeFeatureNavigation.tabForPage(id) ? this.home?.featureHost ?? null : null,
-            changed: id => this.home?.showFeature(HomeFeatureNavigation.tabForPage(id) ?? "city", id === "hero-info"),
+        this.navigation = new MainNavigation(ui, layers.page, {
+            isFeature: id => HomeFeatureNavigation.tabForPage(id) !== null,
+            changed: id => {
+                const home = this.home;
+                layers.chrome.active = !!home && ui.isOpen(home);
+                if (layers.chrome.active) {
+                    home?.showFeature(HomeFeatureNavigation.tabForPage(id) ?? "city", id === "hero-info");
+                }
+            },
         });
         this.features = new HomeFeatureNavigation(ui, {
             account: model,
@@ -419,8 +424,8 @@ export class ApplicationPages {
                     promptTriggerGift();
                 }
             }),
-            ui.setResidentHost("remake-modal", () => context.pageHost),
-            ui.setResidentHost("remake-feature", () => this.home?.featureHost ?? null),
+            ui.setResidentHost("remake-modal", () => layers.window),
+            ui.setResidentHost("remake-feature", () => this.home && ui.isOpen(this.home) ? layers.page : null),
             UIRegistry.bindViewRuntime(PromotionShell, { createBinding: createFullPageBinding }),
             UIRegistry.bindViewRuntime(SevenDayTargetView, { createBinding: createFullPageBinding }),
             UIRegistry.bindViewRuntime(GuildWorldBossView, {
@@ -454,9 +459,9 @@ export class ApplicationPages {
             }),
             UIRegistry.bindViewRuntime(HomeView, {
                 createBinding: view => {
-                    this.home = view as HomeView;
-                    const home = this.home;
-                    return new HomePageBinding(model, home, {
+                    const home = view as HomeView;
+                    home.chromeHost = layers.chrome;
+                    const binding = new HomePageBinding(model, home, {
                         tabs: HomeFeatureNavigation.tabs,
                         open: id => {
                             if (CITY_BAR.some(tab => tab.id === id)) {
@@ -464,6 +469,9 @@ export class ApplicationPages {
                                 ui.closeById("hero-pass");
                                 ui.closeById("adventure-diary");
                                 ui.closeById("sevenDayTarget");
+                                // 公会快捷页不进导航栈，切签时同步撤销显示中及加载中的活动。
+                                ui.closeById("guild-world-boss");
+                                ui.closeById("guild-war");
                             }
                             if (id === "recharge-shop") {
                                 openRechargeShop();
@@ -554,6 +562,19 @@ export class ApplicationPages {
                             WelcomeGiftView.openFor(home, model, context.role);
                         }
                     });
+                    return {
+                        show: () => {
+                            this.home = home;
+                            binding.show();
+                        },
+                        close: () => {
+                            if (this.home === home) {
+                                this.home = null;
+                                layers.chrome.active = false;
+                            }
+                            binding.close();
+                        },
+                    };
                 },
             }),
         ];
@@ -624,7 +645,7 @@ export class ApplicationPages {
         ui.clearCached();
     }
 
-    /** 场景退出，先关闭活动页，再释放页面绑定和主城底板索引。 */
+    /** 场景退出，先关闭活动页，再释放页面绑定。 */
     public dispose(): void {
         this.features.dispose();
         GlobalUI.instance.closeAllResidents();
@@ -633,6 +654,5 @@ export class ApplicationPages {
             unregister();
         }
         this.home = null;
-        CityMapService.instance.clearCitySpriteCache();
     }
 }

@@ -1,9 +1,8 @@
 /**
- * 主城组合页面：实例化已有地图和导航栏，使用新账号资料显示资产，并管理子 View 生命周期。
- * 操作反馈转交 GlobalUI 的全局飘字；原主城背景音乐随本页面装配和释放。
+ * 单屏主城：安全区和长背景随功能页切换显隐，公共顶底栏挂到应用注入的独立场景层。
+ * 当前主城会话管理顶底栏、目录绑定、活动订阅与背景音乐，离开根页时一起释放。
  */
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
-import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { AccountState } from "../../account/data/AccountModelData";
 import type { IHomeActions, IHomeView } from "../data/HomeViewData";
@@ -19,7 +18,7 @@ import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { RolePortraitUtils } from "../../account/utils/RolePortraitUtils";
 import { CityChromeView } from "../../city/ui/CityChromeView";
-import { CityHubView } from "../../city/ui/CityHubView";
+import { CityDirectoryBinding } from "./CityDirectoryBinding";
 import { CityChromeShell } from "../../city/ui/CityChromeShell";
 import { CityNavigationUtils } from "../../../game/config/CityNavigationUtils";
 import { EntryGateUtils } from "../../../game/config/EntryGateUtils";
@@ -59,21 +58,21 @@ const { ccclass, property } = _decorator;
 })
 @ccclass("RemakeHomeView")
 export class HomeView extends BaseView implements IHomeView {
-    @property(Prefab) cityPrefab: Prefab | null = null;
     @property(Prefab) chromePrefab: Prefab | null = null;
-    @property(Node) cityHost: Node | null = null;
-    @property(Node) chromeHost: Node | null = null;
-    /** 当前组合页面拥有的子节点，失败或关闭时销毁，避免残留半初始化界面。 */
-    private childNodes: Node[] = [];
-    private city: CityHubView | null = null;
+    @property(Node) contentRoot: Node | null = null;
+    @property(Node) backgroundRoot: Node | null = null;
+    @property(Node) btnDirectory: Node | null = null;
+    @property(Node) btnMainline: Node | null = null;
+    /** ApplicationPages 按场景注入，顶底栏只跟随主城会话，不随内容区隐藏。 */
+    public chromeHost: Node | null = null;
     private chrome: CityChromeView | null = null;
+    private directory: CityDirectoryBinding | null = null;
     private role: AccountState["role"] = null;
     private actions: IHomeActions | null = null;
     private closed = false;
-    private extraUnbind: Array<() => void> = [];
-    /** 主城内容区当前显示的页面，默认显示地图。 */
+    /** 当前激活的底栏或由目录打开的功能页。 */
     private currentFeature: "city" | "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower" | "blessing" = "city";
-    /** 当前覆盖主城地图的公会全屏页，分别开关，最后一个关闭后再恢复地图。 */
+    /** 当前覆盖主城的公会全屏页，最后一个关闭后再恢复主城。 */
     private readonly guildActivities = new Set<"world-boss" | "guild-war">();
     private promotionVisible = false;
     /** 英雄详情将顶栏右侧资源切到英雄经验，离开时立即复原为钻石。 */
@@ -81,7 +80,6 @@ export class HomeView extends BaseView implements IHomeView {
     /** 主城加载后绑定的循环音源。进入战斗专属页面时停止，关主城时清理。 */
     private musicSource: AudioSource | null = null;
 
-    get featureHost(): Node | null { return this.cityHost; }
     get bottomNavigationHeight(): number { return this.chrome?.bottomNavigationHeight ?? 0; }
 
     private get cityVisible(): boolean {
@@ -95,7 +93,7 @@ export class HomeView extends BaseView implements IHomeView {
         }
     }
 
-    /** 切换底栏内容页，刷新主城地图、活动入口、音乐与顶栏。英雄详情显示英雄经验。 */
+    /** 切换底栏内容页，刷新主城、活动入口、音乐与顶栏。英雄详情显示英雄经验。 */
     showFeature(
         id: "city" | "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower" | "blessing",
         showHeroExperience = false,
@@ -122,7 +120,7 @@ export class HomeView extends BaseView implements IHomeView {
         }
     }
 
-    /** 商业化壳覆盖地图时保留底栏及其真实导航，退出后恢复当前功能页的顶栏。 */
+    /** 商业化壳覆盖主城时保留底栏及其真实导航，退出后恢复当前功能页的顶栏。 */
     public showPromotion(visible: boolean): void {
         if (!this.closed && this.promotionVisible !== visible) {
             this.promotionVisible = visible;
@@ -131,12 +129,16 @@ export class HomeView extends BaseView implements IHomeView {
         }
     }
 
-    /** 刷新主城专有入口；返回地图时立即重新读取或显示当前赛程。 */
+    /** 刷新主城专有入口；返回主城时立即重新读取或显示当前赛程。 */
     private refreshCityVisibility(): void {
         const cityVisible = this.cityVisible;
-        const cityNode = this.city?.node;
-        if (cityNode?.isValid) {
-            cityNode.active = cityVisible;
+        if (!cityVisible) {
+            // 主城会话在切页时仍保留，目录的在途请求必须随入口隐藏一同撤销。
+            GlobalUI.instance.closeById("city-directory");
+        }
+        if (this.contentRoot?.isValid && this.backgroundRoot?.isValid) {
+            this.contentRoot.active = cityVisible;
+            this.backgroundRoot.active = cityVisible;
         }
         this.chrome?.setCityExtras(cityVisible);
         this.refreshTriggerGiftShortcut();
@@ -150,7 +152,7 @@ export class HomeView extends BaseView implements IHomeView {
 
     /** 打开主城，订阅资源和活动状态，按秒刷新公会活动倒计时。 */
     onOpen(): void {
-        if (this.city) {
+        if (this.chrome) {
             return;
         }
         this.closed = false;
@@ -181,30 +183,29 @@ export class HomeView extends BaseView implements IHomeView {
         void this.openCity();
     }
 
-    /** 加载主城及顶栏并绑定已安装的门槛配置查询；等子页就绪后完成打开。 */
+    /** 在场景独立挂点装配公共栏；主城就绪前退出时撤销目录与公共栏监听。 */
     private async openCity(): Promise<void> {
         try {
-            if (!this.cityPrefab || !this.chromePrefab || !this.cityHost || !this.chromeHost) throw new Error("RemakeHome 未绑定主城 Prefab 或宿主");
-            if (this.closed) return;
-            const cityNode = instantiate(this.cityPrefab);
-            this.childNodes.push(cityNode);
-            cityNode.parent = this.cityHost;
-            this.city = cityNode.getComponent(CityHubView);
-            const chromeNode = instantiate(this.chromePrefab);
-            this.childNodes.push(chromeNode);
-            chromeNode.parent = this.chromeHost;
-            this.chrome = chromeNode.getComponent(CityChromeView);
-            if (!this.city || !this.chrome) throw new Error("已有主城 Prefab 缺少 View");
-            // 主城持有两个子 View，随 GlobalUI 管理的主页面一起打开和释放。
-            this.city.runOpen({
-                onAtom: id => this.actions?.openFeature(id),
-                onMainline: () => this.actions?.openFeature("mainline"),
-                query: {
-                    level: () => this.role?.level || 1,
-                    openDay: () => 0,
-                    db: CityNavigationUtils.readCityGates,
-                },
+            if (!this.chromePrefab || !this.chromeHost?.isValid || !this.contentRoot || !this.backgroundRoot
+                || !this.btnDirectory || !this.btnMainline) {
+                throw new Error("单屏主城缺少安全区、背景、入口或公共栏挂点");
+            }
+            this.directory = new CityDirectoryBinding(this, this.btnDirectory, {
+                level: () => this.role?.level ?? 0,
+                openFeature: id => this.actions?.openFeature(id),
             });
+            this.ownListener(() => {
+                this.directory?.dispose();
+                this.directory = null;
+            });
+            this.onClick(this.btnMainline, () => this.actions?.openFeature("mainline"));
+            const chromeNode = instantiate(this.chromePrefab);
+            this.chrome = chromeNode.getComponent(CityChromeView);
+            if (!this.chrome) {
+                chromeNode.destroy();
+                throw new Error("公共栏预制体缺少 CityChromeView");
+            }
+            chromeNode.parent = this.chromeHost;
             this.chrome.runOpen({
                 onTab: id => this.actions?.openFeature(id),
                 actions: {
@@ -237,19 +238,19 @@ export class HomeView extends BaseView implements IHomeView {
             const avatar = this.chrome.avatar;
             if (!avatar) throw new Error("顶栏头像入口未绑定");
             const openProfile = () => { if (this.role) this.actions?.openFeature("role-profile"); };
-            this.extraUnbind.push(UIButton.bind(avatar, openProfile));
+            this.onClick(avatar, openProfile);
             const shell = chromeNode.getComponent(CityChromeShell);
             if (shell?.monthCard) shell.monthCard.active = false;
             if (shell?.btnAddGold) {
-                this.extraUnbind.push(UIButton.bind(shell.btnAddGold, () => this.actions?.openFeature("currency")));
+                this.onClick(shell.btnAddGold, () => this.actions?.openFeature("currency"));
             }
             if (shell?.btnAddGem) {
-                this.extraUnbind.push(UIButton.bind(shell.btnAddGem, () => {
+                this.onClick(shell.btnAddGem, () => {
                     this.actions?.openFeature(this.showHeroExperience ? "currency" : "recharge-shop");
-                }));
+                });
             }
             this.paintRole();
-            await Promise.all([this.city.whenReady(), this.chrome.whenReady()]);
+            await this.chrome.whenReady();
             if (this.closed || !this.node?.isValid) {
                 return;
             }
@@ -258,7 +259,7 @@ export class HomeView extends BaseView implements IHomeView {
         } catch (error) {
             if (!this.closed) {
                 GlobalLog.shared.classified("MODULE", "error", "HomeView", "主城初始化失败：" + String(error));
-                this.disposeChildren();
+                this.disposeChrome();
                 // 不能把失败报告为就绪，否则第二段进度会显示成功并撤去加载层。
                 this.failOpen(error instanceof Error ? error : new Error(String(error)));
             }
@@ -343,6 +344,7 @@ export class HomeView extends BaseView implements IHomeView {
     /** 订阅唯一角色状态，刷新顶栏，资料弹窗独立订阅同一状态，不追加角色查询。 */
     render(state: AccountState): void {
         this.role = state.role;
+        this.directory?.refresh();
         if (!state.role) GlobalUI.instance.closeById("role-profile");
         this.syncGuildWarShortcut();
         this.paintRole();
@@ -379,7 +381,6 @@ export class HomeView extends BaseView implements IHomeView {
                 lockLevel: gate?.level,
             };
         }));
-        this.city?.refreshLocks();
     }
 
     /** 只在可见主城为达级角色读取赛程，倒计时以校准后的服务器时间为准。 */
@@ -463,20 +464,28 @@ export class HomeView extends BaseView implements IHomeView {
         }
         this.failOpen(new Error("页面已关"));
         GlobalUI.instance.closeById("role-profile");
-        this.disposeChildren();
+        this.disposeChrome();
     }
 
-    /** 先解绑，再关闭子视图和销毁其节点；重复清理不影响其他页面。 */
-    private disposeChildren(): void {
-        for (const unbind of this.extraUnbind.splice(0)) unbind();
-        this.city?.runDispose();
-        this.chrome?.runDispose();
-        this.city = null;
+    /** 顶底栏不在主城子树中，主动释放本会话实例，避免迟到关闭波及新会话。 */
+    private disposeChrome(): void {
+        const chrome = this.chrome;
         this.chrome = null;
-        for (const node of this.childNodes.splice(0)) if (node.isValid) node.destroy();
+        if (!chrome) {
+            return;
+        }
+        const root = chrome.node;
+        try {
+            chrome.runDispose();
+        } finally {
+            if (root?.isValid) {
+                root.active = false;
+                root.destroy();
+            }
+        }
     }
 
-    /** 直接销毁主城节点时，先释放子界面，再交给基类清理目标监听和页面适配器。 */
+    /** 直接销毁主城节点时，先释放公共栏，再交给基类清理目标监听和页面适配器。 */
     onDestroy(): void {
         try { this.onClose(); }
         finally { super.onDestroy(); }

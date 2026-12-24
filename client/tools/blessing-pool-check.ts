@@ -23,7 +23,7 @@ import { BlessingShopCell } from "../assets/scripts/features/blessingpool/ui/Ble
 import { BlessingRewardView } from "../assets/scripts/features/blessingpool/ui/BlessingRewardView";
 import { BlessingShopView } from "../assets/scripts/features/blessingpool/ui/BlessingShopView";
 import { BlessingPoolEvent } from "../assets/scripts/features/blessingpool/utils/BlessingPoolEvent";
-import { CityMapLayoutUtils } from "../assets/scripts/features/city/utils/CityMapLayoutUtils";
+import { CityNavigationUtils } from "../assets/scripts/game/config/CityNavigationUtils";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
 import type { RewardNotice } from "../assets/scripts/features/reward/data/RewardNoticeData";
 import { ApplicationRedDots } from "../assets/scripts/game/app/ApplicationRedDots";
@@ -141,7 +141,7 @@ function checkEntry(fixture: Fixture): void {
         notice: message => { messages.push(message); },
     });
     try {
-        assert.deepEqual(CityMapLayoutUtils.cityAtomRoute("main_blessingpool"), { panel: "main_blessingpool", via: "open" });
+        assert.equal(CityNavigationUtils.findNavEntry("main_blessingpool")?.gateId, "main_blessingpool");
         assert.equal(navigation.open("main_blessingpool"), true);
         assert.equal(opened.length, 0);
         assert.match(messages[0], /10/);

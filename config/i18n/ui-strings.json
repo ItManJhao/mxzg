@@ -1733,6 +1733,42 @@
     "en": "Campaign",
     "ja": "メインクエスト"
   },
+  "city.directory": {
+    "zh-Hans": "玩法目录",
+    "zh-Hant": "玩法目錄",
+    "en": "Activities",
+    "ja": "コンテンツ"
+  },
+  "city.directory.summon": {
+    "zh-Hans": "召唤法阵",
+    "zh-Hant": "召喚法陣",
+    "en": "Summoning Circle",
+    "ja": "召喚魔法陣"
+  },
+  "city.directory.creation": {
+    "zh-Hans": "英雄制造",
+    "zh-Hant": "英雄製造",
+    "en": "Hero Creation",
+    "ja": "ヒーロー作成"
+  },
+  "city.directory.open": {
+    "zh-Hans": "已解锁",
+    "zh-Hant": "已解鎖",
+    "en": "Unlocked",
+    "ja": "開放済み"
+  },
+  "city.directory.level": {
+    "zh-Hans": "[1]级解锁",
+    "zh-Hant": "[1]級解鎖",
+    "en": "Unlocks at Lv. [1]",
+    "ja": "Lv.[1]で開放"
+  },
+  "city.directory.day": {
+    "zh-Hans": "开服第[1]天",
+    "zh-Hant": "開服第[1]天",
+    "en": "Server day [1]",
+    "ja": "開設[1]日目に開放"
+  },
   "city.plays": {
     "zh-Hans": "玩法",
     "zh-Hant": "玩法",

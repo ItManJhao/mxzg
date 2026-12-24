@@ -24,6 +24,7 @@ import { resources, AudioClip, AudioSource } from "cc";
 import { GlobalToast } from "../assets/scripts/kernel/framework/ui/GlobalToast";
 import { TrackedTimers } from "../assets/scripts/kernel/framework/TrackedTimers";
 import { Label } from "cc";
+import { PageLayers } from "../assets/scripts/game/app/PageLayers";
 import { DevelopmentPreview } from "../assets/scripts/game/app/DevelopmentPreview";
 import { BattleReplayPreview } from "../assets/scripts/features/battle/ui/BattleReplayPreview";
 import { BootChrome } from "../assets/scripts/game/app/BootChrome";
@@ -393,12 +394,16 @@ async function main() {
   resources.load = originalLoad; splashParent.destroy(); audioHost.destroy();
 
   // 第一场取消后迟到失败，不能把已被第二场隐藏的主城再次显示；不模拟战斗渲染。
-  const battleHost = new Node("BattleHost"), home = new Node("Home"); home.parent = battleHost;
-  const preview = new DevelopmentPreview(battleHost, null, () => true);
+  const battleHost = new Node("BattleHost");
+  const layers = new PageLayers(battleHost);
+  const home = layers.page;
+  const preview = new DevelopmentPreview(layers, null, () => true);
   const originalOpen = BattleReplayPreview.open;
   let rejectFirst!: (error: Error) => void;
   let attempts = 0, disposed = 0;
-  BattleReplayPreview.open = async () => {
+  BattleReplayPreview.open = async parent => {
+    assert.equal(parent, layers.window, "试战与结算使用同一窗口层");
+    assert(parent.activeInHierarchy);
     if (++attempts === 1) return await new Promise<() => void>((_, reject) => { rejectFirst = reject; });
     return () => { disposed++; };
   };

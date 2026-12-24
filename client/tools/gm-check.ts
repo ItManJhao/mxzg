@@ -7,6 +7,7 @@ import type { GmGrant } from "../assets/scripts/features/gm/data/GmControllerDat
 import { readFileSync } from "node:fs";
 import { Button, EditBox, Input, KeyCode, Label, Node, input } from "cc";
 import { setEditorContext } from "./cc-env";
+import { PageLayers } from "../assets/scripts/game/app/PageLayers";
 import { DevelopmentPreview } from "../assets/scripts/game/app/DevelopmentPreview";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
@@ -612,8 +613,9 @@ async function checkBattle(notices: string[]): Promise<void> {
 /** 试战窗关闭只取消仍在装载的战场，已经完成装载的战场独立播放。 */
 async function checkBattlePresentationLifetime(): Promise<void> {
     const host = new Node("BattleHost");
-    const home = child(host, "Home");
-    const preview = new DevelopmentPreview(host, null, () => true);
+    const layers = new PageLayers(host);
+    const home = child(layers.page, "Home");
+    const preview = new DevelopmentPreview(layers, null, () => true);
     const originalOpen = BattleReplayPreview.open;
     let loading = deferred<void>();
     let cancelled: (() => boolean) | undefined;
@@ -631,16 +633,16 @@ async function checkBattlePresentationLifetime(): Promise<void> {
         assert(cancelled?.(), "原试战窗关闭后战场准备应当取消");
         loading.resolve();
         const didCancel = await pending.then(() => false, error => GlobalUI.isOpenCancelled(error));
-        assert(didCancel && released === 1 && home.active, "中途取消时归还主城并释放原场景");
+        assert(didCancel && released === 1 && home.activeInHierarchy, "中途取消时归还主城并释放原场景");
         visible = true;
         loading = deferred<void>();
         const next = preview.openLineupBattle(result, () => visible);
         loading.resolve();
         await next;
         visible = false;
-        assert(!cancelled?.() && !home.active, "战场接管后可以正常收起 GM 菜单");
+        assert(!cancelled?.() && !home.activeInHierarchy, "战场接管后可以正常收起 GM 菜单");
         preview.cancelReplay();
-        assert(Number(released) === 2 && home.active, "最后关闭演示时归还主城");
+        assert(Number(released) === 2 && home.activeInHierarchy, "最后关闭演示时归还主城");
     } finally {
         preview.dispose();
         BattleReplayPreview.open = originalOpen;
