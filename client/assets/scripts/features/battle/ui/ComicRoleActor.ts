@@ -37,11 +37,16 @@ export class ComicRoleActor {
     private elapsed = 0;
     private idleTime = 0;
     private sampledTime = 0;
-    private nativeAction = false;
+    private track: sp.spine.TrackEntry | null = null;
+    private slots: sp.spine.Slot[] = [];
 
     /** 登录阶段已加载 spine 包。先查包索引，缺少新标准骨架时不发缺失资源请求。 */
     public constructor(private readonly host: Node, private readonly unit: BattleReplayUnitData) {
         void this.mount();
+    }
+
+    public get usesSpine(): boolean {
+        return this.skeleton !== null;
     }
 
     /** 主动攻击持有当前轨道，被动仅在战报时点反馈，不覆盖在播轨道。 */
@@ -61,6 +66,7 @@ export class ComicRoleActor {
         this.action = action;
         this.elapsed = 0;
         this.sampledTime = 0;
+        this.idleTime = 0;
         this.animate();
     }
 
@@ -72,10 +78,11 @@ export class ComicRoleActor {
         const seconds = dt * this.speed;
         this.elapsed += seconds;
         const cast = this.current;
-        if (cast && this.elapsed >= cast.fallback && !this.consumed.get(cast.id)?.has(1)) {
+        // Creator 的 Spine 在组件 update 后才求值并派发事件。只在已求值的轨道越过命中点后补缺。
+        if (cast && !this.consumed.get(cast.id)?.has(1) && (this.track?.trackTime ?? this.elapsed) >= cast.fallback) {
             this.consume(cast, 1);
         }
-        if (!this.nativeAction && this.elapsed >= duration[this.action]) {
+        if (!this.track && this.elapsed >= duration[this.action]) {
             this.play("idle", 0);
         }
         if (this.action !== "idle") {
@@ -87,8 +94,12 @@ export class ComicRoleActor {
         }
         const skeleton = this.skeleton;
         if (skeleton && this.unit.faction === 2) {
+            // 保留不足一拍的相位，实际提交两次采样间的全部时间，低帧时不补跑多次。
+            this.idleTime += dt;
             this.sampledTime += dt;
-            if (this.sampledTime >= 1 / 30) {
+            const ticks = Math.floor(this.idleTime * 30 + 1e-6);
+            if (ticks > 0) {
+                this.idleTime -= ticks / 30;
                 skeleton.paused = false;
                 skeleton.updateAnimation(this.sampledTime);
                 skeleton.paused = true;
@@ -113,11 +124,18 @@ export class ComicRoleActor {
         }
         this.damaged = true;
         if (this.skeleton && this.damagedSkin) {
-            this.skeleton.setSkin("damaged");
-            this.skeleton.setSlotsToSetupPose();
+            this.applyDamageSkin(this.skeleton);
         } else {
             this.paint();
         }
+    }
+
+    /** 恢复插槽初始附件会抹掉当帧眨眼与闭眼透明度，顿帧时原样保留，禁止二次求值。 */
+    private applyDamageSkin(view: sp.Skeleton): void {
+        const opacity = this.slots.map(slot => slot.color.a);
+        view.setSkin("damaged");
+        view.setSlotsToSetupPose();
+        this.slots.forEach((slot, i) => { slot.color.a = opacity[i]; });
     }
 
     /** 阵亡独立处理，复活时回到当前战损外观。 */
@@ -130,6 +148,8 @@ export class ComicRoleActor {
     public dispose(): void {
         this.disposed = true;
         this.current = null;
+        this.track = null;
+        this.slots = [];
         this.consumed.clear();
         const node = this.skeleton?.node ?? this.image?.node;
         this.skeleton = null;
@@ -186,7 +206,6 @@ export class ComicRoleActor {
             throw new Error("缺少 idle");
         }
         view.setAnimation(0, "idle", true);
-        view.updateAnimation(0);
         const focus = view.findBone("anchor_focus");
         const root = view.findBone("root");
         if (!focus || !root || focus.worldY <= root.worldY) {
@@ -194,13 +213,13 @@ export class ComicRoleActor {
         }
         const x = focus.worldX - root.worldX;
         const y = focus.worldY - root.worldY;
-        // 对焦点在本体 60% 高度，头顶到胸的 40% 映射到卡槽上半格。
-        const scale = 124 * 1.5 / y;
+        this.slots = root.skeleton.slots;
+        // 标准 750px 角色在 226×248 卡槽内取半身构图。胸口固定在格心，底部由卡槽裁切。
+        const scale = 261 / y;
         view.node.setScale(scale, scale, 1);
         view.node.setPosition(-x * scale, -y * scale, 0);
         if (this.damaged && this.damagedSkin) {
-            view.setSkin("damaged");
-            view.setSlotsToSetupPose();
+            this.applyDamageSkin(view);
         }
         this.paint();
         this.setSpeed(this.speed);
@@ -212,7 +231,7 @@ export class ComicRoleActor {
     /** 原生轨道只响应本次施法。未填段序时，以同一轨道上的事件时间归并重复通知。 */
     private animate(): void {
         const view = this.skeleton;
-        this.nativeAction = false;
+        this.track = null;
         if (!view) {
             return;
         }
@@ -226,7 +245,7 @@ export class ComicRoleActor {
         if (!track || name === "idle") {
             return;
         }
-        this.nativeAction = true;
+        this.track = track;
         const cast = this.current;
         if (this.elapsed > 0) {
             track.trackTime = this.elapsed;
@@ -243,7 +262,7 @@ export class ComicRoleActor {
             });
         }
         view.setTrackCompleteListener(track, () => {
-            if (this.skeleton === view && this.current === cast && this.action === name) {
+            if (this.track === track) {
                 this.play("idle", 0);
             }
         });

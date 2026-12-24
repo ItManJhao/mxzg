@@ -2967,7 +2967,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "8af2f6bf8ce5ddc990ed3d8db6d3f8fee4c0fd71192c47f01b578a81142be526"
+    "sha256": "63d8df4dc63f0c2702b239abb5be8a8fbf4c709ef95f1f704e3f0cf5f49775f9"
   },
   {
     "path": "client/assets/bundles/module/battle/prefabs/MainChapterBattleView.prefab",

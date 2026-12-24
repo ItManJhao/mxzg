@@ -14,6 +14,7 @@ const flush = () => new Promise<void>(resolve => setImmediate(resolve));
 const tracks: Array<{ name: string; loop: boolean; trackTime: number; emit?: Function; end?: Function }> = [];
 const calls: string[] = [];
 const skins = new Set(["normal", "damaged"]);
+const slots = Array.from({ length: 18 }, () => ({ color: { a: 1 } }));
 let available = true;
 let late: (() => void) | null = null;
 let waitForData = false;
@@ -25,10 +26,13 @@ function install(): void {
     Object.assign(sp.Skeleton.prototype, {
         setAnimationCacheMode(mode: number) { calls.push("cache:" + mode); },
         setSkin(name: string) { assert(skins.has(name)); calls.push(name); },
-        setSlotsToSetupPose() { calls.push("setup"); },
+        setSlotsToSetupPose() {
+            calls.push("setup");
+            slots.forEach(slot => { slot.color.a = 1; });
+        },
         findBone(name: string) {
             calls.push("bone:" + name);
-            return name === "anchor_focus" ? { worldX: 35, worldY: 480 } : { worldX: 0, worldY: 0 };
+            return name === "anchor_focus" ? { worldX: 35, worldY: 480 } : { worldX: 0, worldY: 0, skeleton: { slots } };
         },
         updateAnimation(dt: number) { calls.push("update:" + dt); },
         findAnimation(name: string) { return name === "attack" ? null : { name }; },
@@ -72,7 +76,9 @@ async function checkRealtime(): Promise<void> {
     const view = host.getChildByName("Role_Spine")!;
     const skeleton = view.getComponent(sp.Skeleton)!;
     assert.equal(skeleton.premultipliedAlpha, false);
-    assert.deepEqual(calls.slice(0, 5), ["cache:0", "normal", "setup", "play:idle", "update:0"]);
+    assert.deepEqual(calls, ["cache:0", "normal", "setup", "play:idle", "bone:anchor_focus", "bone:root"]);
+    assert.equal(actor.usesSpine, true);
+    assert.equal(view.scale.x, 261 / 480);
     assert.equal(tracks[0].loop, true);
     assert.equal(view.position.x, -35 * view.scale.x);
     assert.equal(view.position.y, -480 * view.scale.y);
@@ -87,9 +93,13 @@ async function checkRealtime(): Promise<void> {
     emit("hit", 1);
     const position = { ...view.position };
     const before = calls.length;
+    slots[13].color.a = 0.25;
+    slots[16].color.a = 0;
+    const opacity = slots.map(slot => slot.color.a);
     actor.setDamaged();
     actor.setDamaged();
     assert.deepEqual(calls.slice(before), ["damaged", "setup"]);
+    assert.deepEqual(slots.map(slot => slot.color.a), opacity);
     assert.deepEqual(view.position, position);
     assert.equal(entry.trackTime, 0.91);
     emit("hit", 1);
@@ -104,11 +114,17 @@ async function checkRealtime(): Promise<void> {
     actor.update(0.199);
     assert.deepEqual(hits, [1, 2]);
     actor.update(0.001);
+    assert.deepEqual(hits, [1, 2], "组件 update 不可抢先消费后续 Spine postUpdate 的 hit");
     const light = tracks.at(-1)!;
-    light.emit!(light, { data: { name: "hit" }, intValue: 0, time: 0.42 });
+    light.trackTime = 0.4;
+    light.emit!(light, { data: { name: "hit" }, intValue: 0, time: 0.4 });
+    actor.update(0.01);
     emit("hit", 3);
     assert.deepEqual(hits, [1, 2, 1]);
     actor.play("hit", "received");
+    const interrupted = tracks.at(-1)!;
+    actor.play("hit", "received");
+    interrupted.end!(interrupted, 1);
     assert.equal(tracks.at(-1)!.name, "hit");
     assert.equal(tracks.at(-1)!.loop, false);
     actor.play("attack", "optional", hit);
@@ -143,6 +159,13 @@ async function checkTwelve(): Promise<void> {
     assert.equal(calls.length, baseline);
     actors.forEach(actor => actor.update(1 / 60));
     assert.deepEqual(calls.slice(baseline), Array(6).fill("update:" + 1 / 30));
+    const start = calls.length;
+    for (let frame = 0; frame < 50; frame++) {
+        actors[6].update(1 / 50);
+    }
+    const updates = calls.slice(start).map(value => Number(value.split(":")[1]));
+    assert.equal(updates.length, 30, "50 FPS 下远端仍按 30 Hz 求值");
+    assert(Math.abs(updates.reduce((sum, value) => sum + value, 0) - 1) < 1e-6);
     const hits = Array(12).fill(0);
     actors.forEach((actor, index) => {
         actor.play("skill3", "shared-id", () => { hits[index]++; });
@@ -150,6 +173,9 @@ async function checkTwelve(): Promise<void> {
         actor.setSpeed(2);
         assert.equal(views[index].timeScale, 2);
         actor.update(0.2);
+        assert.equal(hits[index], 0);
+        tracks.at(-1)!.trackTime = 0.4;
+        actor.update(0.01);
     });
     assert.deepEqual(hits, Array(12).fill(1));
     const primary = tracks.at(-1)!;
@@ -171,6 +197,7 @@ async function checkFallback(): Promise<void> {
     const actor = new ComicRoleActor(host, unit);
     await flush();
     assert(paths.includes("hero/portraits/10105008_01/spriteFrame"));
+    assert.equal(actor.usesSpine, false);
     const node = host.getChildByName("Role_Portrait")!;
     const image = node.getComponent(Sprite)!;
     assert(image.spriteFrame);

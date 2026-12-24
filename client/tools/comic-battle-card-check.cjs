@@ -190,6 +190,18 @@ for (let row = 0; row < 4; row++) {
         assert(find("Living_Card").active && actor.damaged && !actor.gray);
     }
 }
+// 真骨骼绕裁切底边破框，命中时保持固定倍率。立绘仍沿用原来的镜头缓推。
+actor.usesSpine = true;
+for (const [skill, scale, impact] of [["skill1", 1.35, .933], ["skill3", 1.12, .4]]) {
+    slot.cast(skill, 2);
+    slot.update(impact);
+    const host = find("Actor");
+    assert(Math.abs(host.scale.x - scale) < 1e-6);
+    assert(Math.abs(host.position.y - 124 * scale) < 1e-6);
+    slot.update(2);
+    assert.equal(host.position.y, 0);
+    assert.equal(host.scale.x, 1);
+}
 slot.dispose();
 assert(actor.disposed);
 console.log("PASS comic card: static art, normal/boss/PVP, two buff rows, hit stop, breakout, death and reserve");

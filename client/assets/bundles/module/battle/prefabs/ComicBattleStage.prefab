@@ -4703,7 +4703,7 @@
     "_id": "",
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 16,
+      "x": 18,
       "y": 1,
       "z": 0
     },
@@ -4761,7 +4761,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 74,
+      "width": 64,
       "height": 38
     },
     "_objFlags": 0,

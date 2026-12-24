@@ -281,14 +281,15 @@ export class ComicBattleCardSlot {
         }
     }
 
-    /** 仅移动演员宿主。900 宽矩形锚点在 y=-124，补回 124 后两套父节点对焦相同。 */
+    /** 破框层原点在格底。骨骼绕底边中点放大，立绘沿用原中心构图。 */
     private placeActor(scale: number, breakout: boolean): void {
         const container = breakout ? this.breakout : this.normal;
         if (this.actorHost.parent !== container) {
             this.breakout.active = true;
             this.actorHost.setParent(container);
-            this.actorHost.setPosition(0, breakout ? 124 : 0, 0);
         }
+        const pivot = this.actor?.usesSpine ? 124 * scale : 124;
+        this.actorHost.setPosition(0, breakout ? pivot : 0, 0);
         this.breakout.active = breakout;
         this.actorHost.setScale(scale, scale, 1);
     }
@@ -299,10 +300,11 @@ export class ComicBattleCardSlot {
         const core = action === "skill1";
         const light = action === "skill3";
         const retreat = t >= release + 0.3 ? 1 : Math.max(0, (t - release) / 0.3);
-        const target = core ? 1.35 + 0.03 * Math.max(0, Math.min(1, (t - 0.25) / 0.70))
+        const push = this.actor?.usesSpine ? 0 : 0.03 * Math.max(0, Math.min(1, (t - 0.25) / 0.70));
+        const target = core ? 1.35 + push
             : this.idleScale * (light ? 1.12 : 1.07);
         const x = Math.min(1, t / 0.25) - 1;
-        const pulse = 1 + 2.2 * x * x * x + 1.2 * x * x;
+        const pulse = this.actor?.usesSpine ? 1 + x * x * x : 1 + 2.2 * x * x * x + 1.2 * x * x;
         const size = this.idleScale + (target - this.idleScale) * pulse * (1 - retreat * retreat * (3 - 2 * retreat));
         this.placeActor(size, this.idleScale > 1 || ((core || light) && retreat < 1));
         this.lines.active = core && retreat < 1;
