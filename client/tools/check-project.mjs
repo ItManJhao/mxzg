@@ -103,6 +103,7 @@ const suites = [
   ["talent-replay", "ts", "client/tools/talent-replay-check.ts"],
   ["hero-talent-data", "python", "tools/export_hero_talent_display.py", "--check"],
   ["hero-talent-controller", "ts", "client/tools/hero-talent-controller-check.ts"],
+    ["god-equipment-improve", "ts", "client/tools/god-equipment-improve-check.ts"],
   ["talent-shop-controller", "ts", "client/tools/talent-shop-controller-check.ts"],
   ["hero-astrolabe-data", "python", "tools/export_astrolabe_display.py", "--check"],
   ["hero-astrolabe-controller", "ts", "client/tools/hero-astrolabe-controller-check.ts"],
@@ -309,7 +310,7 @@ if (selected.some(([, kind]) => kind === "ts")) {
 }
 await mkdir(output, { recursive: true });
 // 业务 UI 与导航按上线时的顺序读取真实中文语言包；语言装配专项自行构造启动状态。
-const localizedUiSuites = new Set(["video-controller", "video-display",
+const localizedUiSuites = new Set(["god-equipment-improve", "video-controller", "video-display",
   "shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
   "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
   "chat-controller", "feature-navigation", "remake-navigation", "flat-navigation", "city", "blessing-pool", "account-operations",

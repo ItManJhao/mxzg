@@ -201,17 +201,26 @@ export interface GodEquipmentShopProduct {
     readonly purchaseLimit: number;
 }
 
+/** 神装操作使用的同源物品数量。 */
+export interface GodEquipmentAmount {
+    readonly itemId: number;
+    readonly quantity: number;
+}
+
 /** 神装升星候选、成本及词条等级精确到目标星级与部位。 */
 export interface GodEquipmentUpgradeData {
     readonly definitions: readonly (GodEquipmentCatalogRow & {
         readonly slot: number;
         readonly quality: number;
         readonly combineTarget: number;
-        readonly upStarCost: readonly { readonly itemId: number; readonly quantity: number }[];
+        readonly upStarCost: readonly GodEquipmentAmount[];
+        readonly recoverReward: readonly GodEquipmentAmount[];
     })[];
     readonly modifiers: readonly { readonly slot: number; readonly star: number; readonly type: number;
         readonly level: number; readonly attributes: readonly GodEquipmentAttribute[] }[];
-    readonly qualities: readonly { readonly quality: number; readonly count: number; readonly startLevel: number }[];
+    readonly qualities: readonly { readonly quality: number; readonly count: number; readonly startLevel: number;
+        readonly washCost: readonly GodEquipmentAmount[] }[];
+    readonly washLockCosts: readonly (readonly GodEquipmentAmount[])[];
 }
 
 /** 一件持久神装始终独立，未装配时没有 heroId。 */
@@ -221,6 +230,9 @@ export interface GodEquipmentItem {
     readonly slot: number;
     readonly heroId?: string;
     readonly modifiers: readonly GodEquipmentModifier[];
+    readonly washNum?: number;
+    readonly candidateRevision?: number;
+    readonly washModifiers?: readonly GodEquipmentModifier[];
     readonly attributes: readonly GodEquipmentAttribute[];
     readonly star: number;
     readonly quality: number;
@@ -464,6 +476,7 @@ export interface HeroArtifactAttribute {
 
 /** 实例随机词条，仅用于展示已真实生成的编号与等级。 */
 export interface GodEquipmentModifier {
+    readonly locked?: boolean;
     readonly type: number;
     readonly level: number;
 }

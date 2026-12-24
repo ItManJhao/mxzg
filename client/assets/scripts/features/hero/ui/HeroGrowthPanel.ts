@@ -19,6 +19,7 @@ import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { BagGodEquipmentInfoView } from "../../bag/ui/BagGodEquipmentInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { ConfirmView } from "../../common/ui/ConfirmView";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
@@ -647,7 +648,7 @@ export class HeroGrowthPanel extends Component {
             return {
                 label: face ? i18n.t(name) : "",
                 icon: face?.icon ?? null,
-                click: () => this.chooseDivine(hero, slot),
+                click: () => this.showDivine(hero, slot, item),
             };
         });
         this.render(slots, [
@@ -685,6 +686,25 @@ export class HeroGrowthPanel extends Component {
             return i18n.t("hero.detail.attributeLine", face.title, HeroGodEquipmentUtils.attributeText(item));
         }).join("\n");
         this.notice(i18n.t("hero.growth.godBonuses"), text || i18n.t("hero.growth.godEmpty"));
+    }
+
+    /** 空槽直达穿戴选择，已穿槽先看详情，洗炼、替换和卸下共享原槽位入口。 */
+    private showDivine(hero: OwnedHeroData, slot: number, item?: GodEquipmentItem): void {
+        if (!item) {
+            this.chooseDivine(hero, slot);
+            return;
+        }
+        if (this.owner) {
+            void GlobalUI.instance.openChild(this.owner, BagGodEquipmentInfoView, {
+                instanceId: item.instanceId,
+                heroId: hero.id,
+                onReplace: () => {
+                    if (this.hero?.id === hero.id) {
+                        this.chooseDivine(this.hero, slot);
+                    }
+                },
+            }).catch(() => { /* 框架统一反馈打开失败。 */ });
+        }
     }
 
     /** 候选和已穿实例都读同一份独立神装快照。 */

@@ -1311,6 +1311,82 @@ class GameSocketTest {
         }
     }
 
+    /** 真实神装请求与推送跨重连保留锁及候选。仅保存改变穿戴面板，卸下后才能回收。 */
+    @Test
+    void godEquipmentWashPersistsAcrossReconnectAndRecyclesAfterRemoval() throws Exception {
+        var player = player();
+        String role = player.role().id();
+        String hero = growthHero(role, 10105010, 6);
+        String ring = UUID.randomUUID().toString();
+        jdbc.update("UPDATE game_role SET role_level=70,gold=500000,diamonds=500 WHERE id=?", role);
+        jdbc.update("INSERT INTO game_god_equipment(id,role_id,template_id,slot,hero_id) VALUES (?,?,1042101,1,?)",
+                ring, role, hero);
+        jdbc.update("""
+                INSERT INTO game_god_equipment_modifier(equipment_id,position,attribute_type,attribute_level)
+                VALUES (?,1,220,1),(?,2,223,1)
+                """, ring, ring);
+        new org.springframework.transaction.support.TransactionTemplate(transactions).executeWithoutResult(status ->
+                inventory.credit(role, 901814, 4));
+        var wash = Map.of("requestId", UUID.randomUUID().toString(), "instanceId", ring, "lockSorts", List.of(1, 2));
+        String token = player.session().accessToken();
+        JsonNode pending;
+        JsonNode original;
+        JsonNode receipt;
+        try (var peer = new Peer()) {
+            var initial = peer.authenticate(token).at("/body/initial");
+            original = snapshotHero(initial, hero).path("panelStats");
+            var washed = godEquipmentRequest(peer, "hero.god-equipment.wash", wash);
+            receipt = washed.path("body");
+            var pushed = committedGrowth(peer, washed);
+            pending = pushed.at("/godEquipment/items/0");
+            assertEquals(1, pending.path("washNum").asInt());
+            assertEquals(1, pending.path("candidateRevision").asInt());
+            assertTrue(pending.at("/modifiers/0/locked").asBoolean());
+            assertTrue(pending.at("/washModifiers/1/locked").asBoolean());
+            assertEquals(1, pending.at("/modifiers/0/level").asInt());
+            assertEquals(2, pending.at("/washModifiers/0/level").asInt());
+            assertEquals(receipt.path("washModifiers"), pending.path("washModifiers"));
+            assertEquals(original, snapshotHero(pushed, hero).path("panelStats"));
+        }
+        try (var peer = new Peer()) {
+            var restored = peer.authenticate(token).at("/body/initial");
+            assertEquals(pending, restored.at("/godEquipment/items/0"));
+            assertEquals(receipt, peer.request("hero.god-equipment.wash", wash).path("body"));
+            var saved = godEquipmentRequest(peer, "hero.god-equipment.wash.save", Map.of(
+                    "requestId", UUID.randomUUID().toString(), "instanceId", ring, "expectedCandidateRevision", 1));
+            var applied = committedGrowth(peer, saved);
+            assertEquals(pending.path("washModifiers"), applied.at("/godEquipment/items/0/modifiers"));
+            assertEquals(0, applied.at("/godEquipment/items/0/washModifiers").size());
+            assertTrue(snapshotHero(applied, hero).at("/panelStats/power").asInt() > original.path("power").asInt());
+            var remove = peer.request("hero.god-equipment.change", Map.of("requestId", UUID.randomUUID().toString(),
+                    "heroId", hero, "slot", 1, "action", "UNEQUIP", "instanceId", ring));
+            committedGrowth(peer, remove);
+            var sold = godEquipmentRequest(peer, "hero.god-equipment.recycle", Map.of(
+                    "requestId", UUID.randomUUID().toString(), "instanceIds", List.of(ring)));
+            var finalState = committedGrowth(peer, sold);
+            assertEquals(0, finalState.at("/godEquipment/items").size());
+            assertEquals(stackQuantity(restored, 901814) + 13, stackQuantity(finalState, 901814));
+            assertEquals(2, sold.at("/body/rewards").size());
+        }
+    }
+
+    /** 限定采样为三条神装业务，排除其他异步推送及含凭证的认证请求。 */
+    private JsonNode godEquipmentRequest(Peer peer, String name, Object payload) throws Exception {
+        String id = UUID.randomUUID().toString();
+        byte[] request = GameProtocolCodec.encode(Map.of("version", 1, "kind", "request", "name", name,
+                "id", id, "connectionId", peer.connectionId, "body", payload));
+        peer.sampleId = id;
+        try {
+            var response = peer.exchange(name, id, request);
+            assertTrue(response.path("ok").asBoolean(), () -> response.path("error").toString());
+            GodEquipmentSocketFrames.sample(name, request, peer.sampledResponse);
+            return response;
+        } finally {
+            peer.sampleId = null;
+            peer.sampledResponse = null;
+        }
+    }
+
     /** 三种培养走真实 WebSocket 指令、统一推送及重新鉴权，验证二进制快照字段。 */
     @Test
     void heroGrowthSynchronizesStarsGemsAndIndependentGodEquipment() throws Exception {

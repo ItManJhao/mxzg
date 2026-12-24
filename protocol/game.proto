@@ -382,6 +382,12 @@ message Frame {
     VideoShareRequest video_share_request = 372;
     HeroShareRequest hero_share_request = 373;
     VideoShareReceipt video_share_receipt = 374;
+    GodEquipmentWashRequest god_equipment_wash_request = 375;
+    GodEquipmentWashReceipt god_equipment_wash_receipt = 376;
+    GodEquipmentWashSaveRequest god_equipment_wash_save_request = 377;
+    GodEquipmentWashSaveReceipt god_equipment_wash_save_receipt = 378;
+    GodEquipmentRecycleRequest god_equipment_recycle_request = 379;
+    GodEquipmentRecycleReceipt god_equipment_recycle_receipt = 380;
   }
 }
 
@@ -3374,6 +3380,7 @@ message HeroJewelChangeReceipt {
 message GodEquipmentModifier {
   required uint32 type = 1;
   required uint32 level = 2;
+  optional bool locked = 3;
 }
 message GodEquipmentAttribute {
   required uint32 type = 1;
@@ -3388,6 +3395,9 @@ message GodEquipmentItem {
   repeated GodEquipmentAttribute attributes = 6;
   required uint32 star = 7;
   required uint32 quality = 8;
+  optional uint32 wash_num = 9;
+  optional uint32 candidate_revision = 10;
+  repeated GodEquipmentModifier wash_modifiers = 11;
 }
 message HeroGodEquipmentState {
   required uint32 required_role_level = 1;
@@ -3433,6 +3443,45 @@ message HeroGodEquipmentDrawReceipt {
   required int64 diamonds_paid = 4;
   required int64 asset_revision = 5;
   repeated GodEquipmentDrawReward rewards = 6;
+}
+
+message GodEquipmentWashRequest {
+  required string request_id = 1;
+  required string instance_id = 2;
+  repeated uint32 lock_sorts = 3;
+}
+message GodEquipmentWashReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required string instance_id = 3;
+  required uint32 wash_num = 4;
+  required uint32 candidate_revision = 5;
+  repeated GodEquipmentModifier wash_modifiers = 6;
+  repeated SmithItemAmount consumed = 7;
+  required int64 asset_revision = 8;
+}
+message GodEquipmentWashSaveRequest {
+  required string request_id = 1;
+  required string instance_id = 2;
+  optional uint32 expected_candidate_revision = 3;
+}
+message GodEquipmentWashSaveReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  required string instance_id = 3;
+  required uint32 candidate_revision = 4;
+  required int64 asset_revision = 5;
+}
+message GodEquipmentRecycleRequest {
+  required string request_id = 1;
+  repeated string instance_ids = 2;
+}
+message GodEquipmentRecycleReceipt {
+  required string request_id = 1;
+  required string role_id = 2;
+  repeated string instance_ids = 3;
+  repeated SmithItemAmount rewards = 4;
+  required int64 asset_revision = 5;
 }
 
 message GodEquipmentShopPurchase {

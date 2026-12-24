@@ -44,9 +44,15 @@ export type SpiritInfoArgs =
     | { readonly key: string; readonly onCombine?: () => boolean }
     | { readonly result: BagSpiritItem };
 
-/** 背包通过持久身份读快照；铁匠铺传真实回执或纯配置的升星预览。 */
+/** 背包和英雄按实例与穿戴者读快照；铁匠铺传真实回执或只读升星预览。 */
 export type BagGodEquipmentInfoArgs =
-    | { readonly instanceId: string; readonly onEquip?: () => boolean; readonly onUpgrade?: () => boolean }
+    | {
+        readonly instanceId: string;
+        readonly heroId?: string;
+        readonly onReplace?: () => void;
+        readonly onEquip?: () => boolean;
+        readonly onUpgrade?: () => boolean;
+    }
     | { readonly result: GodEquipmentItem }
     | { readonly preview: Pick<GodEquipmentItem, "templateId" | "star" | "quality" | "attributes"> & {
         readonly modifierAttributes: readonly GodEquipmentAttribute[];

@@ -1,19 +1,23 @@
 /**
  * 神装详情展示主属性、套装和实际随机词条，背包传实例 ID，铁匠铺传结算结果或只读产物预览。
- * 穿戴和升星按钮由背包页提供跳转，窗口自身不修改资产。
+ * 背包和已穿神装均可查看洗炼，只有背包实例可出售。铁匠铺预览不绑定操作。
  */
 import { _decorator, Button, Label, Layout, Node, Sprite, UITransform } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { HeroGodEquipmentController } from "../../hero/HeroGodEquipmentController";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import type { GodEquipmentAttribute } from "../../hero/data/HeroUtilityData";
 import { HeroGodEquipmentCatalogUtils } from "../../hero/utils/HeroGodEquipmentCatalogUtils";
 import { HeroGodEquipmentUtils } from "../../hero/utils/HeroGodEquipmentUtils";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import type { BagGodEquipmentInfoArgs } from "../data/BagViewData";
+import { BagGodEquipmentRecycleView } from "./BagGodEquipmentRecycleView";
+import { BagGodEquipmentWashView } from "./BagGodEquipmentWashView";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
 
 const { ccclass, property } = _decorator;
@@ -40,6 +44,11 @@ export class BagGodEquipmentInfoView extends BaseView<BagGodEquipmentInfoArgs> {
     @property(Node) actionArea: Node | null = null;
     @property(Button) equipButton: Button | null = null;
     @property(Button) upgradeButton: Button | null = null;
+    @property(Node) improveArea!: Node;
+    @property(Button) washButton!: Button;
+    @property(Sprite) washBackground!: Sprite;
+    @property(Button) sellButton!: Button;
+    @property(Button) replaceButton!: Button;
     @property(Button) closeButton: Button | null = null;
 
     /** 显示代次负责忽略已经切换或关窗的旧图片。 */
@@ -60,12 +69,54 @@ export class BagGodEquipmentInfoView extends BaseView<BagGodEquipmentInfoArgs> {
         this.onClick(this.closeButton!, () => this.close());
         this.onClick(this.equipButton!, () => this.navigate("onEquip"));
         this.onClick(this.upgradeButton!, () => this.navigate("onUpgrade"));
+        this.onClick(this.washButton, this.wash);
+        this.onClick(this.sellButton, this.sell);
+        this.onClick(this.replaceButton, () => {
+            const args = this.args;
+            if (args && "instanceId" in args && args.onReplace) {
+                this.close();
+                args.onReplace();
+            }
+        });
         this.onEvent(HeroRosterEvent.Updated, () => {
             if (this.args && "instanceId" in this.args) {
                 this.refresh();
             }
         });
         this.ownListener(GlobalI18n.instance.subscribe(() => this.refresh()));
+    }
+
+    /** 快照变化时拒绝将原背包实例误作已穿装备或相反。 */
+    private current() {
+        const args = this.args;
+        return args && "instanceId" in args
+            ? HeroRosterModel.instance.snapshot.godEquipment?.items.find(row =>
+                row.instanceId === args.instanceId && row.heroId === args.heroId)
+            : undefined;
+    }
+
+    /** 普通品质保留可点击的灰态说明，穿戴与背包都从同一实例进入洗炼。 */
+    private wash(): void {
+        const item = this.current();
+        if (!item) {
+            return;
+        }
+        const gate = HeroGodEquipmentController.instance.gate();
+        if (gate || !item.modifiers.length) {
+            GlobalUI.instance.toast(gate || GlobalI18n.instance.t("heroGrowth.god.washUnavailable"));
+            return;
+        }
+        void GlobalUI.instance.openChild(this, BagGodEquipmentWashView, { instanceId: item.instanceId })
+            .catch(() => { /* 框架统一反馈打开失败。 */ });
+    }
+
+    /** 单件出售允许 5 星，已穿戴装备没有出售入口。 */
+    private sell(): void {
+        const item = this.current();
+        if (item && !item.heroId) {
+            void GlobalUI.instance.openChild(this, BagGodEquipmentRecycleView, { items: [item], batch: false })
+                .catch(() => { /* 框架统一反馈打开失败。 */ });
+        }
     }
 
     /** 目标页接纳打开请求后关闭详情。 */
@@ -84,7 +135,7 @@ export class BagGodEquipmentInfoView extends BaseView<BagGodEquipmentInfoArgs> {
         }
         const preview = "preview" in args ? args.preview : undefined;
         const item = "instanceId" in args
-            ? HeroRosterModel.instance.snapshot.godEquipment?.items.find(row => row.instanceId === args.instanceId && !row.heroId)
+            ? this.current()
             : "result" in args ? args.result : undefined;
         const shown = preview ?? item;
         if (!shown) {
@@ -113,6 +164,10 @@ export class BagGodEquipmentInfoView extends BaseView<BagGodEquipmentInfoArgs> {
         this.equipButton!.node.active = "instanceId" in args && !!args.onEquip;
         this.upgradeButton!.node.active = "instanceId" in args && !!args.onUpgrade && !!definition?.combineTarget;
         this.actionArea!.active = this.equipButton!.node.active || this.upgradeButton!.node.active;
+        this.improveArea.active = "instanceId" in args;
+        this.washBackground.grayscale = !item?.modifiers.length;
+        this.sellButton.node.active = !item?.heroId;
+        this.replaceButton.node.active = "instanceId" in args && !!args.onReplace;
         this.panel!.node.getComponent(Layout)!.updateLayout();
         this.fitPanelScale(this.panel!, 0.95, 0.95);
         GlobalRes.setSprite(this.frame!.node, face.frame, current);

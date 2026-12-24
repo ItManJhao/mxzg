@@ -1751,7 +1751,9 @@ async function checkGodEquipmentTab(): Promise<void> {
   const items = [
     item("b",902025),item("c",14),item("a",902025),item("worn",902025,"hero"),
   ];
-  HeroGodEquipmentController.instance.configure({send:()=>{ throw new Error("背包测试不能发请求"); }}, roster, account);
+  const noGodRequest = (): never => { throw new Error("背包测试不能发请求"); };
+  HeroGodEquipmentController.instance.configure({send:noGodRequest,deliver:noGodRequest,refreshSnapshot:noGodRequest},
+      roster, account, () => 0, noGodRequest);
   replaceRole(60);replaceRoster(1);
   const page=await openView({tab:"godEquip"});
   try {

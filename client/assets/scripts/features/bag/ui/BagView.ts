@@ -43,6 +43,7 @@ import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { HeroGodEquipmentController } from "../../hero/HeroGodEquipmentController";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import { HeroGodEquipmentDrawNavigation } from "../../hero/ui/HeroGodEquipmentDrawNavigation";
+import { BagGodEquipmentFilterView } from "./BagGodEquipmentFilterView";
 import { BagGodEquipmentInfoView } from "./BagGodEquipmentInfoView";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
@@ -74,6 +75,7 @@ export class BagView extends BaseView<BagOpenArgs> {
     @property(UIStateSwitch) categoryState: UIStateSwitch | null = null;
     /** 仅神装分类显示，点击进入现有探宝流程。 */
     @property(Button) obtainGodButton: Button | null = null;
+    @property(Button) batchRecycleButton: Button | null = null;
 
     /** 页签实例的父节点，由 Prefab 绑定。 */
     @property(Node)
@@ -158,6 +160,9 @@ export class BagView extends BaseView<BagOpenArgs> {
         this.categoryState!.setState(this.emptyTab && ready ? "empty" : "items");
         if (this.obtainGodButton) {
             this.obtainGodButton.node.active = this.tab === "godEquip";
+        }
+        if (this.batchRecycleButton) {
+            this.batchRecycleButton.node.active = this.tab === "godEquip";
         }
     }
 
@@ -291,6 +296,12 @@ export class BagView extends BaseView<BagOpenArgs> {
         this.onEvent(HeroRosterEvent.Updated, this.refreshFromModel);
         if (this.obtainGodButton) {
             this.onClick(this.obtainGodButton, () => HeroGodEquipmentDrawNavigation.open(this));
+        }
+        if (this.batchRecycleButton) {
+            this.onClick(this.batchRecycleButton, () => {
+                void GlobalUI.instance.openChild(this, BagGodEquipmentFilterView)
+                    .catch(() => { /* 框架统一反馈打开失败。 */ });
+            });
         }
         this.ownListener(this.tabGroup!.onChange(key => {
             this.tab = key as BagTabKind;

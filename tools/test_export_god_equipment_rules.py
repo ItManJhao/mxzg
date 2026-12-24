@@ -1,4 +1,4 @@
-"""核验神装升星投影的源表消耗、封顶和目标词条，入口为 unittest。"""
+"""核验神装升星、洗炼与回收投影的源表消耗、封顶和目标词条，入口为 unittest。"""
 
 import unittest
 from copy import deepcopy
@@ -36,6 +36,28 @@ class GodEquipmentExportTest(unittest.TestCase):
                                 if (row["slot"], row["star"], row["type"], row["level"]) != (1, 2, 220, 1)]
         with self.assertRaisesRegex(ValueError, "1040101 -> 1050101"):
             validate_upgrades(self.definitions.values(), without_target_affix)
+
+    def test_wash_and_recycle_projection(self):
+        fees = self.upgrade["washLockCosts"]
+        self.assertEqual([[], [50], [200]], [[line["quantity"] for line in cost] for cost in fees])
+        self.assertEqual([[1, 25000], [2, 50000], [4, 100000]],
+                         [[item["quantity"] for item in row["washCost"]] for row in self.upgrade["qualities"]])
+        groups = set()
+        for row in self.definitions.values():
+            self.assertTrue(row["recoverReward"])
+            self.assertFalse(any(item["itemId"] == 901812 for item in row["recoverReward"]))
+            groups.add((row["quality"], row["star"], tuple(
+                (item["itemId"], item["quantity"]) for item in row["recoverReward"])))
+        self.assertEqual(45, len(groups))
+
+    def test_rejects_unknown_refund_and_missing_or_duplicate_level(self):
+        from export_god_equipment_rules import validate_wash, item_amounts
+        with self.assertRaises(ValueError):
+            item_amounts('[{"item_type":901812,"item_num":1}]', {901813, 901814, 901816}, "回收")
+        for replacement in [[], [self.upgrade["modifiers"][0]]]:
+            invalid = dict(self.upgrade, modifiers=self.upgrade["modifiers"][:-1] + replacement)
+            with self.assertRaises(ValueError):
+                validate_wash(invalid, rows("godequipmentrandomabilitytype"))
 
     def test_client_preview_uses_same_rules_and_catalog_only_displays_rare_equipment(self):
         _, client = shop_projection()

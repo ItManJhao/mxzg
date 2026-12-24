@@ -162,6 +162,9 @@ export class Protocol {
     public static readonly HERO_ARTIFACT_CHANGE = "hero.artifact.change";
     /** 神装商店按商品和当前日周期购买。 */
     public static readonly HERO_GOD_EQUIPMENT_SHOP_BUY = "hero.god-equipment.shop.buy";
+    public static readonly HERO_GOD_EQUIPMENT_WASH = "hero.god-equipment.wash";
+    public static readonly HERO_GOD_EQUIPMENT_WASH_SAVE = "hero.god-equipment.wash.save";
+    public static readonly HERO_GOD_EQUIPMENT_RECYCLE = "hero.god-equipment.recycle";
     /** 普通装备逐件或批量穿脱；最终装备槽及库存由统一快照提供。 */
     public static readonly HERO_EQUIPMENT_CHANGE = "hero.equipment.change";
     /** 获取当前角色的普通市场货架、已购数量和刷新状态。 */
@@ -636,6 +639,9 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.HERO_GOD_EQUIPMENT_DRAW
     | typeof Protocol.HERO_ARTIFACT_CHANGE
     | typeof Protocol.HERO_GOD_EQUIPMENT_SHOP_BUY
+    | typeof Protocol.HERO_GOD_EQUIPMENT_WASH
+    | typeof Protocol.HERO_GOD_EQUIPMENT_WASH_SAVE
+    | typeof Protocol.HERO_GOD_EQUIPMENT_RECYCLE
     | typeof Protocol.HERO_EQUIPMENT_CHANGE | typeof Protocol.MARKET_BUY | typeof Protocol.MARKET_REFRESH
     | typeof Protocol.PROPHET_DRAW | typeof Protocol.PROPHET_SWAP_BEGIN | typeof Protocol.PROPHET_SWAP_RESOLVE
     | typeof Protocol.ALTAR_SACRIFICE | typeof Protocol.ALTAR_REBORN
@@ -1828,6 +1834,9 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.HERO_GOD_EQUIPMENT_DRAW, module: "英雄", description: "神装探宝" },
     { name: Protocol.HERO_ARTIFACT_CHANGE, module: "英雄", description: "圣器操作" },
     { name: Protocol.HERO_GOD_EQUIPMENT_SHOP_BUY, module: "英雄", description: "购买神装商店商品" },
+    { name: Protocol.HERO_GOD_EQUIPMENT_WASH, module: "英雄", description: "洗炼神装生成候选" },
+    { name: Protocol.HERO_GOD_EQUIPMENT_WASH_SAVE, module: "英雄", description: "保存神装候选词条" },
+    { name: Protocol.HERO_GOD_EQUIPMENT_RECYCLE, module: "英雄", description: "回收未穿戴神装" },
     { name: Protocol.HERO_EQUIPMENT_CHANGE, module: "英雄", description: "普通装备穿脱与一键穿装回执" },
     { name: Protocol.MARKET_LIST, module: "商店", description: "普通市场当前货架及刷新次数" },
     { name: Protocol.MARKET_BUY, module: "商店", description: "购买当前货架商品" },

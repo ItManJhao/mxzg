@@ -1646,7 +1646,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "btn_sale",
+    "_name": "BatchRecycleButton",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -1677,8 +1677,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 511,
-      "y": 155.25,
+      "x": 358,
+      "y": 25,
       "z": 0
     },
     "_lrot": {
@@ -1771,8 +1771,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 126,
-      "height": 44
+      "width": 127,
+      "height": 36
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1883,8 +1883,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 136,
-      "height": 58
+      "width": 161,
+      "height": 44
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -2528,6 +2528,9 @@
     },
     "obtainGodButton": {
       "__id__": 69
+    },
+    "batchRecycleButton": {
+      "__id__": 83
     }
   },
   {
@@ -2985,7 +2988,7 @@
     "__prefab": {
       "__id__": 135
     },
-    "langKey": "bag.sellAll",
+    "langKey": "bag.god.batch",
     "shrink": true,
     "_id": ""
   },

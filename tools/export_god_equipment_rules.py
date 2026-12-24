@@ -1,4 +1,4 @@
-"""从原版策划表导出神装实例、升星、套装、词条、探宝和 910200 随机兑换规则。"""
+"""从原版策划表导出神装实例、升星、洗炼、回收、套装、词条、探宝和 910200 随机兑换规则。"""
 
 import argparse
 import json
@@ -78,12 +78,54 @@ def validate_upgrades(definitions, modifiers):
             raise ValueError(f"神装升星目标词条不完整：{template_id} -> {target_id}")
 
 
+def item_amounts(raw, allowed, label):
+    """保留原表顺序，防止非正数量、重复条目或不相干币种混入扣返。"""
+    result = []
+    seen = set()
+    for row in json.loads(raw):
+        item, amount = row["item_type"], row["item_num"]
+        if item not in allowed or item in seen or type(amount) is not int or amount <= 0:
+            raise ValueError(f"神装{label}道具或数量无效：{row}")
+        seen.add(item)
+        result.append({"itemId": item, "quantity": amount})
+    if not result or (label != "回收" and seen != allowed):
+        raise ValueError(f"神装{label}物品不完整")
+    return result
+
+
+def validate_wash(upgrade, pools):
+    """按部位校验权重池与 5 星 × 20 级的笛卡尔积，双端共用同一套等级和返还数据。"""
+    types = {(row["place"], row["ability_type"]) for row in pools}
+    if (len(types) != len(pools) or len(types) != 36 or any(row["weight"] != 100 for row in pools)
+            or any(sum(place == slot for place, _ in types) != 9 for slot in range(1, 5))):
+        raise ValueError("神装洗炼词条池缺行、重复或权重异常")
+    expected = {(slot, star, kind, level) for slot, kind in types
+                for star in range(1, 6) for level in range(1, 21)}
+    actual = {(r["slot"], r["star"], r["type"], r["level"]) for r in upgrade["modifiers"]}
+    if actual != expected or len(actual) != len(upgrade["modifiers"]):
+        raise ValueError("神装洗炼词条数值缺行、重复或等级不连续")
+    if sorted((r["quality"], r["count"], r["startLevel"]) for r in upgrade["qualities"]) != [
+            (2, 0, 1), (3, 1, 1), (4, 2, 1)]:
+        raise ValueError("神装洗炼品质槽位或初始等级异常")
+    definitions = upgrade["definitions"]
+    if len(definitions) != 720 or len({r["templateId"] for r in definitions}) != len(definitions):
+        raise ValueError("神装回收模板数量或唯一性异常")
+    matrix = {}
+    for row in definitions:
+        key = row["quality"], row["star"], (row["setType"] - 1) // 4 if row["setType"] <= 8 else 2
+        if matrix.setdefault(key, row["recoverReward"]) != row["recoverReward"]:
+            raise ValueError(f"神装回收同档返还不一致：{row['templateId']}")
+    if len(matrix) != 45:
+        raise ValueError("神装回收档位不完整")
+
+
 def upgrade_projection(templates, source=SOURCE):
     """生成结算和只读预览共用的模板、品质以及词条数值。"""
     definitions = [{
         "templateId": row["equipment_type"], "slot": row["place"], "star": row["star"],
         "quality": row["rare"], "setType": row["settype"], "attributes": attributes(row["ability"]),
         "combineTarget": row["combine_target"],
+        "recoverReward": item_amounts(row["recover_reward"], {901814, 901813, 901816}, "回收"),
         "upStarCost": upgrade_cost(row["up_star_cost"], row["equipment_type"]),
     } for row in templates]
     modifiers = [{
@@ -92,9 +134,16 @@ def upgrade_projection(templates, source=SOURCE):
     } for row in rows("godequipmentrandomability", source)]
     validate_upgrades(definitions, modifiers)
     qualities = [{
+        "washCost": item_amounts(row["wash_cost"], {901814, 900001}, "洗炼"),
         "quality": row["equipment_rare"], "count": row["random_ability_num"], "startLevel": row["random_ability_start_level"],
     } for row in rows("godequipmentrare", source)]
-    return {"definitions": definitions, "modifiers": modifiers, "qualities": qualities}
+    system = {row["key"]: row["value"] for row in rows("system", source)}
+    lock_costs = [[]] + [item_amounts(system[f"god_equipment_wash_lock_{count}_cost"], {900002}, "锁定")
+                         for count in ("one", "two")]
+    result = {"definitions": definitions, "modifiers": modifiers, "qualities": qualities,
+              "washLockCosts": lock_costs}
+    validate_wash(result, rows("godequipmentrandomabilitytype", source))
+    return result
 
 
 def project():
@@ -138,6 +187,7 @@ def project():
         "requiredWorldLevel": 1,
         "requiredHeroStar": system["god_equipment_hero_star"],
         "definitions": upgrade["definitions"], "sets": sets, "modifiers": upgrade["modifiers"],
+        "washLockCosts": upgrade["washLockCosts"],
         "modifierTypes": modifier_types, "qualities": upgrade["qualities"], "drawTypes": draw_types,
         "drawRewards": draw_rewards, "drawCost": {
             "ticket": ticket, "ticketsOne": tickets_one, "ticketsTen": tickets_ten,

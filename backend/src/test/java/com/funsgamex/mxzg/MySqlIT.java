@@ -34,6 +34,7 @@ import com.funsgamex.mxzg.hero.HeroAdviceBenchmark;
 import com.funsgamex.mxzg.hero.HeroAdviceService;
 import com.funsgamex.mxzg.hero.HeroPrayerService;
 import com.funsgamex.mxzg.hero.HeroQueries;
+import com.funsgamex.mxzg.hero.GodEquipmentImproveService;
 import com.funsgamex.mxzg.hero.GodEquipmentRepository;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService.AffixRef;
@@ -439,7 +440,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V126，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V127，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -451,7 +452,9 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("126", appliedMigrations().getLast());
+        assertEquals("127", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_god_equipment_wash_candidate"));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_god_equipment_improve_request"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_video_replay"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_video_hall"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_video_role_entry"));
@@ -2866,6 +2869,48 @@ class MySqlIT {
             clock.reset();
             jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", previousOpening, server);
         }
+    }
+
+    /** V127 真实锁费、保存、未保存候选级联与回收后的回执重放。 */
+    @Test @Order(59)
+    void godEquipmentWashSaveAndRecycle() {
+        var player = player();
+        var roles = app.getBean(RoleRepository.class);
+        var inventory = app.getBean(InventoryService.class);
+        var gear = app.getBean(GodEquipmentRepository.class);
+        var improve = app.getBean(GodEquipmentImproveService.class);
+        var tx = new TransactionTemplate(app.getBean(PlatformTransactionManager.class));
+        jdbc.update("UPDATE game_role SET role_level=70,gold=500000,diamonds=500 WHERE id=?", player.id());
+        tx.executeWithoutResult(status -> {
+            roles.lock(player.id());
+            inventory.credit(player.id(), 901814, 20);
+            app.getBean(HeroGodEquipmentService.class).grant(player.id(), 1042101, 1);
+        });
+        var id = gear.list(player.id()).getFirst().instanceId();
+        var revision = roles.revision(player.id());
+        var wash = new GodEquipmentImproveService.WashRequest(UUID.randomUUID().toString(), id, List.of(1, 2));
+        var first = improve.wash(player.token(), wash);
+        assertEquals(first, improve.wash(player.token(), wash));
+        assertEquals(1, first.candidateRevision());
+        var save = new GodEquipmentImproveService.SaveRequest(UUID.randomUUID().toString(), id, 1);
+        var saved = improve.save(player.token(), save);
+        var effective = gear.list(player.id()).getFirst();
+        assertEquals(first.washModifiers(), effective.modifiers());
+        assertTrue(effective.washModifiers().isEmpty());
+        improve.wash(player.token(), new GodEquipmentImproveService.WashRequest(
+                UUID.randomUUID().toString(), id, List.of()));
+        assertEquals(2, number("SELECT COUNT(*) FROM game_god_equipment_wash_candidate WHERE instance_id=?", id));
+        var sell = new GodEquipmentImproveService.RecycleRequest(UUID.randomUUID().toString(), List.of(id));
+        var receipt = improve.recycle(player.token(), sell);
+        assertEquals(receipt, improve.recycle(player.token(), sell));
+        assertEquals(saved, improve.save(player.token(), save));
+        assertEquals(first, improve.wash(player.token(), wash));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_god_equipment_wash_candidate WHERE instance_id=?", id));
+        assertTrue(gear.list(player.id()).isEmpty());
+        assertEquals(500000, number("SELECT gold FROM game_role WHERE id=?", player.id()));
+        assertEquals(300, number("SELECT diamonds FROM game_role WHERE id=?", player.id()));
+        assertEquals(revision + 4, roles.revision(player.id()));
+        assertEquals(4, number("SELECT COUNT(*) FROM game_god_equipment_improve_request WHERE role_id=?", player.id()));
     }
 
     /** V110 在真实外键和角色行锁下争用同批实例，重启后读取原回执。 */

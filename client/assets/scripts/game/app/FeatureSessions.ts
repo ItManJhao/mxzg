@@ -92,7 +92,7 @@ export class FeatureSessions {
             start(HeroStarController.instance, operations, model, rewards),
             start(HeroAstrolabeController.instance, operations, model),
             start(HeroJewelController.instance, operations),
-            start(HeroGodEquipmentController.instance, operations, HeroRosterModel.instance, model),
+            start(HeroGodEquipmentController.instance, operations, HeroRosterModel.instance, model, readRevision, restore),
             start(HeroArtifactController.instance, operations, model),
             start(MarketController.instance, operations, model),
             start(BlackMarketController.instance, operations, model),

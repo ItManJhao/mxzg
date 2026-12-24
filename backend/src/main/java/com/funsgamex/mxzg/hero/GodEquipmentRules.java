@@ -1,6 +1,6 @@
 /**
- * 正式服神装的部位、初始词条、套装和探宝规则。
- * 配置来自同源表，只计算属性和随机结果，资产事务由 HeroGodEquipmentService 持有。
+ * 正式服神装的部位、随机词条、套装、探宝、洗炼及回收规则。
+ * 配置来自同源表，只计算属性和随机结果，不持有资产事务。
  */
 package com.funsgamex.mxzg.hero;
 
@@ -8,8 +8,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.ToIntFunction;
 import java.util.random.RandomGenerator;
@@ -23,11 +25,11 @@ public class GodEquipmentRules {
 
     /** 属性编号与数值，百分比保留原表的万分单位。 */
     public record Attribute(int type, long value) {}
-    /** 每次升星实际扣除的一种普通库存道具与正数量。 */
+    /** 同源表中的一项扣费或返还，包含钱包与普通道具。 */
     public record Cost(int itemId, long quantity) {}
     /** 神装模板、基础属性和精确升星配方。目标编号为零表示封顶。 */
     public record Definition(int templateId, int slot, int star, int quality, int setType, List<Attribute> attributes,
-                             int combineTarget, List<Cost> upStarCost) {}
+                             int combineTarget, List<Cost> upStarCost, List<Cost> recoverReward) {}
     /** 精确套装规则，佩戴同套装的最低星必须等于规则星级。 */
     public record SetRule(int setType, int star, int count, List<Attribute> attributes, int skillId) {}
     /** 探宝内层权重条目，保底条目同时参与其原普通池。 */
@@ -40,8 +42,10 @@ public class GodEquipmentRules {
     private record ModifierRule(int slot, int star, int type, int level, List<Attribute> attributes) {}
     /** 用唯一部位、星级、词条和等级查找原属性配置。 */
     private record ModifierKey(int slot, int star, int type, int level) {}
-    /** 品质决定初始词条条数和等级。 */
-    private record Quality(int quality, int count, int startLevel) {}
+    /** 同一部位、星级和词条类型的连续等级段。 */
+    private record LevelGroup(int slot, int star, int type) {}
+    /** 品质决定初始条数、等级和每次基础洗费。 */
+    private record Quality(int quality, int count, int startLevel, List<Cost> washCost) {}
     /** 外层奖池编号和抽中几率。 */
     private record DrawType(int type, int weight) {}
     /** 获得 910200 时从 itemexchange 原表按单层权重抽取一件神装。 */
@@ -53,7 +57,7 @@ public class GodEquipmentRules {
                                  List<Definition> definitions, List<SetRule> sets, List<ModifierRule> modifiers,
                                  List<ModifierType> modifierTypes, List<Quality> qualities, List<DrawType> drawTypes,
                                  List<DrawEntry> drawRewards, DrawCost drawCost,
-                                 List<EquipmentDrop> randomEquipmentDrops) {}
+                                 List<EquipmentDrop> randomEquipmentDrops, List<List<Cost>> washLockCosts) {}
 
     /** 服务端可信展示和动作门槛，世界等级使用用户确认的日服门槛。 */
     private final Configuration configuration;
@@ -61,6 +65,8 @@ public class GodEquipmentRules {
     private final Map<Integer, Definition> definitions;
     /** 以部位、星级、编号和等级唯一查词条。 */
     private final Map<ModifierKey, ModifierRule> modifiers;
+    /** 直接按词条数值表的最高可用等级封顶。 */
+    private final Map<LevelGroup, Integer> maxLevels;
     /** 以部位和编号查询生成候选的权重。 */
     private final Map<Integer, List<ModifierType>> modifierTypes;
     /** 以品质查询初始条数与等级。 */
@@ -77,6 +83,8 @@ public class GodEquipmentRules {
                 Definition::templateId, value -> value));
         modifiers = configuration.modifiers().stream().collect(Collectors.toUnmodifiableMap(
                 row -> new ModifierKey(row.slot(), row.star(), row.type(), row.level()), row -> row));
+        maxLevels = configuration.modifiers().stream().collect(Collectors.toUnmodifiableMap(
+                row -> new LevelGroup(row.slot(), row.star(), row.type()), ModifierRule::level, Integer::max));
         modifierTypes = configuration.modifierTypes().stream().collect(Collectors.groupingBy(ModifierType::slot));
         qualities = configuration.qualities().stream().collect(Collectors.toUnmodifiableMap(Quality::quality, value -> value));
         drawPools = configuration.drawRewards().stream().collect(Collectors.groupingBy(DrawEntry::type));
@@ -134,6 +142,61 @@ public class GodEquipmentRules {
             result.add(new GodEquipmentRepository.Modifier(selected.type(), quality.startLevel()));
         }
         return List.copyOf(result);
+    }
+
+    /** 基础洗费由品质决定，锁费按锁定总数只收一档。 */
+    List<Cost> washCosts(Definition definition, int lockCount) {
+        var costs = new ArrayList<>(qualities.get(definition.quality()).washCost());
+        costs.addAll(configuration.washLockCosts().get(lockCount));
+        return List.copyOf(costs);
+    }
+
+    /** 全锁时检查生效与候选两组，任一触顶就必须先解锁。 */
+    boolean hasMaxLevel(GodEquipmentRepository.Item item) {
+        return java.util.stream.Stream.concat(item.modifiers().stream(), item.washModifiers().stream())
+                .anyMatch(modifier -> modifier.level() >= maxLevels.get(
+                        new LevelGroup(item.slot(), item.star(), modifier.type())));
+    }
+
+    /** 锁位从 1 开始。先排除全部锁定类型，未锁位按部位权重无放回抽取，锁位同样升级。 */
+    List<GodEquipmentRepository.Modifier> rollWash(GodEquipmentRepository.Item item, Set<Integer> locks,
+                                                    RandomGenerator random) {
+        var available = new ArrayList<>(modifierTypes.get(item.slot()));
+        for (int position : locks) {
+            int type = item.modifiers().get(position - 1).type();
+            available.removeIf(candidate -> candidate.type() == type);
+        }
+        var result = new ArrayList<GodEquipmentRepository.Modifier>();
+        for (int i = 0; i < item.modifiers().size(); i++) {
+            boolean locked = locks.contains(i + 1);
+            int type;
+            if (locked) {
+                type = item.modifiers().get(i).type();
+            } else {
+                var selected = choose(available, ModifierType::weight, random);
+                available.remove(selected);
+                type = selected.type();
+            }
+            int cap = maxLevels.get(new LevelGroup(item.slot(), item.star(), type));
+            int level = (int) Math.min(item.washNum() + 2L, cap);
+            result.add(new GodEquipmentRepository.Modifier(type, level, locked));
+        }
+        return List.copyOf(result);
+    }
+
+    /** 退当前模板基础价和每次已付基础洗费，未保存也计次，锁钻不计入返还。 */
+    public List<Cost> recover(GodEquipmentRepository.Item item) {
+        var definition = require(item.templateId());
+        var totals = new LinkedHashMap<Integer, Long>();
+        for (var reward : definition.recoverReward()) {
+            totals.merge(reward.itemId(), reward.quantity(), Math::addExact);
+        }
+        if (item.washNum() > 0) {
+            for (var cost : qualities.get(definition.quality()).washCost()) {
+                totals.merge(cost.itemId(), Math.multiplyExact(cost.quantity(), item.washNum()), Math::addExact);
+            }
+        }
+        return totals.entrySet().stream().map(entry -> new Cost(entry.getKey(), entry.getValue())).toList();
     }
 
     /** 合并单件基础值和实例词条各行，保留攻击、暴击等真实属性编号。 */
@@ -225,6 +288,7 @@ public class GodEquipmentRules {
                 || guaranteed.stream().mapToLong(DrawEntry::weight).sum() <= 0) {
             throw new IllegalStateException("神装基础配置无效");
         }
+        validateWash();
         for (var definition : definitions.values()) {
             var quality = qualities.get(definition.quality());
             var options = modifierTypes.get(definition.slot());
@@ -239,6 +303,7 @@ public class GodEquipmentRules {
                     throw new IllegalStateException("神装缺少词条定义：" + definition.templateId());
                 }
             }
+            requireCosts(definition.recoverReward(), Set.of(901813, 901814, 901816));
             validateUpgrade(definition);
         }
         for (var type : configuration.drawTypes()) {
@@ -255,6 +320,45 @@ public class GodEquipmentRules {
         if (configuration.randomEquipmentDrops().isEmpty() || configuration.randomEquipmentDrops().stream()
                 .anyMatch(drop -> drop.weight() <= 0 || find(drop.templateId()) == null)) {
             throw new IllegalStateException("910200 神装兑换奖池无效");
+        }
+    }
+
+    /** 封顶和计费都来自导出规则。拒绝残缺等级段、重复候选或超出钱包分路的费用。 */
+    private void validateWash() {
+        for (var group : maxLevels.entrySet()) {
+            var key = group.getKey();
+            for (int level = 1; level <= group.getValue(); level++) {
+                if (!modifiers.containsKey(new ModifierKey(key.slot(), key.star(), key.type(), level))) {
+                    throw new IllegalStateException("神装洗炼词条等级不连续：" + key);
+                }
+            }
+        }
+        for (var pool : modifierTypes.values()) {
+            if (pool.stream().map(ModifierType::type).distinct().count() != pool.size()) {
+                throw new IllegalStateException("神装词条类型重复");
+            }
+        }
+        var locks = configuration.washLockCosts();
+        if (locks.size() != qualities.values().stream().mapToInt(Quality::count).max().orElseThrow() + 1
+                || !locks.getFirst().isEmpty()) {
+            throw new IllegalStateException("神装洗炼锁费档位无效");
+        }
+        for (int i = 1; i < locks.size(); i++) {
+            requireCosts(locks.get(i), Set.of(900002));
+        }
+        for (var quality : qualities.values()) {
+            if (quality.count() > 0) {
+                requireCosts(quality.washCost(), Set.of(901814, 900001));
+            }
+        }
+    }
+
+    /** 每份扣返清单都必须非空、数量为正、同一物品只出现一次。 */
+    private static void requireCosts(List<Cost> costs, Set<Integer> allowed) {
+        var ids = new HashSet<Integer>();
+        if (costs.isEmpty() || costs.stream().anyMatch(cost -> cost.quantity() <= 0
+                || !allowed.contains(cost.itemId()) || !ids.add(cost.itemId()))) {
+            throw new IllegalStateException("神装扣返配置无效");
         }
     }
 

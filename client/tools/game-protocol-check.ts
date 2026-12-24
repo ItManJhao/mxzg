@@ -74,7 +74,7 @@ function checkSmithUpgradeWire(): void {
     const godReply = { ...god, kind: "response", ok: true, body: {
         requestId: id, roleId, assetRevision: 4_294_967_298,
         result: { instanceId: id, templateId: 1052101, slot: 1, star: 2, quality: 4,
-            modifiers: [{ type: 220, level: 1 }, { type: 223, level: 2 }],
+            modifiers: [{ type: 220, level: 1 }, { type: 223, level: 2 }], washModifiers: [],
             attributes: [{ type: 220, value: 174 }] },
         spent: [{ itemId: 901813, quantity: 4 }, { itemId: 901816, quantity: 20 }],
     } } as const;
@@ -1392,6 +1392,73 @@ function checkVideoShareWire(): void {
     if (directory) {
         checkVideoJavaFrames(directory, process.env.MXZG_VIDEO_TS_FRAMES);
     }
+}
+
+/** 三条神装写操作的请求和回执均需无损往返，保留候选版本有无、锁定顺序、真实扣费和资产版本。 */
+function checkGodEquipmentImproveWire(): void {
+    const roleId = "00000000-0000-4000-8000-000000000000";
+    const requestId = "11111111-1111-4111-8111-111111111111";
+    const instanceId = "22222222-2222-4222-8222-222222222222";
+    const instanceIds = [instanceId, "33333333-3333-4333-8333-333333333333"];
+    const header = { version: 1, kind: "request", id: requestId } as const;
+    const target = { requestId, instanceId };
+    const washModifiers = [{ type: 220, level: 20, locked: true }, { type: 223, level: 20, locked: false }];
+    const consumed = [{ itemId: 901814, quantity: 4 }, { itemId: 900001, quantity: 100000 }, { itemId: 900002, quantity: 50 }];
+    const rewards = [{ itemId: 901814, quantity: 91 }, { itemId: 900001, quantity: 4_294_967_296 }];
+    const wash = Protocol.HERO_GOD_EQUIPMENT_WASH;
+    const save = Protocol.HERO_GOD_EQUIPMENT_WASH_SAVE;
+    const recycle = Protocol.HERO_GOD_EQUIPMENT_RECYCLE;
+    roundTrip({ ...header, name: wash, body: { ...target, lockSorts: [] } });
+    roundTrip({ ...header, name: save, body: target });
+    roundTrip({ ...header, name: save, body: { ...target, expectedCandidateRevision: 0 } });
+    for (const [name, body, result] of [
+        [wash, { ...target, lockSorts: [1] }, { ...target, washNum: 19, candidateRevision: 19, washModifiers, consumed }],
+        [save, { ...target, expectedCandidateRevision: 19 }, { ...target, candidateRevision: 19 }],
+        [recycle, { requestId, instanceIds }, { requestId, instanceIds, rewards }],
+    ] as const) {
+        assert.ok(Protocol.findProtocol(name));
+        roundTrip({ ...header, name, body });
+        const receipt = { ...result, assetRevision: 4_294_967_297 };
+        const response = { ...header, name, kind: "response", ok: true, body: { ...receipt, roleId } };
+        roundTrip(response);
+        const frame = GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(response));
+        MainSocketOptionsUtils.validateResponse(frame, roleId);
+        assert.throws(() => MainSocketOptionsUtils.validateResponse(frame, instanceId), /角色/);
+        assert.throws(() => MainSocketOptionsUtils.validateResponse({ ...frame, body: receipt }, roleId), /角色/);
+    }
+
+    const directory = process.env.MXZG_GOD_EQUIPMENT_FRAMES;
+    const output = process.env.MXZG_GOD_EQUIPMENT_TS_FRAMES;
+    if (!directory) {
+        return;
+    }
+    if (output) {
+        assert.notEqual(resolve(output), resolve(directory));
+        mkdirSync(output, { recursive: true });
+    }
+    for (const name of [wash, save, recycle]) {
+        const read = (kind: "request" | "response") => {
+            const file = name + "-" + kind + ".pb";
+            const bytes = readFileSync(join(directory, file));
+            assert.ok(bytes.length <= GAME_FRAME_LIMIT);
+            const frame = GameProtocolCodecUtils.decodeGameFrame(bytes);
+            assert.equal(frame.kind, kind);
+            assert.equal(frame.name, name);
+            roundTrip(frame);
+            if (output) {
+                writeFileSync(join(output, file), new Uint8Array(GameProtocolCodecUtils.encodeGameFrame(frame)));
+            }
+            return frame;
+        };
+        const request = read("request");
+        const response = read("response");
+        assert.equal(response.id, request.id);
+        assert.equal(response.ok, true);
+        const result = response.body as { roleId: string; requestId: string };
+        assert.equal(result.requestId, (request.body as { requestId: string }).requestId);
+        MainSocketOptionsUtils.validateResponse(response, result.roleId);
+    }
+    console.log("PASS Java/TS god equipment wash, save and recycle: 6 real WebSocket frames");
 }
 
 /** 读取隔离库 WebSocket 样本，完整验证两种原始战报，并将 TS 重编码帧交回 Java 逐条复核。 */
@@ -2757,6 +2824,7 @@ checkAstrolabeWire();
 checkTalentWire();
 checkShelterWire();
 checkVideoShareWire();
+checkGodEquipmentImproveWire();
 checkHeroPrayerWire();
 checkSevenDayTargetWire();
 checkFirstRechargeWire();

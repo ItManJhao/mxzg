@@ -7,6 +7,7 @@ import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type {
     GodEquipmentDrawPrice,
     GodEquipmentItem,
+    GodEquipmentModifier,
     GodEquipmentShopState,
     HeroGodEquipmentState,
 } from "../data/HeroUtilityData";
@@ -177,7 +178,7 @@ export class HeroGodEquipmentUtils {
                 throw new Error("神装随机属性重复：" + type);
             }
             modifierTypes.add(type);
-            return Object.freeze({ type, level: this.number(modifier.level, 1) });
+            return { type, level: this.number(modifier.level, 1), locked: modifier.locked as boolean | undefined };
         });
         const attributes = raw.attributes.map(value => {
             const attribute = this.object(value);
@@ -190,7 +191,10 @@ export class HeroGodEquipmentUtils {
             slot,
             star: this.number(raw.star, 1),
             quality,
-            modifiers: Object.freeze(modifiers),
+            modifiers,
+            washNum: raw.washNum as number | undefined,
+            candidateRevision: raw.candidateRevision as number | undefined,
+            washModifiers: raw.washModifiers as readonly GodEquipmentModifier[] | undefined,
             attributes: Object.freeze(attributes),
         });
     }

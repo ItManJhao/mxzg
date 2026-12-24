@@ -4,7 +4,10 @@
  */
 package com.funsgamex.mxzg.hero;
 
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,13 +19,34 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class GodEquipmentRepository {
-    /** 按生成顺序持久化的随机属性编号与等级。 */
-    public record Modifier(int type, int level) {}
-    /** 真实神装实例。heroId 为空表示未穿戴，属性包含该件基础值和随机词条。 */
+    /** 词条按位置排序，锁定只保留类型，不影响贡献值。 */
+    public record Modifier(int type, int level, @JsonSetter(nulls = Nulls.AS_EMPTY) boolean locked) {
+        public Modifier(int type, int level) {
+            this(type, level, false);
+        }
+    }
+
+    /** 私有库存含唯一一组待保存词条，attributes 始终仅汇总已生效属性。 */
     public record Item(String instanceId, int templateId, int slot, String heroId, List<Modifier> modifiers,
-                       List<GodEquipmentRules.Attribute> attributes, int star, int quality) {}
+                       List<GodEquipmentRules.Attribute> attributes, int star, int quality,
+                       @JsonSetter(nulls = Nulls.AS_EMPTY) int washNum,
+                       @JsonSetter(nulls = Nulls.AS_EMPTY) int candidateRevision, List<Modifier> washModifiers) {
+        /** V110 铁匠铺回执缺少洗炼字段，原始类型显式补零值，旧件无候选。 */
+        public Item {
+            modifiers = List.copyOf(modifiers);
+            washModifiers = washModifiers == null ? List.of() : List.copyOf(washModifiers);
+        }
+
+        /** 初次创建及升星结果从零开始计次。 */
+        public Item(String instanceId, int templateId, int slot, String heroId, List<Modifier> modifiers,
+                    List<GodEquipmentRules.Attribute> attributes, int star, int quality) {
+            this(instanceId, templateId, slot, heroId, modifiers, attributes, star, quality, 0, 0, List.of());
+        }
+    }
+
     /** 一次 SQL 查询聚合的原始行，相同实例共用词条容器。 */
-    private record Entry(String instanceId, int templateId, int slot, String heroId, List<Modifier> modifiers) {}
+    private record Entry(String instanceId, int templateId, int slot, String heroId, List<Modifier> modifiers,
+                         int washNum, int candidateRevision, List<Modifier> washModifiers) {}
 
     /** 角色和装备关系均从同一持久库读取。 */
     private final JdbcTemplate jdbc;
@@ -40,16 +64,31 @@ public class GodEquipmentRepository {
         return readItems("e.role_id=?", roleId);
     }
 
-    /** 在角色锁内按主键读取三件候选材料，只返回本角色持有的实例。 */
-    List<Item> upgradeMaterials(String roleId, List<String> ids) {
-        return readItems("e.role_id=? AND e.id IN (?,?,?)", roleId, ids.get(0), ids.get(1), ids.get(2));
+    /** 在角色锁内只查本角色持有的指定实例，缺件由业务整批拒绝。 */
+    List<Item> ownedItems(String roleId, List<String> ids) {
+        return readItems("e.role_id=? AND e.id IN (" + placeholders(ids) + ")", arguments(roleId, ids));
+    }
+
+    private static String placeholders(List<String> ids) {
+        return String.join(",", Collections.nCopies(ids.size(), "?"));
+    }
+
+    private static Object[] arguments(String roleId, List<String> ids) {
+        var args = new ArrayList<String>(ids.size() + 1);
+        args.add(roleId);
+        args.addAll(ids);
+        return args.toArray();
     }
 
     /** 使用相同投影读取快照和候选材料，可选条件由仓储内固定 SQL 提供。 */
     private List<Item> readItems(String filter, Object... args) {
         String query = """
-                SELECT e.id,e.template_id,e.slot,e.hero_id,m.position,m.attribute_type,m.attribute_level
-                FROM game_god_equipment e LEFT JOIN game_god_equipment_modifier m ON m.equipment_id=e.id
+                SELECT e.id,e.template_id,e.slot,e.hero_id,e.wash_num,e.candidate_revision,
+                       m.position,m.attribute_type,m.attribute_level,m.locked,
+                       c.modifier_type,c.modifier_level,c.locked AS candidate_locked
+                FROM game_god_equipment e
+                LEFT JOIN game_god_equipment_modifier m ON m.equipment_id=e.id
+                LEFT JOIN game_god_equipment_wash_candidate c ON c.instance_id=e.id AND c.position=m.position
                 WHERE %s ORDER BY e.id,m.position
                 """.formatted(filter);
         var entries = jdbc.query(query, rows -> {
@@ -59,7 +98,8 @@ public class GodEquipmentRepository {
                 var entry = items.get(id);
                 if (entry == null) {
                     entry = new Entry(id, rows.getInt("template_id"), rows.getInt("slot"),
-                            rows.getString("hero_id"), new ArrayList<>());
+                            rows.getString("hero_id"), new ArrayList<>(), rows.getInt("wash_num"),
+                            rows.getInt("candidate_revision"), new ArrayList<>());
                     items.put(id, entry);
                 }
                 int position = rows.getInt("position");
@@ -67,7 +107,13 @@ public class GodEquipmentRepository {
                     if (position != entry.modifiers().size() + 1) {
                         throw new IllegalStateException("神装持久词条位置不连续：" + entry.instanceId());
                     }
-                    entry.modifiers().add(new Modifier(rows.getInt("attribute_type"), rows.getInt("attribute_level")));
+                    entry.modifiers().add(new Modifier(rows.getInt("attribute_type"), rows.getInt("attribute_level"),
+                            rows.getBoolean("locked")));
+                    int candidateType = rows.getInt("modifier_type");
+                    if (!rows.wasNull()) {
+                        entry.washModifiers().add(new Modifier(candidateType, rows.getInt("modifier_level"),
+                                rows.getBoolean("candidate_locked")));
+                    }
                 }
             }
             return List.copyOf(items.values());
@@ -75,9 +121,12 @@ public class GodEquipmentRepository {
         return entries.stream().map(this::project).toList();
     }
 
-    /** 为面板、战力和战斗只提供各英雄已穿戴的神装实例。 */
+    /** 名册、战斗与冻结分享只取实际穿戴的生效词条，不带私有锁状态、洗次或候选。 */
     public Map<String, List<Item>> equipped(String roleId) {
-        return list(roleId).stream().filter(item -> item.heroId() != null)
+        return readItems("e.role_id=? AND e.hero_id IS NOT NULL", roleId).stream()
+                .map(item -> new Item(item.instanceId(), item.templateId(), item.slot(), item.heroId(),
+                        item.modifiers().stream().map(value -> new Modifier(value.type(), value.level())).toList(),
+                        item.attributes(), item.star(), item.quality()))
                 .collect(Collectors.groupingBy(Item::heroId));
     }
 
@@ -95,9 +144,9 @@ public class GodEquipmentRepository {
         for (int index = 0; index < modifiers.size(); index++) {
             var modifier = modifiers.get(index);
             jdbc.update("""
-                    INSERT INTO game_god_equipment_modifier(equipment_id,position,attribute_type,attribute_level)
-                    VALUES (?,?,?,?)
-                    """, id, index + 1, modifier.type(), modifier.level());
+                    INSERT INTO game_god_equipment_modifier(equipment_id,position,attribute_type,attribute_level,locked)
+                    VALUES (?,?,?,?,?)
+                    """, id, index + 1, modifier.type(), modifier.level(), modifier.locked());
         }
         return new Item(id, definition.templateId(), definition.slot(), null, List.copyOf(modifiers), attributes,
                 definition.star(), definition.quality());
@@ -116,18 +165,50 @@ public class GodEquipmentRepository {
         return definition.templateId();
     }
 
-    /** 角色锁内先删词条再删三件未穿戴实例，受影响行异常时由外层事务整体回滚。 */
-    void consumeUpgradeMaterials(String roleId, List<String> ids) {
-        jdbc.update("""
-                DELETE FROM game_god_equipment_modifier WHERE equipment_id IN (
-                    SELECT id FROM game_god_equipment WHERE role_id=? AND hero_id IS NULL AND id IN (?,?,?)
-                )
-                """, roleId, ids.get(0), ids.get(1), ids.get(2));
-        int deleted = jdbc.update("""
-                DELETE FROM game_god_equipment WHERE role_id=? AND hero_id IS NULL AND id IN (?,?,?)
-                """, roleId, ids.get(0), ids.get(1), ids.get(2));
-        if (deleted != ids.size()) {
-            throw new IllegalStateException("神装升星材料已变化");
+    /** 扣费后只更新当前锁标记，并在原事务内整组覆盖候选，旧属性继续生效。 */
+    void wash(String roleId, Item item, List<Modifier> candidates) {
+        int updated = jdbc.update("""
+                UPDATE game_god_equipment SET wash_num=wash_num+1,candidate_revision=candidate_revision+1
+                WHERE role_id=? AND id=? AND candidate_revision=?
+                """, roleId, item.instanceId(), item.candidateRevision());
+        if (updated != 1) {
+            throw new IllegalStateException("神装洗炼版本已变化");
+        }
+        jdbc.update("DELETE FROM game_god_equipment_wash_candidate WHERE instance_id=?", item.instanceId());
+        for (int i = 0; i < candidates.size(); i++) {
+            var value = candidates.get(i);
+            jdbc.update("UPDATE game_god_equipment_modifier SET locked=? WHERE equipment_id=? AND position=?",
+                    value.locked(), item.instanceId(), i + 1);
+            jdbc.update("""
+                    INSERT INTO game_god_equipment_wash_candidate(instance_id,position,modifier_type,modifier_level,locked)
+                    VALUES (?,?,?,?,?)
+                    """, item.instanceId(), i + 1, value.type(), value.level(), value.locked());
+        }
+    }
+
+    /** 持锁保存整组候选，不重置累计洗次与版本，防止迟到保存覆盖下一轮。 */
+    void saveWash(Item item) {
+        for (int i = 0; i < item.washModifiers().size(); i++) {
+            var value = item.washModifiers().get(i);
+            jdbc.update("""
+                    UPDATE game_god_equipment_modifier SET attribute_type=?,attribute_level=?,locked=?
+                    WHERE equipment_id=? AND position=?
+                    """, value.type(), value.level(), value.locked(), item.instanceId(), i + 1);
+        }
+        if (jdbc.update("DELETE FROM game_god_equipment_wash_candidate WHERE instance_id=?",
+                item.instanceId()) != item.washModifiers().size()) {
+            throw new IllegalStateException("神装洗炼候选数量已变化");
+        }
+    }
+
+    /** 升星与回收共用删除边界，候选随装备外键级联清理，少删任一件即整批回滚。 */
+    void consumeUnworn(String roleId, List<String> ids) {
+        String where = " WHERE role_id=? AND hero_id IS NULL AND id IN (" + placeholders(ids) + ")";
+        Object[] args = arguments(roleId, ids);
+        jdbc.update("DELETE FROM game_god_equipment_modifier WHERE equipment_id IN (SELECT id FROM game_god_equipment"
+                + where + ")", args);
+        if (jdbc.update("DELETE FROM game_god_equipment" + where, args) != ids.size()) {
+            throw new IllegalStateException("神装持有或穿戴状态已变化");
         }
     }
 
@@ -158,8 +239,11 @@ public class GodEquipmentRepository {
         if (entry.slot() != definition.slot()) {
             throw new IllegalStateException("神装实例部位与配置不符：" + entry.instanceId());
         }
+        if (!entry.washModifiers().isEmpty() && entry.washModifiers().size() != entry.modifiers().size()) {
+            throw new IllegalStateException("神装候选词条不完整：" + entry.instanceId());
+        }
         return new Item(entry.instanceId(), entry.templateId(), entry.slot(), entry.heroId(),
-                List.copyOf(entry.modifiers()), rules.itemAttributes(definition, entry.modifiers()), definition.star(),
-                definition.quality());
+                entry.modifiers(), rules.itemAttributes(definition, entry.modifiers()), definition.star(),
+                definition.quality(), entry.washNum(), entry.candidateRevision(), entry.washModifiers());
     }
 }

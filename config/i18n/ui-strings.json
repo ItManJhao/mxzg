@@ -14869,6 +14869,182 @@
     "zh-Hans": "无随机词条",
     "ja": "ランダム効果なし"
   },
+  "heroGrowth.god.saved": {
+    "zh-Hans": "已保存洗炼属性",
+    "ja": "精錬結果を反映しました"
+  },
+  "heroGrowth.god.washCapped": {
+    "zh-Hans": "已有属性满级，请先解除部分锁定",
+    "ja": "上限に達した効果があります。ロックを一部解除してください"
+  },
+  "heroGrowth.god.washStale": {
+    "zh-Hans": "洗炼结果已更新，请重新确认",
+    "ja": "精錬結果が更新されました。もう一度ご確認ください"
+  },
+  "heroGrowth.god.washInsufficient": {
+    "zh-Hans": "洗炼材料不足",
+    "ja": "精錬素材が不足しています"
+  },
+  "heroGrowth.god.washUnavailable": {
+    "zh-Hans": "普通神装没有可洗炼的属性",
+    "ja": "通常の神装には精錬できる効果がありません"
+  },
+  "bag.god.wash": {
+    "zh-Hans": "洗炼",
+    "ja": "精錬"
+  },
+  "bag.god.sell": {
+    "zh-Hans": "出售",
+    "ja": "売却"
+  },
+  "bag.god.replace": {
+    "zh-Hans": "更换／卸下",
+    "ja": "変更・解除"
+  },
+  "bag.god.washTitle": {
+    "zh-Hans": "神装洗炼",
+    "ja": "神装の精錬"
+  },
+  "bag.god.washCount": {
+    "zh-Hans": "[1]星   已洗炼 [2] 次",
+    "ja": "★[1]   精錬回数 [2] 回"
+  },
+  "bag.god.washHint": {
+    "zh-Hans": "锁定后保留属性类型，等级仍会变化",
+    "ja": "ロックすると効果の種類だけを維持します"
+  },
+  "bag.god.washReplace": {
+    "zh-Hans": "再次洗炼将替换右侧未保存的结果",
+    "ja": "再度精錬すると右の未反映の結果が変わります"
+  },
+  "bag.god.lock": {
+    "zh-Hans": "锁定",
+    "ja": "固定"
+  },
+  "bag.god.current": {
+    "zh-Hans": "当前属性",
+    "ja": "現在の効果"
+  },
+  "bag.god.candidate": {
+    "zh-Hans": "洗炼结果",
+    "ja": "精錬結果"
+  },
+  "bag.god.empty": {
+    "zh-Hans": "待洗炼",
+    "ja": "未精錬"
+  },
+  "bag.god.level": {
+    "zh-Hans": "Lv.[1]",
+    "ja": "Lv.[1]"
+  },
+  "bag.god.costTitle": {
+    "zh-Hans": "本次消耗",
+    "ja": "必要素材"
+  },
+  "bag.god.save": {
+    "zh-Hans": "保存",
+    "ja": "反映"
+  },
+  "bag.god.downTitle": {
+    "zh-Hans": "确认覆盖属性",
+    "ja": "効果の上書き"
+  },
+  "bag.god.downMessage": {
+    "zh-Hans": "保存后，部分属性等级将降低。\n是否替换当前属性？",
+    "ja": "反映すると一部の効果のレベルが下がります。\n現在の効果を上書きしますか？"
+  },
+  "bag.god.batch": {
+    "zh-Hans": "批量出售",
+    "ja": "一括売却"
+  },
+  "bag.god.batchTitle": {
+    "zh-Hans": "神装批量出售",
+    "ja": "神装の一括売却"
+  },
+  "bag.god.batchHint": {
+    "zh-Hans": "仅筛选未穿戴神装，5 星神装请单件出售",
+    "ja": "未装備の神装のみ対象です。★5 は個別に売却してください"
+  },
+  "bag.god.chooseStar": {
+    "zh-Hans": "星级",
+    "ja": "星ランク"
+  },
+  "bag.god.chooseQuality": {
+    "zh-Hans": "品质",
+    "ja": "レア度"
+  },
+  "bag.god.quality2": {
+    "zh-Hans": "普通",
+    "ja": "通常"
+  },
+  "bag.god.quality3": {
+    "zh-Hans": "极品",
+    "ja": "極上"
+  },
+  "bag.god.quality4": {
+    "zh-Hans": "稀有",
+    "ja": "希少"
+  },
+  "bag.god.starFilter": {
+    "zh-Hans": "[1] 星",
+    "ja": "★[1]"
+  },
+  "bag.god.matches": {
+    "zh-Hans": "符合条件的神装 [1] 件",
+    "ja": "対象の神装 [1] 個"
+  },
+  "bag.god.limited": {
+    "zh-Hans": "共 [1] 件，本次仅出售前 [2] 件",
+    "ja": "対象 [1] 個のうち、先頭の [2] 個を売却します"
+  },
+  "bag.god.noMatches": {
+    "zh-Hans": "没有符合条件的神装可以出售",
+    "ja": "条件に合う神装がありません"
+  },
+  "bag.god.preview": {
+    "zh-Hans": "预览返还",
+    "ja": "返還内容へ"
+  },
+  "bag.god.confirmTitle": {
+    "zh-Hans": "确认出售",
+    "ja": "売却の確認"
+  },
+  "bag.god.sellOne": {
+    "zh-Hans": "[1]  ·  [2] 星",
+    "ja": "[1]  ·  ★[2]"
+  },
+  "bag.god.sellMany": {
+    "zh-Hans": "[1] 星[2]神装，共 [3] 件",
+    "ja": "★[1]・[2]の神装 [3] 個"
+  },
+  "bag.god.refund": {
+    "zh-Hans": "出售可获得",
+    "ja": "売却で獲得"
+  },
+  "bag.god.refundNote": {
+    "zh-Hans": "返还已消耗的洗练石与金币，不退锁定钻石",
+    "ja": "精錬石と金貨は返還されます。ロックに使ったダイヤは対象外です"
+  },
+  "bag.god.permanent": {
+    "zh-Hans": "出售后无法找回",
+    "ja": "売却した神装は元に戻せません"
+  },
+  "bag.god.back": {
+    "zh-Hans": "取消",
+    "ja": "キャンセル"
+  },
+  "bag.god.confirm": {
+    "zh-Hans": "确认出售",
+    "ja": "売却する"
+  },
+  "bag.god.amount": {
+    "zh-Hans": "×[1]",
+    "ja": "×[1]"
+  },
+  "bag.god.name": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
   "bag.god.upgrade": {
     "zh-Hans": "升星",
     "ja": "星アップ"

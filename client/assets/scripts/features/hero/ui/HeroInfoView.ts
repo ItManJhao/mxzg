@@ -632,7 +632,8 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         if (this.heroPowerLabel) {
             const power = hero.panelStats?.power;
             this.heroPowerLabel.node.parent!.active = power !== undefined;
-            this.heroPowerLabel.string = power === undefined ? "" : LocalizedNumberUtils.formatCompact(power);
+            // 战力位图字库仅含数字与正负号。保留完整数值，显示洗炼保存后的实际增量。
+            this.heroPowerLabel.string = power === undefined ? "" : String(power);
         }
         if (this.attributeButton) {
             this.attributeButton.interactable = !!hero.panelStats;

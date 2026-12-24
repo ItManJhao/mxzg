@@ -1283,6 +1283,51 @@
     "sha256": "368cb65394ee754592a365b4c93a0da81a86c9cb2a7bd60b35006c6f2e7e13e7"
   },
   {
+    "path": "client/assets/bundles/module/bag/prefabs/BagGodEquipmentFilterView.prefab",
+    "classes": [
+      "BagGodEquipmentFilterView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 1
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "bc00f9dcd8b2201d5fb71d658e8783bcc3b2252c9ff48474426844ad9c688c21"
+  },
+  {
     "path": "client/assets/bundles/module/bag/prefabs/BagGodEquipmentInfoView.prefab",
     "classes": [
       "BagGodEquipmentInfoView"
@@ -1340,7 +1385,97 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "fc50bc5c3df4b3545dc6a81cf1d0c307d97fb407455e043373f8da9f31d3b1f2"
+    "sha256": "d7c2ae78914795086322bbf2bd10cb12b50d471f8c31c5f1a36a1a9a68170bd5"
+  },
+  {
+    "path": "client/assets/bundles/module/bag/prefabs/BagGodEquipmentRecycleView.prefab",
+    "classes": [
+      "BagGodEquipmentRecycleView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 1,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 1
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "90f78666e4f27506d69d917f75906ee4fecf0fc8a70b1a4f15df2ae4c41afa60"
+  },
+  {
+    "path": "client/assets/bundles/module/bag/prefabs/BagGodEquipmentWashView.prefab",
+    "classes": [
+      "BagGodEquipmentWashView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 1,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 1
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "baf2f1c59c5e0944201fe5bc42667ad97501647066e63c1e6998d4b759e42fd2"
   },
   {
     "path": "client/assets/bundles/module/bag/prefabs/BagInfoView.prefab",
@@ -1662,7 +1797,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "565cb470fed91d69c0e7875e2a0f56536244e856a4b9c34891ce773e7db0683b"
+    "sha256": "79cd681c1e155bbfe501d1c997eaeaa272e1d45ca48f6a8635fc0d1c6dcc65cd"
   },
   {
     "path": "client/assets/bundles/module/bag/prefabs/EquipmentInfoView.prefab",

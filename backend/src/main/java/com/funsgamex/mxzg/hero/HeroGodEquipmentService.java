@@ -124,7 +124,7 @@ public class HeroGodEquipmentService {
         }
         sync.requireTransaction();
         access.require(roles.findById(roleId).orElseThrow());
-        var materials = equipment.upgradeMaterials(roleId, sortedMaterialIds);
+        var materials = equipment.ownedItems(roleId, sortedMaterialIds);
         if (materials.size() != 3) {
             throw failure(HttpStatus.NOT_FOUND, "GOD_EQUIPMENT_UPGRADE_MATERIAL_NOT_FOUND");
         }
@@ -145,7 +145,7 @@ public class HeroGodEquipmentService {
                 throw failure(HttpStatus.CONFLICT, "GOD_EQUIPMENT_UPGRADE_INSUFFICIENT");
             }
         }
-        equipment.consumeUpgradeMaterials(roleId, sortedMaterialIds);
+        equipment.consumeUnworn(roleId, sortedMaterialIds);
         return new Upgraded(equipment.createItem(roleId, target, modifiers), List.copyOf(definition.upStarCost()));
     }
 

@@ -133,6 +133,9 @@ export class MainSocketOptionsUtils {
                 || frame.name === Protocol.VIDEO_REPLAY || frame.name === Protocol.HERO_SHARE_DETAIL
                 || frame.name === Protocol.VIDEO_KEEP || frame.name === Protocol.VIDEO_UNKEEP
                 || frame.name === Protocol.VIDEO_SHARE || frame.name === Protocol.HERO_SHARE
+                || frame.name === Protocol.HERO_GOD_EQUIPMENT_WASH
+                || frame.name === Protocol.HERO_GOD_EQUIPMENT_WASH_SAVE
+                || frame.name === Protocol.HERO_GOD_EQUIPMENT_RECYCLE
                 || shelterWrite || frame.name === Protocol.SHELTER_STATE || frame.name === Protocol.SHELTER_RANK
                 || frame.name === Protocol.GROWTH_GIFT_STATUS || growthGiftWrite
                 || frame.name === Protocol.SECRET_SHOP_LIST

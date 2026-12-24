@@ -52,6 +52,9 @@ public final class GameProtocolCodec {
         "heroJewelChangeRequest", "heroJewelChangeReceipt",
         "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt",
         "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt",
+        "godEquipmentWashRequest", "godEquipmentWashReceipt",
+        "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt",
+        "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt",
         "heroArtifactChangeRequest", "heroArtifactChangeReceipt",
         "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt",
         "roleName", "roleImageChange", "roleRename", "roleTitles", "roleImages", "heroSummonRequest", "heroSummonReceipt",
@@ -272,6 +275,9 @@ public final class GameProtocolCodec {
                 case "hero.jewel.change" -> "heroJewelChangeRequest";
                 case "hero.god-equipment.change" -> "heroGodEquipmentChangeRequest";
                 case "hero.god-equipment.draw" -> "heroGodEquipmentDrawRequest";
+                case "hero.god-equipment.wash" -> "godEquipmentWashRequest";
+                case "hero.god-equipment.wash.save" -> "godEquipmentWashSaveRequest";
+                case "hero.god-equipment.recycle" -> "godEquipmentRecycleRequest";
                 case "hero.artifact.change" -> "heroArtifactChangeRequest";
                 case "hero.god-equipment.shop.buy" -> "godEquipmentShopBuyRequest";
                 case "hero.equipment.change" -> "heroEquipmentChangeRequest";
@@ -465,6 +471,9 @@ public final class GameProtocolCodec {
             case "hero.jewel.change" -> "heroJewelChangeReceipt";
             case "hero.god-equipment.change" -> "heroGodEquipmentChangeReceipt";
             case "hero.god-equipment.draw" -> "heroGodEquipmentDrawReceipt";
+            case "hero.god-equipment.wash" -> "godEquipmentWashReceipt";
+            case "hero.god-equipment.wash.save" -> "godEquipmentWashSaveReceipt";
+            case "hero.god-equipment.recycle" -> "godEquipmentRecycleReceipt";
             case "hero.artifact.change" -> "heroArtifactChangeReceipt";
             case "hero.god-equipment.shop.buy" -> "godEquipmentShopBuyReceipt";
             case "hero.equipment.change" -> "heroEquipmentChangeReceipt";
