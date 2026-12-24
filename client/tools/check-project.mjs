@@ -182,6 +182,8 @@ const suites = [
   ["account-operations", "ts", "client/tools/account-operations-check.ts"],
   ["isolated-build", "node", "client/tools/isolated-build-check.cjs"],
   ["build-entry", "node", "client/tools/build-entry-check.cjs"],
+  ["atlas-index", "node", "client/tools/atlas-index-check.cjs"],
+  ["build-cache", "node", "client/tools/build-cache-check.cjs"],
   ["hero-state", "ts", "client/tools/hero-state-check.ts"],
   ["first-summon", "ts", "client/tools/first-summon-check.ts"],
   ["hero-prayer", "ts", "client/tools/hero-prayer-check.ts"],
@@ -366,8 +368,8 @@ async function runSuite([id, kind, source, ...scriptArgs]) {
       cwd: root,
       env: kind === "python" ? { ...childEnv, PYTHONIOENCODING: "utf-8" } : childEnv,
       encoding: "utf8",
-      // 多组工作簿串行导出、并发时的 Babel 转换和配置包夹具需要更长的时间。
-      timeout: id === "client-config-scope" || (jobs > 1 && ["creator-compat", "config-package-build"].includes(id))
+      // 多组工作簿串行导出、真实 PowerShell 缓存故障夹具、并发时的 Babel 与配置包夹具需要更长时间。
+      timeout: ["client-config-scope", "build-cache"].includes(id) || (jobs > 1 && ["creator-compat", "config-package-build"].includes(id))
         ? 300000 : 120000,
       maxBuffer: 16 * 1024 * 1024,
     });

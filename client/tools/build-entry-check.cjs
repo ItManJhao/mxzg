@@ -22,7 +22,7 @@ function write(file, content) {
 function prepare(project, extra = [], env = process.env) {
     return spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
         path.join(project, 'client/tools/build-remake-h5.ps1'), '-PrepareOnly', ...extra], {
-        cwd: project, env, encoding: 'utf8', timeout: 30000, windowsHide: true,
+        cwd: project, env: { ...env, MXZG_H5_ISOLATION_ROOT: '', MXZG_CREATOR_TIMEOUT_MINUTES: '' }, encoding: 'utf8', timeout: 30000, windowsHide: true,
     });
 }
 
@@ -168,4 +168,5 @@ function main() {
     }
 }
 
-main();
+if (require.main === module) main();
+module.exports = { fixture, write };

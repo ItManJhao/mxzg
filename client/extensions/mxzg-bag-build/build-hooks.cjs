@@ -9,7 +9,7 @@ const { execFileSync } = require('node:child_process');
 /** 实际实现身份；与包版本共同打印，区分旧入口缓存和当前执行代码。 */
 const IMPLEMENTATION_ID = 'config-package-artifact-v1';
 /** 实际实现版本；升级时与package.json同步，禁止旧函数仅打印新包版本冒充更新。 */
-const IMPLEMENTATION_VERSION = '1.10.0';
+const IMPLEMENTATION_VERSION = '1.11.0';
 
 /** 隔离构建入口读取真实常量核对日志；只读身份不表示钩子已被Creator实际调用。 */
 exports.implementationIdentity = Object.freeze({ id: IMPLEMENTATION_ID, version: IMPLEMENTATION_VERSION });
@@ -35,7 +35,7 @@ function ensureBootstrapPreload(assets) {
  * 构建收集资源前在普通Node子进程只读核验；过期即拒绝，不写入未导入资源。
  * Creator的构建线程不能创建esbuild同步接口需要的Worker，因此不在该线程执行解码器再生成检查。
  */
-exports.onBeforeBuild = async function onBeforeBuild() {
+exports.onBeforeBuild = async function onBeforeBuild(options) {
     const tool = path.resolve(__dirname, '../../../tools/generate_config_package.cjs');
     const code = 'const {generateConfigPackage}=require(process.argv[1]);'
         + 'process.stdout.write(JSON.stringify(generateConfigPackage({check:true})));';
@@ -48,6 +48,9 @@ exports.onBeforeBuild = async function onBeforeBuild() {
     assert(summary && typeof summary.version === 'string' && Array.isArray(summary.changed),
         '配置包Node检查未返回完整结果');
     logImplementation('onBeforeBuild', JSON.stringify(summary));
+    if (process.env.MXZG_H5_ATLAS_INDEX === '3.8.8' && options?.platform === 'web-mobile') {
+        require('./atlas-index.cjs').start(typeof __manager === 'undefined' ? null : __manager.buildAssetLibrary);
+    }
     return summary;
 };
 
@@ -63,6 +66,7 @@ function disableSplash(settings) {
 
 /** 写入settings前追加本地启动包并关闭插屏，保留已有包及版本。 */
 exports.onBeforeCompressSettings = async function onBeforeCompressSettings(_options, result) {
+    if (process.env.MXZG_H5_ATLAS_INDEX === '3.8.8') require('./atlas-index.cjs').finish();
     ensureBootstrapPreload(result?.settings?.assets);
     disableSplash(result.settings);
     logImplementation('onBeforeCompressSettings', '本地bootstrap预载已登记，插屏时长为0');
