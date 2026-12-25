@@ -14,6 +14,8 @@ export const BagEvent = {
     BagSyncStateChanged: "bag.sync-state-changed",
     /** 礼盒使用状态刷新，成功时携带已交付的原请求编号。 */
     BoxUseChanged: "bag.box-use-changed",
+    /** 升星材料共用来源入口，应用层处理黑市准入与切页。 */
+    OpenItemStall: "bag.open-item-stall",
 } as const;
 
 declare module "../../../kernel/framework/GlobalEvent" {
@@ -28,6 +30,7 @@ declare module "../../../kernel/framework/GlobalEvent" {
         [BagEvent.BagQuantityChanged]: Readonly<BagQuantityChangedData>;
         /** 应用清空数据或完成同步后的状态通知。 */
         [BagEvent.BagSyncStateChanged]: Readonly<BagSyncStateChangedData>;
+        [BagEvent.OpenItemStall]: void;
         [BagEvent.BoxUseChanged]: string | undefined;
     }
 }

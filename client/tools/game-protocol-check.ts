@@ -1521,6 +1521,20 @@ function checkGodEquipmentImproveWire(): void {
     console.log("PASS Java/TS god equipment wash, save and recycle: 6 real WebSocket frames");
 }
 
+/** 显式零价、零号基础属性和回包角色都要保留。 */
+function checkHeroAwakenWire(): void {
+    const name = Protocol.HERO_AWAKEN_SELECT;
+    const body = { requestId: "r", heroId: "h", baseIndex: 0, specialIndices: [5, 2], expectedCostDiamonds: 0 };
+    const frame = { version: 1, name, kind: "request", id: "x", connectionId: "a", body } as GameFrame;
+    const roundTrip = GameProtocolCodecUtils.decodeGameFrame(GameProtocolCodecUtils.encodeGameFrame(frame));
+    assert.deepEqual(roundTrip.body, body);
+    const response = { ...frame, kind: "response", ok: true, body: { roleId: "owner", assetRevision: 1 } } as GameFrame;
+    MainSocketOptionsUtils.validateResponse(response, "owner");
+    assert.throws(() => MainSocketOptionsUtils.validateResponse(response, "other"));
+    assert.throws(() => MainSocketOptionsUtils.validateResponse({ ...response, body: {} }, "owner"));
+    checkJavaWireFrames([name], process.env.MXZG_HERO_AWAKEN_FRAMES, process.env.MXZG_HERO_AWAKEN_TS_FRAMES);
+}
+
 /** 评论不参与资产版本递增，外层及发评快照都须属于当前角色。 */
 function checkHeroCommentWire(): void {
     const names = [Protocol.HERO_COMMENT_LIST, Protocol.HERO_COMMENT_LIKE_HERO,
@@ -2968,6 +2982,7 @@ checkShelterWire();
 checkVideoShareWire();
 checkGodEquipmentImproveWire();
     checkHeroCommentWire();
+    checkHeroAwakenWire();
     checkRuinsWire();
 checkHeroPrayerWire();
 checkSevenDayTargetWire();

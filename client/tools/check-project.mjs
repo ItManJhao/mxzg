@@ -199,6 +199,7 @@ const suites = [
   ["formation-matrix", "ts", "client/tools/formation-matrix-check.ts"],
   ["formation-element", "ts", "client/tools/formation-element-check.ts"],
   ["hero-growth-generated", "python", "tools/export_hero_growth.py"],
+  ["hero-awaken-rules-generated", "python", "tools/export_hero_awaken_rules.py"],
   ["fixed-hero-cards-generated", "python", "tools/export_fixed_hero_cards.py", "--check"],
   ["hero-artifacts-generated", "python", "tools/export_hero_artifacts.py"],
   ["hero-jewels-generated", "python", "tools/export_hero_jewels.py"],

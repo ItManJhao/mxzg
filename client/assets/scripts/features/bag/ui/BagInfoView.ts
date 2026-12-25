@@ -181,6 +181,17 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         if (args.source === "inventory") {
             GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refreshInventory);
             this.refreshInventory();
+        } else if (args.source === "material") {
+            const row = ProjectConfigStore.instance.getConfig(GlobalConfig.Item, args.itemId);
+            const detail = row && ItemDetailUtils.read(row, { inventory: false, timed: false, specificHero: false });
+            if (!detail) {
+                GlobalUI.instance.toast(GlobalI18n.instance.t("bag.noItemDetail"));
+                this.close();
+                return;
+            }
+            const face = BagItemCatalog.face(args.itemId, BagModel.instance.quantity(args.itemId));
+            this.show({ ...face, typeLine: detail.typeLine, body: detail.description, richBody: detail.richDescription },
+                () => this.close(), text => GlobalUI.instance.toast(text), detail);
         } else {
             this.show(args.face, () => this.close(), text => GlobalUI.instance.toast(text));
             if (this.btnSrc) {
@@ -394,10 +405,16 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         this.closeAction?.();
     };
 
-    /** 来源 61 按同源表直达遗迹，魔石来源 58 直达技能店。 */
+    /** 觉醒材料直达本服道具摊，遗迹和技能店保留原来源。 */
     private readonly showSourceNotice = (): void => {
         const id = this.detail?.itemId;
-        if (id && ItemDetailUtils.hasSource(ProjectConfigStore.instance.getConfig(GlobalConfig.Item, id)?.source, 61)) {
+        const row = id && ProjectConfigStore.instance.getConfig(GlobalConfig.Item, id);
+        if (row && ItemDetailUtils.fromItemStall(row)) {
+            this.closeInfo();
+            GlobalEvent.instance.emit(BagEvent.OpenItemStall, undefined);
+            return;
+        }
+        if (row && ItemDetailUtils.hasSource(row.source, 61)) {
             this.closeInfo();
             GlobalEvent.instance.emit(RuinsEvent.Navigate, "ruins");
             return;

@@ -11150,7 +11150,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "ccff0371ffc14a15b53d46910e5ee09cc17c2d31ea54fb13df580a3fe23be4cc"
+    "sha256": "cbe4a8dd9105dc6de5ed2edd83cf2d8b7e5b2a87caa8cb876eb476479fa6a667"
   },
   {
     "path": "client/assets/bundles/module/hero/prefabs/HeroAttributesView.prefab",
@@ -12264,6 +12264,13 @@
           0.5,
           0
         ]
+      },
+      {
+        "node": "AwakenPanel",
+        "anchor": [
+          0.5,
+          0
+        ]
       }
     ],
     "scrolls": [
@@ -12284,7 +12291,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "073eadb6e15dc5f1529c3cadab6d36b7b5435abd09470619deb49032ffa6a298"
+    "sha256": "5d4c9700abd9e4fed23c49c5de9d11e21bfdcee85bf9bdb7ed6154fd2f822444"
   },
   {
     "path": "client/assets/bundles/module/hero/prefabs/HeroListView.prefab",

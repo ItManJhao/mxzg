@@ -56,6 +56,19 @@ async function main(): Promise<void> {
     assert.equal(stone.detailLabel, "来 源");
     assert.equal(stone.decomposeLabel, "分解");
 
+    // 仅觉醒指定道具转换来源；零库存的升星材料说明也应提供来源，不能提供消耗入口。
+    for (const [id, source] of [[901903, 78], [902054, 99]]) {
+        const row = item(id);
+        assert.equal(ItemDetailUtils.hasSource(row.source, source), true);
+        assert.equal(ItemDetailUtils.fromItemStall(row), true);
+        assert.equal(ItemDetailUtils.fromItemStall({ ...row, idx: 900102 }), false);
+        assert.equal(ItemDetailUtils.fromItemStall({ ...row, source: "[]" }), false);
+        const preview = ItemDetailUtils.read(row, { inventory: false }, config)!;
+        assert.equal(preview.bottomAction, "source");
+        assert.equal(preview.showUse, false);
+        assert.equal(preview.showDecompose, false);
+    }
+
     const random = item(20003000);
     assert.equal(heroes.some(row => row.type === random.idx - 10000000), false);
     const randomDetail = ItemDetailUtils.read(random, { inventory: true, specificHero: false }, config)!;

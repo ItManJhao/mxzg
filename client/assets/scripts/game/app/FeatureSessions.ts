@@ -91,7 +91,7 @@ export class FeatureSessions {
             start(HeroAdviceController.instance, operations),
             start(HeroLevelController.instance, operations, model),
             start(HeroEquipmentController.instance, operations),
-            start(HeroStarController.instance, operations, model, rewards),
+            start(HeroStarController.instance, operations, model, rewards, readRevision),
             start(HeroAstrolabeController.instance, operations, model),
             start(HeroJewelController.instance, operations),
             start(HeroCommentController.instance, operations, model),

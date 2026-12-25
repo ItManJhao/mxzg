@@ -8,6 +8,7 @@ export const HeroEvent = {
     JewelUpdated: "hero-jewel:updated",
     ShareRequested: "hero.shareRequested",
     StarUpdated: "hero.star.updated",
+    AwakenUpdated: "hero.awaken.updated",
     StarResultClosed: "hero.star.resultClosed",
 } as const;
 
@@ -24,6 +25,7 @@ declare module "../../../kernel/framework/GlobalEvent" {
         /** 点击英雄分享，由应用层检查开放等级并打开频道选择。 */
         [HeroEvent.ShareRequested]: { readonly heroId: string };
         [HeroEvent.StarUpdated]: HeroStarReceipt | undefined;
+        [HeroEvent.AwakenUpdated]: undefined;
         [HeroEvent.StarResultClosed]: undefined;
     }
 }

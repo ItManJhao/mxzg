@@ -72,6 +72,7 @@ const exchanges = new Map<string, readonly [request: string, response: string]>(
     [Protocol.HERO_COMMENT_LIST, ["heroCommentListRequest", "heroCommentListState"]],
     [Protocol.HERO_COMMENT_LIKE_HERO, ["heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt"]],
     [Protocol.HERO_COMMENT_POST, ["heroCommentPostRequest", "heroCommentPostReceipt"]],
+    [Protocol.HERO_AWAKEN_SELECT, ["heroAwakenSelectRequest", "heroAwakenSelectReceipt"]],
     [Protocol.HERO_COMMENT_VOTE, ["heroCommentVoteRequest", "heroCommentVoteReceipt"]],
     [Protocol.RUINS_STATE, ["godRelicStateRequest", "godRelicState"]],
     [Protocol.RUINS_CHALLENGE, ["godRelicChallengeRequest", "godRelicChallengeReceipt"]],

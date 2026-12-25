@@ -95,6 +95,7 @@ export class ComicBattleCardSlot {
         this.normal = this.layer.getChildByName("Role_Clipped_Layer")!;
         this.actorHost = this.normal.getChildByName("Actor")!;
         this.breakout = this.body.getChildByName("Role_Breakout_BottomClip")!;
+        this.breakout.setPosition(0, -ComicBattleCardSkin.CLIP_HALF_HEIGHT, 0);
         this.hud = this.body.getChildByName("Bottom_UI_Layer")!;
         this.health = this.hud.getChildByName("HP_Bar_Node")!.getChildByName("HP_Fill")!.getComponent(Sprite)!;
         this.buffGrid = this.hud.getChildByName("Buff_Grid_Layout")!;
@@ -289,7 +290,7 @@ export class ComicBattleCardSlot {
         }
         this.elapsed += dt;
         // 首领的骨架可能排队数帧才就绪，首个待机帧即从立绘中心切至骨架底边支点。
-        if (!this.motion && this.idleScale > 1 && this.actor.usesSpine && this.actorHost.position.y === 124) {
+        if (!this.motion && this.idleScale > 1 && this.actor.usesSpine && this.actorHost.position.y === ComicBattleCardSkin.CLIP_HALF_HEIGHT) {
             this.placeActor(this.idleScale, true);
         }
         if (this.motion) {
@@ -381,7 +382,7 @@ export class ComicBattleCardSlot {
             this.breakout.active = true;
             this.actorHost.setParent(container);
         }
-        const pivot = this.actor?.usesSpine ? 124 * scale : 124;
+        const pivot = ComicBattleCardSkin.CLIP_HALF_HEIGHT * (this.actor?.usesSpine ? scale : 1);
         this.actorHost.setPosition(0, breakout ? pivot : 0, 0);
         this.breakout.active = breakout;
         this.actorHost.setScale(scale, scale, 1);

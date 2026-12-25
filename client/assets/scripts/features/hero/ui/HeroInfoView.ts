@@ -12,6 +12,7 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIButton } from "../../../kernel/framework/ui/UIButton";
+import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
@@ -163,7 +164,9 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
     @property(Label) heroPowerLabel: Label | null = null;
     /** 展开服务器已同步的属性明细。 */
     @property(Button) attributeButton: Button | null = null;
-    /** 培养、升星、宝石、神装按钮，绑定顺序与原页一致。 */
+    /** 末段使用同一个页签位置展示觉醒，避免挤占其他四个入口。 */
+    @property(I18nText) starTabTitle: I18nText | null = null;
+    /** 培养、升星或觉醒、宝石、神装、天赋。 */
     @property([Button]) growthTabs: Button[] = [];
     /** 通用页签负责按键点击以及当前页签的亮色贴图。 */
     @property(UITabGroup) growthTabGroup: UITabGroup | null = null;
@@ -374,6 +377,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             return;
         }
         const data = HeroGrowthDisplayUtils.forHero(hero);
+        this.starTabTitle?.setKey(data.awaken ? "hero.awaken.tab" : "hero.detail.ascend");
         const jewelLocked = hero.star < JEWEL_TAB_OPEN_STAR;
         if (!data.tabs[this.growthTab] || (jewelLocked && this.growthTab === JEWEL_TAB)) {
             this.growthTab = 0;

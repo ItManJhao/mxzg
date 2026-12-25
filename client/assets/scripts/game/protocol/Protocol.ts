@@ -126,6 +126,7 @@ export class Protocol {
     public static readonly HERO_COMMENT_POST = "hero.comment.post";
     /** 英雄评价，对单条评价点赞或点踩。 */
     public static readonly HERO_COMMENT_VOTE = "hero.comment.vote";
+    public static readonly HERO_AWAKEN_SELECT = "hero.awaken.select";
     /** 诸神遗迹，查询章节进度和今日次数。 */
     public static readonly RUINS_STATE = "ruins.state";
     /** 诸神遗迹，挑战当前关卡并返回各波战报。 */
@@ -647,6 +648,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.TALENT_SHOP_REFRESH | typeof Protocol.TALENT_SHOP_BUY
     | typeof Protocol.VIDEO_KEEP | typeof Protocol.VIDEO_UNKEEP | typeof Protocol.VIDEO_SHARE | typeof Protocol.HERO_SHARE
     | typeof Protocol.HERO_COMMENT_LIKE_HERO | typeof Protocol.HERO_COMMENT_POST | typeof Protocol.HERO_COMMENT_VOTE
+    | typeof Protocol.HERO_AWAKEN_SELECT
     | typeof Protocol.RUINS_CHALLENGE | typeof Protocol.RUINS_BUY_COUNT
     | typeof Protocol.RUINS_CLAIM_STAR_REWARD | typeof Protocol.RUINS_SWEEP
     | typeof Protocol.SHELTER_LOCK_TEAM | typeof Protocol.SHELTER_CHALLENGE
@@ -1840,6 +1842,7 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.HERO_COMMENT_LIST, module: "英雄评价", description: "查询本服模板评论与个人互动状态" },
     { name: Protocol.HERO_COMMENT_LIKE_HERO, module: "英雄评价", description: "给本服英雄模板点赞" },
     { name: Protocol.HERO_COMMENT_POST, module: "英雄评价", description: "发表评价并刷新本服列表" },
+    { name: Protocol.HERO_AWAKEN_SELECT, module: "英雄觉醒", description: "保存英雄觉醒属性方案" },
     { name: Protocol.HERO_COMMENT_VOTE, module: "英雄评价", description: "对单条评价点赞或点踩" },
     { name: Protocol.RUINS_STATE, module: "诸神遗迹", description: "查询章节进度和今日次数" },
     { name: Protocol.RUINS_CHALLENGE, module: "诸神遗迹", description: "挑战当前关卡并返回各波战报" },

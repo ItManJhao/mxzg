@@ -8,6 +8,7 @@ import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig, type HeroTypeRow } from "../../../game/config/GlobalConfig";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import type { OwnedHeroData } from "../data/HeroSnapshotData";
+import { HeroAwakenRules } from "../../../game/config/HeroAwakenRules.generated";
 import { HeroCatalog } from "./HeroCatalog";
 
 /** 来自英雄模板原表的单行材料。 */
@@ -38,8 +39,19 @@ export class HeroStarUtils {
         return star;
     }
 
-    /** 下一星没有配方时返回空数组。 */
+    /** 已升满星且列入同源英雄名单，方可在原升星位置展示觉醒。 */
+    public static canAwaken(hero: OwnedHeroData): boolean {
+        return hero.star === 14 && HeroAwakenRules.templates.includes(hero.templateId);
+    }
+
+    /** 旧模板表负责到十二星；后两段只从觉醒生成物中的白名单取配方。 */
     private static materialsAt(template: HeroTypeRow | undefined, star: number): readonly RawStarMaterial[] {
+        if (star > 12) {
+            if (!template || !HeroAwakenRules.templates.includes(template.type)) {
+                return [];
+            }
+            return star === 13 ? HeroAwakenRules.to_13_star : star === 14 ? HeroAwakenRules.to_14_star : [];
+        }
         const source = template?.[`to_${star}_star` as keyof HeroTypeRow];
         return typeof source === "string" && source ? JSON.parse(source) as RawStarMaterial[] : [];
     }
@@ -108,8 +120,12 @@ export class HeroStarUtils {
         if (roleLevel < recipe.roleLevel && worldLevel < recipe.worldLevel) {
             return false;
         }
-        return recipe.minimumOwnedHeroes === 0
-            || owned.filter(hero => hero.star >= recipe.minimumOwnedStar).length >= recipe.minimumOwnedHeroes;
+        return recipe.minimumOwnedHeroes === 0 || this.ownedCount(recipe, owned) >= recipe.minimumOwnedHeroes;
+    }
+
+    /** 以消耗前整份名册计数，包含本体和同模板实例，已升到更高星也计入。 */
+    public static ownedCount(recipe: HeroStarRecipeData, owned: readonly OwnedHeroData[]): number {
+        return owned.filter(hero => hero.star >= recipe.minimumOwnedStar).length;
     }
 
     /**

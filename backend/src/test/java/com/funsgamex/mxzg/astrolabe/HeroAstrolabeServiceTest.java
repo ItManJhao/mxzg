@@ -9,6 +9,7 @@ import com.funsgamex.mxzg.inventory.BagChoiceService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.lineup.Lineup;
 import com.funsgamex.mxzg.lineup.MainFormationCommandService;
+import com.funsgamex.mxzg.lineup.MainFormationRules;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.network.GameSocketContext;
 import com.funsgamex.mxzg.reward.RewardFeedbackService;
@@ -39,6 +40,7 @@ class HeroAstrolabeServiceTest {
     @Autowired private HeroAstrolabeSocketHandler handler;
     @Autowired private tools.jackson.databind.ObjectMapper mapper;
     @Autowired private MainFormationCommandService formations;
+    @Autowired private MainFormationRules formationRules;
     @Autowired private HeroStarService stars;
     @Autowired private BagChoiceService boxes;
     @Autowired private InventoryService inventory;
@@ -180,6 +182,60 @@ class HeroAstrolabeServiceTest {
         assertEquals(10, upgraded.toStar());
         assertEquals(10, jdbc.queryForObject("SELECT max_star FROM game_hero_astrolabe WHERE role_id=?", Integer.class, role));
         assertEquals(upgraded, stars.upgrade(token, command));
+    }
+
+    /** 主阵六名十二星加一名十三星助战，逐次真升星跨越 86、88、91 三道峰值门槛。 */
+    @Test
+    void opensFinalThreeNodesByUpgradingSixDeployedHeroes() {
+        level(130);
+        jdbc.update("UPDATE game_role SET assistance_unlocked=TRUE WHERE id=?", role);
+        var templates = List.of(10105007, 10105008, 10105009, 10105013, 10105014, 10105015);
+        var positions = java.util.stream.IntStream.rangeClosed(1, 8)
+                .filter(p -> formationRules.position(1, p).open()).toArray();
+        assertEquals(6, positions.length);
+        var slots = new java.util.ArrayList<Lineup.Slot>();
+        for (int i = 0; i < templates.size(); i++) {
+            slots.add(new Lineup.Slot(positions[i], hero(templates.get(i), 12)));
+        }
+        slots.add(new Lineup.Slot(9, hero(10205008, 13)));
+        save(slots);
+        assertEquals(85, service.status(token).maxStar());
+        open();
+        give(908002, 120);
+        give(908003, 30);
+        give(900102, 150000);
+        give(901903, 240);
+        give(901809, 6);
+        for (int i = 1; i <= 27; i++) {
+            int skill = switch (i) {
+                case 6, 21 -> 5;
+                case 9, 24 -> 10;
+                case 3, 12, 15, 18, 27 -> 15;
+                default -> 0;
+            };
+            service.light(token, id(), i, skill);
+        }
+        for (int i = 0; i < templates.size(); i++) {
+            assertFalse(service.status(token).canLight());
+            var command = new HeroStarService.Request(id(), slots.get(i).heroId(), 12, List.of(
+                    new HeroStarService.Materials(0, List.of(hero(templates.get(i), 6)), false),
+                    new HeroStarService.Materials(1, List.of(), true)));
+            assertEquals(13, stars.upgrade(token, command).toStar());
+            int peak = 86 + i;
+            assertEquals(peak, jdbc.queryForObject("SELECT max_star FROM game_hero_astrolabe WHERE role_id=?",
+                    Integer.class, role));
+            int node = switch (peak) {
+                case 86 -> 28;
+                case 88 -> 29;
+                case 91 -> 30;
+                default -> 0;
+            };
+            assertEquals(node > 0, service.status(token).canLight());
+            if (node > 0) {
+                assertEquals(node, service.light(token, id(), node, node == 30 ? 15 : 0).state().litNodes().size());
+            }
+        }
+        assertFalse(service.status(token).canLight());
     }
 
     @Test

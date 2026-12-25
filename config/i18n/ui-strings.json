@@ -7924,10 +7924,10 @@
     "ja": "英雄ステータス"
   },
   "hero.detail.partialAttributes": {
-    "zh-Hans": "已计入装备与套装，其余加成待接入",
-    "zh-Hant": "已計入裝備與套裝，其餘加成待接入",
-    "en": "Includes gear and set bonuses. Other bonuses are pending.",
-    "ja": "装備とセット効果を反映済み。他の効果は未反映です"
+    "zh-Hans": "含已生效的装备、技能和觉醒加成",
+    "zh-Hant": "含已生效的裝備、技能和覺醒加成",
+    "en": "Includes active gear, skill and awakening bonuses.",
+    "ja": "装備・スキル・覚醒の有効な効果を反映"
   },
   "hero.detail.attributeLine": {
     "zh-Hans": "[1]：[2]",
@@ -17576,5 +17576,125 @@
     "zh-Hant": "評價請求無效，請重試",
     "en": "Invalid review request. Please try again.",
     "ja": "評価できませんでした。再度お試しください"
+  },
+  "bag.source.blackMarketItems": {
+    "zh-Hans": "前往黑市",
+    "zh-Hant": "前往黑市",
+    "en": "Market",
+    "ja": "闇市へ"
+  },
+  "hero.awaken.tab": {
+    "zh-Hans": "觉醒",
+    "zh-Hant": "覺醒",
+    "en": "Awaken",
+    "ja": "覚醒"
+  },
+  "hero.awaken.base": {
+    "zh-Hans": "基础属性（4 选 1，+[1]%）",
+    "zh-Hant": "基礎屬性（4 選 1，+[1]%）",
+    "en": "Base stats · Choose 1 of 4 (+[1]%)",
+    "ja": "基本能力（4種から1つ選択、+[1]%）"
+  },
+  "hero.awaken.special": {
+    "zh-Hans": "特殊属性（10 选 2，已选 [1]/2）",
+    "zh-Hant": "特殊屬性（10 選 2，已選 [1]/2）",
+    "en": "Special stats · Choose 2 of 10 ([1]/2)",
+    "ja": "特殊能力（10種から2つ選択、[1]/2）"
+  },
+  "hero.awaken.reduction": {
+    "zh-Hans": "免伤",
+    "zh-Hant": "免傷",
+    "en": "Damage reduction",
+    "ja": "被ダメ軽減"
+  },
+  "hero.awaken.free": {
+    "zh-Hans": "免费",
+    "zh-Hant": "免費",
+    "en": "Free",
+    "ja": "無料"
+  },
+  "hero.awaken.change": {
+    "zh-Hans": "改选",
+    "zh-Hant": "改選",
+    "en": "Change",
+    "ja": "変更"
+  },
+  "hero.awaken.confirm": {
+    "zh-Hans": "消耗 [1] 钻石更换觉醒属性？",
+    "zh-Hant": "消耗 [1] 鑽石更換覺醒屬性？",
+    "en": "Spend [1] diamonds to change your awakening stats?",
+    "ja": "ダイヤを[1]個消費して覚醒能力を変更しますか？"
+  },
+  "hero.awaken.saved": {
+    "zh-Hans": "觉醒属性已保存",
+    "zh-Hant": "覺醒屬性已儲存",
+    "en": "Awakening stats saved",
+    "ja": "覚醒能力を保存しました"
+  },
+  "hero.awaken.uncheck": {
+    "zh-Hans": "已选 2 项，请先取消一项",
+    "zh-Hant": "已選 2 項，請先取消一項",
+    "en": "Deselect a stat before choosing another.",
+    "ja": "選択済みの能力を1つ解除してください"
+  },
+  "hero.awaken.roster": {
+    "zh-Hans": "需[2]名[1]星及以上英雄，已有[3]名",
+    "zh-Hant": "需[2]名[1]星及以上英雄，已有[3]名",
+    "en": "Own [2] heroes at [1]★ or above. Currently [3].",
+    "ja": "★[1]以上の英雄が必要（[3]/[2]体）"
+  },
+  "hero.awaken.owned": {
+    "zh-Hans": "[1]★及以上\n持有英雄\n[2]/[3]",
+    "zh-Hant": "[1]★及以上\n持有英雄\n[2]/[3]",
+    "en": "[1]★ or higher\nHeroes\n[2]/[3]",
+    "ja": "★[1]以上\n所持英雄\n[2]/[3]"
+  },
+  "hero.awaken.material": {
+    "zh-Hans": "[1]★[2]",
+    "zh-Hant": "[1]★[2]",
+    "en": "[1]★ [2]",
+    "ja": "★[1][2]"
+  },
+  "hero.awaken.substitute": {
+    "zh-Hans": "可替代 ×[2]\n[1]",
+    "zh-Hant": "可替代 ×[2]\n[1]",
+    "en": "Substitute ×[2]\n[1]",
+    "ja": "代用可 ×[2]\n[1]"
+  },
+  "hero.awaken.shortage": {
+    "zh-Hans": "还差 [2] 个[1]",
+    "zh-Hant": "還差 [2] 個[1]",
+    "en": "Need [2] more [1]",
+    "ja": "[1]があと[2]個必要です"
+  },
+  "socket.failure.HERO_AWAKEN_UNCHANGED": {
+    "zh-Hans": "觉醒属性未变化",
+    "zh-Hant": "覺醒屬性未變化",
+    "en": "The awakening stats are unchanged.",
+    "ja": "現在の覚醒能力と同じです"
+  },
+  "socket.failure.HERO_AWAKEN_COST_CHANGED": {
+    "zh-Hans": "觉醒费用已变化，请重新确认",
+    "zh-Hant": "覺醒費用已變化，請重新確認",
+    "en": "The awakening cost has changed. Please confirm again.",
+    "ja": "覚醒費用が変更されました。再度ご確認ください"
+  },
+  "socket.failure.HERO_AWAKEN_LOCKED": {
+    "zh-Hans": "该英雄暂不可觉醒",
+    "zh-Hant": "該英雄暫不可覺醒",
+    "en": "This hero cannot awaken yet.",
+    "ja": "この英雄はまだ覚醒できません"
+  },
+  "socket.failure.HERO_AWAKEN_INVALID": {
+    "zh-Hans": "请选择 1 项基础属性和 2 项特殊属性",
+    "zh-Hant": "請選擇 1 項基礎屬性和 2 項特殊屬性",
+    "en": "Select one base stat and two special stats.",
+    "ja": "基本能力を1つ、特殊能力を2つ選択してください"
+  },
+  "socket.failure.INSUFFICIENT_DIAMONDS": {
+    "zh-Hans": "钻石不足",
+    "zh-Hant": "鑽石不足",
+    "en": "Not enough diamonds.",
+    "ja": "ダイヤが不足しています"
   }
 }

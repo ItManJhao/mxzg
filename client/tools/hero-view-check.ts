@@ -877,6 +877,13 @@ async function checkReadonlyInfo(): Promise<void> {
    "DivineEquipmentTab", "TalentTab", "TalentSlot1", "TalentSlot2", "TalentRules", "TalentCatalog", "TalentShop", "RuneLevelSlot", "RuneStarSlot"];
  assert(activeButtons.length === initiallyAvailable.length && initiallyAvailable.every(name => activeButtons.includes(name)),
    "详情只绑定已经实现的操作按钮和只读页签/门槛入口");
+ const awaken = data.find(row => row.baseTitle && row.specialTitle)!;
+ const growth = data.find(row => row.awakenPanel)!;
+ assert(awaken.options.length === 14 && awaken.names.length === 14 && awaken.ticks.length === 14
+   && awaken.bonuses.length === 10 && data[idOf(growth.awakenPanel)] === awaken, "觉醒四选一和十选二同槽静态绑定");
+ assert(data[idOf(detail?.starTabTitle)].langKey === "hero.detail.ascend", "升星页签标题可动态切换为觉醒");
+ assert(growth.starCosts.length === 2 && growth.starCostIcons.length === 2 && growth.starCostNames.length === 2
+   && growth.starAlternative && growth.starRosterCount, "升星两种费用入口、替代材料及名册计数齐全");
  const extraBindings = { growthTabs: 5, lockedSlots: 2,
    lockLabels: 2, stageMarks: 6, skillBadges: 4, skillBadgeLabels: 4, portraitBackdrop: 2 };
  for (const [field, length] of Object.entries(extraBindings)) {

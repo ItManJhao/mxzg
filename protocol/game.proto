@@ -408,6 +408,8 @@ message Frame {
     HeroCommentPostReceipt hero_comment_post_receipt = 398;
     HeroCommentVoteRequest hero_comment_vote_request = 399;
     HeroCommentVoteReceipt hero_comment_vote_receipt = 400;
+    HeroAwakenSelectRequest hero_awaken_select_request = 401;
+    HeroAwakenSelectReceipt hero_awaken_select_receipt = 402;
   }
 }
 
@@ -2724,6 +2726,30 @@ message Hero {
   // 已镶嵌宝石随英雄同步；普通背包只保存未镶嵌数量。
   optional HeroJewelState gems = 12;
   optional HeroTalentState talents = 13;
+  optional HeroAwakenState awaken = 14;
+}
+
+// 已选方案才随英雄下发，特殊属性按原表下标升序保存。
+message HeroAwakenState {
+  required uint32 base_index = 1;
+  repeated uint32 special_indices = 2;
+}
+
+message HeroAwakenSelectRequest {
+  required string request_id = 1;
+  required string hero_id = 2;
+  required uint32 base_index = 3;
+  repeated uint32 special_indices = 4;
+  optional uint64 expected_cost_diamonds = 5;
+}
+
+message HeroAwakenSelectReceipt {
+  required string request_id = 1;
+  required string hero_id = 2;
+  required HeroAwakenState awaken = 3;
+  required uint64 cost_diamonds = 4;
+  required uint64 asset_revision = 5;
+  required string role_id = 6;
 }
 message HeroBaseStats { required uint32 hp = 1; required uint32 atk = 2; required uint32 def = 3; required uint32 spd = 4; }
 message Item {

@@ -431,10 +431,10 @@
     "_dstBlendFactor": 4,
     "_color": {
       "__type__": "cc.Color",
-      "r": 239,
-      "g": 211,
-      "b": 162,
-      "a": 75
+      "r": 88,
+      "g": 60,
+      "b": 38,
+      "a": 255
     },
     "_spriteFrame": {
       "__uuid__": "92c10909-c082-4f37-b2a1-5d9ed10ec6f9@f9941",

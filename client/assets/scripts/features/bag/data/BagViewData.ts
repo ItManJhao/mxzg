@@ -15,6 +15,7 @@ export type BagInfoArgs =
         openTalentShop?: () => boolean;
         onUseItem?: (itemId: number, action: BagItemAction) => void;
     }
+    | { source: "material"; itemId: number }
     | { source: "description"; face: BagFaceData };
 
 /** 打开背包时的可选展示参数，不携带角色身份或库存。 */

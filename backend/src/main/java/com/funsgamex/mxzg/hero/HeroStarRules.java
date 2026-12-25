@@ -78,19 +78,26 @@ public class HeroStarRules {
                 && (element == 0 || elements.element(candidate.templateId()) == element);
     }
 
-    /** 解析英雄类型中的 to_X_star 字段，空数组表示没有这一段。 */
+    /** 前十二星只读模板字段，后两段只读已核准交集的觉醒配方，不接受其他模板的越界配方。 */
     private static Map<Integer, Map<Integer, List<Material>>> readRecipes(ObjectMapper mapper) {
         var templates = new HashMap<Integer, Map<Integer, List<Material>>>();
         for (var row : rows(mapper, "herotype")) {
             int template = number(row.path("type"), 1, Integer.MAX_VALUE);
             var levels = new HashMap<Integer, List<Material>>();
             for (int next = 5; next <= LAST_STAR; next++) {
-                var source = row.path("to_" + next + "_star");
-                if (source.isMissingNode()) {
-                    continue;
+                if (next == 13) {
+                    boolean eligible = row.path("kind").asInt() == 1 && levels.containsKey(11);
+                    if (HeroAwakenRules.supports(template) != eligible) {
+                        throw new IllegalStateException("升星与觉醒模板不一致：" + template);
+                    }
+                    if (!eligible) {
+                        break;
+                    }
                 }
+                var source = next <= 12 ? array(mapper, row.path("to_" + next + "_star"))
+                        : HeroAwakenRules.materials(next);
                 var materials = new ArrayList<Material>();
-                for (var entry : array(mapper, source)) {
+                for (var entry : source) {
                     int replacement = entry.has("replace_item")
                             ? number(entry.path("replace_item"), 0, Integer.MAX_VALUE) : 0;
                     int count = number(entry.path("num"), 1, 32);

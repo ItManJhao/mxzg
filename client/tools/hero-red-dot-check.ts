@@ -10,6 +10,15 @@ import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDo
 import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
 import type { OwnedHeroData } from "../assets/scripts/features/hero/data/HeroSnapshotData";
 import { HeroRedDotUtils } from "../assets/scripts/features/hero/utils/HeroRedDotUtils";
+import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
+import { HeroStarController } from "../assets/scripts/features/hero/HeroStarController";
+import { HeroSnapshotUtils } from "../assets/scripts/features/hero/utils/HeroSnapshotUtils";
+import { HeroAwakenUtils } from "../assets/scripts/features/hero/utils/HeroAwakenUtils";
+import { Protocol } from "../assets/scripts/game/protocol/Protocol";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
+import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
+import { HeroAwakenRules } from "../assets/scripts/game/config/HeroAwakenRules.generated";
+import { HeroGrowthDisplayUtils } from "../assets/scripts/features/hero/utils/HeroGrowthDisplayUtils";
 import { HeroStarUtils } from "../assets/scripts/features/hero/utils/HeroStarUtils";
 import { GlobalRedDot } from "../assets/scripts/kernel/framework/ui/GlobalRedDot";
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
@@ -51,14 +60,48 @@ function checkStarMaterials(): void {
         "一行不能使用多件替代品");
 
     const highest = hero("highest", target.templateId, 13);
-    // 当前部署表尚无 14 星配方，单独验证服务端保留的末段门槛分支。
-    const last = { ...recipe, fromStar: 13, toStar: 14, roleLevel: 130, worldLevel: 110,
-        minimumOwnedStar: 13, minimumOwnedHeroes: 3 };
+    const last = HeroStarUtils.recipe(highest)!;
+    assert.deepEqual([last.minimumOwnedStar, last.minimumOwnedHeroes], [13, 3]);
     const highRoster = [highest, hero("high-a", target.templateId, 13), hero("high-b", target.templateId, 13)];
     assert(!HeroStarUtils.eligible(last, highRoster.slice(0, 2), last.roleLevel, last.worldLevel), "最后一段需要达成持有数量");
     assert(!HeroStarUtils.eligible(last, highRoster, last.roleLevel - 1, last.worldLevel - 1));
     assert(HeroStarUtils.eligible(last, highRoster, last.roleLevel, last.worldLevel - 1));
     assert(HeroStarUtils.eligible(last, highRoster, last.roleLevel - 1, last.worldLevel));
+}
+
+/** 遍历全部觉醒模板，校验末段材料池、替代物、双门槛和同槽页签。 */
+function checkAwakenRules(): void {
+    assert.equal(HeroAwakenRules.templates.length, 58);
+    for (const template of HeroAwakenRules.templates) {
+        const target = hero("main", template, 12);
+        const before = HeroStarUtils.recipe(target)!;
+        const after = HeroStarUtils.recipe({ ...target, star: 13 })!;
+        assert.equal(HeroStarUtils.highestStar(target), 14);
+        assert.deepEqual(before.costs, [{ itemId: 900102, quantity: 25000 }, { itemId: 901903, quantity: 40 }]);
+        assert.deepEqual(after.costs, [{ itemId: 900102, quantity: 30000 }, { itemId: 902054, quantity: 10 }]);
+        assert.deepEqual(before.rows.map(r => [r.templateId, r.element, r.star, r.replacementItemId]),
+            [[-1, -1, 6, null], [0, -1, 9, 901809]]);
+        assert.deepEqual(after.rows.map(r => [r.templateId, r.element, r.star, r.replacementItemId]),
+            [[-1, -1, 6, null], [0, 0, 10, null]]);
+        for (const recipe of [before, after]) {
+            assert.deepEqual([recipe.roleLevel, recipe.worldLevel], [130, 110]);
+        }
+        const copy = hero("copy", template, 6);
+        const same = hero("same", template, 9);
+        const foreign = hero("foreign", template < 10200000 ? 10205008 : 10105007, 9);
+        assert(!HeroStarUtils.canPrepareMaterials(target, before, [copy, foreign], id => id === 901809 ? 0 : 30000));
+        assert(HeroStarUtils.canPrepareMaterials(target, before, [copy, same], id => id === 901809 ? 0 : 30000));
+        assert(HeroStarUtils.canPrepareMaterials(target, before, [copy], id => id === 901809 ? 1 : 30000));
+        assert(!HeroStarUtils.canPrepareMaterials(target, after, [copy, same], () => 30000));
+        assert(HeroStarUtils.canPrepareMaterials(target, after, [copy, { ...foreign, star: 10 }], () => 30000));
+        const awakened = { ...target, star: 14 };
+        assert.equal(HeroStarUtils.recipe(awakened), null);
+        assert(!HeroGrowthDisplayUtils.forHero(target).awaken);
+        const display = HeroGrowthDisplayUtils.forHero(awakened);
+        assert(display.awaken && display.tabs[1] && display.tabs.length === 5);
+    }
+    assert.equal(HeroStarUtils.recipe(hero("other", 10101001, 12)), null);
+    assert(!HeroGrowthDisplayUtils.forHero(hero("other", 10101001, 14)).awaken);
 }
 
 /** 构造独立神装，heroId 缺失表示尚未穿戴。 */
@@ -99,6 +142,12 @@ function checkSnapshot(): void {
         application.refreshSnapshot();
         assert(manager.isVisible(GameRedDotKey.heroStar(base.id)));
         assert(manager.isVisible(GameRedDotKey.heroDetail(base.id)));
+        const fresh = hero("awaken", 10105007, 14);
+        const project = (target: OwnedHeroData) => HeroRedDotUtils.project({ ...ready, heroes: [target] }, bag, role);
+        assert(project(fresh).details[GameRedDotKey.heroStar(fresh.id)], "觉醒页签和列表复用升星红点");
+        assert(!project({ ...fresh, awaken: { baseIndex: 0, specialIndices: [2, 5] } }).details[GameRedDotKey.heroStar(fresh.id)],
+            "首个基础下标为零仍视作已保存");
+        assert(!project({ ...fresh, templateId: 10101001 }).details[GameRedDotKey.heroStar(fresh.id)]);
         assert(manager.isVisible(GameRedDotKey.HERO));
         assert(manager.isVisible(GameRedDotKey.heroJewel(jewel.id)));
         assert(manager.isVisible(GameRedDotKey.heroJewel(jewel.id, 1)), "已解锁空槽有库存时亮点");
@@ -134,12 +183,81 @@ function checkSnapshot(): void {
     }
 }
 
-/** 装载当前配置后运行素材及整包刷新两组专项。 */
+/** 旧连接回包不能覆盖新命令，资产推送先后顺序不影响一次性报价。 */
+function checkAwakenCommand(): void {
+    const saved = { baseIndex: 0, specialIndices: [2, 5] };
+    const row = hero("ab908317-01ee-414b-bdc0-fd976506739d", 10105007, 14);
+    assert.equal(HeroSnapshotUtils.readOwnedHero(row).awaken, undefined);
+    const owned = HeroSnapshotUtils.readOwnedHero({ ...row, awaken: saved });
+    assert.deepEqual(owned.awaken, saved);
+    const empty = HeroAwakenUtils.draft();
+    const half = HeroAwakenUtils.toggle(empty, 5);
+    const pair = HeroAwakenUtils.toggle(half, 2);
+    assert(!HeroAwakenUtils.changed(half));
+    assert(!HeroAwakenUtils.changed(pair), "未选择基础属性");
+    assert.equal(HeroAwakenUtils.toggle(pair, 4), pair, "不能同时勾选三个特殊属性");
+    assert.deepEqual(pair.specialIndices, [2, 5]);
+    assert(HeroAwakenUtils.changed({ ...pair, baseIndex: 0 }));
+    assert(!HeroAwakenUtils.changed({ baseIndex: 0, specialIndices: [5, 2] }, saved));
+    const alternate = HeroAwakenUtils.toggle(HeroAwakenUtils.toggle(saved, 2), 9);
+    assert(HeroAwakenUtils.changed(alternate, saved));
+    assert.deepEqual(saved.specialIndices, [2, 5], "反选不修改权威快照");
+    const controller = HeroStarController.instance;
+    const calls: Parameters<AccountOperations["deliver"]>[] = [];
+    let revision = 10;
+    const reply = (index: number, assetRevision: number) => {
+        const [name, body, accept] = calls[index];
+        accept({ version: 1, name, kind: "response", ok: true, body: { ...body as object, assetRevision } });
+    };
+    const original = GlobalUI.instance.toast;
+    let toasts = 0;
+    GlobalUI.instance.toast = () => { toasts++; };
+    controller.configure({ deliver: async (...args) => { calls.push(args); }, refreshSnapshot: async () => {}, send: () => {} },
+        new AccountModel(), { restoreItems: () => {} }, () => revision);
+    controller.initialize();
+    try {
+        controller.selectAwaken(row.id, saved, 0);
+        controller.selectAwaken(row.id, alternate, 1000);
+        assert.equal(calls.length, 1);
+        assert.equal(calls[0][0], Protocol.HERO_AWAKEN_SELECT);
+        assert.equal((calls[0][1] as { expectedCostDiamonds: number }).expectedCostDiamonds, 0);
+        calls[0][3](new SocketFailure("TIMEOUT"));
+        controller.resume();
+        assert.equal(calls[0][1], calls[1][1]);
+        calls[1][3](new SocketFailure("BUSY"));
+        controller.resume();
+        assert.equal(calls[0][1], calls[2][1]);
+        reply(2, 11);
+        assert(controller.busy);
+        controller.observeAssets(10);
+        assert(controller.busy);
+        controller.observeAssets(11);
+        assert(!controller.busy);
+        controller.selectAwaken(row.id, alternate, HeroAwakenRules.cost.quantity);
+        assert.equal((calls[3][1] as { expectedCostDiamonds: number }).expectedCostDiamonds, 1000);
+        controller.resetSession();
+        assert(!controller.busy);
+        controller.selectAwaken(row.id, alternate, 1000);
+        revision = 12;
+        reply(3, 12);
+        assert(controller.busy, "换号前回包不结束新操作");
+        reply(4, 12);
+        assert(!controller.busy);
+        assert.equal(toasts, 2);
+    } finally {
+        controller.dispose();
+        GlobalUI.instance.toast = original;
+    }
+}
+
+/** 装载当前配置后运行素材、快照和觉醒写请求专项。 */
 async function main(): Promise<void> {
     await ConfigFixtureUtils.installReal();
     checkStarMaterials();
+    checkAwakenRules();
+    checkAwakenCommand();
     checkSnapshot();
-    console.log("hero red dots passed: strict star materials, gem and god-equipment eligibility, snapshot updates");
+    console.log("hero red dots passed: 58 awakening recipes, selections, costs, replay, session isolation, gems and god-equipment");
 }
 
 void main().catch(error => { console.error(error); process.exitCode = 1; });

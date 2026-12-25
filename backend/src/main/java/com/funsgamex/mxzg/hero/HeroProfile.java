@@ -1,4 +1,4 @@
-/** 持久英雄只读投影。面板合入生效的穿戴、神位、科技、女神、星盘和天赋属性，未折算属性和套装技能供战斗使用。 */
+/** 持久英雄只读投影。面板合入生效的穿戴、神位、科技、女神、星盘、天赋和觉醒属性，未折算属性和套装技能供战斗使用。 */
 package com.funsgamex.mxzg.hero;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -10,9 +10,16 @@ import java.util.Map;
 public record HeroProfile(String id, int templateId, int level, int star, boolean locked, boolean deployed,
                           int stage, HeroGrowthRules.Stats baseStats, HeroEquipmentRepository.State equipment,
                           HeroPanelRules.State panelStats, HeroEvolutionRules.State evolution, Gems gems,
-                          HeroTalentState talents,
+                          HeroTalentState talents, Awaken awaken,
                           @JsonIgnore Map<Integer, Long> growthAttributes,
                           @JsonIgnore List<HeroEvolutionRules.Skill> loadoutSkills) {
+    /** 下标按配置原序，未选时整个 awaken 缺失。 */
+    public record Awaken(int baseIndex, List<Integer> specialIndices) {
+        public Awaken {
+            specialIndices = List.copyOf(specialIndices);
+        }
+    }
+
     /** 唯一角色快照中的已镶嵌槽；空集合表示尚未镶嵌。 */
     public record Gems(List<HeroJewelRepository.Item> items) {}
 
@@ -22,7 +29,7 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
                        HeroPanelRules.State panelStats, HeroEvolutionRules.State evolution, Gems gems,
                        Map<Integer, Long> growthAttributes, List<HeroEvolutionRules.Skill> loadoutSkills) {
         this(id, templateId, level, star, locked, deployed, stage, baseStats, equipment, panelStats, evolution,
-                gems, null, growthAttributes, loadoutSkills);
+                gems, null, null, growthAttributes, loadoutSkills);
     }
 
     /** 保留领域调用方式；持久读取时才补齐装备和进化，null不冒充未进化。 */
@@ -65,6 +72,9 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
         included.add("jewels");
         included.add("god_equipment");
         included.add("artifacts");
+        if (awaken != null) {
+            included.add("awakening");
+        }
         if (!shrineAttributes.isEmpty()) {
             included.add("rainbow");
         }
@@ -80,6 +90,6 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
         panel = new HeroPanelRules.State(panel.values(), List.copyOf(included), panel.pendingSources(),
                 panel.complete(), panel.power(), panel.rawAttributes());
         return new HeroProfile(id, templateId, level, star, locked, deployed, stage, baseStats, value, panel,
-                evolution, gemSlots, talents, Map.copyOf(bonuses), List.copyOf(loadoutSkills));
+                evolution, gemSlots, talents, awaken, Map.copyOf(bonuses), List.copyOf(loadoutSkills));
     }
 }

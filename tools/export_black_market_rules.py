@@ -10,6 +10,9 @@ OUTPUT = ROOT / "backend/src/main/resources/gameplay/black-market-rules.json"
 STALL = 100800
 ARENA = 100500
 
+# 单服差异：保留原 15 件商品和编号。只在每日道具摊追加，原来源 78、99 未开放。
+AWAKEN_STALL = ((16, 901903, 200, 10), (17, 902054, 500, 5))
+
 # 有些旧工作簿沿用复制模板页名。竞技货架由现有竞技场规则提供。
 CATALOGS = {
     STALL: ("shopstall", "shopstall"),
@@ -84,7 +87,18 @@ def project_catalog(source, source_file, item_ids, shop_type):
         products.append(product)
     if not products or len(products) != len({product["id"] for product in products}):
         raise ValueError(f"黑市货架为空或商品编号重复：{shop_type}")
-    return sorted(products, key=lambda product: product["id"])
+    products.sort(key=lambda product: product["id"])
+    if shop_type == STALL:
+        if [p["id"] for p in products] != list(range(1, 16)):
+            raise ValueError("道具摊原表编号变化，请复核单服扩展")
+        for index, item_id, price, limit in AWAKEN_STALL:
+            if item_id not in item_ids or any(p["itemId"] == item_id for p in products):
+                raise ValueError(f"单服觉醒材料缺失或重复：{item_id}")
+            products.append({
+                "id": index, "minimumLevel": 100, "requiredClergy": 0, "itemId": item_id, "quantity": 1,
+                "costItemId": 900002, "costQuantity": price, "purchaseLimit": limit, "discount": 100,
+            })
+    return products
 
 
 def main():

@@ -1,5 +1,5 @@
 /**
- * 英雄详情的升星、宝石、神装和天赋面板。各套布局在 Prefab 中独立编排，素材选择由本面板暂存。
+ * 英雄详情的升星、觉醒、宝石、神装和天赋面板。各套布局在 Prefab 中独立编排，素材选择由本面板暂存。
  * 所有消耗、穿戴和探宝交给对应控制器，读取同一版名册与背包快照。
  */
 import type { HeroStarMaterialsData } from "../data/HeroControllerData";
@@ -19,6 +19,8 @@ import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { BagModel } from "../../bag/BagModel";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
+import { BagInfoView } from "../../bag/ui/BagInfoView";
+import { HeroAwakenPanel } from "./HeroAwakenPanel";
 import { BagGodEquipmentInfoView } from "../../bag/ui/BagGodEquipmentInfoView";
 import { BagItemCatalog } from "../../bag/utils/BagItemCatalog";
 import { ConfirmView } from "../../common/ui/ConfirmView";
@@ -72,7 +74,17 @@ const actionOffsets = [0, 2, 7, 12];
 
 @ccclass("HeroGrowthPanel")
 export class HeroGrowthPanel extends Component {
-    /** 按升星、宝石、神装排序的三个静态布局，只显示当前页。 */
+    /** 觉醒与升星互斥，复用第二页签。 */
+    @property(HeroAwakenPanel) awakenPanel: HeroAwakenPanel | null = null;
+    /** 末两段固定道具、可替代材料和名册数量。 */
+    @property([Button]) starCosts: Button[] = [];
+    @property([Node]) starCostIcons: Node[] = [];
+    @property([Label]) starCostNames: Label[] = [];
+    @property(Button) starAlternative: Button | null = null;
+    @property(Node) starAlternativeIcon: Node | null = null;
+    @property(Label) starAlternativeText: Label | null = null;
+    @property(Label) starRosterCount: Label | null = null;
+    /** 按升星、宝石、神装、天赋排序的静态布局，只显示当前页。 */
     @property([Node]) panels: Node[] = [];
     @property([Button]) talentSlots: Button[] = [];
     @property([Sprite]) talentIcons: Sprite[] = [];
@@ -196,9 +208,19 @@ export class HeroGrowthPanel extends Component {
                 this.commands[index - actionOffsets[this.tab - 1]]?.click();
             }));
         });
-        this.listeners.push(i18n.subscribe(() => this.refresh()));
+        this.starCosts.forEach((button, index) => {
+            this.listeners.push(UIButton.bind(button.node, () => this.openStarCost(index)));
+        });
+        this.listeners.push(UIButton.bind(this.starAlternative!.node, () => {
+            const hero = this.hero;
+            const row = hero && HeroStarUtils.recipe(hero)?.rows[1];
+            if (hero && row?.replacementItemId) {
+                this.chooseStarMaterials(hero, row);
+            }
+        }), i18n.subscribe(() => this.refresh()));
         GlobalEvent.instance.on(BagEvent.BagUpdate, this, this.refresh);
         GlobalEvent.instance.on(HeroEvent.StarUpdated, this, this.refresh);
+        GlobalEvent.instance.on(HeroEvent.AwakenUpdated, this, this.refresh);
         GlobalEvent.instance.on(HeroEvent.JewelUpdated, this, this.refresh);
         GlobalEvent.instance.on(HeroEvent.GodEquipmentUpdated, this, this.refresh);
         this.refresh();
@@ -237,8 +259,10 @@ export class HeroGrowthPanel extends Component {
         if (tab !== 2) {
             this.bindJewelReminders(null);
         }
+        const awaken = tab === 1 && HeroStarUtils.canAwaken(hero);
+        this.awakenPanel!.node.active = awaken;
         this.panels.forEach((panel, index) => {
-            panel.active = index === tab - 1;
+            panel.active = !awaken && index === tab - 1;
         });
         this.refresh();
     }
@@ -257,7 +281,13 @@ export class HeroGrowthPanel extends Component {
         }
         this.hero = hero;
         switch (this.tab) {
-            case 1: this.renderStar(hero); break;
+            case 1:
+                if (HeroStarUtils.canAwaken(hero)) {
+                    this.awakenPanel!.show(this.owner!, hero);
+                } else {
+                    this.renderStar(hero);
+                }
+                break;
             case 2: this.renderJewels(hero); break;
             case 3: this.renderDivine(hero); break;
             case 4: this.renderTalent(hero); break;
@@ -353,7 +383,30 @@ export class HeroGrowthPanel extends Component {
             `${allSkillsChanged ? i18n.t("hero.growth.allSkills") : i18n.t("hero.growth.skillNumber", changed + 1)} Lv.${skillsBefore[changed]} → Lv.${skillsAfter[changed]}`;
         this.starBonus!.string = hero.star >= 5 ? i18n.t("hero.growth.statGain") : i18n.t("hero.growth.speedGain");
         this.starBonusValue!.string = hero.star >= 5 ? `${before.attack_show ?? 0}% / ${before.hp_show ?? 0}%` : "10";
-        const costText = recipe.costs.map(cost => {
+        const highStar = recipe.toStar >= 13;
+        this.starCosts.forEach((button, index) => {
+            button.node.active = highStar;
+            if (!highStar) {
+                return;
+            }
+            const cost = recipe.costs[index];
+            const balance = BagModel.instance.quantity(cost.itemId);
+            const face = BagItemCatalog.face(cost.itemId, balance);
+            GlobalRes.setSprite(this.starCostIcons[index], face.icon);
+            this.starCostNames[index].string = `${face.title} ${balance}/${cost.quantity} ›`;
+            button.interactable = true;
+        });
+        const substitute = recipe.rows[1]?.replacementItemId;
+        this.starAlternative!.node.active = highStar && !!substitute;
+        if (highStar && substitute) {
+            const stock = BagModel.instance.quantity(substitute);
+            const face = BagItemCatalog.face(substitute, stock);
+            this.starAlternative!.interactable = true;
+            GlobalRes.setSprite(this.starAlternativeIcon!, face.icon);
+            this.starAlternativeText!.string = i18n.t("hero.awaken.substitute", face.title, stock);
+        }
+        this.starRosterCount!.node.active = !!recipe.minimumOwnedHeroes;
+        const costText = highStar ? "" : recipe.costs.map(cost => {
             const face = BagItemCatalog.face(cost.itemId, 1);
             return `${face.title} ${BagModel.instance.quantity(cost.itemId)}/${cost.quantity}`;
         }).join("　");
@@ -364,6 +417,10 @@ export class HeroGrowthPanel extends Component {
             recipe.minimumOwnedHeroes ? i18n.t("hero.growth.rosterRequirement", recipe.minimumOwnedHeroes, recipe.minimumOwnedStar) : "",
         ].filter(Boolean).join(" · ");
         const roster = HeroRosterModel.instance.snapshot.heroes;
+        if (recipe.minimumOwnedHeroes) {
+            this.starRosterCount!.string = i18n.t("hero.awaken.owned", recipe.minimumOwnedStar,
+                HeroStarUtils.ownedCount(recipe, roster), recipe.minimumOwnedHeroes);
+        }
         const target = HeroCatalog.find(hero.templateId);
         const slots = recipe.rows.map((row, index) => {
             const choice = this.materials.find(value => value.row === row.row);
@@ -391,12 +448,28 @@ export class HeroGrowthPanel extends Component {
             GlobalRes.setSprite(this.starFrames[index], GameAssetPathUtils.qualityFrame(rarity));
             this.showRank(row.star, this.materialStars.slice(index * 5, (index + 1) * 5),
                 this.materialBadges[index], this.materialBadgeNumbers[index]);
-            return { label: row.label, icon: icon ?? null, click: () => this.chooseStarMaterials(hero, row) };
+            this.slotsText[index].node.active = highStar;
+            const label = highStar ? i18n.t("hero.awaken.material", row.star, i18n.t(row.templateId === -1
+                ? "heroGrowth.star.sameHero" : row.element === -1 ? "heroGrowth.star.sameElement" : "heroGrowth.star.anyElement"))
+                : row.label;
+            return { label, icon: icon ?? null, click: () => this.chooseStarMaterials(hero, row) };
         });
         this.render(slots, [
             { label: i18n.t("hero.detail.ascend"), click: () => this.submitStar(hero) },
             { label: i18n.t("hero.detail.creationJump"), click: () => this.openCreation(hero.templateId) },
         ], [costText, conditionText, i18n.t("hero.growth.materialRefund")].filter(Boolean).join("\n"));
+    }
+
+    /** 缺少星痕或觉醒之魂时仍能从材料详情进入其本服供给点。 */
+    private openStarCost(index: number): void {
+        const cost = this.hero && HeroStarUtils.recipe(this.hero)?.costs[index];
+        if (cost && this.owner) {
+            const itemId = cost.itemId;
+            const args = itemId === 901903 || itemId === 902054 ? { source: "material" as const, itemId }
+                : { source: "description" as const, face: BagItemCatalog.face(itemId, BagModel.instance.quantity(itemId)) };
+            void GlobalUI.instance.openChild(this.owner, BagInfoView, args)
+                .catch(() => { /* 由框架统一提示开窗失败。 */ });
+        }
     }
 
     /** 从升星页进入创造法阵，预选当前英雄模板。 */
@@ -456,6 +529,11 @@ export class HeroGrowthPanel extends Component {
             },
             choose: key => {
                 const selected = current();
+                if (key === "replacement" && !selected.useReplacement && material.replacementItemId
+                    && BagModel.instance.quantity(material.replacementItemId) < 1) {
+                    GlobalUI.instance.toast(i18n.t("hero.awaken.shortage", BagItemCatalog.face(material.replacementItemId, 1).title, 1));
+                    return false;
+                }
                 const ids = selected.heroIds.includes(key) ? selected.heroIds.filter(id => id !== key)
                     : selected.heroIds.length < material.count && key !== "replacement"
                         ? [...selected.heroIds, key] : selected.heroIds;
@@ -476,8 +554,9 @@ export class HeroGrowthPanel extends Component {
         if (!recipe || stars.busy) {
             return;
         }
-        if (!stars.eligible(recipe)) {
-            GlobalUI.instance.toast(i18n.t("hero.growth.ascendGated"));
+        const gate = stars.gateMessage(recipe);
+        if (gate) {
+            GlobalUI.instance.toast(gate);
             return;
         }
         const selections = recipe.rows.map(row => this.materials.find(value => value.row === row.row));
@@ -487,8 +566,10 @@ export class HeroGrowthPanel extends Component {
             return missing === 0 || (value?.useReplacement === true && row.replacementItemId !== null
                 && BagModel.instance.quantity(row.replacementItemId) >= missing);
         });
-        if (!complete || recipe.costs.some(cost => BagModel.instance.quantity(cost.itemId) < cost.quantity)) {
-            GlobalUI.instance.toast(i18n.t("hero.growth.ascendMissing"));
+        const shortage = recipe.costs.find(cost => BagModel.instance.quantity(cost.itemId) < cost.quantity);
+        if (!complete || shortage) {
+            GlobalUI.instance.toast(shortage ? i18n.t("hero.awaken.shortage", BagItemCatalog.face(shortage.itemId, 1).title,
+                shortage.quantity - BagModel.instance.quantity(shortage.itemId)) : i18n.t("hero.growth.ascendMissing"));
             return;
         }
         const rows = selections.filter((row): row is HeroStarMaterialsData => row !== undefined);

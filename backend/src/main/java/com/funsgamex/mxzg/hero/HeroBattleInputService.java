@@ -166,7 +166,7 @@ public class HeroBattleInputService {
             units.add(new Unit(slot.position(), hero, attributes, selected,
                 HeroBattleAttributeUtils.opening(attributes), skills.battleSchedule(selected), elements.element(hero.templateId())));
         }
-        var pending = List.of("soul_runes_awakening", "account_and_team_sources",
+        var pending = List.of("soul_runes", "account_and_team_sources",
                 "battle_special_attributes_and_triggers");
         return new Input(roles.revision(role), version, attributesFormationId, units, pending);
     }

@@ -96,13 +96,20 @@ export class ItemDetailUtils {
                 showUse: context.inventory && row.use_type! > 0,
                 showDecompose: context.inventory && !context.timed && row.mode !== 17 && row.decomposition === 1,
                 useLabel: ItemDetailUtils.word(config, 5327),
-                detailLabel: ItemDetailUtils.word(config, showDetail ? 47610 : 47243),
+                detailLabel: ItemDetailUtils.fromItemStall(row) ? GlobalI18n.instance.t("bag.source.blackMarketItems")
+                    : ItemDetailUtils.word(config, showDetail ? 47610 : 47243),
                 decomposeLabel: ItemDetailUtils.word(config, 3921),
             };
         } catch (error) {
             ItemDetailUtils.warn(row.idx, "DISPLAY", error instanceof Error ? error.message : String(error));
             return null;
         }
+    }
+
+    /** 仅替换两件觉醒材料原来的跨服来源，其余相同来源的物品不受影响。 */
+    public static fromItemStall(row: ItemRow): boolean {
+        return (row.idx === 901903 && ItemDetailUtils.hasSource(row.source, 78))
+            || (row.idx === 902054 && ItemDetailUtils.hasSource(row.source, 99));
     }
 
     /** source为同源导出的JSON数组；未配置或空数组没有来源，损坏值不按字符串长度猜真。 */

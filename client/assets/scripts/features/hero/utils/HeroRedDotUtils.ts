@@ -43,8 +43,9 @@ export class HeroRedDotUtils {
                     && stage.goldEnough && stage.stoneEnough);
             const slots = hero.equipment ? HeroEquipmentUtils.improvableSlots(availableScores, hero.equipment.items) : [];
             const recipe = HeroStarUtils.recipe(hero);
-            const canStar = !!recipe && HeroStarUtils.eligible(recipe, roster.heroes, role.level, worldLevel)
-                && HeroStarUtils.canPrepareMaterials(hero, recipe, roster.heroes, id => bag.quantity(id));
+            const canStar = recipe ? HeroStarUtils.eligible(recipe, roster.heroes, role.level, worldLevel)
+                && HeroStarUtils.canPrepareMaterials(hero, recipe, roster.heroes, id => bag.quantity(id))
+                : HeroStarUtils.canAwaken(hero) && !hero.awaken;
             if (canUpgrade) {
                 details[GameRedDotKey.heroUpgrade(hero.id)] = true;
             }

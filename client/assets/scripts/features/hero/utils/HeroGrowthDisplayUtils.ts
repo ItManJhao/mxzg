@@ -11,6 +11,7 @@ import { HeroStarUtils } from "./HeroStarUtils";
 /** 两个符文门槛为 null 时不显示对应格。 */
 interface HeroGrowthDisplay {
     readonly tabs: readonly boolean[];
+    readonly awaken: boolean;
     readonly runeLevels: readonly (number | null)[];
 }
 
@@ -56,12 +57,14 @@ export class HeroGrowthDisplayUtils {
     /** 升星需要连续下一星配方，宝石和符文入口按英雄可达上限显示。 */
     public static forHero(hero: OwnedHeroData, config = ProjectConfigStore.instance): HeroGrowthDisplay {
         const highestStar = HeroStarUtils.highestStar(hero, config);
+        const awaken = HeroStarUtils.canAwaken(hero);
         const levelLimit = config.getConfig(GlobalConfig.HeroStar, highestStar)?.level_limit;
         const system = config.getFileByPath("config/system") as { rows?: readonly { key: string; value: unknown }[] } | null;
         const runeLevel = system?.rows?.find(row => row.key === "elf_1_unlock_level")?.value;
         const runeStar = system?.rows?.find(row => row.key === "elf_2_unlock_star")?.value;
         return {
-            tabs: [true, highestStar > hero.star, highestStar > 6, true, hero.star >= 6],
+            awaken,
+            tabs: [true, awaken || highestStar > hero.star, highestStar > 6, true, hero.star >= 6],
             runeLevels: [
                 typeof runeLevel === "number" && levelLimit !== undefined && levelLimit >= runeLevel ? runeLevel : null,
                 typeof runeStar === "number" && highestStar >= runeStar ? runeStar : null,

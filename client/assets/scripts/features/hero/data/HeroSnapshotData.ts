@@ -23,8 +23,16 @@ export interface HeroIllustrationProgress {
     readonly maxStar: number;
 }
 
+/** 觉醒属性使用服务端同源表下标，两个特殊项按升序交付。 */
+export interface HeroAwakenState {
+    readonly baseIndex: number;
+    readonly specialIndices: readonly number[];
+}
+
 /** 服务端英雄实例 ID 保持字符串 UUID，templateId 为独立的英雄类型配置键。 */
 export interface OwnedHeroData {
+    /** 仅已保存方案时存在，基础下标 0 是第一项。 */
+    readonly awaken?: HeroAwakenState;
     readonly talents?: { readonly slots: readonly HeroTalentSlot[] };
     /** 持久进化分支/等级及已核验技能；undefined未同步，0/0明确未进化。 */
     readonly evolution?: Readonly<{

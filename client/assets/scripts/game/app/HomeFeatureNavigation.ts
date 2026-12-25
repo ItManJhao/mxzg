@@ -5,6 +5,7 @@
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 import { HeroAstrolabeEvent } from "../../features/astrolabe/utils/HeroAstrolabeEvent";
 import { HeroTalentEvent } from "../../features/hero/utils/HeroTalentEvent";
+import { BagEvent } from "../../features/bag/utils/BagEvent";
 import { RuinsEvent } from "../../features/ruins/utils/RuinsEvent";
 import { HeroGodEquipmentController } from "../../features/hero/HeroGodEquipmentController";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
@@ -142,6 +143,7 @@ export class HomeFeatureNavigation {
 
     private readonly stopAstrolabe: () => void;
     private readonly stopTalentShop: () => void;
+    private readonly stopItemStall: () => void;
     private readonly stopRuins: () => void;
 
     /**
@@ -157,6 +159,7 @@ export class HomeFeatureNavigation {
             }
         });
         this.stopTalentShop = GlobalEvent.instance.on(HeroTalentEvent.ShopRequested, this, () => this.open("main_talent_shop"));
+        this.stopItemStall = GlobalEvent.instance.on(BagEvent.OpenItemStall, this, () => this.open("main_black_market"));
         this.stopRuins = GlobalEvent.instance.on(RuinsEvent.Navigate, this, id => {
             if (id === "ancient-shelter") {
                 this.open("shelter", { fromAncient: true });
@@ -592,6 +595,7 @@ export class HomeFeatureNavigation {
         this.disposed = true;
         this.stopAstrolabe();
         this.stopTalentShop();
+        this.stopItemStall();
         this.stopRuins();
         this.reset();
     }

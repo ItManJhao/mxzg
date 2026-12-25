@@ -359,6 +359,42 @@ class BlackMarketServiceTest {
         assertEquals(receipt, market.buy(restored, requestId, STALL, stall.shelfVersion(), 1, 2));
     }
 
+    /** 单服材料保留原表等级过滤；在上海跨日清空日购次数，原报价不得沿用。 */
+    @Test
+    void awakenMaterialsRequireLevel100AndResetAtMidnight() {
+        var player = player(99, 5200);
+        var low = market.list(player.token(), STALL);
+        for (int product : List.of(16, 17)) {
+            assertTrue(low.offers().stream().noneMatch(offer -> offer.productId() == product));
+            assertFailure("BLACK_MARKET_PRODUCT_MISSING", () -> purchase(player, low, product, 1));
+        }
+        jdbc.update("UPDATE game_role SET role_level=100 WHERE id=?", player.id());
+        try {
+            var day = market.list(player.token(), STALL);
+            assertEquals(901903, offer(day, 16).itemId());
+            assertEquals(902054, offer(day, 17).itemId());
+            purchase(player, day, 16, 10);
+            purchase(player, day, 17, 5);
+            assertEquals(10, quantity(player, 901903));
+            assertEquals(5, quantity(player, 902054));
+            assertEquals(700, diamonds(player));
+            assertFailure("BLACK_MARKET_LIMIT", () -> purchase(player, day, 16, 1));
+            assertFailure("BLACK_MARKET_LIMIT", () -> purchase(player, day, 17, 1));
+            clock.setEpochSeconds(day.nextRefreshAt());
+            var tomorrow = market.list(player.token(), STALL);
+            for (int product : List.of(16, 17)) {
+                assertEquals(0, offer(tomorrow, product).purchased());
+                assertFailure("BLACK_MARKET_SHELF_CHANGED", () -> purchase(player, day, product, 1));
+                purchase(player, tomorrow, product, 1);
+            }
+            assertEquals(0, diamonds(player));
+            assertEquals(11, quantity(player, 901903));
+            assertEquals(6, quantity(player, 902054));
+        } finally {
+            clock.reset();
+        }
+    }
+
     /** 过上海零点后同货架重置限购，旧新命令不能绕开期次，旧成功回执仍可重试。 */
     @Test
     void shanghaiMidnightResetsLimitsAndRejectsStaleOrders() {

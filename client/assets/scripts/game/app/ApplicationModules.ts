@@ -24,6 +24,7 @@ import type { RewardNotice } from "../../features/reward/data/RewardNoticeData";
 import { BlackMarketController } from "../../features/blackmarket/BlackMarketController";
 import { TalentShopController } from "../../features/talentshop/TalentShopController";
 import { HeroCommentController } from "../../features/hero/HeroCommentController";
+import { HeroStarController } from "../../features/hero/HeroStarController";
 import { HeroTalentController } from "../../features/hero/HeroTalentController";
 import { HeroGodEquipmentController } from "../../features/hero/HeroGodEquipmentController";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
@@ -358,6 +359,7 @@ export class ApplicationModules {
         this.rewards.controller.observeRevision(this.assets.acceptedRevision);
         AltarController.instance.observeAssets(this.assets.acceptedRevision);
         ProphetController.instance.observeAssets(this.assets.acceptedRevision);
+        HeroStarController.instance.observeAssets(this.assets.acceptedRevision);
         HeroTalentController.instance.observeAssets(this.assets.acceptedRevision);
         HeroGodEquipmentController.instance.observeAssets(this.assets.acceptedRevision);
         BlessingPoolController.instance.observeAssets(this.assets.acceptedRevision);
@@ -405,6 +407,7 @@ export class ApplicationModules {
             MarketController.instance.reloadVisible();
             BlackMarketController.instance.reloadVisible();
             TalentShopController.instance.reloadVisible();
+            HeroStarController.instance.resume();
             HeroTalentController.instance.resume();
             HeroGodEquipmentController.instance.resume();
             AltarController.instance.reloadVisible();

@@ -59,6 +59,28 @@ class HeroBattleGuildWarAssistTest {
         }
     }
 
+    /** 十三星有最后一档增益，十四星仍接管阵亡位且出手，但不能回退套用十三星增益。 */
+    @Test
+    void fourteenStarHelperTakesOverWithoutThirteenStarBuff() {
+        var scenario = new HeroBattleChapterScenario(JsonMapper.builder().build());
+        var original = scenario.initial().getFirst();
+        var front = unit(original, 2, 5, 90, 1, 50);
+        var second = unit(original, 5, 5, 1000, 1, 70);
+        var enemy = unit(original, 2, 5, 2000, 600, 300);
+        for (int star : List.of(13, 14)) {
+            var helper = unit(original, 9, star, 2000, 5000, 350);
+            var battle = scenario.runGuildWarFormation(SCENARIO, List.of(front, second, helper), List.of(enemy),
+                    Map.of(), Map.of(), new Random(42));
+            var replay = HeroBattleReplayProtocolUtils.encode(battle);
+            var events = replay.getPhasesList().stream().flatMap(phase -> phase.getEventsList().stream()).toList();
+            assertTrue(events.stream().anyMatch(event -> event.getKind().equals("helper-enter")
+                    && event.getSourceId() == 17 && event.getTargetId() == 2));
+            assertTrue(replay.getPhasesList().stream().anyMatch(phase -> phase.getRound() == 2 && phase.getSourceId() == 17));
+            assertEquals(star == 13, events.stream().anyMatch(event -> event.getKind().equals("buff.upsert")
+                    && event.getConfigId() == 13_130_001));
+        }
+    }
+
     /** 五系原表女神达到三点能量后实际释放技能，女神不出现在英雄名单或受击目标中。 */
     @Test
     void castsAllFiveGoddessesAtThirdPreRound() throws IOException {

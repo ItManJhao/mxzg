@@ -45,6 +45,7 @@ import com.funsgamex.mxzg.hero.GodEquipmentRepository;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService.AffixRef;
 import com.funsgamex.mxzg.hero.HeroRepository;
+import com.funsgamex.mxzg.hero.HeroAwakenService;
 import com.funsgamex.mxzg.hero.HeroStarService;
 import com.funsgamex.mxzg.heropalace.HeroPalaceService;
 import com.funsgamex.mxzg.astrolabe.HeroAstrolabeService;
@@ -446,7 +447,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V130，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V131，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -458,7 +459,7 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("130", appliedMigrations().getLast());
+        assertEquals("131", appliedMigrations().getLast());
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_pool"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_entry"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_role_like"));
@@ -2931,6 +2932,34 @@ class MySqlIT {
         assertEquals(300, number("SELECT diamonds FROM game_role WHERE id=?", player.id()));
         assertEquals(revision + 4, roles.revision(player.id()));
         assertEquals(4, number("SELECT COUNT(*) FROM game_god_equipment_improve_request WHERE role_id=?", player.id()));
+    }
+
+    /** V131 原生 CHECK、实例级联和冻结回执均跨真实 MySQL 重启复核。 */
+    @Test @Order(63)
+    void awakenPersistsAcrossRestartAndSurvivesHeroConsumption() throws Exception {
+        var owner = player();
+        String hero = palaceHero(owner, 10105008, 14);
+        String request = UUID.randomUUID().toString();
+        var receipt = app.getBean(HeroAwakenService.class)
+                .select(owner.token(), request, hero, 0, List.of(9, 0), 0L);
+        assertEquals(List.of(0, 9), receipt.awaken().specialIndices());
+        for (String invalid : List.of("base_index=-1", "base_index=4", "special_index_1=-1", "special_index_2=10",
+                "special_index_1=9", "special_index_2=0", "special_index_1=5, special_index_2=2")) {
+            assertThrows(org.springframework.dao.DataAccessException.class, () -> jdbc.update(
+                    "UPDATE game_hero_awaken SET " + invalid + " WHERE hero_id=?", hero));
+        }
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        var service = app.getBean(HeroAwakenService.class);
+        var roster = app.getBean(com.funsgamex.mxzg.hero.HeroRepository.class);
+        assertEquals(receipt.awaken(), roster.find(owner.id(), hero).orElseThrow().awaken());
+        assertEquals(receipt, service.select(owner.token(), request, hero, 0, List.of(0, 9), 0L));
+        assertEquals(1, jdbc.update("DELETE FROM game_hero WHERE id=?", hero));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hero_awaken WHERE hero_id=?", hero));
+        assertEquals(receipt, service.select(owner.token(), request, hero, 0, List.of(9, 0), 0L));
+        System.out.println("[MYSQL-IT] V131 awaken CHECK, restart, cascade and replay verified");
     }
 
     /** 复用 V130 原表，真实 MySQL 验证后段的战斗、持久结算、六档领奖和封顶。 */

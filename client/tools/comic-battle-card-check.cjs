@@ -178,7 +178,7 @@ for (let row = 0; row < 4; row++) {
         const next = { ...cell, row: "Row_" + row, x, unit: { ...unit, faction: row < 2 ? 2 : 1, unitId: 400 + row * 1000 + x } };
         const snapshot = { ...state, boss, elite, buffs: [1, 2, 3, 4, 5, 6] };
         slot.render(next, snapshot);
-        const [a, b, c, d] = find("Slot_Mask_Group").getComponent(Graphics).points.map(p => p[0]);
+        const [a, b, c, d] = find("Defeated_Frame").getComponent(Graphics).points.map(p => p[0]);
         assert.equal((b - a + c - d) / 2, 226);
         assert.equal(Math.abs(b - a - c + d), x === 0 ? 48 : 24);
         for (const marker of ["Actor", "Jewel", "Label_Level", "Faction_Icon", "Buff_1", "HP_Fill"]) {
@@ -206,11 +206,46 @@ for (const [skill, scale, impact] of [["skill1", 1.35, .933], ["skill3", 1.12, .
     slot.update(impact);
     const host = find("Actor");
     assert(Math.abs(host.scale.x - scale) < 1e-6);
-    assert(Math.abs(host.position.y - 124 * scale) < 1e-6);
+    assert(Math.abs(host.position.y - 119 * scale) < 1e-6);
     slot.update(2);
     assert.equal(host.position.y, 0);
     assert.equal(host.scale.x, 1);
 }
+// 由各套边框实际不透明带得到的交集。以单卡本地坐标复核 12 格、双方普通框与金框、跨列特殊框。
+const seen = new Set();
+let unitId = 5000;
+for (let row = 0; row < 4; row++) {
+    for (const x of [-238, 0, 238]) {
+        for (const kind of ["ally", "gold", "enemy", "boss", "elite"]) {
+            const unit = { unitId: ++unitId, faction: kind === "ally" || kind === "gold" ? 1 : 2, templateId: kind === "gold" ? 1 : 2, level: 73 };
+            slot.render({ ...cell, unit, row: "Row_" + row, x }, { ...state, boss: kind === "boss", elite: kind === "elite" });
+            const tag = [kind, row, x].join("/");
+            const frame = image("Frame");
+            seen.add(frame.spriteFrame);
+            const points = find("Slot_Mask_Group").getComponent(Graphics).points;
+            const outer = find("Defeated_Frame").getComponent(Graphics).points;
+            assert.equal(points.length, 4, tag);
+            const wideTop = row === 1 || row === 3;
+            const top = x === 0 ? wideTop : !wideTop;
+            const side = x > 0 ? -1 : 1;
+            for (const [i, [px, py]] of points.entries()) {
+                assert.equal(py, i < 2 ? 119 : -119, tag);
+                const wide = i < 2 ? top : !top;
+                const left = i === 0 || i === 3;
+                const radius = x === 0 ? (wide ? 121 : 93)
+                    : left === (x < 0) ? 108 : wide ? 120 : 90;
+                assert.equal(px, left ? -radius : radius, tag);
+                assert(Math.abs(px) < Math.abs(outer[i][0]) && Math.abs(py) < Math.abs(outer[i][1]), tag);
+            }
+            // 金框、敌方普通框和精英框的宽端在下。精英素材的竖边在右，翻转时仍须契合。
+            const inverted = ["g_center_rim", "g_left_rim", "enemy_back_rim", "enemy_left_rim", "elite_rim"].includes(frame.spriteFrame);
+            assert.equal(frame.node.scale.y, (top === inverted ? -1 : 1), tag);
+            assert.equal(frame.node.scale.x, frame.spriteFrame === "elite_rim" ? -side : side, tag);
+            assert.equal(find("Role_Breakout_BottomClip").position.y, points[2][1], tag);
+        }
+    }
+}
+assert.equal(seen.size, 8);
 slot.dispose();
 assert(actor.disposed);
 
@@ -277,7 +312,7 @@ assert.equal(bg.parent, mask);
 assert(breakout.active);
 actor.usesSpine = true;
 joined.update(.016);
-assert.equal(find("Actor").position.y, 124 * 1.2);
+assert.equal(find("Actor").position.y, 119 * 1.2);
 joined.render({ ...right, row: "Row_0", unit: { ...unit, templateId: 2, unitId: 101 } }, regular);
 assert.equal(actor.order, 2);
 joined.cast("skill3", 7);

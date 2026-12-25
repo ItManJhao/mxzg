@@ -37,17 +37,22 @@ public class HeroRepository {
             talents.computeIfAbsent(row.getString(1), key -> new ArrayList<>())
                     .add(new HeroTalentState.Slot(row.getInt(2), row.getInt(3), row.getInt(4)));
         }, args);
-        return (row, index) -> map(row, new HeroTalentState(talents.getOrDefault(row.getString("id"), List.of())));
+        var selections = HeroAwakenRepository.selections(jdbc, roleId, heroId);
+        return (row, index) -> {
+            var id = row.getString("id");
+            return map(row, new HeroTalentState(talents.getOrDefault(id, List.of())), selections.get(id));
+        };
     }
 
-    private HeroProfile map(java.sql.ResultSet row, HeroTalentState talents) throws java.sql.SQLException {
+    private HeroProfile map(java.sql.ResultSet row, HeroTalentState talents,
+                            HeroProfile.Awaken awaken) throws java.sql.SQLException {
         int templateId = row.getInt("template_id");
         int level = row.getInt("hero_level");
         int star = row.getInt("star");
         int stage = row.getInt("stage");
         return new HeroProfile(row.getString("id"), templateId, level, star, row.getBoolean("is_locked"),
                 row.getBoolean("deployed"), stage, rules.stats(templateId, star, level, stage),
-                null, null, readEvolution(row), null, talents, Map.of(), List.of());
+                null, null, readEvolution(row), null, talents, awaken, Map.of(), List.of());
     }
     /** 从持久字段解析精确进化配置；不推断、不默认吞掉非法状态。 */
     private HeroEvolutionRules.State readEvolution(java.sql.ResultSet row) throws java.sql.SQLException {
@@ -153,6 +158,7 @@ public class HeroRepository {
         var attributes = new HashMap<Integer, Long>();
         BiConsumer<Integer, Long> add = (type, value) -> attributes.merge(type, value, Math::addExact);
         jewelRules.addAttributes(gemSlots, add);
+        HeroAwakenRules.contribute(hero, add);
         var loadoutSkills = new ArrayList<>(godEquipmentRules.contribute(divineSlots, add));
         loadoutSkills.addAll(artifactRules.contribute(artifactSlots, add));
         // 精灵实例尚未开放穿戴，已合成但未穿戴的精灵不能贡献技能。

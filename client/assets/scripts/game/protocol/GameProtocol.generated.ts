@@ -3143,9 +3143,11 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.heroCommentPostReceipt = null;
       Frame.prototype.heroCommentVoteRequest = null;
       Frame.prototype.heroCommentVoteReceipt = null;
+      Frame.prototype.heroAwakenSelectRequest = null;
+      Frame.prototype.heroAwakenSelectReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState", "heroCommentListRequest", "heroCommentListState", "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt", "heroCommentPostRequest", "heroCommentPostReceipt", "heroCommentVoteRequest", "heroCommentVoteReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState", "heroCommentListRequest", "heroCommentListState", "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt", "heroCommentPostRequest", "heroCommentPostReceipt", "heroCommentVoteRequest", "heroCommentVoteReceipt", "heroAwakenSelectRequest", "heroAwakenSelectReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -5145,6 +5147,16 @@ var mxzg = $root.mxzg = (() => {
             /* id 400, wireType 2 =*/
             3202
           ).fork(), q + 1).ldelim();
+        if (message.heroAwakenSelectRequest != null && Object.hasOwnProperty.call(message, "heroAwakenSelectRequest"))
+          $root.mxzg.game.HeroAwakenSelectRequest.encode(message.heroAwakenSelectRequest, writer.uint32(
+            /* id 401, wireType 2 =*/
+            3210
+          ).fork(), q + 1).ldelim();
+        if (message.heroAwakenSelectReceipt != null && Object.hasOwnProperty.call(message, "heroAwakenSelectReceipt"))
+          $root.mxzg.game.HeroAwakenSelectReceipt.encode(message.heroAwakenSelectReceipt, writer.uint32(
+            /* id 402, wireType 2 =*/
+            3218
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -6760,6 +6772,14 @@ var mxzg = $root.mxzg = (() => {
             }
             case 400: {
               message.heroCommentVoteReceipt = $root.mxzg.game.HeroCommentVoteReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 401: {
+              message.heroAwakenSelectRequest = $root.mxzg.game.HeroAwakenSelectRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 402: {
+              message.heroAwakenSelectReceipt = $root.mxzg.game.HeroAwakenSelectReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -10719,6 +10739,26 @@ var mxzg = $root.mxzg = (() => {
               return "heroCommentVoteReceipt." + error;
           }
         }
+        if (message.heroAwakenSelectRequest != null && Object.hasOwnProperty.call(message, "heroAwakenSelectRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroAwakenSelectRequest.verify(message.heroAwakenSelectRequest, long + 1);
+            if (error)
+              return "heroAwakenSelectRequest." + error;
+          }
+        }
+        if (message.heroAwakenSelectReceipt != null && Object.hasOwnProperty.call(message, "heroAwakenSelectReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HeroAwakenSelectReceipt.verify(message.heroAwakenSelectReceipt, long + 1);
+            if (error)
+              return "heroAwakenSelectReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -12702,6 +12742,16 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.heroCommentVoteReceipt))
             throw TypeError(".mxzg.game.Frame.heroCommentVoteReceipt: object expected");
           message.heroCommentVoteReceipt = $root.mxzg.game.HeroCommentVoteReceipt.fromObject(object.heroCommentVoteReceipt, long + 1);
+        }
+        if (object.heroAwakenSelectRequest != null) {
+          if (!$util.isObject(object.heroAwakenSelectRequest))
+            throw TypeError(".mxzg.game.Frame.heroAwakenSelectRequest: object expected");
+          message.heroAwakenSelectRequest = $root.mxzg.game.HeroAwakenSelectRequest.fromObject(object.heroAwakenSelectRequest, long + 1);
+        }
+        if (object.heroAwakenSelectReceipt != null) {
+          if (!$util.isObject(object.heroAwakenSelectReceipt))
+            throw TypeError(".mxzg.game.Frame.heroAwakenSelectReceipt: object expected");
+          message.heroAwakenSelectReceipt = $root.mxzg.game.HeroAwakenSelectReceipt.fromObject(object.heroAwakenSelectReceipt, long + 1);
         }
         return message;
       };
@@ -14690,6 +14740,16 @@ var mxzg = $root.mxzg = (() => {
           object.heroCommentVoteReceipt = $root.mxzg.game.HeroCommentVoteReceipt.toObject(message.heroCommentVoteReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "heroCommentVoteReceipt";
+        }
+        if (message.heroAwakenSelectRequest != null && Object.hasOwnProperty.call(message, "heroAwakenSelectRequest")) {
+          object.heroAwakenSelectRequest = $root.mxzg.game.HeroAwakenSelectRequest.toObject(message.heroAwakenSelectRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroAwakenSelectRequest";
+        }
+        if (message.heroAwakenSelectReceipt != null && Object.hasOwnProperty.call(message, "heroAwakenSelectReceipt")) {
+          object.heroAwakenSelectReceipt = $root.mxzg.game.HeroAwakenSelectReceipt.toObject(message.heroAwakenSelectReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "heroAwakenSelectReceipt";
         }
         return object;
       };
@@ -77667,6 +77727,7 @@ var mxzg = $root.mxzg = (() => {
       Hero.prototype.evolution = null;
       Hero.prototype.gems = null;
       Hero.prototype.talents = null;
+      Hero.prototype.awaken = null;
       Hero.create = function create(properties) {
         return new Hero(properties);
       };
@@ -77737,6 +77798,11 @@ var mxzg = $root.mxzg = (() => {
           $root.mxzg.game.HeroTalentState.encode(message.talents, writer.uint32(
             /* id 13, wireType 2 =*/
             106
+          ).fork(), q + 1).ldelim();
+        if (message.awaken != null && Object.hasOwnProperty.call(message, "awaken"))
+          $root.mxzg.game.HeroAwakenState.encode(message.awaken, writer.uint32(
+            /* id 14, wireType 2 =*/
+            114
           ).fork(), q + 1).ldelim();
         return writer;
       };
@@ -77813,6 +77879,10 @@ var mxzg = $root.mxzg = (() => {
             }
             case 13: {
               message.talents = $root.mxzg.game.HeroTalentState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 14: {
+              message.awaken = $root.mxzg.game.HeroAwakenState.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -77892,6 +77962,11 @@ var mxzg = $root.mxzg = (() => {
           if (error)
             return "talents." + error;
         }
+        if (message.awaken != null && Object.hasOwnProperty.call(message, "awaken")) {
+          let error = $root.mxzg.game.HeroAwakenState.verify(message.awaken, long + 1);
+          if (error)
+            return "awaken." + error;
+        }
         return null;
       };
       Hero.fromObject = function fromObject(object, long) {
@@ -77948,6 +78023,11 @@ var mxzg = $root.mxzg = (() => {
             throw TypeError(".mxzg.game.Hero.talents: object expected");
           message.talents = $root.mxzg.game.HeroTalentState.fromObject(object.talents, long + 1);
         }
+        if (object.awaken != null) {
+          if (!$util.isObject(object.awaken))
+            throw TypeError(".mxzg.game.Hero.awaken: object expected");
+          message.awaken = $root.mxzg.game.HeroAwakenState.fromObject(object.awaken, long + 1);
+        }
         return message;
       };
       Hero.toObject = function toObject(message, options, q) {
@@ -77972,6 +78052,7 @@ var mxzg = $root.mxzg = (() => {
           object.evolution = null;
           object.gems = null;
           object.talents = null;
+          object.awaken = null;
         }
         if (message.id != null && Object.hasOwnProperty.call(message, "id"))
           object.id = message.id;
@@ -77999,6 +78080,8 @@ var mxzg = $root.mxzg = (() => {
           object.gems = $root.mxzg.game.HeroJewelState.toObject(message.gems, options, q + 1);
         if (message.talents != null && Object.hasOwnProperty.call(message, "talents"))
           object.talents = $root.mxzg.game.HeroTalentState.toObject(message.talents, options, q + 1);
+        if (message.awaken != null && Object.hasOwnProperty.call(message, "awaken"))
+          object.awaken = $root.mxzg.game.HeroAwakenState.toObject(message.awaken, options, q + 1);
         return object;
       };
       Hero.prototype.toJSON = function toJSON() {
@@ -78011,6 +78094,650 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.Hero";
       };
       return Hero;
+    })();
+    game.HeroAwakenState = (function() {
+      function HeroAwakenState(properties) {
+        this.specialIndices = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroAwakenState.prototype.baseIndex = 0;
+      HeroAwakenState.prototype.specialIndices = $util.emptyArray;
+      HeroAwakenState.create = function create(properties) {
+        return new HeroAwakenState(properties);
+      };
+      HeroAwakenState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.baseIndex);
+        if (message.specialIndices != null && message.specialIndices.length)
+          for (let i = 0; i < message.specialIndices.length; ++i)
+            writer.uint32(
+              /* id 2, wireType 0 =*/
+              16
+            ).uint32(message.specialIndices[i]);
+        return writer;
+      };
+      HeroAwakenState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroAwakenState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.baseIndex = reader.uint32();
+              break;
+            }
+            case 2: {
+              if (!(message.specialIndices && message.specialIndices.length))
+                message.specialIndices = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.specialIndices.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.specialIndices.push(reader.uint32());
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "baseIndex"))
+          throw $util.ProtocolError("missing required 'baseIndex'", { instance: message });
+        return message;
+      };
+      HeroAwakenState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.baseIndex))
+          return "baseIndex: integer expected";
+        if (message.specialIndices != null && Object.hasOwnProperty.call(message, "specialIndices")) {
+          if (!Array.isArray(message.specialIndices))
+            return "specialIndices: array expected";
+          for (let i = 0; i < message.specialIndices.length; ++i)
+            if (!$util.isInteger(message.specialIndices[i]))
+              return "specialIndices: integer[] expected";
+        }
+        return null;
+      };
+      HeroAwakenState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroAwakenState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroAwakenState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroAwakenState();
+        if (object.baseIndex != null)
+          message.baseIndex = object.baseIndex >>> 0;
+        if (object.specialIndices) {
+          if (!Array.isArray(object.specialIndices))
+            throw TypeError(".mxzg.game.HeroAwakenState.specialIndices: array expected");
+          message.specialIndices = [];
+          for (let i = 0; i < object.specialIndices.length; ++i)
+            message.specialIndices[i] = object.specialIndices[i] >>> 0;
+        }
+        return message;
+      };
+      HeroAwakenState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.specialIndices = [];
+        if (options.defaults)
+          object.baseIndex = 0;
+        if (message.baseIndex != null && Object.hasOwnProperty.call(message, "baseIndex"))
+          object.baseIndex = message.baseIndex;
+        if (message.specialIndices && message.specialIndices.length) {
+          object.specialIndices = [];
+          for (let j = 0; j < message.specialIndices.length; ++j)
+            object.specialIndices[j] = message.specialIndices[j];
+        }
+        return object;
+      };
+      HeroAwakenState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroAwakenState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroAwakenState";
+      };
+      return HeroAwakenState;
+    })();
+    game.HeroAwakenSelectRequest = (function() {
+      function HeroAwakenSelectRequest(properties) {
+        this.specialIndices = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroAwakenSelectRequest.prototype.requestId = "";
+      HeroAwakenSelectRequest.prototype.heroId = "";
+      HeroAwakenSelectRequest.prototype.baseIndex = 0;
+      HeroAwakenSelectRequest.prototype.specialIndices = $util.emptyArray;
+      HeroAwakenSelectRequest.prototype.expectedCostDiamonds = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      HeroAwakenSelectRequest.create = function create(properties) {
+        return new HeroAwakenSelectRequest(properties);
+      };
+      HeroAwakenSelectRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.heroId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.baseIndex);
+        if (message.specialIndices != null && message.specialIndices.length)
+          for (let i = 0; i < message.specialIndices.length; ++i)
+            writer.uint32(
+              /* id 4, wireType 0 =*/
+              32
+            ).uint32(message.specialIndices[i]);
+        if (message.expectedCostDiamonds != null && Object.hasOwnProperty.call(message, "expectedCostDiamonds"))
+          writer.uint32(
+            /* id 5, wireType 0 =*/
+            40
+          ).uint64(message.expectedCostDiamonds);
+        return writer;
+      };
+      HeroAwakenSelectRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroAwakenSelectRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.heroId = reader.string();
+              break;
+            }
+            case 3: {
+              message.baseIndex = reader.uint32();
+              break;
+            }
+            case 4: {
+              if (!(message.specialIndices && message.specialIndices.length))
+                message.specialIndices = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.specialIndices.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.specialIndices.push(reader.uint32());
+              break;
+            }
+            case 5: {
+              message.expectedCostDiamonds = reader.uint64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroId"))
+          throw $util.ProtocolError("missing required 'heroId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "baseIndex"))
+          throw $util.ProtocolError("missing required 'baseIndex'", { instance: message });
+        return message;
+      };
+      HeroAwakenSelectRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.heroId))
+          return "heroId: string expected";
+        if (!$util.isInteger(message.baseIndex))
+          return "baseIndex: integer expected";
+        if (message.specialIndices != null && Object.hasOwnProperty.call(message, "specialIndices")) {
+          if (!Array.isArray(message.specialIndices))
+            return "specialIndices: array expected";
+          for (let i = 0; i < message.specialIndices.length; ++i)
+            if (!$util.isInteger(message.specialIndices[i]))
+              return "specialIndices: integer[] expected";
+        }
+        if (message.expectedCostDiamonds != null && Object.hasOwnProperty.call(message, "expectedCostDiamonds")) {
+          if (!$util.isInteger(message.expectedCostDiamonds) && !(message.expectedCostDiamonds && $util.isInteger(message.expectedCostDiamonds.low) && $util.isInteger(message.expectedCostDiamonds.high)))
+            return "expectedCostDiamonds: integer|Long expected";
+        }
+        return null;
+      };
+      HeroAwakenSelectRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroAwakenSelectRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroAwakenSelectRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroAwakenSelectRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.heroId != null)
+          message.heroId = String(object.heroId);
+        if (object.baseIndex != null)
+          message.baseIndex = object.baseIndex >>> 0;
+        if (object.specialIndices) {
+          if (!Array.isArray(object.specialIndices))
+            throw TypeError(".mxzg.game.HeroAwakenSelectRequest.specialIndices: array expected");
+          message.specialIndices = [];
+          for (let i = 0; i < object.specialIndices.length; ++i)
+            message.specialIndices[i] = object.specialIndices[i] >>> 0;
+        }
+        if (object.expectedCostDiamonds != null) {
+          if ($util.Long)
+            message.expectedCostDiamonds = $util.Long.fromValue(object.expectedCostDiamonds, true);
+          else if (typeof object.expectedCostDiamonds === "string")
+            message.expectedCostDiamonds = parseInt(object.expectedCostDiamonds, 10);
+          else if (typeof object.expectedCostDiamonds === "number")
+            message.expectedCostDiamonds = object.expectedCostDiamonds;
+          else if (typeof object.expectedCostDiamonds === "object")
+            message.expectedCostDiamonds = new $util.LongBits(object.expectedCostDiamonds.low >>> 0, object.expectedCostDiamonds.high >>> 0).toNumber(true);
+        }
+        return message;
+      };
+      HeroAwakenSelectRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.specialIndices = [];
+        if (options.defaults) {
+          object.requestId = "";
+          object.heroId = "";
+          object.baseIndex = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.expectedCostDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedCostDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          object.heroId = message.heroId;
+        if (message.baseIndex != null && Object.hasOwnProperty.call(message, "baseIndex"))
+          object.baseIndex = message.baseIndex;
+        if (message.specialIndices && message.specialIndices.length) {
+          object.specialIndices = [];
+          for (let j = 0; j < message.specialIndices.length; ++j)
+            object.specialIndices[j] = message.specialIndices[j];
+        }
+        if (message.expectedCostDiamonds != null && Object.hasOwnProperty.call(message, "expectedCostDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedCostDiamonds = typeof message.expectedCostDiamonds === "number" ? BigInt(message.expectedCostDiamonds) : $util.Long.fromBits(message.expectedCostDiamonds.low >>> 0, message.expectedCostDiamonds.high >>> 0, true).toBigInt();
+          else if (typeof message.expectedCostDiamonds === "number")
+            object.expectedCostDiamonds = options.longs === String ? String(message.expectedCostDiamonds) : message.expectedCostDiamonds;
+          else
+            object.expectedCostDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.expectedCostDiamonds) : options.longs === Number ? new $util.LongBits(message.expectedCostDiamonds.low >>> 0, message.expectedCostDiamonds.high >>> 0).toNumber(true) : message.expectedCostDiamonds;
+        return object;
+      };
+      HeroAwakenSelectRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroAwakenSelectRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroAwakenSelectRequest";
+      };
+      return HeroAwakenSelectRequest;
+    })();
+    game.HeroAwakenSelectReceipt = (function() {
+      function HeroAwakenSelectReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroAwakenSelectReceipt.prototype.requestId = "";
+      HeroAwakenSelectReceipt.prototype.heroId = "";
+      HeroAwakenSelectReceipt.prototype.awaken = null;
+      HeroAwakenSelectReceipt.prototype.costDiamonds = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      HeroAwakenSelectReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      HeroAwakenSelectReceipt.prototype.roleId = "";
+      HeroAwakenSelectReceipt.create = function create(properties) {
+        return new HeroAwakenSelectReceipt(properties);
+      };
+      HeroAwakenSelectReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.heroId);
+        $root.mxzg.game.HeroAwakenState.encode(message.awaken, writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint64(message.costDiamonds);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint64(message.assetRevision);
+        writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).string(message.roleId);
+        return writer;
+      };
+      HeroAwakenSelectReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroAwakenSelectReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.heroId = reader.string();
+              break;
+            }
+            case 3: {
+              message.awaken = $root.mxzg.game.HeroAwakenState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 4: {
+              message.costDiamonds = reader.uint64();
+              break;
+            }
+            case 5: {
+              message.assetRevision = reader.uint64();
+              break;
+            }
+            case 6: {
+              message.roleId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroId"))
+          throw $util.ProtocolError("missing required 'heroId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "awaken"))
+          throw $util.ProtocolError("missing required 'awaken'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "costDiamonds"))
+          throw $util.ProtocolError("missing required 'costDiamonds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        return message;
+      };
+      HeroAwakenSelectReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.heroId))
+          return "heroId: string expected";
+        {
+          let error = $root.mxzg.game.HeroAwakenState.verify(message.awaken, long + 1);
+          if (error)
+            return "awaken." + error;
+        }
+        if (!$util.isInteger(message.costDiamonds) && !(message.costDiamonds && $util.isInteger(message.costDiamonds.low) && $util.isInteger(message.costDiamonds.high)))
+          return "costDiamonds: integer|Long expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        return null;
+      };
+      HeroAwakenSelectReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroAwakenSelectReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroAwakenSelectReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroAwakenSelectReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.heroId != null)
+          message.heroId = String(object.heroId);
+        if (object.awaken != null) {
+          if (!$util.isObject(object.awaken))
+            throw TypeError(".mxzg.game.HeroAwakenSelectReceipt.awaken: object expected");
+          message.awaken = $root.mxzg.game.HeroAwakenState.fromObject(object.awaken, long + 1);
+        }
+        if (object.costDiamonds != null) {
+          if ($util.Long)
+            message.costDiamonds = $util.Long.fromValue(object.costDiamonds, true);
+          else if (typeof object.costDiamonds === "string")
+            message.costDiamonds = parseInt(object.costDiamonds, 10);
+          else if (typeof object.costDiamonds === "number")
+            message.costDiamonds = object.costDiamonds;
+          else if (typeof object.costDiamonds === "object")
+            message.costDiamonds = new $util.LongBits(object.costDiamonds.low >>> 0, object.costDiamonds.high >>> 0).toNumber(true);
+        }
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, true);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber(true);
+        }
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        return message;
+      };
+      HeroAwakenSelectReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.heroId = "";
+          object.awaken = null;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.costDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.costDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.roleId = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          object.heroId = message.heroId;
+        if (message.awaken != null && Object.hasOwnProperty.call(message, "awaken"))
+          object.awaken = $root.mxzg.game.HeroAwakenState.toObject(message.awaken, options, q + 1);
+        if (message.costDiamonds != null && Object.hasOwnProperty.call(message, "costDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.costDiamonds = typeof message.costDiamonds === "number" ? BigInt(message.costDiamonds) : $util.Long.fromBits(message.costDiamonds.low >>> 0, message.costDiamonds.high >>> 0, true).toBigInt();
+          else if (typeof message.costDiamonds === "number")
+            object.costDiamonds = options.longs === String ? String(message.costDiamonds) : message.costDiamonds;
+          else
+            object.costDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.costDiamonds) : options.longs === Number ? new $util.LongBits(message.costDiamonds.low >>> 0, message.costDiamonds.high >>> 0).toNumber(true) : message.costDiamonds;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, true).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber(true) : message.assetRevision;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        return object;
+      };
+      HeroAwakenSelectReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroAwakenSelectReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroAwakenSelectReceipt";
+      };
+      return HeroAwakenSelectReceipt;
     })();
     game.HeroBaseStats = (function() {
       function HeroBaseStats(properties) {

@@ -10,6 +10,9 @@ const { ccclass, property } = _decorator;
 
 @ccclass("ComicBattleCardSkin")
 export class ComicBattleCardSkin extends Component {
+    /** 八款边框缩放后，上下沿的不透明带约在距中心 117–122 像素处。破框层也沿同一底线裁切。 */
+    public static readonly CLIP_HALF_HEIGHT = 119;
+
     /** 常规顺序为边格底、边格框、中格底、中格框。金框为边格框、角花、中格框、角花。 */
     @property([SpriteFrame]) allies: SpriteFrame[] = [];
     @property([SpriteFrame]) enemies: SpriteFrame[] = [];
@@ -23,7 +26,7 @@ export class ComicBattleCardSkin extends Component {
     @property([SpriteFrame]) strips: SpriteFrame[] = [];
     @property([SpriteFrame]) status: SpriteFrame[] = [];
 
-    /** 左上、右上、右下、左下的横坐标。竖边固定，斜边两端相差 24 像素。 */
+    /** 外框和 HUD 仍以原始 226×248 格为准，横坐标从左上起顺时针排列。 */
     private corners: number[] = [];
 
     /** 单位入场或助战换人时执行一次，图层布局不随立绘动作更新。 */
@@ -81,6 +84,13 @@ export class ComicBattleCardSkin extends Component {
         const jewel = border.getChildByName("Jewel")!;
         jewel.active = special;
         jewel.getComponent(Sprite)!.spriteFrame = ornament[2];
+        // 取各套 PNG 黑边的共同实心区。边格竖边偏移 6px，且斜边宽端与中格相反。
+        const clip = center
+            ? (down ? [-121, 121, 93, -93] : [-93, 93, 121, -121])
+            : (down ? [-108, 90, 120, -108] : [-108, 120, 90, -108]);
+        const [a, b, c, d] = clip;
+        this.drawPolygon(group, right ? [-b, -a, -d, -c] : clip,
+            ComicBattleCardSkin.CLIP_HALF_HEIGHT, new Color(255, 255, 255, 0));
         this.drawEffects(group, golden);
         this.paintHud(body.getChildByName("Bottom_UI_Layer")!, unit, monster, special ? ornament : null, template?.elem);
     }
@@ -117,16 +127,21 @@ export class ComicBattleCardSkin extends Component {
         }
     }
 
-    /** Graphics 走独立顶点颜色。遮罩、就绪轮廓、死亡与受击均使用同一组裁切顶点。 */
+    /** 就绪高光、死亡与受击保留外轮廓，不跟随立绘遮罩内缩。 */
     public overlay(node: Node, fill: Color, line?: Color): void {
-        const [a, b, c, d] = this.corners;
+        this.drawPolygon(node, this.corners, 124, fill, line);
+    }
+
+    /** 用同一绕序绘制独立的内遮罩或外轮廓。 */
+    private drawPolygon(node: Node, corners: number[], halfHeight: number, fill: Color, line?: Color): void {
+        const [a, b, c, d] = corners;
         const pen = node.getComponent(Graphics)!;
         pen.clear();
         pen.fillColor = fill;
-        pen.moveTo(a, 124);
-        pen.lineTo(b, 124);
-        pen.lineTo(c, -124);
-        pen.lineTo(d, -124);
+        pen.moveTo(a, halfHeight);
+        pen.lineTo(b, halfHeight);
+        pen.lineTo(c, -halfHeight);
+        pen.lineTo(d, -halfHeight);
         pen.close();
         pen.fill();
         if (line) {
@@ -136,9 +151,8 @@ export class ComicBattleCardSkin extends Component {
         }
     }
 
-    /** 常态立绘、特殊底纹与金框光点共用斜切遮罩。 */
+    /** 死亡框走外轮廓，金框光点仍由卡内遮罩裁切。 */
     private drawEffects(group: Node, golden: boolean): void {
-        this.overlay(group, new Color(255, 255, 255, 0));
         this.overlay(this.node.getChildByName("Defeated_Frame")!, new Color(23, 25, 29, 64), new Color(59, 61, 65, 64));
         const motes = group.getChildByName("SSR_Mote_Particles")!;
         motes.active = golden;

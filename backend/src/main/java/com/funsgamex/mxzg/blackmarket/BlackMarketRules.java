@@ -69,6 +69,11 @@ final class BlackMarketRules {
         if (config.minimumLevel() <= 0 || !catalogIds.containsAll(List.of(STALL, HERO, ARENA, PROPHECY))) {
             throw new IllegalStateException("黑市入口或基础摊位配置不合法");
         }
+        var stall = catalog(STALL).products();
+        if (stall.size() != 17 || !stall.get(15).equals(new Product(16, 100, 0, 901903, 1, DIAMONDS, 200, 10, 100))
+                || !stall.get(16).equals(new Product(17, 100, 0, 902054, 1, DIAMONDS, 500, 5, 100))) {
+            throw new IllegalStateException("单服觉醒材料货架与批准的日限购价格不一致");
+        }
         var prophecy = catalog(PROPHECY);
         if (prophecy.minimumLevel() != 1 || prophecy.refreshMode() != 0 || prophecy.showRefreshTime()
                 || prophecy.currencyItemId() != PROPHECY_DUST || prophecy.products().size() != 90) {
