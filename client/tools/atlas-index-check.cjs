@@ -1,6 +1,76 @@
 /** 针对 Creator 3.8.8 图集查询：同序、边界、原生退让、缓存生命周期。 */
 const assert = require('node:assert/strict');
-const { installAtlasIndex } = require('../extensions/mxzg-bag-build/atlas-index.cjs');
+const { installAtlasIndex, start, finish } = require('../extensions/mxzg-bag-build/atlas-index.cjs');
+
+/** 首批挂起时饱和队列，验证叶子请求按序补槽，其他 IPC 必须同步直通。 */
+async function checkInfoThrottle(library) {
+    const ids = Array.from({ length: 100 }, (_, id) => id);
+    const started = [];
+    const direct = {};
+    let active = 0;
+    let peak = 0;
+    function request(target, method, id, extra) {
+        assert.equal(this, message);
+        if (target !== 'asset-db' || method !== 'query-asset-info') return direct;
+        assert.equal(extra, 'tail');
+        started.push(id);
+        if (id === 35) throw new Error('sync');
+        peak = Math.max(peak, ++active);
+        return new Promise((resolve, reject) => setImmediate(() => {
+            active--;
+            if (id === 48) reject(new Error('async'));
+            else resolve('asset-' + id);
+        }));
+    }
+    const message = Object.defineProperty({}, 'request', { value: request, configurable: true });
+    const before = Object.getOwnPropertyDescriptor(message, 'request');
+    const stop = installAtlasIndex(library, message);
+    try {
+        const results = Promise.allSettled(ids.map(id => message.request('asset-db', 'query-asset-info', id, 'tail')));
+        assert.equal(active, 32);
+        assert.equal(message.request('asset-db', 'query-assets'), direct);
+        assert.equal(message.request('builder', 'query-asset-info'), direct);
+        const settled = await results;
+        assert.deepEqual(started, ids);
+        assert.equal(peak, 32);
+        assert.equal(active, 0);
+        for (const id of ids) {
+            if (id === 35 || id === 48) {
+                assert.equal(settled[id].status, 'rejected');
+                assert.equal(settled[id].reason.message, id === 35 ? 'sync' : 'async');
+            } else {
+                assert.deepEqual(settled[id], { status: 'fulfilled', value: 'asset-' + id });
+            }
+        }
+        // 两条失败都必须归还槽位，下轮应能立即开满。
+        const next = ids.slice(0, 32).map(id => message.request('asset-db', 'query-asset-info', id, 'tail'));
+        assert.equal(active, 32);
+        await Promise.all(next);
+    } finally {
+        stop();
+    }
+    assert.deepEqual(Object.getOwnPropertyDescriptor(message, 'request'), before);
+
+    const inherited = Object.create({ request });
+    assert.equal(globalThis.Editor, undefined);
+    globalThis.Editor = { Message: inherited };
+    try {
+        start(library);
+        assert.notEqual(inherited.request, request);
+    } finally {
+        finish();
+        delete globalThis.Editor;
+    }
+    assert.equal(Object.hasOwn(inherited, 'request'), false);
+    assert.equal(inherited.request, request);
+    for (const missing of [undefined, {}, Object.freeze({ request })]) {
+        const original = library.queryAssetsByOptions;
+        const restore = installAtlasIndex(library, missing);
+        assert.notEqual(library.queryAssetsByOptions, original);
+        restore();
+        assert.equal(library.queryAssetsByOptions, original);
+    }
+}
 
 async function check() {
     const root = 'db://assets/bundles/';
@@ -43,6 +113,7 @@ async function check() {
         },
     };
     const {queryAssetsByOptions, queryAssetUsers} = library;
+    await checkInfoThrottle(library);
     const stop = installAtlasIndex(library);
     const match = (dir, extra) => library.queryAssetsByOptions({pattern: dir + '**/*', importer: 'sprite-frame', ...extra});
     for (const dir of groups) {
@@ -78,6 +149,8 @@ async function check() {
     const unknown = { queryAssetsByOptions };
     installAtlasIndex(unknown)();
     assert.equal(unknown.queryAssetsByOptions, queryAssetsByOptions);
-    console.log('PASS H5 scoped atlas index, order, nested frames, shared users, fallback and release');
+    console.log('PASS H5 scoped atlas index and IPC FIFO (100 requests, peak 32, error recovery, bypass and release)');
 }
-check().catch(error => { console.error(error); process.exitCode = 1; });
+// 若队列漏唤醒，单独悬挂的 Promise 不能让 Node 以成功状态退出。
+process.exitCode = 1;
+check().then(() => { process.exitCode = 0; }, error => console.error(error));

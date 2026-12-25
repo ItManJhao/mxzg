@@ -55,8 +55,50 @@ function privateUsers(depend, candidates) {
     return result;
 }
 
-/** 只包裹本次构建库实例。未知签名、已有缓存和非单图依赖均使用 Creator 原方法。 */
-function installAtlasIndex(library) {
+/** 限制图集加载瞬间的只读 IPC 洪峰。其余消息可能是完成当前请求所需的回调，必须直通。 */
+function throttleAssetInfo(message, stats) {
+    const request = message?.request;
+    if (typeof request !== 'function' || !Object.isExtensible(message)) return;
+    const { request: original } = Object.getOwnPropertyDescriptors(message);
+    if (original && !original.configurable && !original.writable) return;
+    const waiting = [];
+    let active = 0;
+
+    async function query(receiver, args) {
+        stats.throttledInfo++;
+        if (active === 32) {
+            await new Promise(resolve => {
+                waiting.push(resolve);
+                stats.maxInfoQueue = Math.max(stats.maxInfoQueue, waiting.length);
+            });
+        } else {
+            active++;
+        }
+        try {
+            return await request.apply(receiver, args);
+        } finally {
+            // 槽位直接交给最早的等待者，唤醒前到达的新请求不能插队。
+            if (waiting.length) waiting.shift()();
+            else active--;
+        }
+    }
+
+    Object.defineProperty(message, 'request', {
+        configurable: original?.configurable ?? true,
+        writable: true,
+        value: function (target, method) {
+            if (target === 'asset-db' && method === 'query-asset-info') return query(this, arguments);
+            return request.apply(this, arguments);
+        },
+    });
+    return () => {
+        if (original) Object.defineProperty(message, 'request', original);
+        else delete message.request;
+    };
+}
+
+/** 仅在本次构建中包装图集查询和只读 IPC。未知签名、已有缓存和非单图依赖均使用 Creator 原方法。 */
+function installAtlasIndex(library, message = globalThis.Editor?.Message) {
     const query = library?.queryAssetsByOptions;
     const users = library?.queryAssetUsers;
     if (typeof query !== 'function' || typeof users !== 'function' || !Object.isExtensible(library)) {
@@ -65,7 +107,11 @@ function installAtlasIndex(library) {
     }
     const groups = new Map();
     const candidates = new Set();
-    const stats = { scans: 0, folders: 0, frames: 0, indexedUsers: 0, nativeUsers: 0 };
+    const stats = {
+        scans: 0, folders: 0, frames: 0, indexedUsers: 0, nativeUsers: 0,
+        throttledInfo: 0, maxInfoQueue: 0,
+    };
+    const restoreMessage = throttleAssetInfo(message, stats);
     let reverse;
     const original = Object.getOwnPropertyDescriptors(library);
     library.queryAssetsByOptions = function (options, ...extra) {
@@ -101,6 +147,7 @@ function installAtlasIndex(library) {
         return users.apply(this, arguments);
     };
     return () => {
+        restoreMessage?.();
         for (const name of ['queryAssetsByOptions', 'queryAssetUsers']) {
             if (original[name]) Object.defineProperty(library, name, original[name]);
             else delete library[name];

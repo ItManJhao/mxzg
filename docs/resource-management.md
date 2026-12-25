@@ -28,7 +28,7 @@ Creator 3.8.8 使用 W1 A 组参数，W5 配置了 34 份 UI 和 313 份特效 `
 
 ### 隔离 H5 构建与复验
 
-[全量 H5 入口](../client/tools/build-remake-h5.ps1) 在隔离的 Creator 3.8.8 Web Mobile 进程中为图集查询建一次临时索引。按原生顺序查找帧和下级图集，只有依赖完整且无外部用户的单图走反查捷径。共享引用、未知过滤条件仍走 Creator。压缩设置前释放索引。编辑器预览不启用。保留原有图集粒度、裁边、防渗色和编码参数。
+[全量 H5 入口](../client/tools/build-remake-h5.ps1) 在隔离的 Creator 3.8.8 Web Mobile 进程中为图集查询建一次临时索引。按原生顺序查找帧和下级图集，只有依赖完整且无外部用户的单图走反查捷径。共享引用、未知过滤条件仍走 Creator。同时将 `asset-db:query-asset-info` 跨进程查询限流为 32 并发，防止 348 份图集并发加载引发句柄暴涨与 IPC 双向死锁。压缩设置前释放索引。编辑器预览不启用。保留原有图集粒度、裁边、防渗色和编码参数。
 
 用 `-IsolationRoot` 或环境变量 `MXZG_H5_ISOLATION_ROOT` 指定独占、纯 ASCII 的本地绝对目录，首次使用空目录，参数优先。默认仍用 `client/temp/remake-h5-project`。仅健康标记与版本匹配时复用 `client/library` 和 `client/temp`。每次先撤标、清旧输出并同步输入，通过三个钩子、配置包与成品检查并发布后重写 `.mxzg-cache-ok.json`。准备模式、超时或失败后下次冷建。日志每两秒透传已落盘内容，`MXZG_CREATOR_TIMEOUT_MINUTES` 默认 60，超时终止 Creator 进程树。
 

@@ -2,7 +2,7 @@
   "name": "mxzg-bag-build",
   "title": "UI资源构建检查",
   "package_version": 2,
-  "version": "1.11.0",
+  "version": "1.11.1",
   "description": "构建时核验配置包并发布技能演示；项目启用时自动提供本机技能演示只读资源。",
   "main": "./main.js",
   "contributions": {
