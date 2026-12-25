@@ -139,11 +139,13 @@ function opponentNames(): void {
     const original = { row: config.getConfig, file: config.getFileByPath };
     try {
         Reflect.set(config, "getConfig", (_table: string, key: number) => ({ value: "K" + key }));
-        Reflect.set(config, "getFileByPath", () => ({ rows: [{ idx: 99, chapter_id: 7, name: 43108 }] }));
+        Reflect.set(config, "getFileByPath", () => ({ rows: [{ idx: 99, chapter_id: 7, name: 43108 }, { idx: 850, chapter_id: 12 }] }));
         const show = (scenario: string, defenderKey?: number) => Object.assign(Object.create(ComicBattleStage.prototype), {
             report: { scenario, names: { defender: "Rival" } }, options: { defenderKey }, pvp: U.versus(scenario),
         }).defenderName("Guardian");
         assert.equal(show("chapter:lineup:99"), "K4310799");
+        assert.equal(show("chapter:lineup:850"), "K43112850");
+        assert.equal(show("chapter:lineup:851"), "Rival");
         assert.equal(show("dungeon:gold:1", 2951), "K2951");
         assert.equal(show("arena:15"), "K970000015");
         assert.equal(show("shelter:1:1"), "Guardian");

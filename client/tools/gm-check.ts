@@ -274,11 +274,11 @@ async function checkTools(notices: string[]): Promise<void> {
         const levelRequest = requests.filter(row => row.name === Protocol.GM_LEVEL_SET);
         assert(levelRequest.length === 1 && levelRequest[0].body.level === 15, "等级发包使用输入并抑制双击");
         assert(typeof levelRequest[0].body.requestId === "string", "等级修改带请求 ID");
-        view.chapterInput.string = "6";
+        view.chapterInput.string = "850";
         view.chapterButton.node.emit(Button.EventType.CLICK);
         await flushView();
         const chapterRequest = requests.find(row => row.name === Protocol.GM_CHAPTER_SET);
-        assert(chapterRequest?.body.mission === 6 && notices.at(-1)?.includes("第 6 关"), "关卡操作提交下一挑战目标");
+        assert(chapterRequest?.body.mission === 850 && notices.at(-1)?.includes("第 850 关"), "关卡操作可提交末关挑战目标");
         view.timeInput.string = "2026-02-30 12:30:00";
         view.setTimeButton.node.emit(Button.EventType.CLICK);
         await flushView();

@@ -1,10 +1,21 @@
-/** 战斗统计投影：仅消费冻结战报名册，计算旧版双方共用的三项最大值和条形比例，不查询英雄或资产。 */
+/** 战斗统计投影：主线敌名按同源章节键翻译，其余消费冻结战报名册，计算旧版双方共用的三项最大值和条形比例，不查询英雄或资产。 */
 import type { BattleReplayUnitData, BattleStatisticsRow, BattleStatisticValueData } from "../data/BattleUtilityData";
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 
 export class BattleStatisticsUtils {
     /** 无状态工具不创建实例。 */
     private constructor() {}
+
+    /** 战场与统计窗使用同一章节名。与 MainChapterRules.opponentName 一致，缺译文时保留战报原名。 */
+    public static chapterOpponent(mission: number, fallback: string): string {
+        const config = ProjectConfigStore.instance;
+        const table = config.getFileByPath("config/chapterreward") as { rows: { idx: number; chapter_id: number }[] };
+        const stage = table.rows.find(row => row.idx === mission);
+        const name = stage && config.getConfig(GlobalConfig.Language, 43100 + stage.chapter_id)?.value;
+        return name ? name + mission : fallback;
+    }
 
     /** 只解析历史头像ID；旧战报缺字段返回null，实际缺图由统一加载记录并回退。 */
     public static portrait(unit: BattleReplayUnitData): string | null {

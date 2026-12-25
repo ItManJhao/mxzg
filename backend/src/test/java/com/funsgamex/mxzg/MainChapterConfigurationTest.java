@@ -13,11 +13,13 @@ import com.funsgamex.mxzg.campaign.MainChapterFirstRewardService;
 import com.funsgamex.mxzg.campaign.MainChapterIdleClaimService;
 import com.funsgamex.mxzg.campaign.MainChapterIdleStateRepository;
 import com.funsgamex.mxzg.campaign.MainChapterMilestoneService;
+import com.funsgamex.mxzg.campaign.MainChapterQuickBattleService;
 import com.funsgamex.mxzg.campaign.MainChapterRewardService;
 import com.funsgamex.mxzg.campaign.MainChapterRules;
 import com.funsgamex.mxzg.campaign.MainChapterService;
 import com.funsgamex.mxzg.chat.ChatService;
 import com.funsgamex.mxzg.hero.HeroBattleChapterScenario;
+import com.funsgamex.mxzg.hero.HeroBattleInputService;
 import com.funsgamex.mxzg.hero.HeroBattleReplayProtocolUtils;
 import com.funsgamex.mxzg.hero.HeroBattleHealingExecutor;
 import com.funsgamex.mxzg.hero.HeroGrowthRules;
@@ -28,6 +30,7 @@ import com.funsgamex.mxzg.lineup.MainFormationCommandService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.network.GameProtocolCodec;
 import com.funsgamex.mxzg.network.SessionSnapshotService;
+import com.funsgamex.mxzg.rank.RankService;
 import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import com.funsgamex.mxzg.role.RoleRepository;
@@ -41,7 +44,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import org.aopalliance.intercept.MethodInterceptor;
 import org.junit.jupiter.api.Test;
+import org.springframework.aop.framework.Advised;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationEventPublisher;
@@ -69,6 +75,11 @@ class MainChapterConfigurationTest {
     @Autowired private SessionService sessions;
     /** 读取默认开放范围的真实主线服务。 */
     @Autowired private MainChapterService chapters;
+    @Autowired private MainChapterRules chapterRules;
+    @Autowired private HeroBattleInputService inputs;
+    @Autowired private MainChapterFirstRewardService firstRewardService;
+    @Autowired private MainChapterQuickBattleService quick;
+    @Autowired private RankService ranks;
     /** 真实共享发奖适配，历史结算仍消费持久冻结计划。 */
     @Autowired private MainChapterRewardService rewards;
     /** 独立通关奖励继续随受限主线进度装配。 */
@@ -111,6 +122,21 @@ class MainChapterConfigurationTest {
     @Autowired private RewardGrantService grants;
     @Autowired private ApplicationEventPublisher events;
 
+    /** 只加强隔离角色的攻方入场属性。仍走原鉴权、角色锁、战斗和发奖，离开测试作用域即移除。 */
+    static AutoCloseable strengthenAttackers(HeroBattleInputService inputs, String token) {
+        var proxy = (Advised) inputs;
+        MethodInterceptor boost = call -> {
+            var original = call.proceed();
+            if (call.getMethod().getName().equals("current") && token.equals(call.getArguments()[0])) {
+                return MainChapterFullBattleTest.acceptanceTeam((HeroBattleInputService.Input) original,
+                        100_000_000L, 600_000_000L);
+            }
+            return original;
+        };
+        proxy.addAdvice(boost);
+        return () -> assertTrue(proxy.removeAdvice(boost));
+    }
+
     /** 当前测试身份，不将token写入产物。 */
     private record Player(String role, String token, String hero) {}
 
@@ -140,13 +166,13 @@ class MainChapterConfigurationTest {
             player.role(), Instant.now().getEpochSecond() - 60);
     }
 
-    /** 第551关的新挑战被拒绝，且事务不写战报、请求回执或资产版本。 */
+    /** 第851关的新挑战被拒绝，且事务不写战报、请求回执或资产版本。 */
     @Test
     void defaultScopeRejectsChallengeAfterLimitWithoutChangingAssets() {
         var player = player();
-        cleared(player, 550);
+        cleared(player, 850);
         var before = snapshots.snapshot(player.token());
-        assertEquals(550, before.mainChapter().challengeLimit());
+        assertEquals(850, before.mainChapter().challengeLimit());
         var failure = assertThrows(IllegalArgumentException.class,
             () -> chapters.challenge(player.token(), UUID.randomUUID().toString()));
         assertTrue(failure.getMessage().contains("开放范围"));
@@ -158,30 +184,15 @@ class MainChapterConfigurationTest {
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_main_chapter_command WHERE role_id=?", Integer.class, player.role()));
     }
 
-    /** 默认前550关均经真实挑战和结算，重复回执只读，末关结算后继续限制新挑战。 */
+    /** 同一角色从零连续打完全部 850 关。只在后段加强攻方，关卡、守军及领奖全走实际事务。 */
     @Test
     void defaultScopeChallengesAndSettlesAllOpenStages() throws Exception {
         var player = prepareLateChapterPlayer(550, 201);
-        var tx = new TransactionTemplate(transactions);
-        int attempts = 0;
-        for (int index = 1; index <= 550; index++) {
-            var victory = challengeToVictory(chapters, tx, player.token(), index, 550, snapshots.snapshot(player.token()));
-            var battle = victory.battle();
-            attempts += victory.attempts();
-            assertEquals(index, battle.state().maxCleared(), "须由实际胜利推进第" + index + "关");
-            var replay = chapters.replay(player.token(), battle.battleId()).replay();
-            assertEquals("chapter:lineup:" + index, replay.getScenario());
-            assertEquals("ATTACKER_WIN", replay.getOutcome());
-            assertEquals(battle, chapters.challenge(player.token(), victory.requestId()));
-            var settled = chapters.claim(player.token(), battle.battleId());
-            assertEquals(MainChapterService.Action.SETTLED, settled.action());
-            assertNotNull(settled.actual());
-            assertNull(settled.state().pendingBattleId());
-            assertEquals(index, settled.state().maxCleared());
-            var after = snapshots.snapshot(player.token());
-            assertEquals(index, after.mainChapterIdle().rewardStage());
-            assertEquals(settled, chapters.claim(player.token(), battle.battleId()));
-            assertEquals(after.revision(), snapshots.snapshot(player.token()).revision());
+        int attempts = clearDefaultStages(player, 1, 550, Map.of());
+        var plans = readIndependentRewardPlans(550, 850);
+        assertEquals(List.of(560, 570, 575, 580, 590, 600), plans.keySet().stream().toList());
+        try (var team = strengthenAttackers(inputs, player.token())) {
+            attempts += clearDefaultStages(player, 551, 850, plans);
         }
         var finalSnapshot = snapshots.snapshot(player.token());
         var firstWinFacts = jdbc.queryForList("""
@@ -189,13 +200,94 @@ class MainChapterConfigurationTest {
                 """, String.class, player.role()).stream().map(Integer::parseInt).sorted().toList();
         assertEquals(List.of(75, 125, 175, 225, 275, 325, 375, 425, 475, 525), firstWinFacts);
         assertEquals("ENABLED", finalSnapshot.mainChapterIdle().claimState().requestMode());
-        Files.write(Path.of("target/chapter-open-scope-550.pb"), GameProtocolCodec.encode(Map.of(
+        Files.write(Path.of("target/chapter-open-scope-850.pb"), GameProtocolCodec.encode(Map.of(
             "version", 1, "kind", "event", "name", "state.changed", "body", finalSnapshot)));
         assertThrows(IllegalArgumentException.class,
             () -> chapters.challenge(player.token(), UUID.randomUUID().toString()));
         assertEquals(finalSnapshot.revision(), snapshots.snapshot(player.token()).revision());
         assertEquals(attempts, jdbc.queryForObject("SELECT COUNT(*) FROM game_main_chapter_battle WHERE role_id=?",
             Integer.class, player.role()));
+        assertEquals(24_200L, chapterRules.tavernLimit(850));
+        assertEquals(idle.stage(850).base(), finalSnapshot.mainChapterIdle().rates());
+        assertEquals(850, ranks.list(player.role(), RankService.BoardKind.CHAPTER).own().score());
+        verifyIdleClaimAtStage(player.token(), finalSnapshot, 850);
+        var quote = quick.info(player.role());
+        String request = UUID.randomUUID().toString();
+        var result = quick.claim(player.role(), request, quote.resetAt(), 0, 0L);
+        long gold = result.actual().wallet().goldAfter() - result.actual().wallet().goldBefore();
+        assertEquals(3_030L * 120, gold);
+        assertEquals(result, quick.claim(player.role(), request, quote.resetAt(), 0, 0L));
+        assertEquals(1, quick.info(player.role()).usedCount());
+        System.out.printf("[R11] 1-850 wins=850 attempts=%d independent=%s quickGold=%d rankScore=850%n",
+                attempts, plans.keySet(), gold);
+    }
+
+    /** 身份和战力均合法时，先降一级验证角色门槛，再恢复刚好满足准入的等级。 */
+    private void verifyRequiredLevel(Player player, int required) {
+        prepareRoleLevel(player, required - 1);
+        var before = chapters.current(player.token());
+        assertEquals("角色等级不足", assertThrows(IllegalArgumentException.class,
+                () -> chapters.challenge(player.token(), UUID.randomUUID().toString())).getMessage());
+        assertEquals(before, chapters.current(player.token()));
+        prepareRoleLevel(player, required);
+    }
+
+    /** 逐场核对持久战报、胜利、结算和挂机档位，独立通关奖励按原表核对账号净增量与公告。 */
+    private int clearDefaultStages(Player player, int start, int end,
+            Map<Integer, List<RewardGrantService.Reward>> plans) throws Exception {
+        var tx = new TransactionTemplate(transactions);
+        int attempts = 0;
+        for (int index = start; index <= end; index++) {
+            if (index == 551 || index == 850) {
+                verifyRequiredLevel(player, index == 551 ? 201 : 300);
+            } else if (index == 552) {
+                prepareRoleLevel(player, 299);
+            }
+            int chapter = index;
+            if (plans.containsKey(chapter)) {
+                assertEquals("FIRST_REWARD_NOT_REACHED", assertThrows(MainChapterFirstRewardService.Rejected.class,
+                        () -> firstRewardService.claim(player.token(), chapter)).code());
+            }
+            var victory = challengeToVictory(chapters, tx, player.token(), index, 850, snapshots.snapshot(player.token()));
+            var battle = victory.battle();
+            attempts += victory.attempts();
+            assertEquals(index, battle.state().maxCleared(), "须由实际胜利推进第" + index + "关");
+            var replay = chapters.replay(player.token(), battle.battleId()).replay();
+            assertEquals("chapter:lineup:" + index, replay.getScenario());
+            assertEquals("ATTACKER_WIN", replay.getOutcome());
+            if (index > 550) {
+                Files.write(Path.of("target/chapter-victory-stage-" + index + ".pb"), replay.toByteArray());
+                assertEquals(chapterRules.enemies(index).stream()
+                        .map(enemy -> List.of(enemy.template(), enemy.level(), enemy.star(), enemy.position())).toList(),
+                        replay.getUnitsList().stream().filter(unit -> unit.getFaction() == 2)
+                                .map(unit -> List.of(unit.getTemplateId(), unit.getLevel(), unit.getStar(), unit.getPosition())).toList());
+            }
+            assertEquals(battle, chapters.challenge(player.token(), victory.requestId()));
+            var settled = chapters.claim(player.token(), battle.battleId());
+            assertEquals(MainChapterService.Action.SETTLED, settled.action());
+            assertNotNull(settled.actual());
+            assertNull(settled.state().pendingBattleId());
+            assertEquals(index, settled.state().maxCleared());
+            var after = snapshots.snapshot(player.token());
+            // 620 和 770 关原表各有两条同 ID 装备，发奖回执按物品合计。
+            var expected = new TreeMap<Integer, Long>();
+            for (var reward : chapterRules.stage(index).firstRewards()) {
+                expected.merge(reward.itemId(), reward.quantity(), Math::addExact);
+            }
+            assertEquals(expected, settled.actual().items().stream()
+                    .collect(Collectors.toMap(item -> item.itemId(), item -> item.requested())));
+            assertEquals(index, after.mainChapterIdle().rewardStage());
+            assertEquals(settled, chapters.claim(player.token(), battle.battleId()));
+            assertEquals(after.revision(), snapshots.snapshot(player.token()).revision());
+            if (plans.containsKey(index)) {
+                verifyFirstReward(player.token(), index, plans.get(index), chapters, firstRewardService, tx);
+                int notices = jdbc.queryForObject("SELECT COUNT(*) FROM game_chat_message WHERE channel_type=1 "
+                        + "AND server_id=? AND notice_id=171 AND content LIKE ?", Integer.class,
+                        after.role().serverId(), "%副本" + index + "关%");
+                assertEquals(index == 575 || index == 600 ? 1 : 0, notices);
+            }
+        }
+        return attempts;
     }
 
     /** 在真实角色锁内准备已达到后段挑战等级的隔离角色，保留全部关卡门槛。 */
@@ -385,10 +477,10 @@ class MainChapterConfigurationTest {
 
     /** 核对范围中每档正常挂机触发均有可发放的正权重候选和真实基础资源。 */
     @Test
-    void idleRewardCandidatesThroughStageFiveHundredFiftyStayGrantable() {
+    void idleRewardCandidatesThroughStageEightHundredFiftyStayGrantable() {
         var data = idle.data();
-        var covered = data.stages().stream().filter(stage -> stage.id() >= 111 && stage.id() <= 550).toList();
-        assertEquals(440, covered.size());
+        var covered = data.stages().stream().filter(stage -> stage.id() >= 111 && stage.id() <= 850).toList();
+        assertEquals(740, covered.size());
         var groups = covered.stream().map(IdleRules.Stage::group).distinct().sorted().toList();
         assertEquals(List.of(1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015), groups);
         for (var stage : covered) {
@@ -866,7 +958,7 @@ class MainChapterConfigurationTest {
             assertEquals(before.revision(), after.revision());
             assertEquals(before.inventory(), after.inventory());
             assertEquals(before.mainChapter(), after.mainChapter());
-            assertEquals(550, after.mainChapter().challengeLimit());
+            assertEquals(850, after.mainChapter().challengeLimit());
             if (installed > 0 && List.of(1020100, 1021101, 2020100, 2021101, 1050100, 1051101)
                     .stream().allMatch(counts::containsKey)) {
                 selected = preview;
@@ -1029,16 +1121,34 @@ class MainChapterConfigurationTest {
             () -> tx.execute(status -> lower.challenge(player.token(), UUID.randomUUID().toString())));
     }
 
-    /** 历史 JSON 缺范围保持 null，并校验当前默认值与完整目录、旧映射边界各自独立。 */
+    /** 历史受限回执重连仍按原样重放，缺失的上限保持 null，独立读状态才使用当前 850。 */
     @Test
-    void legacyStateKeepsMissingLimitAndCompleteCatalogDoesNotBypassDependencies() {
+    void oldCommandKeepsOriginalLimitAcrossRelogin() {
         var old = mapper.readValue("{\"maxCleared\":3,\"pendingBattleId\":null,\"assetRevision\":1}", MainChapterService.State.class);
         assertNull(old.challengeLimit());
         assertNull(old.milestoneProgress());
-        assertThrows(IllegalArgumentException.class, () -> new HeroBattleChapterScenario(mapper).enemies(551));
         assertEquals(270, idle.stage(21).base().getFirst().quantity());
-        assertEquals(550, new MainChapterRules(mapper).challengeLimit());
+        var player = player();
+        String request = UUID.randomUUID().toString();
+        var legacy = serviceAtLimit(550);
+        var stored = new TransactionTemplate(transactions).execute(status -> legacy.challenge(player.token(), request));
+        assertEquals(550, stored.state().challengeLimit());
+        String token = relogin(player);
+        assertEquals(stored, chapters.challenge(token, request));
+        assertEquals(850, chapters.current(token).challengeLimit());
 
+        var state = stored.state();
+        var missing = new MainChapterService.State(state.maxCleared(), state.pendingBattleId(), state.assetRevision(),
+                state.milestoneProgress(), null, state.firstRewardProgress());
+        var receipt = new MainChapterService.Receipt(stored.action(), stored.battleId(), missing,
+                stored.rewards(), stored.experience(), stored.actual());
+        jdbc.update("UPDATE game_main_chapter_command SET result_json=? WHERE role_id=? AND request_id=?",
+                mapper.writeValueAsString(receipt), player.role(), request);
+        String latest = relogin(player);
+        assertEquals(receipt, chapters.challenge(latest, request));
+        assertEquals(850, chapters.current(latest).challengeLimit());
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM game_main_chapter_battle WHERE role_id=?",
+                Integer.class, player.role()));
     }
 
     /** 构建同一依赖但采用指定可信范围的领域实例；测试调用仍由外层真实事务持锁。 */

@@ -88,7 +88,7 @@ async function requests(): Promise<void> {
 
         controller.onNotify(Protocol.STATE_CHANGED, { revision: 1, mainChapter: state(3, 3) });
         await controller.challenge();
-        assert.equal(sent.length, 0, "默认范围不能因通用战报支持850而扩大");
+        assert.equal(sent.length, 0, "显式缩小的范围不能因战报支持850而扩大");
         controller.onNotify(Protocol.STATE_CHANGED, { revision: 1, mainChapter: state(2, 3) });
         await controller.challenge();
         assert.equal(sent.length, 1);
@@ -173,6 +173,17 @@ async function pageScope(): Promise<void> {
         assert.equal(page.statusLabel.string, "当前开放的3关已全部通关");
         await page.prepareChallenge();
         assert.equal(opened.length, 1);
+
+        for (const [cleared, label] of [[550, "551"], [849, "850"], [850, "850"]] as const) {
+            model.state = state(cleared, 850);
+            page.render();
+            assert.equal(page.stageLabel.string, label);
+            assert.equal(page.challengeButton.interactable, cleared < 850);
+            assert.equal(page.quickBattleButton.interactable, true);
+        }
+        assert.equal(page.statusLabel.string, "当前开放的850关已全部通关");
+        await page.prepareChallenge();
+        assert.equal(opened.length, 1, "封顶后不允许进入第 851 关布阵");
 
         model.state = state(5, 7);
         page.render();

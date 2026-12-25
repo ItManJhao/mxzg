@@ -66,21 +66,24 @@ function realEvidenceChecks(snapshot) {
     assert.equal(report.stages.length, 850);
     assert.equal(new Set(report.stages.map(stage => stage.index)).size, 850);
     assert.equal(report.summary.enemies, 5000);
-    assert.equal(report.summary.distinctReferencedEnemyRows, 3200);
-    assert.equal(report.summary.unreferencedEnemyRows, 1800);
-    assert.equal(report.summary.coordinateMismatchStages, 300);
-    for (const orphan of report.unreferencedEnemyRows) {
-        assert.equal(orphan.usedForRuntime, false);
-        assert(report.rawEnemyCatalog[orphan.capabilityKey], '未使用源敌组也必须有独立技能/资源证据');
-        assert(report.enemyCapabilitySets[report.rawEnemyCatalog[orphan.capabilityKey].capabilitySet], '能力引用须在同份报告内闭合');
+    assert.equal(report.summary.distinctReferencedEnemyRows, 5000);
+    assert.equal(report.summary.unreferencedEnemyRows, 0);
+    assert.equal(report.summary.coordinateMismatchStages, 0);
+    assert.deepEqual(report.unreferencedEnemyRows, []);
+    const rows = Audit.json(bundles.resolveBundleFile('config/chapter.json')).rows.filter(row => row.hero_type !== 0);
+    for (const stage of report.stages) {
+        const expected = rows.filter(row => row.note === stage.index);
+        assert.equal(stage.mappingEvidence.selectedBy, 'chapter.note');
+        assert.deepEqual(stage.enemies.map(enemy => enemy.configId), expected.map(row => row.idx));
+        if (stage.index <= 550) {
+            const legacy = rows.filter(row => row.mode_id === stage.mode && row.chapter_id === stage.chapter
+                && row.mission_id === stage.mission);
+            assert.deepEqual(expected, legacy);
+        } else {
+            assert.equal(expected.length, 6);
+            assert(expected.every(row => row.hero_star === 14 && row.hero_level >= 276 && row.hero_level <= 425));
+        }
     }
-    for (const index of [551, 561, 850]) {
-        const stage = report.stages.find(value => value.index === index);
-        assert(stage.unverified.some(gap => gap.code === 'REWARD_ENEMY_COORDINATE_MISMATCH'));
-        assert(stage.mappingEvidence.unusedNoteTargets.length > 0);
-        assert.notEqual(stage.status, 'supported', '高关三维与note目标冲突不能误报完全可用');
-    }
-    assert(report.stages.some(stage => stage.status === 'blocked'), '当前未恢复全部850关，不能全部假支持');
     const images = Object.values(report.resources).filter(value => value.kind === 'image');
     for (const prefix of ['icons/hero/hero-icon_elem-', 'icons/hero/hero-icon_', 'icons/skill/skill-icon_']) {
         assert(images.some(image => image.exists && image.address.startsWith(prefix)
@@ -117,8 +120,8 @@ function realEvidenceChecks(snapshot) {
         assert(report.dropCatalog[stage.rewards.dropGroup], '掉落组须引用同源实际触发器和权重');
         assert.equal(stage.status, Audit.status(stage.blockers, stage.unverified));
     }
-    assert.deepEqual(report.stages.slice(0, 100).filter(stage => stage.status !== 'supported')
-        .map(stage => [stage.index, stage.blockers, stage.unverified]), [], '已补齐的前100关依赖须持续闭合');
+    assert.deepEqual(report.stages.filter(stage => stage.status !== 'supported')
+        .map(stage => [stage.index, stage.blockers, stage.unverified]), [], '全850关依赖须持续闭合');
     assert(report.skillCatalog['102050083:1'].arts.some(art => art.idx === 2085101), '普攻替换后须扫描实际动作');
     assert(report.skillCatalog['101050103:1'].arts.some(art => art.idx === 1103301), '复活回退治疗须扫描实际动作');
     assert.equal(report.rewardCatalog['2000002'].grantRejection, '', '最小真实精灵发放能力应由实际领域验证');

@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class MainChapterDependencyAuditTest {
     /** 真实能力证据格式；Node 入口拒绝其他版本，防止静默误用旧报告。 */
-    private static final int SCHEMA_VERSION = 1;
+    private static final int SCHEMA_VERSION = 2;
 
     /** 输出全部关卡及独立技能/奖励能力，不因第一项拒绝而漏掉其余配置依赖。 */
     @Test
@@ -39,12 +39,14 @@ class MainChapterDependencyAuditTest {
         var growth = new HeroGrowthRules(json);
         var skills = new HeroSkillPanelRules(json);
         var appearance = new HeroBattleAppearanceRules(json);
+        var stageByEnemy = new LinkedHashMap<Integer, Integer>();
         var enemyCapabilities = new LinkedHashMap<String, Map<String, Object>>();
         for (var row : rows(json, "chapter")) {
             int template = row.path("hero_type").asInt();
             if (template == 0) {
                 continue;
             }
+            assertNull(stageByEnemy.put(row.path("idx").asInt(), row.path("note").asInt()));
             int level = row.path("hero_level").asInt();
             int star = row.path("hero_star").asInt();
             String key = template + ":" + level + ":" + star;
@@ -62,6 +64,7 @@ class MainChapterDependencyAuditTest {
             output.put("enemyAssemblyError", rejection(() -> scenario.enemies(stage.index())));
             var enemies = new ArrayList<Map<String, Object>>();
             for (var enemy : catalog.enemies(stage.index())) {
+                assertEquals(stage.index(), stageByEnemy.remove(enemy.configId()), "守军分组与 note 不符或重复引用");
                 var entry = new LinkedHashMap<String, Object>();
                 entry.put("input", enemy);
                 entry.putAll(enemyCapabilities.get(enemy.template() + ":" + enemy.level() + ":" + enemy.star()));
@@ -70,6 +73,7 @@ class MainChapterDependencyAuditTest {
             output.put("enemies", enemies);
             stages.add(output);
         }
+        assertTrue(stageByEnemy.isEmpty(), "存在未被关卡引用的非空守军");
         // requireSupported 只读配置；所有写服务刻意不装配，任何越界调用都会失败，不能产生资产。
         var grant = new RewardGrantService(null, null, null, new TimedItemRules(json),
                 null, null, null, null, json);
@@ -91,7 +95,7 @@ class MainChapterDependencyAuditTest {
         report.put("rawEnemyCapabilities", enemyCapabilities);
         report.put("semanticBuffReferences", semanticBuffReferences(json, skills));
         report.put("rewardCapabilities", rewardCapabilities);
-        assertEquals(rows(json, "chapterreward").size(), stages.size(), "不得只扫描已开放前三关");
+        assertEquals(rows(json, "chapterreward").size(), stages.size(), "不得截断主线目录");
         assertEquals(850, stages.size(), "本批真实源应有850关，数量变化须重新确认扫描边界");
         assertTrue(stages.stream().allMatch(row -> !((List<?>) row.get("enemies")).isEmpty()));
         Files.createDirectories(Path.of("target"));
@@ -99,7 +103,7 @@ class MainChapterDependencyAuditTest {
                 json.writerWithDefaultPrettyPrinter().writeValueAsString(report) + "\n", StandardCharsets.UTF_8);
     }
 
-    /** 所有非空源敌人均选择完整技能并逐项预检；注释孤组也会扫描，但不据此改写实际关卡定位。 */
+    /** 所有非空源敌人均选择完整技能并逐项预检，同一模板、等级、星级的组合只计算一次。 */
     private static Map<String, Object> enemySkills(int template, int level, int star,
             HeroGrowthRules growth, HeroSkillPanelRules skills, HeroBattleAppearanceRules appearance,
             HeroBattleChapterScenario scenario) throws Exception {

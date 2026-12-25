@@ -14,6 +14,7 @@ import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import type { BattleReplayPlaybackOptions } from "../data/BattleRuntimeData";
 import type { BattleReplayStep, ParsedBattleReplayData } from "../data/BattleUtilityData";
+import { BattleStatisticsUtils } from "../utils/BattleStatisticsUtils";
 import { BattleReplayUtils } from "../utils/BattleReplayUtils";
 import { ComicBattleSlotUtils } from "../utils/ComicBattleSlotUtils";
 import { ComicBattleTimelineUtils, type ComicCast, type ComicTimeline } from "../utils/ComicBattleTimelineUtils";
@@ -287,12 +288,7 @@ export class ComicBattleStage extends Component {
         const fallback = names.defender || heroName || this.options.title;
         const chapter = /^chapter:lineup:([0-9]+)$/.exec(scenario);
         if (chapter) {
-            const mission = Number(chapter[1]);
-            const table = config.getFileByPath("config/chapterreward") as { rows: { idx: number; chapter_id: number }[] };
-            const stage = table.rows.find(row => row.idx === mission);
-            // 与 MainChapterRules.opponentName 相同，章节键与奖励名称键不同。
-            const name = stage && language(43100 + stage.chapter_id);
-            return name ? name + mission : fallback;
+            return BattleStatisticsUtils.chapterOpponent(Number(chapter[1]), fallback);
         }
         const robot = /^arena:([0-9]+)$/.exec(scenario);
         if (robot) {

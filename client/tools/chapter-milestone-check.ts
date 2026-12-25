@@ -62,6 +62,13 @@ function targets(): void {
     const hint = (value: MainChapterState) => ChapterMilestoneUtils.hint(value,
         () => rows, id => language.get(String(id)));
     assert.equal(ordered[0].chapter, 15);
+    assert.equal(hint(state(551)).text, "现在就去领取<color=#ef6b00>烈焰骑士</color>吧");
+    const corrected = ChapterMilestoneUtils.hint(state(551), () => rows,
+        () => "现在就去领取<font color='#ef6b00'>烈焰骑士</font>吧");
+    assert.equal(corrected.text, hint(state(551)).text);
+    const japanese = ChapterMilestoneUtils.hint(state(551), () => rows,
+        () => "<font color='#ef6b00'>烈炎の騎士</font>をゲットしましょう");
+    assert.equal(japanese.text, "<color=#ef6b00>烈炎の騎士</color>をゲットしましょう");
     assert.equal(hint(state(0)).remaining, 15);
     for (const stage of [1, 2, 3]) {
         const target = hint(state(stage));

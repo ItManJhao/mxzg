@@ -12,6 +12,8 @@ import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.blackmarket.BlackMarketService;
 import com.funsgamex.mxzg.campaign.CampaignService;
 import com.funsgamex.mxzg.campaign.CampaignBattle;
+import com.funsgamex.mxzg.campaign.MainChapterFirstRewardService;
+import com.funsgamex.mxzg.campaign.MainChapterService;
 import com.funsgamex.mxzg.chat.ChatChannel;
 import com.funsgamex.mxzg.chat.ChatService;
 import com.funsgamex.mxzg.commerce.CommerceOrders;
@@ -35,6 +37,8 @@ import com.funsgamex.mxzg.guild.GuildService;
 import com.funsgamex.mxzg.hero.HeroAdviceBenchmark;
 import com.funsgamex.mxzg.hero.HeroAdviceService;
 import com.funsgamex.mxzg.hero.HeroPrayerService;
+import com.funsgamex.mxzg.hero.HeroBattleInputService;
+import com.funsgamex.mxzg.hero.HeroGrowthRules;
 import com.funsgamex.mxzg.hero.HeroQueries;
 import com.funsgamex.mxzg.hero.GodEquipmentImproveService;
 import com.funsgamex.mxzg.hero.GodEquipmentRepository;
@@ -2929,6 +2933,48 @@ class MySqlIT {
         assertEquals(4, number("SELECT COUNT(*) FROM game_god_equipment_improve_request WHERE role_id=?", player.id()));
     }
 
+    /** 复用 V130 原表，真实 MySQL 验证后段的战斗、持久结算、六档领奖和封顶。 */
+    @Test @Order(62)
+    void mainChapterFullScopeOnMysql() throws Exception {
+        var p = player();
+        int level = app.getBean(HeroGrowthRules.class).limit(200, 6, 14);
+        String hero = UUID.randomUUID().toString();
+        jdbc.update("UPDATE game_role SET role_level=300 WHERE id=?", p.id());
+        jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star,stage) VALUES (?,?,10105011,?,14,6)",
+                hero, p.id(), level);
+        var slots = MainChapterProgressionPreview.prepareLateChapterLineup(jdbc, p.id(), hero, 200, 14, level);
+        app.getBean(MainFormationCommandService.class).save(p.token(), new MainFormationCommandService.Save(
+                UUID.randomUUID().toString(), snapshots.snapshot(p.token()).mainFormation().version(), 1, slots));
+        jdbc.update("INSERT INTO game_main_chapter(role_id,max_cleared) VALUES (?,550)", p.id());
+        jdbc.update("INSERT INTO game_main_chapter_idle(role_id,started_at) VALUES (?,?)",
+                p.id(), app.getBean(GameClock.class).epochSeconds() - 60);
+        var chapters = app.getBean(MainChapterService.class);
+        assertEquals(850, chapters.current(p.token()).challengeLimit());
+        try (var team = MainChapterConfigurationTest.strengthenAttackers(
+                app.getBean(HeroBattleInputService.class), p.token())) {
+            for (int stage : List.of(551, 600, 850)) {
+                jdbc.update("UPDATE game_main_chapter SET max_cleared=? WHERE role_id=?", stage - 1, p.id());
+                String request = UUID.randomUUID().toString();
+                var battle = chapters.challenge(p.token(), request);
+                assertEquals(stage, battle.state().maxCleared());
+                assertEquals(battle, chapters.challenge(p.token(), request));
+                assertEquals("ATTACKER_WIN", chapters.replay(p.token(), battle.battleId()).replay().getOutcome());
+                var settled = chapters.claim(p.token(), battle.battleId());
+                assertEquals(settled, chapters.claim(p.token(), battle.battleId()));
+                assertNull(settled.state().pendingBattleId());
+            }
+        }
+        var first = app.getBean(MainChapterFirstRewardService.class);
+        for (int milestone : List.of(560, 570, 575, 580, 590, 600)) {
+            var receipt = first.claim(p.token(), milestone);
+            assertEquals(receipt, first.claim(p.token(), milestone));
+        }
+        assertEquals(6, number("SELECT COUNT(*) FROM game_main_chapter_first_reward WHERE role_id=?", p.id()));
+        assertEquals(850, snapshots.snapshot(p.token()).mainChapterIdle().rewardStage());
+        assertEquals(850, app.getBean(RankService.class).list(p.id(), RankService.BoardKind.CHAPTER).own().score());
+        assertThrows(IllegalArgumentException.class, () -> chapters.challenge(p.token(), UUID.randomUUID().toString()));
+    }
+
     /** V129 在真实 MySQL 上确认评价池、个人额度与三种冻结回执跨重启可读。 */
     @Test @Order(61)
     void heroCommentRestartsWithReceipts() throws Exception {
@@ -3519,7 +3565,8 @@ class MySqlIT {
                 }
             }
             process = new ProcessBuilder(args).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(root.resolve("process.log").toFile())).start();
-            long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(40);
+            // 并行验收时本机 InnoDB 恢复可能超过 40 秒，只延长自有进程的就绪等待。
+            long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(120);
             while (System.nanoTime() < until && process.isAlive()) {
                 // 先以本批新日志证明该进程已绑定自己的端口，避免端口竞争时误连其他实例。
                 if (Files.exists(errorLog) && Files.readString(errorLog).contains("ready for connections")) {
@@ -3558,7 +3605,29 @@ class MySqlIT {
         }
 
         /** 只终止由本对象持有句柄启动的独立实例，再用同一已验证目录重启。 */
-        void restart() throws Exception { stop(); launch(false); guard(); record("restarted"); }
+        void restart() throws Exception {
+            stop();
+            awaitTablespaceRelease();
+            launch(false);
+            guard();
+            record("restarted");
+        }
+
+        /** Windows 进程退出后可能短时占用表空间。只探测写句柄，不新建、截断或写入文件。 */
+        private void awaitTablespaceRelease() throws Exception {
+            Path tablespace = data.resolve("ibdata1");
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
+            while (true) {
+                try (var channel = Files.newByteChannel(tablespace, StandardOpenOption.WRITE)) {
+                    return;
+                } catch (FileSystemException busy) {
+                    if (busy instanceof NoSuchFileException || System.nanoTime() >= deadline) {
+                        throw busy;
+                    }
+                    Thread.sleep(100);
+                }
+            }
+        }
 
         /** 精确停止本对象的进程，不按端口、名称或系统服务猜测进程。 */
         private void stop() throws Exception {

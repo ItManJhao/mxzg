@@ -9,9 +9,9 @@ import { ChapterClearRewardUtils } from "../assets/scripts/features/battle/utils
 import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 
 /** 使用主线快照入口验证已领与可领集合。 */
-function state(maxCleared: number, claimedChapters: number[], eligibleChapters: number[]) {
+function state(maxCleared: number, claimedChapters: number[], eligibleChapters: number[], challengeLimit = 20) {
     return MainChapterModel.readState({
-        maxCleared, assetRevision: 3, challengeLimit: 20, pendingBattleId: null,
+        maxCleared, assetRevision: 3, challengeLimit, pendingBattleId: null,
         milestoneProgress: { schemaVersion: 1, claimedIds: maxCleared >= 15 ? [1] : [] },
         firstRewardProgress: { schemaVersion: 1, claimedChapters, eligibleChapters },
     })!;
@@ -23,6 +23,18 @@ async function verifyList(): Promise<void> {
     const entries = ChapterClearRewardUtils.config(config.getFileByPath("config/firstrewardchapter"));
     assert.deepEqual(entries.slice(0, 5).map(row => row.chapter), [1, 5, 10, 15, 20]);
     assert.deepEqual(entries[0].items, [{ itemId: 1001001, quantity: 1 }, { itemId: 1002001, quantity: 1 }]);
+
+    const late = [560, 570, 575, 580, 590, 600];
+    const prior = entries.slice(0, 69).map(row => row.chapter);
+    assert.deepEqual(entries.slice(69).map(row => row.chapter), late);
+    const latest = ChapterClearRewardUtils.rows(entries, state(600, prior, late, 850));
+    assert.deepEqual(latest.filter(row => row.enabled).map(row => row.chapter), late);
+    for (const chapter of [575, 600]) {
+        assert.deepEqual(latest.find(row => row.chapter === chapter)!.items,
+            [{ itemId: 20005000, quantity: 50 }, { itemId: 900002, quantity: 50 }]);
+    }
+    const complete = ChapterClearRewardUtils.rows(entries, state(850, prior.concat(late), [], 850));
+    assert(complete.every(row => row.status === "claimed" && !row.enabled));
 
     const rows = ChapterClearRewardUtils.rows(entries, state(15, [1], [5, 10, 15]));
     assert.deepEqual(rows.slice(0, 4).map(row => [row.chapter, row.status]), [[5, "claim"], [10, "claim"], [15, "claim"], [20, "battle"]]);

@@ -39,7 +39,7 @@ V62 给角色增加当前值投影。阵容与已有养成事务更新当前值�
 |---|---|---|
 | 名册与详情 | 登录、恢复、state.changed → AssetStateBinding → HeroRosterController → HeroRosterModel → HeroListView / HeroInfoView | 统一提供技能、普通四槽、已有属性和个人战力。详情按进入时的筛选顺序切换实际英雄与立绘 |
 | 主线布阵 | FormationView 草稿 → FormationController → formation.save → FormationSaveModel；权威阵容仍随统一快照写 HeroRosterModel | 持久幂等保存及版本等待已接入；页面关闭不销毁模块，草稿不提前写 Model |
-| 主线战斗 | MainChapterController → chapter.challenge/claim/replay/idle.encounter | 默认第 1～550 关挑战、幂等结算及挂机演出 |
+| 主线战斗 | MainChapterController → chapter.challenge/claim/replay/idle.encounter | 默认第 1～850 关挑战、幂等结算及挂机演出 |
 | 普通升级 | HeroInfoView → HeroLevelController → hero.level.upgrade → 统一快照 | 按旧级数、金币/经验消耗及阶星上限普通升级，持久回执确认后更新界面 |
 | 强化进阶 | HeroInfoView → HeroLevelController → hero.stage.advance → 统一快照 | 到达本阶等级及星级要求后消耗旧表对应金币和进阶石，提升阶段、更新等级上限和解锁技能 |
 | 英雄锁定 | HeroInfoView 设置 → HeroRosterController → hero.lock.set → 统一快照 | 锁定或解锁真实英雄实例，重登保持。相同请求编号重放只返回原结果 |

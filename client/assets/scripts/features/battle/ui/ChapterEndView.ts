@@ -20,7 +20,7 @@ import { BagItemView } from "../../bag/ui/BagItemView";
 import { BagInfoView } from "../../bag/ui/BagInfoView";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
-import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
@@ -355,11 +355,11 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         const host = panel.getChildByName("HighestHero")!;
         host.active = !!best;
         if (best) {
-            const template = config.getConfig(GlobalConfig.HeroType, best.templateId);
+            const template = HeroCatalog.find(best.templateId, config);
             const historicalSpine = ChapterSettlementUtils.historicalSpine(best.portraitIconId ?? null,
                 (skins as { rows: { skin: string }[] }).rows,
                 (evolutions as { rows: { evolve_icon_id: number; evolve_fashion_id: number }[] }).rows);
-            heroName.string = (template?.note || GlobalI18n.instance.t("battle.heroId", best.templateId))
+            heroName.string = (template?.name || GlobalI18n.instance.t("battle.heroId", best.templateId))
                 + (historicalSpine === null ? "\n" + GlobalI18n.instance.t("battle.historicalAppearance") : "");
             damage.string = LocalizedNumberUtils.formatCompact(best.totalDamage);
             await new Promise<void>((resolve, reject) => BattleSpineService.instance.mountNamedSpine(host, historicalSpine || String(best.templateId), "stand", {

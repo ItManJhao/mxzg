@@ -14,7 +14,7 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public final class MainChapterRules {
     /** 默认开放的连续主线末关，部署可通过同名配置覆盖。 */
-    private static final int DEFAULT_CHALLENGE_LIMIT = 550;
+    private static final int DEFAULT_CHALLENGE_LIMIT = 850;
     /** 服务端可信的新挑战上限；仅限制新挑战，不能阻止历史待结算和回执恢复。 */
     private final int challengeLimit;
     /** 全局关卡索引对应门槛、敌方定位和首通奖励，不包含挂机收益。 */
@@ -41,7 +41,7 @@ public final class MainChapterRules {
     /** 服务器配置的物品类型和数量；特殊资源由后续事务分发。 */
     public record Reward(int itemId, long quantity) {}
 
-    /** 原表敌方定位；后段奖励关可能共用此定位，真正进度身份始终使用全局idx。 */
+    /** 旧关卡定位仅供反查，后段重复坐标不能用于绑定守军。 */
     public record StageKey(int mode, int chapter, int mission) {}
 
     /** 怪物原始属性修正，kind沿旧固定值/比例语义，不能预先合并而改变截断顺序。 */
@@ -76,7 +76,7 @@ public final class MainChapterRules {
         this(mapper, DEFAULT_CHALLENGE_LIMIT);
     }
 
-    /** 装配完整目录与独立新挑战范围；坏索引/内容明确失败，源表重复定位保留并标待确认。 */
+    /** 装配完整目录与独立新挑战范围；坏索引/内容明确失败，保留旧三维定位供唯一反查。 */
     @Autowired
     public MainChapterRules(ObjectMapper mapper,
             @Value("${mxzg.main-chapter.challenge-limit:" + DEFAULT_CHALLENGE_LIMIT + "}") int challengeLimit) {
@@ -169,12 +169,6 @@ public final class MainChapterRules {
         return enemies.get(index);
     }
 
-    /** 旧三维反查会命中前一奖励关的重复定位保留为待确认，不按note猜测应改成哪组敌人。 */
-    public boolean enemyMappingPending(int index) {
-        var stage = stage(index);
-        return locations.get(new StageKey(stage.mode(), stage.chapter(), stage.mission())).getFirst().index() != index;
-    }
-
     /** 当前可信配置只限制新挑战，历史状态可以高于此值。 */
     public int challengeLimit() {
         return challengeLimit;
@@ -236,21 +230,20 @@ public final class MainChapterRules {
         return new Progress(progress.maxCleared(), false);
     }
 
-    /** 关联旧三维敌方与奖励关；未被奖励引用的敌组保留给外部审计，不因未开放源歧义阻断默认范围。 */
+    /** 按 chapter.note 绑定全局关卡，空模板也占源表站位，避免重复行被过滤掩盖。 */
     private Map<Integer, List<Enemy>> readEnemies(ObjectMapper mapper) {
         var result = new HashMap<Integer, List<Enemy>>();
         var seats = new HashSet<String>();
         var ids = new HashSet<Integer>();
         for (var row : rows(mapper, "chapter")) {
             int configId = integer(row, "idx");
-            var location = new StageKey(integer(row, "mode_id"), integer(row, "chapter_id"), integer(row, "mission_id"));
-            var matches = locations.get(location);
-            if (matches == null) {
-                matches = List.of();
+            int index = integer(row, "note");
+            if (!stages.containsKey(index)) {
+                throw new IllegalStateException("主线敌方 note 超出关卡目录：" + configId);
             }
             int position = integer(row, "pos");
             if (!ids.add(configId) || configId < 1 || position < 1 || position > 8
-                    || !seats.add(location + ":" + position)) {
+                    || !seats.add(index + ":" + position)) {
                 throw new IllegalStateException("主线敌方行号或站位重复/无效：" + configId);
             }
             int template = integer(row, "hero_type");
@@ -273,10 +266,8 @@ public final class MainChapterRules {
             }
             array(mapper, row, "equipment");
             array(mapper, row, "runes");
-            for (var stage : matches) {
-                result.computeIfAbsent(stage.index(), key -> new ArrayList<>()).add(new Enemy(configId,
-                    position, template, level, star, modifiers, row.path("equipment").asString(), row.path("runes").asString()));
-            }
+            result.computeIfAbsent(index, key -> new ArrayList<>()).add(new Enemy(configId,
+                position, template, level, star, modifiers, row.path("equipment").asString(), row.path("runes").asString()));
         }
         var frozen = new HashMap<Integer, List<Enemy>>();
         for (var stage : catalog()) {

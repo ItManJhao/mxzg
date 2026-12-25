@@ -4,7 +4,7 @@
 
 ## 当前关卡目录、收益投影与开放范围
 
-[export_idle_rules.py](../tools/export_idle_rules.py) 按 `chapterreward.reward_base/drop_group` 导出全局1～850关的基础收益、随机掉落与各难度，拒绝重复、断档和非法奖励。第21关使用自己的基础周期量，例如首项270，第20关为260。主线新挑战独立由 `mxzg.main-chapter.challenge-limit` 限制，默认连续开放1～550关，权威 `MainChapterState.challengeLimit` 缺失表示未同步。服务启动预检实际开放范围。缩小范围后，原待结算挑战和原回执仍可恢复。551～850的奖励与守军三字段映射待确认。[当前进度](development-progress.md)
+[export_idle_rules.py](../tools/export_idle_rules.py) 按 `chapterreward.reward_base/drop_group` 导出全局1～850关的基础收益、随机掉落与各难度，拒绝重复、断档和非法奖励。第21关使用自己的基础周期量，例如首项270，第20关为260。主线新挑战独立由 `mxzg.main-chapter.challenge-limit` 限制，默认连续开放1～850关，权威 `MainChapterState.challengeLimit` 缺失表示未同步。服务启动预检实际开放范围。缩小范围后，原待结算挑战和原回执仍可恢复。第 551～850 关按全局关卡号匹配 chapter.note 独立守军，挂机收益仍取已通关关卡的配置。[当前进度](development-progress.md)
 
 角色尚未首胜时快照已有计时起点与VIP上限，收益关卡为0，速率与遇敌阵容为空。首胜后按当前最高已通关全局关卡投影基础速率及领取能力。只读快照使用服务器时钟和基础速率，领取在角色锁内读取完整输入。新版挂机页只显示当前已保存的六格阵容，不再发起遇敌请求。挑战结算走 `chapter.claim`，独立里程碑使用配置键及V28回执。[主线里程碑](battle-controls.md#主线里程碑领取)
 

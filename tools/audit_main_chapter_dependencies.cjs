@@ -21,6 +21,23 @@ class MainChapterDependencyAudit {
         throw new Error('请使用静态审计入口');
     }
 
+    /** G1 按全局 note 分组。先检查所有站位，再过滤空模板，保留原始出场顺序。 */
+    static groupEnemies(rows, count) {
+        const groups = new Map();
+        const seats = new Set();
+        for (const row of rows) {
+            assert(Number.isInteger(row.note) && row.note >= 1 && row.note <= count, '非法关卡 note：' + row.idx);
+            const seat = row.note + ':' + row.pos;
+            assert(Number.isInteger(row.pos) && row.pos >= 1 && row.pos <= 8 && !seats.has(seat), '非法或重复站位：' + seat);
+            seats.add(seat);
+            if (row.hero_type === 0) continue;
+            if (!groups.has(row.note)) groups.set(row.note, []);
+            groups.get(row.note).push(row);
+        }
+        assert.equal(groups.size, count, '有主线关卡缺失有效守军');
+        return groups;
+    }
+
     /** 计算原始字节摘要；源换行变化也会要求重新取得Java证据。 */
     static hash(content) {
         return crypto.createHash('sha256').update(content).digest('hex');
@@ -99,7 +116,7 @@ class MainChapterDependencyAudit {
 
     /** 按实际后端配置来源核对Java能力证据，拒绝缺失、过期或不完整的850关目录。 */
     static validateEvidence(root, evidence, bundles) {
-        assert.equal(evidence.schemaVersion, 1, 'Java能力证据版本不匹配');
+        assert.equal(evidence.schemaVersion, 2, 'Java能力证据版本不匹配');
         const actualSources = this.files(path.join(root, 'backend/src/main/java'))
             .filter(file => file.endsWith('.java'));
         assert.deepEqual(Object.keys(evidence.sourceHashes).sort(), actualSources.map(file => this.relative(root, file)).sort(),
@@ -239,6 +256,7 @@ class MainChapterDependencyAudit {
         };
         const rewards = table('chapterreward');
         const enemyRows = table('chapter');
+        const byNote = this.groupEnemies(enemyRows, rewards.length);
         const skills = new Map(table('heroskill').map(row => [row.type + ':' + row.level, row]));
         const tables = {
             arts: new Map(table('buffart').map(row => [row.idx, row])),
@@ -381,21 +399,12 @@ class MainChapterDependencyAudit {
             assert(row, 'Java目录在源表缺失：' + capability.index);
             assert.deepEqual([capability.mode, capability.chapter, capability.mission],
                 [row.mode_id, row.chapter_id, row.mission_id], 'Java目录定位漂移');
-            const expectedEnemies = enemyRows.filter(value => value.mode_id === row.mode_id
-                && value.chapter_id === row.chapter_id && value.mission_id === row.mission_id && value.hero_type !== 0);
-            assert.equal(capability.enemies.length, expectedEnemies.length, 'Java目录漏扫真实敌人：' + row.idx);
+            const expectedEnemies = byNote.get(row.idx);
+            const selectedIds = capability.enemies.map(enemy => enemy.input.configId);
+            assert.deepEqual(selectedIds, expectedEnemies.map(enemy => enemy.idx), 'Java 守军选择或顺序与 note 不符：' + row.idx);
             const blockers = [];
             const unverified = [];
             const refs = new Set();
-            // note不是旧服运行定位字段。只展示注释组与真实三维选择的差异，不据此替换敌人或修正数值。
-            const noteTargets = enemyRows.filter(value => value.note === row.idx && value.hero_type !== 0);
-            const selectedIds = expectedEnemies.map(value => value.idx);
-            const noteIds = noteTargets.map(value => value.idx);
-            if (noteTargets.length && JSON.stringify(selectedIds) !== JSON.stringify(noteIds)) {
-                unverified.push({ code: 'REWARD_ENEMY_COORDINATE_MISMATCH', key: String(row.idx),
-                    reason: '奖励表三维定位与敌表同note组不一致；保留旧实际三维选择，note不参与运行定位',
-                    actualConfigIds: selectedIds, unusedNoteTargetConfigIds: noteIds });
-            }
             if (capability.enemyAssemblyError) blockers.push({ code: 'ENEMY_RUNTIME_UNSUPPORTED', reason: capability.enemyAssemblyError });
             const enemies = capability.enemies.map(enemy => {
                 const raw = expectedEnemies.find(value => value.idx === enemy.input.configId);
@@ -457,14 +466,11 @@ class MainChapterDependencyAudit {
             }
             return { index: row.idx, mode: row.mode_id, chapter: row.chapter_id, mission: row.mission_id,
                 requiredLevel: row.level, requiredPower: row.combat_effectiveness, map: row.map,
-                mappingEvidence: { selectedBy: 'mode_id/chapter_id/mission_id（旧实际运行规则）',
+                mappingEvidence: { selectedBy: 'chapter.note',
                     actualEnemyConfigIds: selectedIds,
                     coordinateSharedByRewardIndices: rewards.filter(value => value.mode_id === row.mode_id
                         && value.chapter_id === row.chapter_id && value.mission_id === row.mission_id).map(value => value.idx),
-                    unusedNoteTargets: noteTargets.filter(value => !selectedIds.includes(value.idx)).map(value => ({
-                        configId: value.idx, mode: value.mode_id, chapter: value.chapter_id, mission: value.mission_id,
-                        note: value.note, templateId: value.hero_type, level: value.hero_level, star: value.hero_star,
-                        position: value.pos, usedForRuntime: false })) },
+                    enemyNotes: expectedEnemies.map(value => value.note) },
                 enemies, rewards: { first, idleBase: base, displayOnlyUnique: uniqueDisplay,
                     dropGroup: row.drop_group, triggers: group, drops: candidateDrops,
                     idleProjectionPresent: !!projected }, resources: [...refs].sort(),
@@ -510,9 +516,9 @@ class MainChapterDependencyAudit {
             rawEnemyCatalog[key] = { templateId: row.hero_type, level: row.hero_level, star: row.hero_star,
                 growthStage: capability.growthStage ?? null, skills: selected, resources: [...refs].sort(),
                 dependencyStatus: this.status(blockers, unverified), blockers, unverified,
-                scope: '同源技能选择、逐技能严格预检及资源；不代表孤组已被运行关卡选用或完成数值/整场验收' };
+                scope: '同源技能选择、逐技能严格预检及资源；不代表已完成数值/整场验收' };
         }
-        const report = { schemaVersion: 2, batch: options.snapshot || null,
+        const report = { schemaVersion: 3, batch: options.snapshot || null,
             scope: '850关真实目录/敌方完整技能声明闭包/生产预检/源资源/首通及普通挂机基础和随机奖励；不开放新关卡或领取，不执行战斗或发奖',
             statusMeaning: { supported: '本工具覆盖的静态依赖已闭合，仍须玩法执行与画面验收',
                 blocked: '存在明确拒绝或缺失，不能由扫描结果绕过', unverified: '无已证实阻塞但存在无法确认的依赖' },
@@ -524,8 +530,8 @@ class MainChapterDependencyAudit {
             summary: { stages: stages.length, enemies: stages.reduce((sum, stage) => sum + stage.enemies.length, 0),
                 distinctReferencedEnemyRows: referencedEnemyRows.size, unreferencedEnemyRows: orphanRows.length,
                 rawEnemySkillCombinations: Object.keys(rawEnemyCatalog).length,
-                coordinateMismatchStages: stages.filter(stage => stage.unverified.some(gap =>
-                    gap.code === 'REWARD_ENEMY_COORDINATE_MISMATCH')).length,
+                coordinateMismatchStages: stages.filter(stage =>
+                    stage.mappingEvidence.enemyNotes.some(note => note !== stage.index)).length,
                 uniqueSkills: Object.keys(skillCatalog).length, resources: Object.keys(resources).length,
                 missingResources: Object.values(resources).filter(value => value.exists === false).length,
                 unresolvedResourceDeclarations: Object.values(resources).filter(value => value.exists === null).length,
@@ -573,7 +579,7 @@ class MainChapterDependencyAudit {
                 growthStage: entry.growthStage, capabilitySet: intern(enemyCapabilitySets, value) };
         }
         report.graphGuide = { stages: '每关敌人skills引用skillCatalog，resources由resourceSet引用resourceSets',
-            rawEnemyCatalog: '原敌人模板/等级/星级组合引用enemyCapabilitySets；孤组不会用于替换运行三维定位',
+            rawEnemyCatalog: '原敌人模板/等级/星级组合引用enemyCapabilitySets；按 chapter.note 绑定奖励关卡',
             rewards: '每关保留首通/基础/展示项，dropGroup引用dropCatalog中的原始触发器与权重',
             resources: 'resourceSets引用resources中的源文件和未解析声明；所有引用只在本审计JSON内有效' };
         report.resourceSets = resourceSets;

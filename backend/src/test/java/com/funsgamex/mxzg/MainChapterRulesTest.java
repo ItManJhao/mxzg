@@ -3,6 +3,9 @@ package com.funsgamex.mxzg;
 
 import com.funsgamex.mxzg.campaign.MainChapterRules;
 import com.funsgamex.mxzg.campaign.MainChapterRules.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,7 +30,7 @@ class MainChapterRulesTest {
         assertThrows(UnsupportedOperationException.class, () -> first.firstRewards().clear());
     }
 
-    /** 按连续进度挑战，服务器校验战力、等级和第 550 关的默认上限。 */
+    /** 按连续进度挑战，服务器校验战力、等级和第 850 关的默认上限。 */
     @Test void admissionChecksBothServerRequirements() {
         var initial = new Progress(0, false);
         assertEquals(new Decision(Action.CHALLENGE, rules.stage(1)), rules.decide(initial, 1, 1));
@@ -57,7 +60,11 @@ class MainChapterRulesTest {
         assertEquals(441, rules.decide(new Progress(440, false), 143, Long.MAX_VALUE).stage().index());
         assertThrows(IllegalArgumentException.class, () -> rules.decide(new Progress(549, false), 200, Long.MAX_VALUE));
         assertEquals(550, rules.decide(new Progress(549, false), 201, Long.MAX_VALUE).stage().index());
-        assertThrows(IllegalArgumentException.class, () -> rules.decide(new Progress(550, false), 300, Long.MAX_VALUE));
+        assertThrows(IllegalArgumentException.class, () -> rules.decide(new Progress(550, false), 200, Long.MAX_VALUE));
+        assertEquals(551, rules.decide(new Progress(550, false), 201, Long.MAX_VALUE).stage().index());
+        assertThrows(IllegalArgumentException.class, () -> rules.decide(new Progress(849, false), 299, Long.MAX_VALUE));
+        assertEquals(850, rules.decide(new Progress(849, false), 300, Long.MAX_VALUE).stage().index());
+        assertEquals(24200, rules.tavernLimit(850));
     }
 
     /** 胜利立即记录已通关；再次挑战只补领奖，不检查下一关门槛也不越关。 */
@@ -73,9 +80,9 @@ class MainChapterRulesTest {
         assertEquals(settled, rules.settled(settled));
     }
 
-    /** 第 550 关胜利后仍可结算，结清后拒绝挑战第 551 关。 */
+    /** 第 850 关胜利后仍可结算，结清后拒绝挑战第 851 关。 */
     @Test void lastSupportedVictoryCanStillSettle() {
-        var won = rules.complete(new Progress(549, false), 550, true);
+        var won = rules.complete(new Progress(849, false), 850, true);
         assertEquals(Action.SETTLE_PENDING, rules.decide(won, 0, 0).action());
         assertFalse(rules.pendingRewards(won).isEmpty());
         assertThrows(IllegalArgumentException.class, () -> rules.decide(rules.settled(won), 300, Long.MAX_VALUE));
@@ -115,19 +122,39 @@ class MainChapterRulesTest {
         assertThrows(IllegalArgumentException.class, () -> rules.stage(851));
     }
 
-    /** 源表后300奖励关复用三维定位；保留旧敌组，但不按note或当前序号猜测修配置。 */
-    @Test void duplicateRewardLocationRemainsExplicitlyPending() {
-        assertFalse(rules.enemyMappingPending(541));
-        assertTrue(rules.enemyMappingPending(551));
-        assertTrue(rules.enemyMappingPending(850));
-        assertEquals(rules.enemies(541), rules.enemies(551));
+    /** 前 550 关与原三维定位逐行相同，后段按 note 取独立组，重复的三维反查仍不合法。 */
+    @Test void globalIndexKeepsLegacyEnemiesAndSeparatesRepeatedCoordinates() throws Exception {
+        var mapper = new ObjectMapper();
+        var legacy = new HashMap<StageKey, List<Integer>>();
+        var byNote = new HashMap<Integer, List<Integer>>();
+        try (var input = getClass().getResourceAsStream("/gameplay/chapter.json")) {
+            for (var row : mapper.readTree(input).path("rows")) {
+                if (row.path("hero_type").asInt() == 0) {
+                    continue;
+                }
+                var key = new StageKey(row.path("mode_id").asInt(), row.path("chapter_id").asInt(),
+                    row.path("mission_id").asInt());
+                int id = row.path("idx").asInt();
+                legacy.computeIfAbsent(key, ignored -> new ArrayList<>()).add(id);
+                byNote.computeIfAbsent(row.path("note").asInt(), ignored -> new ArrayList<>()).add(id);
+            }
+        }
+        for (var stage : rules.catalog()) {
+            var ids = rules.enemies(stage.index()).stream().map(Enemy::configId).toList();
+            assertEquals(byNote.get(stage.index()), ids);
+            if (stage.index() <= 550) {
+                assertEquals(legacy.get(new StageKey(stage.mode(), stage.chapter(), stage.mission())), ids);
+            } else {
+                assertEquals(6, ids.size());
+            }
+        }
+        assertNotEquals(rules.enemies(541), rules.enemies(551));
         assertThrows(IllegalArgumentException.class, () -> rules.stage(5, 12, 1));
-        assertEquals(300, rules.catalog().stream().filter(stage -> rules.enemyMappingPending(stage.index())).count());
     }
 
     /** 检查默认和显式挑战范围，降低范围仍可结算之前已获胜的战斗。 */
     @Test void challengeLimitIsIndependentAndDoesNotBlockPendingHistory() {
-        assertEquals(550, rules.challengeLimit());
+        assertEquals(850, rules.challengeLimit());
         assertEquals(4, new MainChapterRules(new ObjectMapper(), 4).challengeLimit());
         var narrowed = new MainChapterRules(new ObjectMapper(), 3);
         assertThrows(IllegalArgumentException.class, () -> narrowed.decide(new Progress(3, false), 300, Long.MAX_VALUE));

@@ -77,7 +77,9 @@ export class ChapterMilestoneUtils {
             if (placeholders.length !== (remaining > 0 ? 1 : 0)) {
                 throw new Error("里程碑提示的关卡占位符不一致：" + languageId);
             }
-            const text = HeroTalkUtils.richText(template.replace(/%[sd]/g, String(remaining)))
+            // 原表 52831 简中提示重复了「领取」，只修正该条展示，保留颜色标记。
+            const message = languageId === 52831 ? template.replace(/(..)\1(?=<font\b)/, "$1") : template;
+            const text = HeroTalkUtils.richText(message.replace(/%[sd]/g, String(remaining)))
                 .replace(/<(?!\/?color(?:=#[0-9a-f]{6})?>)[^>]*>/gi, "");
             return Object.freeze({ kind: "target", text, rewardId: target.idx,
                 targetChapter: target.chapter, remaining });

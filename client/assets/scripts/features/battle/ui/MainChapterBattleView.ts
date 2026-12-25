@@ -15,6 +15,7 @@ import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { BattleSessionManager } from "../BattleSessionManager";
 import { BattleSessionStage } from "./BattleSessionStage";
+import { BattleStatisticsUtils } from "../utils/BattleStatisticsUtils";
 import { BattleReplayUtils } from "../utils/BattleReplayUtils";
 import { ChapterMilestoneUtils } from "../utils/ChapterMilestoneUtils";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
@@ -152,7 +153,7 @@ export class MainChapterBattleView extends BaseView<MainChapterBattleArgs> {
                 won: this.finishedWon === true, persistentChapter: true, rewards: receipt?.rewards || [], notice,
                 roleAppearance: MainChapterSession.current?.currentRole?.basics ?? null,
                 units,
-                names,
+                names: { ...names, defender: BattleStatisticsUtils.chapterOpponent(this.args.report.mission, names.defender) },
                 experience: receipt?.experience,
                 nextTarget: this.finishedWon === true ? ChapterMilestoneUtils.hint(
                     MainChapterModel.instance.state,

@@ -643,6 +643,18 @@ function checkChapterNextTargetPresentation(): void {
     const component = objects.find((row: any) => row.mainVictoryPanel && row.nextTarget && row.readonlyNotice);
     assert(component, "ChapterEndView必须序列化绑定独立目标RichText");
     const mvp = objects.find((row: any) => row._name === "HighestDamageDecoration");
+    const bounds = (name: string) => {
+        const node = objects.find((row: any) => row._name === name && row._parent?.__id__ === mvp._parent.__id__);
+        const size = node._components.map((ref: any) => objects[ref.__id__])
+            .find((row: any) => row.__type__ === "cc.UITransform")._contentSize;
+        return {
+            left: node._lpos.x - size.width / 2, right: node._lpos.x + size.width / 2,
+            bottom: node._lpos.y - size.height / 2, top: node._lpos.y + size.height / 2,
+        };
+    };
+    assert(bounds("HeroDamage").bottom >= bounds("MainVictoryAnimation").top + 14, "最高伤害须避开胜利翅膀");
+    assert(bounds("RoleLevel").left >= bounds("RolePortraitBorder").right + 14, "三位数角色等级须避开头像框");
+    assert(bounds("HeroName").bottom > bounds("HighestDamageTitle").top, "双行英雄名与伤害标题须留白");
     const title = mvp._components.map((ref: any) => objects[ref.__id__]);
     assert(title.some((row: any) => row.__type__ === "cc.Label" && !row._enableWrapText));
     assert(title.some((row: any) => row.langKey === "battle.result.mvp" && row.shrink));
@@ -701,7 +713,7 @@ function checkChapterNextTargetPresentation(): void {
         paint({ persistentChapter: true, won: true, nextTarget: target });
         assert.equal(page.nextTarget.node.active, true);
         assert.equal(page.nextTarget.string, target.text, "使用已校验Cocos富文本，不在页面重算剩余关卡");
-        const claimable = { ...target, remaining: 0, text: "现在就去领取领取<color=#ef6b00>烈焰骑士</color>吧" };
+        const claimable = { ...target, remaining: 0, text: "现在就去领取<color=#ef6b00>烈焰骑士</color>吧" };
         paint({ persistentChapter: true, won: true, nextTarget: claimable });
         assert.equal(page.nextTarget.string, claimable.text, "复用页面时使用末次只读投影，不残留旧目标");
         paint({ persistentChapter: true, won: true, nextTarget: { kind: "complete", text: "" } });
@@ -1580,6 +1592,16 @@ async function main(): Promise<void> {
     const children = chapterRoot._children.map((ref: any) => chapterPrefab[ref.__id__]._name);
     assert(children.indexOf("BattleHost") > children.indexOf("PalaceFloor"));
     assert(children.indexOf("BattleHost") < children.indexOf("Panel"), "战场必须位于底部面板之下");
+    // 封顶文案留在三个按钮与底部导航之间，避免两小时宝箱和掉落物堆遮挡。
+    const status = chapterPrefab.find((row: any) => row._name === "StatusLabel");
+    const halfHeight = chapterPrefab[status._components[0].__id__]._contentSize.height / 2;
+    const buttons = chapterPrefab.find((row: any) => row._name === "ActionButtons");
+    for (const child of buttons._children) {
+        const button = chapterPrefab[child.__id__];
+        const bottom = buttons._lpos.y + button._lpos.y - chapterPrefab[button._components[0].__id__]._contentSize.height / 2;
+        assert(status._lpos.y + halfHeight < bottom, "主线通关状态须位于操作按钮下方");
+    }
+    assert(status._lpos.y - halfHeight >= -90, "主线通关状态须避开底部导航");
     const income = chapterPrefab.find((row: any) => row._name === "IdleIncomeComparison");
     assert.equal(income._active, false, "打开战斗页时保持隐藏");
     assert(children.indexOf("IdleIncomeComparison") > children.indexOf("BattleHost"), "收益提示显示在战场之上");

@@ -740,12 +740,9 @@ public final class HeroBattleChapterScenario {
 
     /**
      * 按全局索引构建原顺序敌方输入，保留成长、初始属性和完整技能预检；不在此重复添加元素光环。
-     * 源定位待确认的关卡及尚未支持的敌方配置明确拒绝，不跳过其依赖。
+     * 按 chapter.note 获取该关独立守军，遇到尚未支持的配置明确拒绝。
      */
     public List<Unit> enemies(int stageIndex) {
-        if (chapters.enemyMappingPending(stageIndex)) {
-            throw new IllegalArgumentException("主线奖励-敌方映射待确认：" + stageIndex);
-        }
         for (var addition : rows("battleroundaddition")) {
             if (addition.path("battleType").asInt() == 1) {
                 throw new IllegalArgumentException("主线回合加成尚未支持：" + stageIndex);

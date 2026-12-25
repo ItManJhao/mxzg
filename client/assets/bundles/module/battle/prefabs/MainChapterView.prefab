@@ -148,7 +148,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": 210,
+      "y": -77,
       "x": 0
     },
     "_objFlags": 0,
@@ -196,7 +196,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 560,
-      "height": 34
+      "height": 24
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
