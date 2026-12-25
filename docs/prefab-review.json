@@ -1613,7 +1613,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "b8b35de37edb1b40e74e1e15c3f8d9b7f99e2e9e3242af710296ba1ece4f273c"
+    "sha256": "68681987091151c234a86d71d301207b784fdcb6eca52c76d7a5486c72fa3a44"
   },
   {
     "path": "client/assets/bundles/module/bag/prefabs/BagTabView.prefab",

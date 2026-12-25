@@ -15,7 +15,6 @@ import java.util.UUID;
 
 record TowerReport(String id, int floor, long clearedAtSeconds, int formationId, long combatPower,
                    List<Hero> heroes, BattleReplay replay) {
-    static final int MAX_FLOOR = 70;
     enum Slot { LOWEST_POWER, SELF_RECENT }
 
     /** 只保存已出战的格位和展示字段，避免公开持久英雄实例编号。 */

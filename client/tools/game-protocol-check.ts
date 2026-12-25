@@ -17,6 +17,7 @@ import { CHAT_CHANNEL_IDS, Protocol, type RainbowHistory, type RainbowSettlement
 import { BLACK_MARKET_STALL, type BlackMarketReceipt } from "../assets/scripts/features/blackmarket/data/BlackMarketData";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { BattleAttackUtils } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
+import { TOWER_REPLAY_ROSTERS } from "../assets/scripts/game/config/TowerReplayRoster.generated";
 import { RewardUtils } from "../assets/scripts/features/reward/utils/RewardUtils";
 import {ProtocolRouter} from "../assets/scripts/game/protocol/ProtocolRouter";
 import { GameProtocolLogUtils } from "../assets/scripts/game/protocol/GameProtocolLogUtils";
@@ -626,8 +627,50 @@ function checkTrialSettlementFixture(receipt: TrialSettlement): void {
         ? [[900001, 480000], [901201, 710]] : [[900001, 820000], [901201, 1185]]));
 }
 
-/** 检查第 68 层普攻素材，并从 Java 裸战报逐层验证守军演出或连续胜利。 */
+/** 各层各造一份首席守军一击终结的最小战报，再逐层篡改守军。实际战斗另读 Java 产物。 */
+function checkTowerRosterIdentity(): void {
+    assert.equal(Object.keys(TOWER_REPLAY_ROSTERS).length, 1300);
+    for (let floor = 1; floor <= 1300; floor++) {
+        const guards = TOWER_REPLAY_ROSTERS[floor].map(([position, templateId, level, star]) => ({
+            unitId: 8 + position, position, templateId, level, star, faction: 2, initialHp: 100, maxHp: 100, finalHp: 100,
+        }));
+        assert.equal(guards.length, 6);
+        const hero = { unitId: 1, position: 1, templateId: 10101001, level: 1, star: 1, faction: 1,
+            initialHp: 100, maxHp: 100, finalHp: 0 };
+        const sourceId = guards[0].unitId;
+        const cast = { sourceId, targetId: 1, configId: guards[0].templateId * 10, skillLevel: 0, skillType: 2 };
+        const replay = {
+            schemaVersion: 1, scenario: "tower:" + floor, outcome: "DEFENDER_WIN", rounds: 1, units: [hero, ...guards],
+            phases: [{ round: 1, sourceId: 0, events: [] }, { round: 1, sourceId, events: [
+                { ...cast, kind: "skill.begin" },
+                { kind: "damage", sourceId, targetId: 1, configId: 1080200, actualHpChange: -100, reportedHpChange: -100, dead: true },
+                { ...cast, kind: "skill.end" },
+            ] }],
+        };
+        BattleReplayUtils.encodeVerified(replay);
+        if (floor === 1300) {
+            for (const scenario of ["tower:0", "tower:01", "tower:1301", "tower:1300:1"]) {
+                assert.throws(() => BattleReplayUtils.encodeVerified({ ...replay, scenario }), /场景不支持/);
+            }
+        }
+        const guard = guards[floor % guards.length];
+        if (floor % 4 === 0) {
+            guard.level++;
+        } else if (floor % 4 === 1) {
+            guard.templateId++;
+        } else if (floor % 4 === 2) {
+            guard.star++;
+        } else {
+            replay.units.pop();
+        }
+        assert.throws(() => BattleReplayUtils.encodeVerified(replay), /战报守军与原配置不符/);
+    }
+    console.log("PASS Tower 1–1300 roster identity, 1300 valid, 1300 mutations and 4 malformed scenarios rejected");
+}
+
+/** 检查全塔身份、第 68 层普攻素材，并保留早期 Java 战报验收入口。 */
 function checkTowerReplays(): void {
+    checkTowerRosterIdentity();
     const { resolveBundleFile } = require(process.cwd() + "/tools/bundle-paths.cjs");
     type ActionRow = Parameters<typeof BattleAttackUtils.legacyActions>[0];
     const rows = JSON.parse(readFileSync(resolveBundleFile("config/buff.json"), "utf8")).rows as ActionRow[];
@@ -685,6 +728,23 @@ function checkTowerReplays(): void {
             assert.equal(replay.outcome, "ATTACKER_WIN");
         }
         console.log("PASS Java/TS Tower clear replays 1–70");
+    }
+    const full = process.argv.find(value => value.startsWith("--tower-v130="))?.slice("--tower-v130=".length);
+    if (full) {
+        const floors = [...Array.from({ length: 71 }, (_, i) => i + 1), 290, 300, 310, 360, 600, 601, 1299, 1300];
+        for (const floor of floors) {
+            const replay = BattleReplayUtils.parse(readFileSync(join(full, "tower-" + floor + ".pb")));
+            assert.equal(replay.scenario, "tower:" + floor);
+            assert.equal(replay.outcome, "ATTACKER_WIN");
+        }
+        const long = readdirSync(full).filter(name => /^tower-long-\d+\.pb$/.test(name));
+        assert(long.length > 0, "缺少 15 回合塔战报");
+        for (const name of long) {
+            const replay = BattleReplayUtils.parse(readFileSync(join(full, name)));
+            assert.equal(replay.scenario, "tower:" + name.slice("tower-long-".length, -3));
+            assert(replay.steps.some(step => step.round === 15));
+        }
+        console.log("PASS Java/TS Tower V130", floors.length, "wins,", long.length, "15-round replays");
     }
 }
 

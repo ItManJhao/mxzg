@@ -15,7 +15,7 @@ interface TowerHeroData {
     readonly star: number;
 }
 
-/** 每层的守军和两种奖励均由服务端按旧配置提供。 */
+/** 楼层预览由服务端焦点窗口或客户端同源目录提供。 */
 export interface TowerFloorData {
     readonly floor: number;
     readonly recommendedPower: number;
@@ -65,7 +65,8 @@ export interface TowerState {
     readonly formationVersion: number;
     readonly formationId: number;
     readonly slots: MainFormation["slots"];
+    /** 只含当前焦点附近的预览，整塔浏览走 TowerModel.floorPreview。 */
     readonly floors: readonly TowerFloorData[];
-    /** 本期已开放的里程碑，由服务端按楼层顺序返回。 */
+    /** 全部里程碑由服务端按实际档位顺序返回，部分十层整数档没有奖励。 */
     readonly milestones: readonly TowerMilestone[];
 }

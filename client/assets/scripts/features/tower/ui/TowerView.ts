@@ -94,6 +94,8 @@ export class TowerView extends BaseView {
     private checkedTime = 0;
     /** 最近自动定位的挑战楼层，普通状态刷新不打断玩家滚动。 */
     private focusedFloor = 0;
+    /** 虚拟列表只持有降序楼层号，进度或请求状态变化时只重绘可见行。 */
+    private listedFloors = 0;
     /** 各个预览格对应当前奖励，重绘时一起替换。 */
     private visibleRewards: (TowerReward | undefined)[] = [];
 
@@ -134,6 +136,7 @@ export class TowerView extends BaseView {
         this.playback?.close();
         this.playback = null;
         this.focusedFloor = 0;
+        this.listedFloors = 0;
         this.visibleRewards = [];
         if (this.battleMusic) {
             AudioPreferences.stopMusic(this.battleMusic);
@@ -185,8 +188,13 @@ export class TowerView extends BaseView {
             : controller.busy ? GlobalI18n.instance.t("tower.progressLoading") : GlobalI18n.instance.t("tower.progressRetry");
         this.drawEnergy(state);
         const current = state ? Math.min(state.highestCleared + 1, state.maxFloor) : 0;
-        const sorted = [...(state?.floors ?? [])].sort((a, b) => b.floor - a.floor);
-        this.floors!.list.setData(sorted);
+        const total = state?.maxFloor ?? 0;
+        if (total !== this.listedFloors) {
+            this.floors!.list.setData(Array.from({ length: total }, (_, index) => total - index));
+            this.listedFloors = total;
+        } else if (total) {
+            this.floors!.list.refreshVisible(true);
+        }
         this.drawRewards(state, current);
         if (current && current !== this.focusedFloor && this.focusFloor(current)) {
             this.focusedFloor = current;
@@ -194,16 +202,17 @@ export class TowerView extends BaseView {
     };
 
     /** 给右侧可复用层卡展示当前进度和服务器扫荡报价。 */
-    private renderFloor(node: Node, floor: TowerFloorData): void {
-        const state = TowerModel.instance.state!;
-        node.getComponent(TowerFloorCell)!.render(floor, this.floorStatus(state, floor.floor),
+    private renderFloor(node: Node, floor: number): void {
+        const model = TowerModel.instance;
+        const state = model.state!;
+        node.getComponent(TowerFloorCell)!.render(model.floorPreview(floor), this.floorStatus(state, floor),
             !TowerController.instance.busy, state.nextSweepCostDiamonds);
     }
 
     /** 任意层均可查看详情与战报，最高已通关层在详情继续扫荡。 */
-    private selectFloor(floor: TowerFloorData): void {
+    private selectFloor(floor: number): void {
         if (TowerModel.instance.state && !TowerController.instance.busy) {
-            this.inspectFloor(floor);
+            this.inspectFloor(TowerModel.instance.floorPreview(floor));
         }
     }
 
@@ -223,7 +232,7 @@ export class TowerView extends BaseView {
 
     /** 左栏分别展示当前挑战奖励和首个未领取里程碑，空槽清理前一层图标。 */
     private drawRewards(state: TowerState | null, current: number): void {
-        const floor = state?.floors.find(row => row.floor === current);
+        const floor = state && TowerModel.instance.floorPreview(current);
         const sweeping = !!state && state.highestCleared >= state.maxFloor;
         const rewards = (sweeping ? floor?.sweepRewards : floor?.firstRewards) ?? [];
         const milestone = state?.milestones.find(row => !row.claimed);
@@ -256,9 +265,9 @@ export class TowerView extends BaseView {
             .catch(() => { /* 由页面管理器反馈加载异常。 */ });
     }
 
-    /** 本次开放段只允许从当前层挑战，最高已通关层可扫荡。 */
+    /** 挑战仅指向下一层，封顶后保留末层扫荡。 */
     private floorStatus(state: TowerState, floor: number): TowerFloorStatus {
-        if (floor === state.highestCleared + 1) {
+        if (floor === state.highestCleared + 1 && floor <= state.maxFloor) {
             return "current";
         }
         if (floor > state.highestCleared) {

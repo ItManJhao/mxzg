@@ -1,7 +1,7 @@
 /** 检查幻境塔入口热区、楼层详情与双语战报。认证和战场替身只模拟交付时序。 */
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
-import { AudioSource, Button, Label, Node, Sprite, UITransform } from "cc";
+import { AudioSource, Button, Label, Node, Sprite, sys, UITransform } from "cc";
 import { MainSocketOptionsUtils } from "../assets/scripts/game/app/MainSocketOptionsUtils";
 import { Protocol } from "../assets/scripts/game/protocol/Protocol";
 import { GlobalI18n } from "../assets/scripts/kernel/config/GlobalI18n";
@@ -12,11 +12,12 @@ import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { SuperContent } from "../assets/scripts/kernel/framework/ui/SuperContent";
 import { TowerController } from "../assets/scripts/features/tower/TowerController";
 import { TowerModel } from "../assets/scripts/features/tower/TowerModel";
+import { TowerEvent } from "../assets/scripts/features/tower/utils/TowerEvent";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { ComicBattleStage } from "../assets/scripts/features/battle/ui/ComicBattleStage";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
 import { HeroCatalog } from "../assets/scripts/features/hero/utils/HeroCatalog";
-import type { TowerFloorData, TowerReportSummary, TowerState } from "../assets/scripts/features/tower/data/TowerModelData";
+import type { TowerFloorData, TowerMilestone, TowerReportSummary, TowerReward, TowerState } from "../assets/scripts/features/tower/data/TowerModelData";
 import { TowerFloorDetailView } from "../assets/scripts/features/tower/ui/TowerFloorDetailView";
 import { TowerMilestoneView } from "../assets/scripts/features/tower/ui/TowerMilestoneView";
 import { TowerReportView } from "../assets/scripts/features/tower/ui/TowerReportView";
@@ -57,6 +58,7 @@ type Entry = {
     readonly langKey?: string;
     readonly shrink?: boolean;
     readonly layoutType?: number;
+    readonly virtual?: boolean;
     readonly overrideCellSize?: boolean;
     readonly explicitCellSize?: Size;
     readonly paddingLeft?: number;
@@ -123,6 +125,7 @@ function checkMilestoneHitArea(): void {
     assert(mask._components!.some(ref => rows[ref.__id__].__type__ === "cc.Mask" && rows[ref.__id__]._enabled));
     assert(cell._components!.some(ref => cellRows[ref.__id__].__type__ === "cc.Button"));
     assert.equal(layout.layoutType, 0, "按单列从高到低排列");
+    assert.equal(layout.virtual, true, "全塔使用可见格子池");
     const buttonRect = box(rows, milestone, panel);
     const boardRect = box(rows, rows[milestone._parent!.__id__], panel);
     const scrollRect = box(rows, scroll, panel);
@@ -180,11 +183,11 @@ function checkMilestoneHitArea(): void {
         page.runOpen();
         rankButton.node.emit(Button.EventType.CLICK, rankButton);
         assert.deepEqual(opened.pop(), [RankingDetailView, { kind: "TOWER" }]);
-        contentNode.emit(SuperContent.SELECT_ITEM, { ...floor, floor: 1 }, 4);
+        contentNode.emit(SuperContent.SELECT_ITEM, 1, 4);
         assert.equal(opened.pop(), TowerFloorDetailView, "最高已通关层仍能从详情进入战报");
         const click = (x: number, y: number) => {
             if ([scrollRect, maskRect, contentRect, third].every(rect => contains(rect, x, y))) {
-                contentNode.emit(SuperContent.SELECT_ITEM, floor, 2);
+                contentNode.emit(SuperContent.SELECT_ITEM, 3, 2);
             } else if (contains(buttonRect, x, y)) {
                 button.node.emit(Button.EventType.CLICK, button);
             }
@@ -228,6 +231,104 @@ const sprite = () => {
     return icon;
 };
 
+/** 每个离屏层逐一对照后端生效表，焦点层使用与静态表有意不同的回包。 */
+function checkFloorCatalog(): void {
+    const rules = JSON.parse(readFileSync("backend/src/main/resources/gameplay/tower-rules.json", "utf8"));
+    assert.equal(rules.floors.length, 1300);
+    assert.equal(rules.milestones.length, 118);
+    const model = TowerModel.instance;
+    for (const row of rules.floors) {
+        const floor = model.floorPreview(row.floor);
+        assert.deepEqual(floor.firstRewards, row.firstRewards);
+        assert.deepEqual(floor.sweepRewards, row.sweepRewards);
+        assert.deepEqual(floor.recommendedPower, row.recommendedPower);
+        assert.deepEqual(floor.enemies, row.enemies.map(({ position, template, level, star }) =>
+            ({ position, templateId: template, level, star })));
+        assert(floor.firstRewards.length <= 3 && floor.sweepRewards.length <= 3);
+    }
+    const override = { ...model.floorPreview(71), recommendedPower: 987654321 };
+    model.state = { floors: [override] } as TowerState;
+    assert.equal(model.floorPreview(71), override);
+    model.reset();
+    assert.equal(model.floorPreview(71).recommendedPower, rules.floors[70].recommendedPower);
+}
+
+/** 只有五层焦点回包时仍可浏览完整目录，跨缺档和封顶都由权威进度驱动。 */
+function checkFullTower(): void {
+    const model = TowerModel.instance;
+    const milestones: TowerMilestone[] =
+        JSON.parse(readFileSync("backend/src/main/resources/gameplay/tower-rules.json", "utf8")).milestones;
+    const page = new Node().addComponent(TowerView);
+    const content = new Node();
+    content.parent = new Node();
+    content.parent.addComponent(UITransform);
+    const titles = { floorRewardsTitle: label(), milestoneTitle: label() };
+    const focused: number[] = [];
+    const lists: number[][] = [];
+    let shown: readonly TowerReward[] = [];
+    const list = {
+        node: content, setData: (rows: number[]) => lists.push(rows), refreshVisible() {},
+        centeredOffset(index: number) { focused.push(index); return { x: 0, y: 0 }; },
+    };
+    Object.assign(page, {
+        panel: new Node().addComponent(UITransform), battleHost: new Node(), battleBackground: new Node(),
+        backButton: button(), rulesButton: button(), refreshButton: button(), formationButton: button(),
+        rankButton: button(), milestoneButton: button(), milestoneLabel: label(), energyLabel: label(), progressLabel: label(),
+        ...titles, floors: { list, content, validateBindings() {}, restorePosition() {} },
+        lobbyMusic: new Node().addComponent(AudioSource), battleMusic: new Node().addComponent(AudioSource),
+        schedule() {}, unschedule() {}, rewardButtons: Array.from({ length: 5 }, button),
+        rewardFrames: Array.from({ length: 5 }, () => new Node()), rewardIcons: Array.from({ length: 5 }, () => new Node()),
+        rewardQuantities: Array.from({ length: 5 }, label), milestoneRewards: { configure() {} },
+        floorRewards: { configure(rows: readonly TowerReward[]) { shown = rows; } },
+    });
+    const progress = (highestCleared: number) => {
+        const current = Math.min(highestCleared + 1, 1300);
+        model.state = {
+            highestCleared, maxFloor: 1300, energy: 1, maxEnergy: 1, sweeps: 0, sweepLimit: 1,
+            floors: [current - 2, current - 1, current, current + 1, current + 2]
+                .filter(floor => floor <= 1300).map(floor => model.floorPreview(floor)),
+            milestones: milestones.map(row => ({ ...row, claimed: row.floor <= highestCleared })),
+        } as TowerState;
+        GlobalEvent.instance.emit(TowerEvent.Updated, undefined);
+    };
+    const t = GlobalI18n.instance;
+    const checkMilestoneFocus = (expectedFloor: number) => {
+        const dialog = new Node().addComponent(TowerMilestoneView);
+        const list = { node: new Node(), setData: (rows: TowerMilestone[]) => assert.equal(rows.length, 118) };
+        let target = 0;
+        Object.assign(dialog, {
+            panel: new Node().addComponent(UITransform), progressLabel: label(), closeButton: button(),
+            milestones: { list, validateBindings() {}, centerItem: (index: number) => { target = milestones[index].floor; } },
+        });
+        dialog.runOpen();
+        assert.equal(target, expectedFloor);
+        dialog.runClose();
+    };
+    try {
+        progress(70);
+        page.runOpen();
+        assert.deepEqual(lists, [Array.from({ length: 1300 }, (_, i) => 1300 - i)]);
+        assert.deepEqual(shown, model.floorPreview(71).firstRewards);
+        progress(300);
+        checkMilestoneFocus(310);
+        assert.equal(titles.milestoneTitle.string, t.t("tower.milestoneFloor", 310));
+        progress(330);
+        assert.equal(titles.milestoneTitle.string, t.t("tower.milestoneFloor", 340));
+        progress(1299);
+        assert.equal(titles.floorRewardsTitle.string, t.t("tower.challengeFloorRewards", 1300));
+        progress(1300);
+        checkMilestoneFocus(1300);
+        assert.equal(titles.floorRewardsTitle.string, t.t("tower.sweepFloorRewards", 1300));
+        assert.equal(titles.milestoneTitle.string, t.t("tower.milestonesDone"));
+        assert.deepEqual(shown, model.floorPreview(1300).sweepRewards);
+        assert.deepEqual(focused, [1300 - 71, 1300 - 301, 1300 - 331, 0]);
+        assert.equal(lists.length, 1, "刷新进度只更新可见格子");
+    } finally {
+        page.runClose();
+        model.reset();
+    }
+}
+
 /** 已通关、最高已通关、当前和未解锁层共用战报入口，原挑战和扫荡保持互斥。 */
 function checkReportEntry(): void {
     const state = { highestCleared: 2, energy: 1 } as TowerState;
@@ -236,7 +337,7 @@ function checkReportEntry(): void {
     const original = GlobalUI.instance.openChild;
     Object.assign(GlobalUI.instance, { openChild: async (_view, child, args) => opened.push([child, args]) });
     try {
-        for (const floor of [1, 2, 3, 70]) {
+        for (const floor of [1, 2, 3, 70, 71, 1300]) {
             const detail = new Node().addComponent(TowerFloorDetailView);
             const challengeButton = button(), reportButton = button();
             let action = "", caption = "";
@@ -275,7 +376,9 @@ function checkReportEntry(): void {
 /** 让同一复用行先后绑定两个槽位，完整走点击、过期刷新、只读回放及关窗取消。 */
 async function checkReports(locale: string): Promise<void> {
     await installUiLocale(locale);
+    checkFullTower();
     const ja = locale === "ja";
+    const floor = ja ? 1300 : 71;
     const messages = ["TOWER_FLOOR", "TOWER_REPORT_SLOT", "TOWER_REPORT_NOT_FOUND",
         "TOWER_REPORT_EXPIRED", "TOWER_REPORT_TOO_LARGE"].map(code => MainSocketOptionsUtils.formatFailure(code));
     assert.ok(messages.every(Boolean) && new Set(messages).size === messages.length);
@@ -327,7 +430,7 @@ async function checkReports(locale: string): Promise<void> {
         setSprite: GlobalRes.setSprite, find: HeroCatalog.find, toast: GlobalUI.instance.toast, child: GlobalUI.instance.openChild };
     const toasts: string[] = [];
     const plays: Parameters<typeof ComicBattleStage.open>[] = [];
-    const replay = { scenario: "tower:1" }, bytes = new Uint8Array([1, 2, 3]);
+    const replay = { scenario: "tower:" + floor }, bytes = new Uint8Array([1, 2, 3]);
     let results = 0, stopped = 0, rewards = 0;
     GlobalRes.setSprite = () => {};
     HeroCatalog.find = templateId => ({ templateId, name: "英雄", icon: "icon/" + templateId, elem: 1 });
@@ -338,14 +441,14 @@ async function checkReports(locale: string): Promise<void> {
     controller.initialize();
     try {
         checkReportEntry();
-        page.runOpen({ floor: 1 });
-        const stale = next(Protocol.TOWER_REPORTS, { floor: 1 });
+        page.runOpen({ floor });
+        const stale = next(Protocol.TOWER_REPORTS, { floor });
         page.runClose();
-        page.runOpen({ floor: 1 });
-        stale.reply({ floor: 1, entries: [] });
+        page.runOpen({ floor });
+        stale.reply({ floor, entries: [] });
         assert.equal(model.reports, null);
         assert.ok(!emptyLabel.node.active);
-        next(Protocol.TOWER_REPORTS, { floor: 1 }).reply({ floor: 1, entries: [self, lowest] });
+        next(Protocol.TOWER_REPORTS, { floor }).reply({ floor, entries: [self, lowest] });
         assert.deepEqual(rows, [self, lowest]);
         render(0);
         assert.equal(slotLabel.string, ja ? "自分の直近" : "本人最近");
@@ -360,16 +463,16 @@ async function checkReports(locale: string): Promise<void> {
         click();
         click();
         const expired = new SocketFailure("TOWER_REPORT_EXPIRED", messages[3]);
-        next(Protocol.TOWER_REPORT, { floor: 1, slot: lowest.slot, reportId: lowest.reportId }).fail(expired);
+        next(Protocol.TOWER_REPORT, { floor, slot: lowest.slot, reportId: lowest.reportId }).fail(expired);
         assert.deepEqual(toasts, [messages[3]]);
         const replacement = { ...lowest, reportId: "second" };
-        next(Protocol.TOWER_REPORTS, { floor: 1 }).reply({ floor: 1, entries: [replacement, self] });
+        next(Protocol.TOWER_REPORTS, { floor }).reply({ floor, entries: [replacement, self] });
         assert.deepEqual(rows, [replacement, self]);
         assert.equal(plays.length, 0);
         assert.equal(requests.length, 0);
         render(1);
         click();
-        const selected = { floor: 1, slot: self.slot, reportId: self.reportId };
+        const selected = { floor, slot: self.slot, reportId: self.reportId };
         next(Protocol.TOWER_REPORT, selected).reply({ ...selected, replay });
         await Promise.resolve();
         assert.equal(plays.length, 1);
@@ -391,10 +494,10 @@ async function checkReports(locale: string): Promise<void> {
         assert.equal(stopped, 2);
         assert.equal(GlobalEvent.instance.targetListenerCount(page), 2, "同一弹窗重复打开只绑定一次");
         const oldFloor = next(Protocol.TOWER_REPORTS, { floor: 70 });
-        page.runOpen({ floor: 1 });
+        page.runOpen({ floor });
         oldFloor.reply({ floor: 70, entries: [lowest] });
         assert.equal(rows.length, 0);
-        next(Protocol.TOWER_REPORTS, { floor: 1 }).reply({ floor: 1, entries: [self] });
+        next(Protocol.TOWER_REPORTS, { floor }).reply({ floor, entries: [self] });
         render(0);
         click();
         const late = next(Protocol.TOWER_REPORT, selected);
@@ -405,8 +508,8 @@ async function checkReports(locale: string): Promise<void> {
         assert.equal(toasts.length, 1);
         next(Protocol.TOWER_REPORTS, { floor: 70 }).reply({ floor: 70, entries: [] });
         assert.ok(emptyLabel.node.active && !rows.length);
-        page.runOpen({ floor: 1 });
-        next(Protocol.TOWER_REPORTS, { floor: 1 }).reply({ floor: 1, entries: [self] });
+        page.runOpen({ floor });
+        next(Protocol.TOWER_REPORTS, { floor }).reply({ floor, entries: [self] });
         render(0);
         click();
         const lateReplay = next(Protocol.TOWER_REPORT, selected);
@@ -435,10 +538,17 @@ async function checkReports(locale: string): Promise<void> {
 }
 
 async function main(): Promise<void> {
-    checkMilestoneHitArea();
-    await checkReports("zh-Hans");
-    await checkReports("ja");
-    console.log("PASS 幻境塔排行与楼层入口、双语双槽和空态、战报过期刷新、只读回放、关窗及换号隔离");
+    const storage = sys.localStorage;
+    Object.assign(sys, { localStorage: { getItem: () => null } });
+    try {
+        checkFloorCatalog();
+        checkMilestoneHitArea();
+        await checkReports("zh-Hans");
+        await checkReports("ja");
+    } finally {
+        Object.assign(sys, { localStorage: storage });
+    }
+    console.log("PASS 幻境塔全 1300 层与焦点覆盖、118 档缺档跳转及封顶、排行、双语双槽和空态、战报过期刷新、只读回放、关窗及换号隔离");
 }
 
 main().catch(error => {

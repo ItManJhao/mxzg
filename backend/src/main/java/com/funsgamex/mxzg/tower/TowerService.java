@@ -306,7 +306,7 @@ public class TowerService {
                     .formatted(profile.nickname(), outcome.floor()), 172,
                     List.of(profile.nickname(), Integer.toString(outcome.floor())));
         }
-        if (action == Action.CHALLENGE && result.won() && result.floor() <= TowerReport.MAX_FLOOR) {
+        if (action == Action.CHALLENGE && result.won()) {
             saveVictory(profile, outcome);
         }
         return result;
@@ -331,7 +331,7 @@ public class TowerService {
 
     /** 挑战下一层。胜场记录首通时刻，失败消耗精力且在首次跌破上限时开始计时。 */
     private Outcome fight(RoleProfile role, Progress before, int floor, Instant now, ThreadLocalRandom random) {
-        if (floor > floors.size() || floor != before.highestCleared() + 1) {
+        if (floor > config.floors().size() || floor != before.highestCleared() + 1) {
             throw rejected("TOWER_FLOOR");
         }
         if (before.energy() <= 0) {
@@ -364,7 +364,7 @@ public class TowerService {
 
     /** 按当日扫荡序号扣费，拒绝过期报价与非最高已通关楼层。 */
     private Outcome sweep(String role, Progress before, int floor, long maxDiamonds) {
-        if (floor > floors.size() || floor != before.highestCleared()) {
+        if (floor > config.floors().size() || floor != before.highestCleared()) {
             throw rejected("TOWER_SWEEP_FLOOR");
         }
         if (before.sweepTimes() >= config.sweepCosts().size()) {
@@ -408,7 +408,7 @@ public class TowerService {
     /** 只读请求从有效会话取角色，无需写锁或查询本人的通关进度。 */
     private RoleProfile reportAccess(String token, int floor) {
         var profile = requireProfile(sessions.requireRole(token));
-        if (floor < 1 || floor > config.floors().size() || floor > TowerReport.MAX_FLOOR) {
+        if (floor < 1 || floor > config.floors().size()) {
             throw rejected("TOWER_FLOOR");
         }
         return profile;
@@ -483,9 +483,12 @@ public class TowerService {
         var claimed = tower.claimedMilestones(role);
         var milestones = config.milestones().stream().map(row ->
                 new MilestoneState(row.id(), row.floor(), claimed.contains(row.id()), row.rewards())).toList();
+        // 单帧还要容纳战报。仅投影焦点前后各两层，首通与扫荡始终按全量规则结算。
+        int current = Math.min(progress.highestCleared() + 1, floors.size());
+        var window = floors.subList(Math.max(0, current - 3), Math.min(floors.size(), current + 2));
         return new State(config.minimumLevel(), progress.highestCleared(), floors.size(), progress.energy(),
                 config.maxEnergy(), nextEnergy, config.rechargeSeconds(), progress.sweepTimes(), config.sweepCosts().size(),
-                cost, progress.sweepResetAtSeconds(), progress.formationVersion(), formationId, slots, floors,
+                cost, progress.sweepResetAtSeconds(), progress.formationVersion(), formationId, slots, window,
                 milestones.getFirst(), milestones);
     }
 

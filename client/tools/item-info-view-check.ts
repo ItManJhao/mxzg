@@ -163,6 +163,8 @@ function checkSerializedBindings(): void {
     };
     validateSerialized(info, infoType, infoFields);
     const definition = info.find((row: any) => row.__type__ === infoType);
+    const itemType = info[definition.propType.__id__];
+    assert(!itemType._enableWrapText && itemType._overflow === 2, "暗系碎片等日文长类型应在详情栏单行缩放，不能截字");
     assert.equal(definition.minDescriptionHeight, 60);
     assert.equal(definition.maxDescriptionHeight, 300);
     const scroll = info[definition.descriptionScroll.__id__];

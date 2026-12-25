@@ -538,9 +538,10 @@ class MainChapterSocketTest {
             }
             var state = success(peer, "tower.state", Map.of());
             assertEquals(0, state.path("highestCleared").asInt());
-            assertEquals(70, state.path("maxFloor").asInt());
-            assertEquals(70, state.path("floors").size());
-            assertEquals(7, state.path("milestones").size());
+            assertEquals(1300, state.path("maxFloor").asInt());
+            assertEquals(List.of(1, 2, 3), state.path("floors").valueStream()
+                .map(row -> row.path("floor").asInt()).toList());
+            assertEquals(118, state.path("milestones").size());
             long towerVersion = state.path("formationVersion").asLong();
             var independent = new ArrayList<>(team);
             Collections.swap(independent, 0, 1);
@@ -776,7 +777,9 @@ class MainChapterSocketTest {
                 assertTrue(peer.events.stream().anyMatch(event -> vipProgress(event.path("body"), 101500) == 5));
 
                 var tower = success(peer, "tower.state", Map.of());
-                assertEquals(70, tower.path("maxFloor").asInt());
+                assertEquals(1300, tower.path("maxFloor").asInt());
+                assertEquals(3, tower.path("floors").size());
+                assertEquals(118, tower.path("milestones").size());
                 success(peer, "tower.formation.save", Map.of("expectedVersion", tower.path("formationVersion").asLong(),
                     "formationId", 1, "slots", team));
             }

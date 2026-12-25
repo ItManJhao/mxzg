@@ -442,7 +442,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V129，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V130，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -454,7 +454,7 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("129", appliedMigrations().getLast());
+        assertEquals("130", appliedMigrations().getLast());
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_pool"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_entry"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_role_like"));
@@ -2003,7 +2003,7 @@ class MySqlIT {
                 UUID.randomUUID().toString(), version, 1, slots));
         var tower = app.getBean(com.funsgamex.mxzg.tower.TowerService.class);
         var arena = app.getBean(com.funsgamex.mxzg.arena.ArenaService.class);
-        assertEquals(70, tower.current(player.token()).maxFloor());
+        assertEquals(1300, tower.current(player.token()).maxFloor());
         tower.saveFormation(player.token(), tower.current(player.token()).formationVersion(), 1, slots);
         String climbId = UUID.randomUUID().toString();
         var climb = tower.challenge(player.token(), climbId, 1);
@@ -3202,6 +3202,22 @@ class MySqlIT {
                 WHERE l.server_id='local-1' AND l.floor=1 AND l.report_id=s.report_id AND l.replay_blob=s.replay_blob
                 AND l.combat_power=(SELECT MIN(combat_power) FROM game_tower_self_report WHERE floor=1)
                 """));
+
+        // V130 只放宽两槽的楼层范围。在回滚事务内验证上下界，不改变首通快照。
+        var transactions = new TransactionTemplate(app.getBean(PlatformTransactionManager.class));
+        transactions.executeWithoutResult(status -> {
+            for (String slot : List.of("self", "lowest")) {
+                String table = "game_tower_" + slot + "_report";
+                int expected = slot.equals("self") ? players.size() : 1;
+                assertEquals(expected, jdbc.update("UPDATE " + table + " SET floor=1300 WHERE floor=1"));
+                assertEquals(expected, number("SELECT COUNT(*) FROM " + table + " WHERE floor=1300"));
+                for (String invalid : List.of("floor=0", "floor=1301", "combat_power=-1", "cleared_at_seconds=-1")) {
+                    assertMysqlCheck("ck_tower_" + slot + "_report",
+                            () -> jdbc.update("UPDATE " + table + " SET " + invalid + " WHERE floor=1300"));
+                }
+            }
+            status.setRollbackOnly();
+        });
     }
 
     /** V111 保留真实 V56 缺失时刻，MySQL 按层数、达层时刻和稳定键排序并尊重 50/100 上限。 */

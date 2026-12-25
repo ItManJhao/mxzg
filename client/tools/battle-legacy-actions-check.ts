@@ -5,6 +5,7 @@
 import { strict as assert } from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
 import { BattleAttackUtils as Attack } from "../assets/scripts/features/battle/utils/BattleAttackUtils";
+import { TOWER_REPLAY_ROSTERS } from "../assets/scripts/game/config/TowerReplayRoster.generated";
 import {
     BATTLE_BUFF_ACTION_IDS, BATTLE_LEGACY_ACTIONS, BATTLE_MISSING_FORMAT,
     BATTLE_MISSING_SOUNDS, BATTLE_SKILL_FRAMES,
@@ -19,11 +20,10 @@ function table<T>(name: string): T[] {
 const templates = new Set(table<{ kind: number; type: number }>("herotype").filter(r => r.kind === 1).map(r => r.type));
 const arts = new Map(table<{ idx: number; buff_list: string }>("buffart").map(r => [r.idx, r]));
 const buffs = new Map(table<Buff>("buff").map(r => [r.idx, r]));
-const seen = new Set<number>();
-const ids = new Set<number>();
+const byHero = new Map<number, Set<number>>();
 
 /** 221 的两个分支在 value 中。创世的三个悬空引用只登记，不产生虚构动作。 */
-function visit(id: number): void {
+function visit(id: number, seen: Set<number>, ids: Set<number>): void {
     if (seen.has(id)) return;
     seen.add(id);
     const art = arts.get(id);
@@ -34,14 +34,29 @@ function visit(id: number): void {
     for (const buffId of JSON.parse(art.buff_list)) {
         const buff = buffs.get(buffId)!;
         if (buff.type > 0 && buff.type < 100) ids.add(buffId);
-        if (buff.type === 221) buff.value.split("|").slice(1, 3).map(Number).forEach(visit);
-        JSON.parse(buff.art_list).forEach(visit);
+        if (buff.type === 221) {
+            for (const value of buff.value.split("|").slice(1, 3)) {
+                visit(Number(value), seen, ids);
+            }
+        }
+        for (const next of JSON.parse(buff.art_list)) {
+            visit(next, seen, ids);
+        }
     }
 }
 
 for (const skill of table<{ type: number; art_list: string }>("heroskill")) {
-    if (templates.has(Math.floor(skill.type / 10))) JSON.parse(skill.art_list).forEach(visit);
+    const template = Math.floor(skill.type / 10);
+    if (templates.has(template)) {
+        const actions = byHero.get(template) ?? new Set<number>();
+        const seen = new Set<number>();
+        for (const id of JSON.parse(skill.art_list)) {
+            visit(id, seen, actions);
+        }
+        byHero.set(template, actions);
+    }
 }
+const ids = new Set([...byHero.values()].flatMap(actions => [...actions]));
 assert.equal(templates.size, 109);
 assert.equal(ids.size, 787);
 assert.equal(BATTLE_BUFF_ACTION_IDS.length, 29);
@@ -51,6 +66,7 @@ assert.deepEqual(ids, new Set(Object.keys(BATTLE_LEGACY_ACTIONS).map(Number).con
 const paths = new Set<string>();
 const clips = new Set<string>();
 const formats = new Set<string>();
+const planned = new Set<number>();
 let count = 0;
 let transforms = 0;
 const layers = (id: number) => Attack.legacyActions(buffs.get(id)!);
@@ -61,6 +77,7 @@ for (const id of ids) {
         const sameId = BATTLE_BUFF_ACTION_IDS.includes(id) || [2010100, 2020100, 2030100, 2040100].includes(id);
         assert.equal(row.idx, sameId ? id : id * 10 + index);
         const plan = Attack.plan(row);
+        planned.add(id);
         count++;
         assert.equal(Attack.delaySeconds(row), row.delay / 60);
         if (row.type === 13) {
@@ -83,6 +100,22 @@ for (const path of paths) assert(existsSync(resolveBundleFile(path.replace("/spr
 for (const name of clips) assert(existsSync(resolveBundleFile("audio/" + name + ".mp3")), name);
 assert.equal(new Set(BATTLE_MISSING_SOUNDS).size, 21);
 for (const name of BATTLE_MISSING_SOUNDS) assert(!clips.has(name), name);
+
+// 以整塔守军投影反查每个模板的动作闭包，同一动作共享上面的规划与素材验证。
+const guards = Object.values(TOWER_REPLAY_ROSTERS).flat();
+const towerHeroes = new Set(guards.map(([, template]) => template));
+assert.equal(guards.length, 7800);
+assert.equal(towerHeroes.size, 60);
+const towerIds = new Set<number>();
+for (const template of towerHeroes) {
+    const actions = byHero.get(template);
+    assert(actions?.size, "塔守军无动作 " + template);
+    for (const id of actions) {
+        assert(planned.has(id), "塔守军动作未规划 " + id);
+        towerIds.add(id);
+    }
+}
+console.log("PASS Tower", guards.length, "guards,", towerHeroes.size, "templates,", towerIds.size, "BattleAttackUtils actions");
 
 for (const id of [1086101, 1086102, 1086103, 5105101, 5152301, 5152302, 5152303]) {
     assert.equal(layers(id)[0], buffs.get(id));

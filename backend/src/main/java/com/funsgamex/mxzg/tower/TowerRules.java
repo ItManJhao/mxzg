@@ -60,7 +60,8 @@ public class TowerRules {
         if (config.minimumLevel() <= 0 || config.maxEnergy() <= 0 || config.rechargeSeconds() <= 0
                 || config.opponentName() == null || !config.opponentName().contains("%s")
                 || config.sweepCosts().isEmpty() || config.sweepCosts().stream().anyMatch(cost -> cost < 0)
-                || config.milestones().isEmpty()) {
+                || config.floors().size() != 1300 || config.milestones().size() != 118
+                || config.milestones().getLast().floor() != config.floors().size()) {
             throw new IllegalStateException("幻境之塔规则无效");
         }
         // V56 只保存了第 10 层的已领状态，迁移后仍对应策划编号 1。

@@ -54,6 +54,12 @@ export class TowerMilestoneView extends BaseView<TowerMilestoneViewArgs> {
         this.onEvent(TowerEvent.Updated, this.createRefreshListener(this.render));
         this.bindPanelScale(this.panel!);
         this.render();
+        // 首次定位到未领奖档，全领后展示末档。领取中的刷新保持当前滚动位置。
+        const rows = TowerModel.instance.state?.milestones;
+        if (rows?.length) {
+            const index = rows.findIndex(row => !row.claimed);
+            this.milestones.centerItem(index < 0 ? rows.length - 1 : index);
+        }
     }
 
     /** 从服务器状态刷新进度与每档按钮，重试期间由控制器统一禁用领取。 */

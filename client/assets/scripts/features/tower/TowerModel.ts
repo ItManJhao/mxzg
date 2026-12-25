@@ -1,6 +1,7 @@
-/** 幻境之塔 Model，保存服务端确认的层数、体力、专用阵容和待播放战报。 */
+/** 幻境之塔 Model，保存服务端进度、焦点楼层和待播战报，按需补齐整塔只读预览。 */
+import { TOWER_FLOOR_PREVIEWS, TOWER_REPLAY_ROSTERS } from "../../game/config/TowerReplayRoster.generated";
 import type { SettledBattleData } from "../battle/data/BattleViewData";
-import type { TowerReportListState, TowerState } from "./data/TowerModelData";
+import type { TowerFloorData, TowerReportListState, TowerState } from "./data/TowerModelData";
 
 export class TowerModel {
     /** 当前应用的唯一幻境之塔状态。 */
@@ -13,6 +14,22 @@ export class TowerModel {
     public reportReplay: Uint8Array | null = null;
     /** 最新结算等待原塔界面播放，取走或退出时清空。 */
     private battle: SettledBattleData | null = null;
+
+    /** 焦点窗口以最新回包为准，其余层仅在展示时展开同源奖励和战报守军。 */
+    public floorPreview(floor: number): TowerFloorData {
+        const focused = this.state?.floors.find(row => row.floor === floor);
+        if (focused) {
+            return focused;
+        }
+        const [recommendedPower, first, sweep] = TOWER_FLOOR_PREVIEWS[floor - 1];
+        return {
+            floor, recommendedPower,
+            firstRewards: first.map(([itemId, quantity]) => ({ itemId, quantity })),
+            sweepRewards: sweep.map(([itemId, quantity]) => ({ itemId, quantity })),
+            enemies: TOWER_REPLAY_ROSTERS[floor].map(([position, templateId, level, star]) =>
+                ({ position, templateId, level, star })),
+        };
+    }
 
     /** 接收一次已结算的塔层战斗；领取与扫荡没有战报。 */
     public setBattle(battle: SettledBattleData): void {

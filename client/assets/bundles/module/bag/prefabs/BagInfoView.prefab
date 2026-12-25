@@ -712,7 +712,7 @@
     },
     "_isSystemFontUsed": false,
     "_fontFamily": "Arial",
-    "_overflow": 1,
+    "_overflow": 2,
     "_horizontalAlign": 0,
     "_verticalAlign": 0,
     "_enableWrapText": false,
