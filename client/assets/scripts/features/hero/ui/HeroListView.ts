@@ -3,6 +3,8 @@
  * Prefab 保存看板、页签和列表；持有实例和图鉴模板分别打开培养页和只读预览页。
  */
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { HeroFashionShopView } from "../../fashion/ui/HeroFashionShopView";
+import { HeroFashionController } from "../../fashion/HeroFashionController";
 import type { HeroIllustrationEntry } from "../data/HeroUtilityData";
 import type { HeroCellModelData } from "../data/HeroViewData";
 import { _decorator, Button, director, Director, Label, Node } from "cc";
@@ -64,6 +66,7 @@ export class HeroListView extends BaseView {
     /** 名册六个元素的选中亮圈，顺序含全部。 */
     @property([Node]) rosterSelection: Node[] = [];
     /** 图鉴底部打开独立进化图鉴。 */
+    @property(Button) fashionShopButton!: Button;
     @property(Button) evolutionCatalogButton: Button | null = null;
     /** 正式服图鉴同时显示的圣龙入口，页面只反馈当前开放状态。 */
     @property(Button) dragonTab: Button | null = null;
@@ -199,6 +202,7 @@ export class HeroListView extends BaseView {
             this.watchShown();
             return;
         }
+        this.fashionShopButton.node.active = !this.catalogOpen;
         const mode = this.catalogOpen ? "catalog" : "roster";
         this.rosterTabGroup?.select(mode, false);
         this.modeState?.setState(mode);
@@ -342,6 +346,8 @@ export class HeroListView extends BaseView {
                 GlobalEvent.instance.emit(HeroAstrolabeEvent.OpenRequested, this);
             }
         });
+        bind(this.fashionShopButton, () => HeroFashionShopView.request(this));
+        this.ownListener(() => HeroFashionController.instance.cancelShop());
         bind(this.evolutionCatalogButton, () => {
             void GlobalUI.instance.openChild(this, HeroEvolutionCatalogView)
                 .catch(() => { /* GlobalUI 负责报告加载异常。 */ });

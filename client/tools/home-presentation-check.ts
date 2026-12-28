@@ -7,6 +7,9 @@ import { readFileSync } from "node:fs";
 import { Button, EditBox, Label, Mask, Node, Prefab, Sprite, UITransform, Vec3 } from "cc";
 import { CityChatDrag } from "../assets/scripts/features/city/ui/CityChatDrag";
 import { HomeView } from "../assets/scripts/features/home/ui/HomeView";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { HeroFashionEvent } from "../assets/scripts/features/fashion/utils/HeroFashionEvent";
+import { RoleProfileEvent } from "../assets/scripts/features/account/utils/RoleEvent";
 import { RolePersonalChoiceView } from "../assets/scripts/features/account/ui/RolePersonalChoiceView";
 import { RoleProfileView } from "../assets/scripts/features/account/ui/RoleProfileView";
 import { RoleSettingsView } from "../assets/scripts/features/account/ui/RoleSettingsView";
@@ -619,9 +622,51 @@ async function checkBottomRedDots(): Promise<void> {
 }
 
 /** 检查主城、资料、登录窗口与真实静态绑定。 */
+/** 已开装饰窗遇到激活或到期后重读资格，较早发起的旧响应不能解锁已过期皮肤。 */
+function checkFashionChoices(): void {
+    const choice = new Node("Choice").addComponent(RolePersonalChoiceView);
+    const group = { onChange: () => () => {}, select() {} };
+    const list = { list: { setData() {} }, toStart() {} };
+    const profile = new AccountModel();
+    const id = 30101001;
+    profile.replace({ role: { id: "owner", basics: { imageId: id } } } as any);
+    const action = { node: { active: false }, interactable: false };
+    let reads = 0;
+    Object.assign(choice, {
+        onBind() {}, onClick() {}, bindPanelScale() {}, bindList() {}, showPreview() {}, unschedule() {},
+        decorationGroup: group, imageGroup: group, sections: { setState() {} },
+        imageList: list, stateLabel: {}, actionButton: action, actionLabel: {},
+        decorationTabScroll: { scrollToLeft() {} },
+    });
+    const events = GlobalEvent.instance;
+    try {
+        choice.runOpen({ account: profile, mode: "image", role: { requestImages: () => reads++ } } as any);
+        events.emit(RoleProfileEvent.Images, [id]);
+        assert.equal(reads, 1);
+        assert(!action.interactable, "当前已佩戴");
+        profile.replace({ role: { id: "owner", basics: { imageId: 0 } } } as any);
+        assert(action.interactable, "可重新佩戴");
+        events.emit(HeroFashionEvent.ENTITLEMENTS, undefined);
+        assert(!action.interactable);
+        events.emit(HeroFashionEvent.ENTITLEMENTS, undefined);
+        assert.equal(reads, 2, "资格读取串行");
+        events.emit(RoleProfileEvent.Images, [id]);
+        assert.equal(reads, 3, "失效的在途结果仅触发一次补读");
+        assert(!action.interactable);
+        events.emit(RoleProfileEvent.Images, []);
+        assert(!action.interactable, "到期变灰");
+        choice.runClose();
+        events.emit(HeroFashionEvent.ENTITLEMENTS, undefined);
+        assert.equal(reads, 3, "关窗撤销监听");
+    } finally {
+        choice.runDispose();
+    }
+}
+
 async function main() {
   await checkCityConfigGate();
   await ConfigFixtureUtils.installReal();
+  checkFashionChoices();
   await checkGlobalFeedback();
   checkRoleProfileGmGesture();
   await checkProfileCaptions();

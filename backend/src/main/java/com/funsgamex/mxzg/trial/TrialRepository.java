@@ -41,18 +41,18 @@ class TrialRepository {
     record HeroSnapshot(String id, int templateId, int level, int star, int stage, int power,
                         HeroGrowthRules.Stats baseStats, HeroEquipmentRepository.State equipment,
                         HeroEvolutionRules.State evolution, Map<Integer, Long> growthAttributes,
-                        List<HeroEvolutionRules.Skill> loadoutSkills) {
+                        List<HeroEvolutionRules.Skill> loadoutSkills, Integer fashionId) {
         /** 从真实资产捕获原装备、进化和技能，供异步借用。 */
         static HeroSnapshot capture(HeroProfile hero) {
             return new HeroSnapshot(hero.id(), hero.templateId(), hero.level(), hero.star(), hero.stage(),
                     hero.panelStats().power(), hero.baseStats(), hero.equipment(), hero.evolution(),
-                    hero.growthAttributes(), hero.loadoutSkills());
+                    hero.growthAttributes(), hero.loadoutSkills(), hero.fashionId());
         }
 
         /** 冻结的英雄用于组装借用人的阵型，不写回任何一方的名册。 */
         HeroProfile hero() {
             return new HeroProfile(id, templateId, level, star, false, false, stage, baseStats, equipment,
-                    null, evolution, null, growthAttributes, loadoutSkills);
+                    null, evolution, null, null, null, fashionId, growthAttributes, loadoutSkills);
         }
     }
 

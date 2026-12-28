@@ -1,4 +1,5 @@
 /** 主线结算展示计算：只消费已校验战报统计与历史经验快照，不重算战斗或修改角色资产。 */
+import { HERO_FASHION_RULES } from "../../../game/config/HeroFashionRules.generated";
 import type { MainChapterExperienceData, MainChapterRewardActualData } from "../data/BattleModelData";
 import type { BattleReplayUnitData } from "../data/BattleUtilityData";
 import type { RewardExperienceGainData } from "../../reward/data/RewardData";
@@ -131,6 +132,10 @@ export class ChapterSettlementUtils {
         evolutions: readonly { evolve_icon_id: number; evolve_fashion_id: number }[]): string | null {
         if (portrait == null) {
             return null;
+        }
+        // V134 穿戴时头像与独立待机骨骼共用同一皮肤编号，不套用星级头像偏移。
+        if (HERO_FASHION_RULES.fashions.some(row => row.fashionId === portrait)) {
+            return String(portrait);
         }
         const evolution = evolutions.find(row => row.evolve_icon_id === portrait);
         if (evolution) {

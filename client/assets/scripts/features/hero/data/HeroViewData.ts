@@ -22,6 +22,7 @@ export interface FormationMatrixArgs {
 
 /** 出阵页本次草稿中，实际占用这个格位的英雄显示数据。 */
 export interface FormationSlotHeroData {
+    readonly fashionId?: number;
     readonly face: string | null;
     readonly stars: number;
     readonly level: number;
@@ -84,6 +85,8 @@ export type HeroCellKind = "empty" | "owned" | "catalog" | "locked";
 
 export interface HeroCellModelData {
     readonly instanceId?: string;
+    /** 名册实例的可选穿戴契约，模板图鉴和旧快照不携带。 */
+    readonly fashionId?: OwnedHeroData["fashionId"];
     kind: HeroCellKind;
     name: string;
     showName: boolean;

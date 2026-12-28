@@ -24,6 +24,7 @@ import {
 } from "./data/CommerceData";
 import { FUND_PRODUCT_NAMES } from "./data/FundData";
 import { CommerceEvent } from "./utils/CommerceEvent";
+import { FashionOrderUtils } from "./utils/FashionOrderUtils";
 import { HeroPrayerOrderUtils } from "./utils/HeroPrayerOrderUtils";
 import { PrivilegeShopDisplayUtils } from "./utils/PrivilegeShopDisplayUtils";
 import { PrivilegeShopEvent } from "./utils/PrivilegeShopEvent";
@@ -45,6 +46,7 @@ export class CommerceController extends BaseController {
     private rewards?: Pick<RewardBinding, "restore">;
     private account?: Pick<AccountModel, "snapshot">;
     private sandboxToken: string | null = null;
+    private fashionSandboxRequested = false;
     private prayerSandboxRequested = false;
     private openingRevision: number | null = null;
     private syncRequested = false;
@@ -70,6 +72,7 @@ export class CommerceController extends BaseController {
             && (this.quoteReady || !!FUND_PRODUCT_NAMES[sandboxOrder.productId]
                 || sandboxOrder.productId.startsWith("limited_pack_") || sandboxOrder.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX)
                 || sandboxOrder.productId === HERO_PASS_PREMIUM_PRODUCT
+                || FashionOrderUtils.supports(sandboxOrder.productId)
                 || sandboxOrder.productId === HERO_PRAYER_PRODUCT
                 || !!PrivilegeShopDisplayUtils.cashGiftId(sandboxOrder.productId));
     }
@@ -116,6 +119,9 @@ export class CommerceController extends BaseController {
 
     /** 生成单个下单幂等键；无线上支付能力时不创建无效订单。 */
     public create(productId: string, offerId?: string, expectedCatalogVersion?: string): boolean {
+        if (FashionOrderUtils.supports(productId)) {
+            return this.buyFashion(productId);
+        }
         if (productId === HERO_PRAYER_PRODUCT) {
             return this.buyHeroPrayer(false);
         }
@@ -136,6 +142,51 @@ export class CommerceController extends BaseController {
             name: Protocol.COMMERCE_ORDER_CREATE,
             body: { productId, catalogVersion: catalog.catalogVersion, requestId: RequestIdUtils.create(), offerId },
         });
+    }
+
+    /** 续付只走同一角色、同一商品保存的业务号，不把沙盒凭证落盘。 */
+    public hasFashionOrder(productId: string): boolean {
+        const role = this.account?.snapshot.role;
+        return !!role && !!FashionOrderUtils.read(role, productId);
+    }
+
+    /** 首次下单使用当前目录，重登后原参重取凭证，允许玩家确认或取消。 */
+    private buyFashion(productId: string): boolean {
+        const role = this.account?.snapshot.role;
+        const { catalog, sandboxOrder } = CommerceModel.instance.snapshot;
+        if (!role || !catalog || !this.canUseQuote) {
+            this.ensureQuote();
+            return false;
+        }
+        if (!catalog.sandboxEnabled) {
+            this.toast("channelUnavailable");
+            return false;
+        }
+        if (sandboxOrder?.productId === productId) {
+            this.emit(CommerceEvent.SandboxReady, undefined);
+            return true;
+        }
+        if (sandboxOrder) {
+            this.toast("requestFailed");
+            return false;
+        }
+        const saved = FashionOrderUtils.read(role, productId);
+        const body = saved ?? { productId, catalogVersion: catalog.catalogVersion, requestId: RequestIdUtils.create() };
+        if (!saved && !FashionOrderUtils.save(role, body)) {
+            GlobalUI.instance.toast(GlobalI18n.instance.t("fashion.action.orderSave"));
+            return false;
+        }
+        this.fashionSandboxRequested = true;
+        return this.start({ name: Protocol.COMMERCE_ORDER_CREATE, body });
+    }
+
+    /** 父窗关闭时释放确认入口，迟到订单保留续付能力。 */
+    public dismissFashion(): void {
+        this.fashionSandboxRequested = false;
+        const order = CommerceModel.instance.snapshot.sandboxOrder;
+        if (order && FashionOrderUtils.supports(order.productId)) {
+            this.dismissSandbox();
+        }
     }
 
     /** 未付订单用原参重取凭证；已付款只同步发货，缺少原参时不另建订单。 */
@@ -249,6 +300,7 @@ export class CommerceController extends BaseController {
         this.request.reset();
         this.sandboxToken = null;
         this.prayerSandboxRequested = false;
+        this.fashionSandboxRequested = false;
         this.openingRevision = null;
         this.syncRequested = false;
         this.catalogRequested = false;
@@ -265,6 +317,16 @@ export class CommerceController extends BaseController {
 
     /** 原参重查可能已经终结，只有待付单才能再次显示沙盒。 */
     private showSandbox(created: CommerceCreatedData): void {
+        if (FashionOrderUtils.supports(created.order.productId)) {
+            if (created.order.status !== "PENDING") {
+                this.finishSandbox(created);
+                return;
+            }
+            this.emit(CommerceEvent.FashionChanged, undefined);
+            if (!this.fashionSandboxRequested) {
+                return;
+            }
+        }
         if (created.order.productId === HERO_PRAYER_PRODUCT) {
             if (created.order.status !== "PENDING") {
                 this.finishSandbox(created);
@@ -297,6 +359,10 @@ export class CommerceController extends BaseController {
             return;
         }
         const order = confirmed.order;
+        if (FashionOrderUtils.supports(order.productId) && order.status !== "PENDING") {
+            this.finishFashionOrder(order.productId);
+            this.syncRequested ||= order.status === "FULFILLED";
+        }
         if (order.productId === HERO_PRAYER_PRODUCT && order.status !== "PENDING") {
             if (order.status === "PAID") {
                 CommerceModel.instance.markPrayerPaid(order.orderId);
@@ -311,6 +377,15 @@ export class CommerceController extends BaseController {
         } else if (order.status === "PAID" || (order.productId === HERO_PRAYER_PRODUCT && order.status === "FULFILLED")) {
             this.syncRequested = true;
         }
+    }
+
+    /** 永久皮肤已预付或释放占位，刷新禁购态，不影响另一款商品。 */
+    private finishFashionOrder(productId: string): void {
+        const role = this.account?.snapshot.role;
+        if (role) {
+            FashionOrderUtils.remove(role, productId);
+        }
+        this.emit(CommerceEvent.FashionChanged, undefined);
     }
 
     /** 支付凭证只存在于当前会话；原参保留到订单明确结束或已验付。 */
@@ -337,6 +412,9 @@ export class CommerceController extends BaseController {
         const sandboxOrder = model.snapshot.sandboxOrder;
         if (sandboxOrder && sync.orders.some(order => order.orderId === sandboxOrder.orderId && order.status !== "PENDING")) {
             this.closeSandboxOrder();
+            if (FashionOrderUtils.supports(sandboxOrder.productId) && !sync.receipts.some(receipt => receipt.orderId === sandboxOrder.orderId)) {
+                this.finishFashionOrder(sandboxOrder.productId);
+            }
             if (sandboxOrder.productId === HERO_PRAYER_PRODUCT && !sync.receipts.some(receipt => receipt.orderId === sandboxOrder.orderId)) {
                 this.finishPrayerOrder();
             }
@@ -356,6 +434,16 @@ export class CommerceController extends BaseController {
         }
         if (receipt.notice?.mode === "POPUP" && !GamePreferences.commerceRewards.has(receipt.roleId, receipt.receiptId)) {
             this.rewards?.restore(receipt.notice, id => GamePreferences.commerceRewards.remember(receipt.roleId, id));
+        }
+        if (FashionOrderUtils.supports(receipt.productId)) {
+            if (CommerceModel.instance.snapshot.sandboxOrder?.orderId === receipt.orderId) {
+                this.closeSandboxOrder();
+            }
+            if (notify || this.hasFashionOrder(receipt.productId)) {
+                this.finishFashionOrder(receipt.productId);
+            }
+            // 皮肤券与赠钻统一由上方 POPUP 展示。
+            return;
         }
         if (notify) {
             this.catalogRequested = true;
@@ -442,6 +530,10 @@ export class CommerceController extends BaseController {
         }
         if (failure?.unauthorized) {
             return;
+        }
+        if (command.name === Protocol.COMMERCE_ORDER_CREATE && FashionOrderUtils.supports(command.body.productId)
+            && failure && failure.code !== "BUSY") {
+            this.finishFashionOrder(command.body.productId);
         }
         if (command.name === Protocol.COMMERCE_ORDER_CREATE && command.body.productId === HERO_PRAYER_PRODUCT) {
             if (failure?.code === "HERO_PRAYER_ORDER_PENDING") {

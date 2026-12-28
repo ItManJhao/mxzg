@@ -8,7 +8,6 @@ import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from 
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
 import { HeroPortraitDisplayUtils } from "../utils/HeroPortraitDisplayUtils";
-import { HERO_FACE_FALLBACK } from "./HeroListPresentation";
 
 const { ccclass, property } = _decorator;
 
@@ -148,13 +147,13 @@ export class HeroIconCellView extends Component {
         if (!this.face) return;
         const image = this.face.getComponent(Sprite);
         if (image) image.grayscale = !empty && cell.kind === "locked";
-        if (empty || !cell.face) {
+        if (empty || (!cell.face && !cell.fashionId)) {
             this.face.active = false;
             return;
         }
         this.face.active = true;
         if (image) image.spriteFrame = null;
-        GlobalRes.setSprite(this.face, [cell.face, HERO_FACE_FALLBACK], () => this.isValid && revision === this.revision);
+        GlobalRes.setSprite(this.face, HeroPortraitDisplayUtils.faces(cell.fashionId, cell.face), () => this.isValid && revision === this.revision);
     }
 
     private paintName(cell: HeroCellModelData, empty: boolean): void {

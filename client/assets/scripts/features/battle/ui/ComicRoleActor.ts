@@ -30,6 +30,7 @@ export class ComicRoleActor {
     private readonly assets = ResourceAssetsUtils.createAssetScope();
     private readonly consumed = new Map<string | number, Set<number>>();
     private skeleton: sp.Skeleton | null = null;
+    private actorId: number;
     private image: Sprite | null = null;
     private damagedSkin = false;
     private damaged = false;
@@ -47,6 +48,7 @@ export class ComicRoleActor {
     /** 登录阶段已加载 spine 包。先查包索引，缺少新标准骨架时不发缺失资源请求。 */
     public constructor(private readonly host: Node, private readonly unit: BattleReplayUnitData, private readonly order = 0) {
         host.once(Node.EventType.NODE_DESTROYED, this.dispose, this);
+        this.actorId = unit.fashionId || unit.templateId;
         void this.mount();
     }
 
@@ -171,9 +173,9 @@ export class ComicRoleActor {
         this.assets.dispose();
     }
 
-    /** 角色归属由战报冻结模板决定。禁止在关闭后向复用槽位补挂旧角色。 */
+    /** 仅查二代漫画演员目录。战报冻结皮肤缺专属演员时再查模板，旧展示骨骼不进战损轨。 */
     private async mount(): Promise<void> {
-        const path = GameAssetPathUtils.comicRole(this.unit.templateId);
+        const path = GameAssetPathUtils.comicRole(this.actorId);
         const address = ResourceAssetsUtils.address(path, "SkeletonData");
         const bundle = assetManager.getBundle(address.bundle);
         if (bundle?.getInfoWithPath?.(address.loadPath, sp.SkeletonData) && BattleSpineService.instance.runtimeReady()) {
@@ -191,7 +193,16 @@ export class ComicRoleActor {
                 this.warn(path, error);
             }
         }
-        await this.portrait();
+        await this.fallback();
+    }
+
+    /** 查无资源或挂载失败时只回退一级，同一格不会重复冷解析相同演员。 */
+    private fallback(): Promise<void> {
+        if (this.actorId !== this.unit.templateId) {
+            this.actorId = this.unit.templateId;
+            return this.mount();
+        }
+        return this.portrait();
     }
 
     /** 只标记已解析的数据对象。释放后重新加载的同名资源仍须占用冷解析预算。 */
@@ -253,8 +264,8 @@ export class ComicRoleActor {
         } catch (error) {
             this.skeleton?.node.destroy();
             this.skeleton = null;
-            this.warn(GameAssetPathUtils.comicRole(this.unit.templateId), error);
-            void this.portrait();
+            this.warn(GameAssetPathUtils.comicRole(this.actorId), error);
+            void this.fallback();
         }
     }
 
@@ -351,14 +362,15 @@ export class ComicRoleActor {
         cast.notify(segment);
     }
 
-    /** 优先走英雄模块的公开形态映射。缺少大图时依次采用冻结头像、模板头像和公共默认头像。 */
+    /** 穿戴时优先还原冻结头像。无皮肤或旧战报沿用星段立绘，最终保留模板和公共默认头像。 */
     private async portrait(): Promise<void> {
         const unit = this.unit;
         const art = HeroPortraitUtils.find(unit.templateId, unit.star ?? 1);
         const fallback = GameAssetPathUtils.heroAsset("spr-default");
         const icon = GameAssetPathUtils.heroAsset(String(unit.templateId < 10000000 ? unit.templateId : unit.templateId + 10000000));
         const frozen = unit.portraitIconId ? GameAssetPathUtils.portrait(unit.portraitIconId) : null;
-        for (const path of new Set([art?.path, frozen, icon, fallback])) {
+        const priority = unit.fashionId ? [frozen, art?.path] : [art?.path, frozen];
+        for (const path of new Set([...priority, icon, fallback])) {
             if (!path) {
                 continue;
             }

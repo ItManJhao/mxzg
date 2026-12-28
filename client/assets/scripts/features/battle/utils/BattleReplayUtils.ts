@@ -53,6 +53,7 @@ interface WireUnit {
     star?: number;
     /** 开战时冻结的头像资源ID，旧战报可缺失。 */
     portraitIconId?: number;
+    fashionId?: number;
 }
 
 /** 仅声明本适配器使用的解码字段，不手改生成代码。 */
@@ -270,6 +271,10 @@ export class BattleReplayUtils {
             if (portraitIconId !== null && portraitIconId <= 0) {
                 throw new Error("战报历史头像ID无效");
             }
+            const fashionId = Object.prototype.hasOwnProperty.call(unit, "fashionId") ? unit.fashionId : undefined;
+            if (fashionId && portraitIconId !== fashionId) {
+                throw new Error("战报历史皮肤与头像不匹配");
+            }
             const star = Object.prototype.hasOwnProperty.call(unit, "star") ? this.integer(unit.star!) : null;
             if (star !== null && (star < 1 || star > 14)) {
                 throw new Error("战报星级范围无效");
@@ -281,7 +286,7 @@ export class BattleReplayUtils {
             }
             return Object.freeze({unitId: unit.unitId, faction: unit.faction, templateId: unit.templateId,
                 level: unit.level, position: unit.position, initialHp, maxHp, finalHp, finalMaxHp, totalDamage, totalTakenDamage,
-                totalRecovery, star, portraitIconId});
+                totalRecovery, star, portraitIconId, fashionId});
         });
         if (factions.size !== 2) throw new Error("战报缺少对战阵营");
         return Object.freeze(result);

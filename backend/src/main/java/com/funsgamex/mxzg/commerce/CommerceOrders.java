@@ -3,6 +3,7 @@ package com.funsgamex.mxzg.commerce;
 
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.MAX_WIRE_INTEGER;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.FUND;
+import static com.funsgamex.mxzg.commerce.CommerceCatalog.HERO_FASHION;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.HERO_PASS;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.HERO_PRAYER;
 import static com.funsgamex.mxzg.commerce.CommerceCatalog.LIMITED_PACK;
@@ -126,6 +127,7 @@ public class CommerceOrders {
     private final TriggerGiftService triggerGifts;
     private final HeroPassService heroPass;
     private final HeroPrayerEntitlement heroPrayer;
+    private final FashionShopService fashionShop;
     private final AdventureDiaryService adventureDiary;
     private final RetentionService retention;
     private final RewardFeedbackService feedback;
@@ -141,7 +143,7 @@ public class CommerceOrders {
                           MonthCardService monthCards, PrivilegeShopService privilegeShop, FundService funds,
                           CommercePacksService packs, TriggerGiftService triggerGifts, HeroPassService heroPass,
                           HeroPrayerEntitlement heroPrayer, AdventureDiaryService adventureDiary, RetentionService retention,
-                          RewardFeedbackService feedback, GameClock clock) {
+                          FashionShopService fashionShop, RewardFeedbackService feedback, GameClock clock) {
         this.catalog = catalog;
         this.repository = repository;
         this.roles = roles;
@@ -155,6 +157,7 @@ public class CommerceOrders {
         this.triggerGifts = triggerGifts;
         this.heroPass = heroPass;
         this.heroPrayer = heroPrayer;
+        this.fashionShop = fashionShop;
         this.adventureDiary = adventureDiary;
         this.retention = retention;
         this.feedback = feedback;
@@ -174,9 +177,9 @@ public class CommerceOrders {
             var consumedBonuses = repository.usedFirstBonuses(serverId, roleId);
             String scope = scope(sandboxEnabled);
             var products = catalog.products().stream()
-                    // 限购礼包和英雄战令分别在玩法状态提供报价。
+                    // 限购礼包、英雄战令和永久皮肤店分别在玩法状态提供报价。
                     .filter(product -> !LIMITED_PACK.equals(product.category()) && !TRIGGER_GIFT.equals(product.category())
-                            && !HERO_PASS.equals(product.category()))
+                            && !HERO_PASS.equals(product.category()) && !HERO_FASHION.equals(product.category()))
                     .filter(product -> product.minLevel() <= role.level() && product.channelSkus().containsKey(scope))
                     .map(product -> new ProductData(product.productId(), product.category(), product.currency(),
                             product.priceMinor(), product.baseDiamonds(), product.firstBonusDiamonds(),
@@ -219,7 +222,9 @@ public class CommerceOrders {
             }
             String scope = scope(sandboxEnabled);
             var product = catalog.product(productId);
-            if (product == null || product.minLevel() > role.level() || !product.channelSkus().containsKey(scope)) {
+            // 皮肤店需区分仅缺等级、仅缺天数及同时不足，留到预占时统一判断。
+            if (product == null || !product.channelSkus().containsKey(scope)
+                    || (!HERO_FASHION.equals(product.category()) && product.minLevel() > role.level())) {
                 throw rejected("COMMERCE_PRODUCT_UNAVAILABLE", "当前角色无法购买该商品");
             }
             long createdAt = clock.millis();
@@ -245,6 +250,8 @@ public class CommerceOrders {
                 }
             } else if (HERO_PRAYER.equals(order.category())) {
                 heroPrayer.reserveCash(roleId, order.orderId(), createdAt);
+            } else if (HERO_FASHION.equals(order.category())) {
+                fashionShop.reserve(roleId, order);
             }
             return order;
         });
@@ -359,6 +366,8 @@ public class CommerceOrders {
                     repository.releaseHeroPass(order.orderId(), now);
                 } else if (result != OrderStatus.PAID && HERO_PRAYER.equals(order.category())) {
                     heroPrayer.releaseCash(roleId, order.orderId(), now);
+                } else if (result != OrderStatus.PAID && HERO_FASHION.equals(order.category())) {
+                    fashionShop.release(roleId, order.orderId());
                 }
                 return requireOrder(serverId, roleId, verified.orderId(), false).data();
             });
@@ -390,11 +399,11 @@ public class CommerceOrders {
                 repository.recordHistory(serverId, roleId, order.productId(), history, firstBonusOrderId, now);
                 String receiptId = UUID.randomUUID().toString();
                 Notice notice = null;
-                RewardGrantResult privilegeRewards = null;
+                RewardGrantResult cashRewards = null;
                 var cashMode = RewardFeedbackService.Mode.SILENT;
                 if (PRIVILEGE_GIFT.equals(order.category())) {
                     int giftId = cashGiftId(order.productId());
-                    privilegeRewards = privilegeShop.fulfillCash(serverId, roleId, giftId, orderId);
+                    cashRewards = privilegeShop.fulfillCash(serverId, roleId, giftId, orderId);
                     if (giftId == 100900) {
                         cashMode = RewardFeedbackService.Mode.POPUP;
                     }
@@ -409,19 +418,22 @@ public class CommerceOrders {
                     notice = heroPass.fulfillCash(serverId, roleId, receiptId, offer, order.paidAt(), now);
                 } else if (HERO_PRAYER.equals(order.category())) {
                     heroPrayer.fulfillCash(roleId, orderId, now);
+                } else if (HERO_FASHION.equals(order.category())) {
+                    cashRewards = fashionShop.fulfill(roleId, order, now);
+                    cashMode = RewardFeedbackService.Mode.POPUP;
                 }
                 if (order.rechargeCredit() > 0) {
                     repository.updateRecharge(serverId, roleId, totalRecharge);
                 }
-                // 特权道具和钱包共用一次资产版本登记；无钻石的权益变更直接登记。
+                // 道具和钱包共用一次资产版本登记；无钻石的权益变更直接登记。
                 if (diamonds > 0) {
                     requireWireRange(roles.creditCurrency(roleId, 0, diamonds).diamondsAfter());
                 } else {
                     assetSync.changed(roleId);
                 }
                 long revision = roles.revision(roleId);
-                if (notice == null && (diamonds > 0 || privilegeRewards != null)) {
-                    notice = cashRewardNotice(receiptId, roleId, revision, diamonds, privilegeRewards, cashMode);
+                if (notice == null && (diamonds > 0 || cashRewards != null)) {
+                    notice = cashRewardNotice(receiptId, roleId, revision, diamonds, cashRewards, cashMode);
                 }
                 var receipt = new ReceiptData(orderId, receiptId, roleId, serverId, order.productId(),
                         order.baseDiamonds(), bonus, order.rechargeCredit(), totalRecharge, revision, order.category(), notice);
@@ -450,17 +462,17 @@ public class CommerceOrders {
         }
     }
 
-    /** 圣龙特权按真实发货明细弹窗，其他现金商品保留原提示。实时推送与补单共用订单回执身份。 */
+    /** 圣龙特权与皮肤店按真实发货明细弹窗，其他现金商品保留原提示。实时推送与补单共用订单回执身份。 */
     private Notice cashRewardNotice(String receiptId, String roleId, long revision, long diamonds,
-                                   RewardGrantResult privilegeRewards, RewardFeedbackService.Mode mode) {
+                                   RewardGrantResult cashRewards, RewardFeedbackService.Mode mode) {
         var items = new ArrayList<RewardFeedbackService.Item>();
         if (diamonds > 0) {
             items.add(new RewardFeedbackService.Item(900002, diamonds));
         }
-        if (privilegeRewards != null) {
-            privilegeRewards.items().stream().filter(item -> item.credited() > 0)
+        if (cashRewards != null) {
+            cashRewards.items().stream().filter(item -> item.credited() > 0)
                     .map(item -> new RewardFeedbackService.Item(item.itemId(), item.credited())).forEach(items::add);
-            privilegeRewards.bonuses().stream()
+            cashRewards.bonuses().stream()
                     .map(item -> new RewardFeedbackService.Item(item.itemId(), item.quantity())).forEach(items::add);
         }
         return feedback.publishItems(receiptId, roleId, revision, mode, items, null);

@@ -9,12 +9,14 @@ from export_gameconfig import DEFAULT_SRC, ROOT, loose_rows
 OUTPUT = ROOT / "backend/src/main/resources/gameplay/black-market-rules.json"
 STALL = 100800
 ARENA = 100500
+FASHION = 101500
 
 # 单服差异：保留原 15 件商品和编号。只在每日道具摊追加，原来源 78、99 未开放。
 SINGLE_SERVER_STALL = (
     (16, 100, 901903, 200, 10),
     (17, 100, 902054, 500, 5),
     (18, 32, 901807, 200, 2),
+    (19, 1, 906201, 100, 2),
 )
 
 # 有些旧工作簿沿用复制模板页名。竞技货架由现有竞技场规则提供。
@@ -24,7 +26,7 @@ CATALOGS = {
     100300: ("shopprophecy", "shopprophecy"),
     102100: ("shopsuperrank", "shopsuperhero"),
     102300: ("shoptimetower", "shopsuperhero"),
-    101500: ("shopfashion", "shopprophecy"),
+    FASHION: ("shopfashion", "shopprophecy"),
     102200: ("shopfloatingisland", "shopsuperhero"),
     102500: ("shopdifferentworld", "shopprophecy"),
     102800: ("shopcountrywar", "shopcountrywar"),
@@ -45,6 +47,12 @@ def project(source):
             stall["auto_limits_refresh"], stall["cost_item"]) != (0, 1, 1, 1, 900002):
         raise ValueError("黑市道具摊位规则已变化")
 
+    fashion = controls[FASHION]
+    if (fashion["goods_limit"], fashion["auto_refresh_mode"], fashion["cost_item"],
+            fashion["manual_refresh_mode"], fashion["daily_free_refresh"], fashion["zero_free_refresh"],
+            fashion["show_time"]) != (0, 1, 906201, 0, 0, 0, 1):
+        raise ValueError("黑市皮肤摊位规则已变化")
+
     pages = sorted(loose_rows(source / "blackshopconfig.xlsx", "battlehalo"), key=lambda row: row["idx"])
     if len(pages) != len(CATALOGS) + 1 or {row["tag"] for row in pages} != set(CATALOGS) | {ARENA}:
         raise ValueError("黑市实际页签归属已变化")
@@ -60,6 +68,9 @@ def project(source):
             raise ValueError(f"黑市页签刷新或等级配置已变化：{shop_type}")
         source_file = CATALOGS.get(shop_type)
         products = [] if source_file is None else project_catalog(source, source_file, item_ids, shop_type)
+        if shop_type == FASHION and (row["level"] != 1 or [p["itemId"] for p in products]
+                                     != [906203, 906232, 906292, 906212]):
+            raise ValueError("皮肤货架门槛或体验券顺序已变化")
         tabs.append({
             "shopType": shop_type, "name": names[str(row["label"])], "minimumLevel": row["level"],
             "refreshMode": control["auto_refresh_mode"], "currencyItemId": control["cost_item"],
@@ -86,7 +97,11 @@ def project_catalog(source, source_file, item_ids, shop_type):
                 or any(product[key] == 0 for key in ("id", "minimumLevel", "quantity", "costQuantity", "discount"))
                 or product["discount"] > 100 or product["itemId"] not in item_ids
                 or product["costItemId"] not in item_ids or row.get("noble_require", 0) != 0
-                or shop_type == STALL and (product["costItemId"] != 900002 or product["purchaseLimit"] <= 0)):
+                or shop_type == STALL and (product["costItemId"] != 900002 or product["purchaseLimit"] <= 0)
+                or shop_type == FASHION and (
+                    product["costItemId"], product["costQuantity"], product["quantity"], product["purchaseLimit"],
+                    product["minimumLevel"], product["requiredClergy"], product["discount"]
+                ) != (906201, 20, 1, 1, 1, 0, 100)):
             raise ValueError(f"黑市商品配置无效：{shop_type}/{product['id']}")
         products.append(product)
     if not products or len(products) != len({product["id"] for product in products}):

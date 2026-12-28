@@ -356,11 +356,16 @@ export class ChapterEndView extends BaseView<ChapterEndArgs> {
         host.active = !!best;
         if (best) {
             const template = HeroCatalog.find(best.templateId, config);
-            const historicalSpine = ChapterSettlementUtils.historicalSpine(best.portraitIconId ?? null,
+            const historicalSpine = ChapterSettlementUtils.historicalSpine(best.fashionId || best.portraitIconId || null,
                 (skins as { rows: { skin: string }[] }).rows,
                 (evolutions as { rows: { evolve_icon_id: number; evolve_fashion_id: number }[] }).rows);
             heroName.string = (template?.name || GlobalI18n.instance.t("battle.heroId", best.templateId))
                 + (historicalSpine === null ? "\n" + GlobalI18n.instance.t("battle.historicalAppearance") : "");
+            // 结算独立待机挂点避开右侧称号与伤害栏，不向漫画战损演员加载旧骨架。
+            if (best.fashionId && historicalSpine) {
+                host.setPosition(180, 644, 0);
+                host.setScale(0.51, 0.51, 1);
+            }
             damage.string = LocalizedNumberUtils.formatCompact(best.totalDamage);
             await new Promise<void>((resolve, reject) => BattleSpineService.instance.mountNamedSpine(host, historicalSpine || String(best.templateId), "stand", {
                 loop: true, onReady: resolve, onFail: () => reject(new Error("最高伤害英雄骨骼加载失败")),

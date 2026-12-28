@@ -417,6 +417,36 @@ class RewardGrantServiceTest {
         assertTrue(notifications.isEmpty());
     }
 
+    /** 原表 58 张皮肤券，只有四款的永久券和体验券能进入普通库存，到账不计时也不激活。 */
+    @Test
+    void onlyEightReleasedFashionTicketsCanBeGranted() throws Exception {
+        String role = role(1, 0, 0, 0);
+        var released = Set.of(906202, 906203, 906211, 906212, 906231, 906232, 906291, 906292);
+        int rejected = 0;
+        try (var input = getClass().getResourceAsStream("/gameplay/item.json")) {
+            for (var row : json.readTree(input).path("rows")) {
+                int id = row.path("idx").asInt();
+                if (row.path("type").asInt() == 13 && !released.contains(id)) {
+                    assertThrows(IllegalArgumentException.class, () -> service.requireSupported(List.of(id)));
+                    assertThrows(IllegalArgumentException.class, () -> grant(role,
+                            List.of(new Reward(906202, 1), new Reward(id, 1)), CONTEXT, new LowestDraws()));
+                    rejected++;
+                }
+            }
+        }
+        assertEquals(50, rejected);
+        assertNoRewardAssets(role);
+        var result = grant(role, released.stream().map(id -> new Reward(id, 2)).toList(), CONTEXT, new LowestDraws());
+        for (int id : released) {
+            assertEquals(2, outcome(result, id).credited());
+            assertEquals(2, jdbc.queryForObject("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=?",
+                    Integer.class, role, id));
+        }
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_timed_inventory WHERE role_id=?", Integer.class, role));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_hero_fashion WHERE role_id=?", Integer.class, role));
+        assertEquals(1, roles.revision(role));
+    }
+
     /** 未开放直发的精灵即使可在铁匠铺合成，也在抽样和任何资产写入前拒绝。 */
     @Test
     void candidateSupportAndWholePlanValidationRejectUnknownRoutesBeforeDrawing() {

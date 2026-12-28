@@ -93,6 +93,7 @@ class CommerceOrdersTest {
     @Autowired private TriggerGiftService triggerGifts;
     @Autowired private HeroPassService heroPass;
     @Autowired private HeroPrayerEntitlement heroPrayer;
+    @Autowired private FashionShopService fashionShop;
     @Autowired private GameClock clock;
     @Autowired private RewardFeedbackService feedback;
     @Autowired private RewardReceiptPayloads payloads;
@@ -690,7 +691,7 @@ class CommerceOrdersTest {
         return new CommerceOrders(priceTable, new CommerceOrderRepository(jdbc, payloads), roles, assetSync, transactions,
                 events, firstRecharge, mock(MonthCardService.class), privilegeShop, mock(FundService.class),
                 packs, triggerGifts, heroPass, heroPrayer, mock(AdventureDiaryService.class), mock(RetentionService.class),
-                feedback, clock);
+                fashionShop, feedback, clock);
     }
 
     private OrderData create(Player player, String product) {

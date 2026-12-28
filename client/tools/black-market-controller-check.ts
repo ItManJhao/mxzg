@@ -410,7 +410,7 @@ async function checkHeroShelf(): Promise<void> {
     Object.assign(cell, { _itemNode: item.node, _warmCard: new Node(), _title: label(), _limit: limit,
         _promotion: new Node(), _purchase: { configure(data, click) { price = data; clickPrice = click; } } });
     cell["onLoad"]();
-    let index = 0, count = 0;
+    let index = 0, count = 0, focused = -1;
     const scroll = (setData: (rows: readonly BlackMarketOffer[], render: Function) => void = () => {}) =>
         ({ node: new Node(), list: { node: new Node(), setData }, validateBindings() {}, toStart() {} });
     const shelfScroll = scroll((rows, render) => {
@@ -425,7 +425,8 @@ async function checkHeroShelf(): Promise<void> {
     let tick: (() => void) | null = null;
     Object.assign(page, { node: panel.node, _portraitHost: new Node(), _back: new Node().addComponent(Button),
         _currencyCounter: new Node(), _currencyIcon: currency, _balance: balance, _shelfNotice: notice,
-        _resetFooter: reset, _status: status, _shelf: shelfScroll, _prophetShelf: scroll(), _tabs: scroll(),
+        _resetFooter: reset, _status: status, _shelf: shelfScroll, _prophetShelf: scroll(),
+        _tabs: { ...scroll(), centerItem(i: number) { focused = i; } },
         _elements: new Node(), _elementTabs: { onChange: () => () => {}, select() {} },
         schedule(fn) { tick = fn.bind(page); }, unschedule() { tick = null; } });
     const messages: string[] = [];
@@ -451,6 +452,7 @@ async function checkHeroShelf(): Promise<void> {
             GlobalClock.instance.synchronize(midnight - 30_000);
             page.runOpen({ shopType: 101000, account: fixture.account });
             nextShelf().reply(closed);
+            assert.equal(closed.tabs[focused]?.shopType, 101000, "从指定货架进入时定位对应页签");
             assert.equal(count, 18);
             assert.equal(status.string, "");
             assert.equal(notice.string, unavailable);

@@ -10,6 +10,7 @@ import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 
 import { BattleSpineService } from "../assets/scripts/features/battle/ui/BattleSpineService";
 import { FormationView } from "../assets/scripts/features/hero/ui/FormationView";
+import { HeroPortraitDisplayUtils } from "../assets/scripts/features/hero/utils/HeroPortraitDisplayUtils";
 import { HeroInfoView } from "../assets/scripts/features/hero/ui/HeroInfoView";
 import { UIRegistry } from "../assets/scripts/kernel/framework/ui/UIRegistry";
 import { HeroIllustrationUtils } from "../assets/scripts/features/hero/utils/HeroIllustrationUtils";
@@ -472,6 +473,8 @@ function makeView(): HeroListView {
   view.astrolabeButton = buttonOn("AstrolabeButton");
   view.astrolabeButton.node.parent = host;
   new Node("RedDot").parent = view.astrolabeButton.node;
+  view.fashionShopButton = buttonOn("FashionShopButton");
+  view.fashionShopButton.node.parent = boardRoot;
   view.evolutionCatalogButton = buttonOn("EvolutionCatalogButton");
   view.evolutionCatalogButton.node.parent = boardRoot;
   view.modeState = host.addComponent(UIStateSwitch);
@@ -512,7 +515,7 @@ async function checkRemakeRoster(): Promise<void> {
   /** 模拟已由应用验收的统一回包，不再模拟已删除的查询接口。 */
   const sync=(heroes:OwnedHeroData[])=>service.onNotify(Protocol.STATE_CHANGED,{heroes,role:{},inventory:[],revision:1});
   const samples = [
-    {id:"reserve",templateId:10101001,level:99,star:9,deployed:false},
+    {id:"reserve",templateId:10105008,level:99,star:9,deployed:false,fashionId:30101001},
     {id:"lower",templateId:10101001,level:1,star:3,deployed:true},
     {id:"higher",templateId:10101001,level:1,star:4,deployed:true},
     {id:"level",templateId:10101001,level:2,star:4,deployed:true},
@@ -522,6 +525,7 @@ async function checkRemakeRoster(): Promise<void> {
   assert(sorted.capacityLine==="英雄：5/326","直接显示服务端总容量，不重复叠加 VIP");
   assert(sorted.cells.map(cell=>cell.instanceId).join(",")==="template,level,higher,lower,reserve","旧版上阵、星级、等级、模板优先级");
   assert(samples[0].id==="reserve","展示排序不修改唯一名册");
+  assert(sorted.cells[4].fashionId===30101001 && sorted.cells[0].fashionId===undefined,"名册仅透传本实例穿戴，旧快照仍为空");
   const view = makeView();
   let notice = "";
   view.configure(model);
@@ -564,6 +568,7 @@ async function checkRemakeRoster(): Promise<void> {
 
     assert(cellsOf(view).length === 0, "加载时不读旧名册或图鉴");
     assert(board.emptyLabel!.string === "正在加载英雄…", "绘制加载状态");
+    assert(view.fashionShopButton.node.active, "持有名册提供永久皮肤店入口");
     assert(!view.evolutionCatalogButton!.node.active, "持有名册不显示进化图鉴入口");
     sync([]); pump(1);
     assert(board.emptyLabel!.string === "尚未获得英雄" && cellsOf(view).length === 0, "真实空名册不回退图鉴");
@@ -755,6 +760,56 @@ async function checkCreationReminderReuse(): Promise<void> {
     cell.onDestroy();
     root.destroy();
   }
+}
+
+/** 详情皮肤只认名册穿戴值。缺图、卸下、到期和旧骨骼的迟到失败都不破坏模板立绘。 */
+async function checkFashionAppearance(): Promise<void> {
+    const originalBundle = assetManager.getBundle;
+    const service = BattleSpineService.instance;
+    const ready = service.runtimeReady;
+    const originalMount = service.mountBattleSpine;
+    const root = new Node("details");
+    const page = root.addComponent(HeroInfoView);
+    page.portrait = new Node("portrait");
+    page.portrait.parent = root;
+    const calls: string[] = [];
+    const fallback: (() => void)[] = [];
+    const hero = { templateId: 10105008, name: "hero", level: 1 };
+    const fashion = { ...hero, fashionId: 30101001 };
+    let available = true;
+    try {
+        assetManager.getBundle = () => ({ getInfoWithPath: () => available ? {} : null }) as any;
+        service.runtimeReady = () => true;
+        service.mountBattleSpine = (host, id, onFail) => {
+            const node = new Node(id);
+            node.parent = host;
+            calls.push(id);
+            fallback.push(onFail);
+            return { node } as any;
+        };
+        (page as any).mountTemplatePortrait = () => calls.push("original");
+        const faces = () => HeroPortraitDisplayUtils.faces(fashion.fashionId, "template");
+        assert(faces()[0] === "icons/hero/hero-icon_30101001" && faces()[1] === "template", "头像优先皮肤");
+        page.show(fashion);
+        page.show(fashion);
+        page.show(hero);
+        page.show(fashion);
+        fallback[0]();
+        await Promise.resolve();
+        assert(calls.join() === "30101001,original,30101001", "卸下立即复原，同款皮肤重挂不受旧回调影响");
+        fallback[1]();
+        await Promise.resolve();
+        assert(calls.join() === "30101001,original,30101001,original", "当前皮肤挂载失败回退模板立绘");
+        available = false;
+        page.show(hero);
+        page.show(fashion);
+        assert(faces()[0] === "template" && calls.slice(-2).join() === "original,original", "缺图及骨骼时直接使用模板");
+    } finally {
+        service.mountBattleSpine = originalMount;
+        service.runtimeReady = ready;
+        assetManager.getBundle = originalBundle;
+        root.destroy();
+    }
 }
 
 /** 英雄格子只负责绘制；复用后旧头像不能覆盖新英雄，销毁后迟到结果失效。 */
@@ -1513,6 +1568,7 @@ async function main() {
   await checkReadonlySkillLifecycle();
   await checkElementBundleRoutes();
   await checkHeroCellReuse();
+  await checkFashionAppearance();
   const restoreRedDot = RedDotFixture.stubLoad();
   try {
     await checkHeroReminderReuse();

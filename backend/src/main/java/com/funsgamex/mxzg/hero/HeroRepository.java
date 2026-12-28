@@ -1,6 +1,6 @@
 /**
  * 按角色读取持久英雄、图鉴和历史获得进度。
- * 名册和详情共用穿戴、神位、科技、女神及星盘属性，VIP 任务读取原发放记录和升星回执。
+ * 名册和详情共用穿戴、神位、科技、女神、星盘及当前有效的皮肤属性，VIP 任务读取原发放记录和升星回执。
  */
 package com.funsgamex.mxzg.hero;
 
@@ -9,6 +9,7 @@ import com.funsgamex.mxzg.goddess.GoddessAttributes;
 import com.funsgamex.mxzg.guild.GuildTechnologyAttributes;
 import com.funsgamex.mxzg.rainbow.RainbowAttributes;
 import com.funsgamex.mxzg.talent.HeroTalentState;
+import com.funsgamex.mxzg.time.GameClock;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -52,7 +53,7 @@ public class HeroRepository {
         int stage = row.getInt("stage");
         return new HeroProfile(row.getString("id"), templateId, level, star, row.getBoolean("is_locked"),
                 row.getBoolean("deployed"), stage, rules.stats(templateId, star, level, stage),
-                null, null, readEvolution(row), null, talents, awaken, Map.of(), List.of());
+                null, null, readEvolution(row), null, talents, awaken, row.getInt("fashion_id"), Map.of(), List.of());
     }
     /** 从持久字段解析精确进化配置；不推断、不默认吞掉非法状态。 */
     private HeroEvolutionRules.State readEvolution(java.sql.ResultSet row) throws java.sql.SQLException {
@@ -91,6 +92,10 @@ public class HeroRepository {
     /** 星盘以战斗模板元素为准，与科技所用的职业独立。 */
     private final HeroAstrolabeAttributes astrolabeAttributes;
     private final HeroBattleElementRules elements;
+    /** 一次名册查询只读一个时点的皮肤集合，面板和冻结战斗共用结果。 */
+    private final HeroFashionRepository fashions;
+    private final HeroFashionRules fashionRules;
+    private final GameClock clock;
 
     /** 注入持久名册和属性来源，列表与详情共用同一属性构造。 */
     public HeroRepository(JdbcTemplate jdbc, HeroGrowthRules rules, HeroEquipmentRepository equipment,
@@ -100,7 +105,8 @@ public class HeroRepository {
                           HeroArtifactRepository artifacts, HeroArtifactRules artifactRules,
                           RainbowAttributes rainbowAttributes, GuildTechnologyAttributes guildTechnologyAttributes,
                           GoddessAttributes goddessAttributes, HeroAstrolabeAttributes astrolabeAttributes,
-                          HeroBattleElementRules elements) {
+                          HeroBattleElementRules elements, HeroFashionRepository fashions,
+                          HeroFashionRules fashionRules, GameClock clock) {
         this.jdbc = jdbc;
         this.rules = rules;
         this.equipment = equipment;
@@ -118,10 +124,18 @@ public class HeroRepository {
         this.goddessAttributes = goddessAttributes;
         this.astrolabeAttributes = astrolabeAttributes;
         this.elements = elements;
+        this.fashions = fashions;
+        this.fashionRules = fashionRules;
+        this.clock = clock;
     }
 
     /** 批量读取本角色全部实例和生效角色属性，界面排序由旧版展示规则决定。 */
     public List<HeroProfile> list(String roleId) {
+        return list(roleId, clock.epochSeconds());
+    }
+
+    /** 快照与到期处理共用锁内取到的同一秒，避免组装过程中跨秒而拆开头像与名册。 */
+    public List<HeroProfile> list(String roleId, long now) {
         var equipped = equipment.equipped(roleId);
         var gems = jewels.byRole(roleId);
         var divine = godEquipment.equipped(roleId);
@@ -130,10 +144,11 @@ public class HeroRepository {
         var technology = guildTechnologyAttributes.current(roleId);
         var goddess = goddessAttributes.defaultAttributes(roleId);
         var astrolabe = astrolabeAttributes.current(roleId);
+        var active = fashions.active(roleId, now);
         return jdbc.query("SELECT h.*, EXISTS (SELECT 1 FROM game_lineup_slot s WHERE s.role_id=h.role_id AND s.hero_id=h.id) AS deployed FROM game_hero h WHERE h.role_id = ? ORDER BY id", heroRows(roleId, null), roleId)
             .stream().map(hero -> withLoadout(hero, equipped.get(hero.id()), gems.getOrDefault(hero.id(), List.of()),
                     divine.getOrDefault(hero.id(), List.of()), reiki.getOrDefault(hero.id(), List.of()), shrine,
-                    technology, goddess, astrolabe)).toList();
+                    technology, goddess, astrolabe, active)).toList();
     }
     /** 以角色和英雄实例限定详情查询，与名册共用相同的生效属性构造。 */
     public Optional<HeroProfile> find(String roleId, String heroId) {
@@ -143,7 +158,7 @@ public class HeroRepository {
                     godEquipment.equipped(roleId).getOrDefault(heroId, List.of()),
                     artifacts.equipped(roleId).getOrDefault(heroId, List.of()), rainbowAttributes.current(roleId),
                     guildTechnologyAttributes.current(roleId), goddessAttributes.defaultAttributes(roleId),
-                    astrolabeAttributes.current(roleId)));
+                    astrolabeAttributes.current(roleId), fashions.active(roleId, clock.epochSeconds())));
     }
 
     /** 按模板原职业匹配科技，按原元素匹配星盘，并将同次穿戴授予的套装技能交给战斗。 */
@@ -154,7 +169,8 @@ public class HeroRepository {
                                    Map<Integer, Long> shrine,
                                    Map<Integer, Map<Integer, Long>> technologyByProfession,
                                    Map<Integer, Long> goddess,
-                                   Map<Integer, Map<Integer, Long>> astrolabeByElement) {
+                                   Map<Integer, Map<Integer, Long>> astrolabeByElement,
+                                   List<HeroFashionRepository.Fashion> active) {
         var attributes = new HashMap<Integer, Long>();
         BiConsumer<Integer, Long> add = (type, value) -> attributes.merge(type, value, Math::addExact);
         jewelRules.addAttributes(gemSlots, add);
@@ -169,14 +185,26 @@ public class HeroRepository {
                 : technologyByProfession.getOrDefault(skillRules.battleIdentity(hero.templateId()).job(), Map.of());
         var astrolabe = astrolabeByElement.isEmpty() ? Map.<Integer, Long>of()
                 : astrolabeByElement.getOrDefault(elements.element(hero.templateId()), Map.of());
+        // 属性按模板共享，每款只取当前等级整行。穿戴只决定该实例的历史外观。
+        var fashionAttributes = new HashMap<Integer, Long>();
+        Integer worn = null;
+        for (var skin : active) {
+            if (skin.templateId() == hero.templateId()) {
+                fashionRules.attributes(skin.fashionId(), skin.level())
+                        .forEach((key, amount) -> fashionAttributes.merge(key, amount.longValue(), Math::addExact));
+                if (hero.fashionId() == skin.fashionId()) {
+                    worn = skin.fashionId();
+                }
+            }
+        }
         return hero.withLoadout(ordinary, new HeroProfile.Gems(gemSlots), attributes, shrine, technology, goddess, astrolabe,
-                panelRules, skillRules, evolutionRules, loadoutSkills);
+                fashionAttributes, worn, panelRules, skillRules, evolutionRules, loadoutSkills);
     }
 
-    /** 角色锁内按原模板和星级比较更新，仅改模板，保留实例、培养、进化和全部穿戴关系。 */
+    /** 角色锁内按原模板和星级比较更新，换模时只清该实例的皮肤穿戴，保留原模板权益和装备。 */
     boolean replaceTemplate(String roleId, HeroProfile source, int targetTemplateId) {
         return jdbc.update("""
-                UPDATE game_hero SET template_id=?
+                UPDATE game_hero SET template_id=?, fashion_id=0
                 WHERE role_id=? AND id=? AND template_id=? AND star=? AND is_locked=FALSE
                 """, targetTemplateId, roleId, source.id(), source.templateId(), source.star()) == 1;
     }

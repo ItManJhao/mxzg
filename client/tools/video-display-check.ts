@@ -3,6 +3,9 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import type { ChatMessage, ChatShareCard } from "../assets/scripts/features/chat/data/ChatData";
 import { ChatShareUtils } from "../assets/scripts/features/chat/utils/ChatShareUtils";
+import { Node } from "cc";
+import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
+import { HeroShareDetailView } from "../assets/scripts/features/video/ui/HeroShareDetailView";
 import { HeroCatalog } from "../assets/scripts/features/hero/utils/HeroCatalog";
 import { VideoController } from "../assets/scripts/features/video/VideoController";
 import { VideoHallView } from "../assets/scripts/features/video/ui/VideoHallView";
@@ -101,12 +104,46 @@ function lists(): void {
     }
 }
 
+/** 同一模板的两份历史镜像可有不同穿戴，旧卡片不得读到另一条分享的皮肤。 */
+function frozenPortrait(): void {
+    const model = VideoController.instance.model;
+    const root = new Node("mirror");
+    const page = root.addComponent(HeroShareDetailView);
+    const face = new Node("face");
+    const label = { setKey() {} };
+    Object.assign(page, {
+        face, sender: label, identity: label, growth: label, power: label,
+        stats: [label, label, label, label], rows: { list: { setData() {} } },
+    });
+    const paint = GlobalRes.setSprite;
+    const images: unknown[] = [];
+    GlobalRes.setSprite = (node, source) => {
+        if (node === face && Array.isArray(source)) {
+            images.push(source[0]);
+        }
+    };
+    try {
+        const hero = { id: "1", templateId: 10105008, star: 5, level: 1 };
+        for (const frozen of [{ ...hero, fashionId: 30101001 }, hero]) {
+            model.setDetail({ roleId: "viewer", senderRoleId: "sender", senderName: "a", shareId: "1",
+                hero: frozen, skills: [], artifacts: [], artifactSlots: [], attributes: [], godEquipment: [] });
+            page["render"]();
+        }
+        assert.deepEqual(images, ["icons/hero/hero-icon_30101001", "icons/hero/hero-icon_20105008"]);
+    } finally {
+        GlobalRes.setSprite = paint;
+        root.destroy();
+        model.setDetail(null);
+    }
+}
+
 /** 对照实际语言包和 UI 词条，整表核对战报名、胜负、英雄名与错误反馈。 */
 async function localized(): Promise<void> {
     await ConfigFixtureUtils.installReal();
     const i18n = GlobalI18n.instance;
     for (const locale of ["zh-Hans", "ja"]) {
         await installUiLocale(locale);
+        frozenPortrait();
         const ja = locale === "ja";
         for (const [key, texts] of Object.entries(messages)) {
             if (key.startsWith("video.") || key.startsWith("chat.share")) {

@@ -426,7 +426,7 @@ public class GuildWarBattleService {
                         state.bonusRate().getOrDefault(original, 0L)));
             }
             return current == original ? unit : new Unit(unit.id(), unit.faction(), unit.template(), unit.level(),
-                    unit.star(), unit.stage(), current, unit.attributes(), unit.opening(), unit.skills(), unit.portraitIconId());
+                    unit.star(), unit.stage(), current, unit.attributes(), unit.opening(), unit.skills(), unit.portraitIconId(), unit.fashionId());
         }).toList();
         return new CombatTeam(units, continuation, origins, formation.goddess(), formation.dragon());
     }

@@ -10,6 +10,7 @@ import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
+import { HeroPortraitDisplayUtils } from "../../hero/utils/HeroPortraitDisplayUtils";
 import { VideoController } from "../VideoController";
 import { HeroShareDisplayUtils } from "../utils/HeroShareDisplayUtils";
 import { VideoEvent } from "../utils/VideoEvent";
@@ -75,7 +76,7 @@ export class HeroShareDetailView extends BaseView {
         const name = config.getConfig(GlobalConfig.Language, hero.templateId)?.value ?? String(hero.templateId);
         this.sender.setKey("video.detail.sender", detail.senderName);
         GlobalRes.setSprite(this.rim, GameAssetPathUtils.qualityFrame(Math.min(6, hero.star)));
-        GlobalRes.setSprite(this.face, GameAssetPathUtils.hero(template?.item_id ?? 0));
+        GlobalRes.setSprite(this.face, HeroPortraitDisplayUtils.faces(hero.fashionId, GameAssetPathUtils.hero(template?.item_id ?? 0)));
         this.identity.setKey("video.detail.identity", name, hero.star, hero.level);
         const evolution = hero.evolution;
         const form = evolution?.type ? GlobalI18n.instance.t("video.detail.evolved", evolution.type, evolution.level)

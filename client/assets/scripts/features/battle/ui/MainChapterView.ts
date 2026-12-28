@@ -24,7 +24,6 @@ import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import { HeroPortraitDisplayUtils } from "../../hero/utils/HeroPortraitDisplayUtils";
-import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { FormationView } from "../../hero/ui/FormationView";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
@@ -661,7 +660,7 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             const hero = heroId ? heroes.find(row => row.id === heroId) : null;
             const icon = hero ? HeroCatalog.find(hero.templateId)?.icon : null;
             const portrait = cell.getChildByName("Portrait")!;
-            const source = icon ? [icon, HERO_FACE_FALLBACK] : HERO_FACE_FALLBACK;
+            const source = HeroPortraitDisplayUtils.faces(hero?.fashionId, icon);
             // 与布阵同样先撤下旧英雄，避免换位时新等级短暂覆盖在旧头像上。
             portrait.getComponent(Sprite)!.spriteFrame = null;
             GlobalRes.setSprite(portrait, hero ? source : null);

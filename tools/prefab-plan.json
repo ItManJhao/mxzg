@@ -350,6 +350,19 @@
       ]
     },
     {
+      "directory": "bundles/module/fashion/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "英雄皮肤、激活券和永久皮肤商店",
+      "names": [
+        "HeroFashionCell",
+        "HeroFashionShopView",
+        "HeroFashionView",
+        "HeroFashionVoucherView"
+      ]
+    },
+    {
       "directory": "bundles/module/goddess/prefabs",
       "phases": [
         "当前已实现"

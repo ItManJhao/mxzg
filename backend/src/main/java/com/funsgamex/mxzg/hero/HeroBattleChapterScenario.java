@@ -32,10 +32,17 @@ public final class HeroBattleChapterScenario {
     /** 完整关卡与敌方目录；配置可读不代替服务端新挑战范围或依赖预检。 */
     private final MainChapterRules chapters;
 
-    /** 初始单位信息；faction为1攻方/2守方，id为本场身份。portraitIconId保存开战头像；审计输入null由开战入口补齐。 */
+    /** 初始单位信息；faction为1攻方/2守方，id为本场身份。开战冻结头像和穿戴，旧快照无 fashionId，不补查实时权益。 */
     public record Unit(int id, int faction, int template, int level, int star, int stage, int position,
                        Map<Integer, Long> attributes, HeroBattleAttributeUtils.Opening opening,
-                       List<HeroBattleSkillUtils.Skill> skills, Integer portraitIconId) {
+                       List<HeroBattleSkillUtils.Skill> skills, Integer portraitIconId, Integer fashionId) {
+        /** 保留已有不带皮肤的固定输入。 */
+        public Unit(int id, int faction, int template, int level, int star, int stage, int position,
+                    Map<Integer, Long> attributes, HeroBattleAttributeUtils.Opening opening,
+                    List<HeroBattleSkillUtils.Skill> skills, Integer portraitIconId) {
+            this(id, faction, template, level, star, stage, position, attributes, opening, skills, portraitIconId, null);
+        }
+
         /** 固定审计/怪物输入没有进化，开战入口按历史星级补齐头像。 */
         public Unit(int id, int faction, int template, int level, int star, int stage, int position,
                     Map<Integer, Long> attributes, HeroBattleAttributeUtils.Opening opening,
@@ -226,7 +233,7 @@ public final class HeroBattleChapterScenario {
             for (var unit : team) {
                 var attributes = HeroBattleElementRules.applyAura(unit.attributes(), aura);
                 result.add(new Unit(unit.id(), unit.faction(), unit.template(), unit.level(), unit.star(),
-                    unit.stage(), unit.position(), attributes, HeroBattleAttributeUtils.opening(attributes), unit.skills(), unit.portraitIconId()));
+                    unit.stage(), unit.position(), attributes, HeroBattleAttributeUtils.opening(attributes), unit.skills(), unit.portraitIconId(), unit.fashionId()));
             }
         }
         return List.copyOf(result);
@@ -466,7 +473,7 @@ public final class HeroBattleChapterScenario {
         selected.addAll(hero.loadoutSkills());
         return new Unit(1, 1, hero.templateId(), hero.level(), hero.star(), hero.stage(), 1, attributes,
                 HeroBattleAttributeUtils.opening(attributes), skills.battleSchedule(selected),
-                appearance.icon(hero.templateId(), hero.star(), state.type(), state.level()));
+                appearance.icon(hero), hero.fashionId());
     }
 
     /** 守军为独立第六位。只放大基础攻击和生命，按万分比整数向零截断。 */
@@ -518,7 +525,7 @@ public final class HeroBattleChapterScenario {
                 attributes.merge(buffAttribute, buffValue, Math::addExact);
             }
             units.add(new Unit(unit.id(), unit.faction(), unit.template(), unit.level(), unit.star(), unit.stage(),
-                    unit.position(), attributes, unit.opening(), unit.skills(), unit.portraitIconId()));
+                    unit.position(), attributes, unit.opening(), unit.skills(), unit.portraitIconId(), unit.fashionId()));
         }
         for (var enemy : enemies) {
             units.add(configuredEnemy(enemy));
@@ -545,7 +552,7 @@ public final class HeroBattleChapterScenario {
         var carried = new HeroBattleAttributeUtils.Opening(health, opening.maxHp(), opening.attack(),
                 opening.defense(), opening.speed());
         return new Unit(unit.id(), unit.faction(), unit.template(), unit.level(), unit.star(), unit.stage(),
-                unit.position(), unit.attributes(), carried, unit.skills(), unit.portraitIconId());
+                unit.position(), unit.attributes(), carried, unit.skills(), unit.portraitIconId(), unit.fashionId());
     }
 
     /** 冻结试炼的机器人或真人守军，属性保持为加光环前的状态供逐场重建。 */
@@ -633,7 +640,7 @@ public final class HeroBattleChapterScenario {
             int position = unit.position();
             int id = guildWarUnitId(faction, position);
             units.add(new Unit(id, faction, unit.template(), unit.level(), unit.star(), unit.stage(), position,
-                    unit.attributes(), unit.opening(), unit.skills(), unit.portraitIconId()));
+                    unit.attributes(), unit.opening(), unit.skills(), unit.portraitIconId(), unit.fashionId()));
             if (health.containsKey(position)) {
                 remaining.put(id, health.get(position));
             }
@@ -652,7 +659,7 @@ public final class HeroBattleChapterScenario {
         var attributes = new HashMap<>(unit.attributes());
         attributes.put(104, health.bonusRate());
         return new Unit(unit.id(), unit.faction(), unit.template(), unit.level(), unit.star(), unit.stage(),
-            unit.position(), attributes, carried, unit.skills(), unit.portraitIconId());
+            unit.position(), attributes, carried, unit.skills(), unit.portraitIconId(), unit.fashionId());
     }
 
     /** 保留普通位原编号，新增两方的第九格使用 17、18 避免冲突。 */
@@ -787,8 +794,7 @@ public final class HeroBattleChapterScenario {
             int unitId = guildWarUnitId(faction, source.position());
             units.add(new Unit(unitId, faction, hero.templateId(), hero.level(), hero.star(), hero.stage(),
                 source.position(), source.attributes(), HeroBattleAttributeUtils.opening(source.attributes()),
-                source.skillSchedule(), appearance.icon(hero.templateId(), hero.star(),
-                    hero.evolution().type(), hero.evolution().level())));
+                source.skillSchedule(), appearance.icon(hero), hero.fashionId()));
         }
         return units;
     }
@@ -845,7 +851,7 @@ public final class HeroBattleChapterScenario {
             var opening = source.opening();
             units.add(new Unit(source.position(), 1, hero.templateId(), hero.level(), hero.star(), hero.stage(),
                 source.position(), source.attributes(), opening, ordinary(source.skillSchedule()),
-                appearance.icon(hero.templateId(), hero.star(), hero.evolution().type(), hero.evolution().level())));
+                appearance.icon(hero), hero.fashionId()));
         }
         var enemies = enemies(stageIndex);
         if (enemyIndex < 0 || enemyIndex >= enemies.size()) throw new IllegalArgumentException("挂机怪物索引无效");
@@ -867,7 +873,7 @@ public final class HeroBattleChapterScenario {
             var firstOpening = new HeroBattleAttributeUtils.Opening(opening.hp(), opening.maxHp(),
                 opening.attack(), opening.defense(), 999999);
             return new Unit(unit.id(), unit.faction(), unit.template(), unit.level(), unit.star(), unit.stage(),
-                unit.position(), battleAttributes, firstOpening, unit.skills(), unit.portraitIconId());
+                unit.position(), battleAttributes, firstOpening, unit.skills(), unit.portraitIconId(), unit.fashionId());
         }).toList();
         return runBattle("idle:chapter:" + stageIndex, prepared, decision);
     }
@@ -962,7 +968,7 @@ public final class HeroBattleChapterScenario {
         var initial = roster(input, mode).stream().map(unit -> new Unit(unit.id(), unit.faction(), unit.template(),
             unit.level(), unit.star(), unit.stage(), unit.position(), unit.attributes(), unit.opening(),
             unit.skills(), unit.portraitIconId() == null
-                ? appearance.icon(unit.template(), unit.star(), 0, 0) : unit.portraitIconId())).toList();
+                ? appearance.icon(unit.template(), unit.star(), 0, 0) : unit.portraitIconId(), unit.fashionId())).toList();
         for (var unit : initial) {
             for (var skill : unit.skills()) {
                 requireSupportedSkill(skill, guildWar);

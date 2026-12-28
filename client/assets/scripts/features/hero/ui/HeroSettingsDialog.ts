@@ -1,5 +1,8 @@
 /** 英雄详情设置。保护与分享使用当前实例，评价只按英雄模板打开本服列表。 */
 import { _decorator, Button, UITransform } from "cc";
+import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
+import { HeroFashionView } from "../../fashion/ui/HeroFashionView";
+import { HeroFashionUtils } from "../../fashion/utils/HeroFashionUtils";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { I18nText } from "../../../kernel/framework/ui/I18nText";
@@ -34,6 +37,7 @@ export class HeroSettingsDialog extends BaseView<HeroSettingsArgs> {
     @property(UIButton) private lockButton!: UIButton;
     @property(I18nText) private lockText!: I18nText;
     @property(I18nText) private status!: I18nText;
+    @property(Button) private fashionButton!: Button;
     @property(Button) private shareButton!: Button;
     @property(Button) private commentButton!: Button;
 
@@ -48,6 +52,7 @@ export class HeroSettingsDialog extends BaseView<HeroSettingsArgs> {
                 this.close();
                 return;
             }
+            this.fashionButton.node.active = HeroFashionUtils.forTemplate(hero.templateId).length > 0;
             this.lockButton.setDisabled(hero.locked === undefined);
             this.lockText.setKey(hero.locked ? "hero.detail.unlock" : "hero.detail.lock");
             this.status.setKey(hero.locked === undefined ? "hero.detail.lockSync"
@@ -60,6 +65,10 @@ export class HeroSettingsDialog extends BaseView<HeroSettingsArgs> {
                 HeroRosterController.instance.setLocked(hero.id, !hero.locked);
                 this.close();
             }
+        });
+        this.onClick(this.fashionButton, () => {
+            this.close();
+            void GlobalUI.instance.open(HeroFashionView, { heroId }).catch(() => {});
         });
         this.onClick(this.shareButton, () => {
             this.close();

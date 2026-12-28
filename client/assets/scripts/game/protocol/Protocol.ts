@@ -126,6 +126,16 @@ export class Protocol {
     public static readonly HERO_COMMENT_POST = "hero.comment.post";
     /** 英雄评价，对单条评价点赞或点踩。 */
     public static readonly HERO_COMMENT_VOTE = "hero.comment.vote";
+    /** 英雄皮肤，查询有效皮肤及永久店状态。 */
+    public static readonly HERO_FASHION_STATE = "heroFashion.state";
+    /** 英雄皮肤，消耗激活券获得皮肤权益。 */
+    public static readonly HERO_FASHION_ACTIVATE = "heroFashion.activate";
+    /** 英雄皮肤，穿戴或卸下实例皮肤。 */
+    public static readonly HERO_FASHION_EQUIP = "heroFashion.equip";
+    /** 英雄皮肤，强化永久皮肤。 */
+    public static readonly HERO_FASHION_UPGRADE = "heroFashion.upgrade";
+    /** 英雄皮肤，分解未用皮肤券。 */
+    public static readonly HERO_FASHION_DECOMPOSE = "heroFashion.decompose";
     /** 时光神殿，查询高星英雄及可用材料。 */
     public static readonly TIME_TEMPLE_OVERVIEW = "timeTemple.overview";
     /** 时光神殿，预览降星消耗与返还。 */
@@ -664,6 +674,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS | typeof Protocol.RETENTION_STATUS
     | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS
     | typeof Protocol.HERO_PRAYER_STATUS | typeof Protocol.HERO_PALACE_STATUS | typeof Protocol.ASTROLABE_STATUS
+    | typeof Protocol.HERO_FASHION_STATE
     | typeof Protocol.TIME_TEMPLE_OVERVIEW
     | typeof Protocol.TIME_TEMPLE_ROLLBACK_PREVIEW
     | typeof Protocol.DRAGON_STATUS
@@ -681,6 +692,8 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.TALENT_SHOP_REFRESH | typeof Protocol.TALENT_SHOP_BUY
     | typeof Protocol.VIDEO_KEEP | typeof Protocol.VIDEO_UNKEEP | typeof Protocol.VIDEO_SHARE | typeof Protocol.HERO_SHARE
     | typeof Protocol.HERO_COMMENT_LIKE_HERO | typeof Protocol.HERO_COMMENT_POST | typeof Protocol.HERO_COMMENT_VOTE
+    | typeof Protocol.HERO_FASHION_ACTIVATE | typeof Protocol.HERO_FASHION_EQUIP
+    | typeof Protocol.HERO_FASHION_UPGRADE | typeof Protocol.HERO_FASHION_DECOMPOSE
     | typeof Protocol.TIME_TEMPLE_ROLLBACK
     | typeof Protocol.TIME_TEMPLE_SWITCH
     | typeof Protocol.DRAGON_SHOP_BUY
@@ -1887,6 +1900,11 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.HERO_COMMENT_LIST, module: "英雄评价", description: "查询本服模板评论与个人互动状态" },
     { name: Protocol.HERO_COMMENT_LIKE_HERO, module: "英雄评价", description: "给本服英雄模板点赞" },
     { name: Protocol.HERO_COMMENT_POST, module: "英雄评价", description: "发表评价并刷新本服列表" },
+    { name: Protocol.HERO_FASHION_STATE, module: "英雄皮肤", description: "查询有效皮肤及永久店状态" },
+    { name: Protocol.HERO_FASHION_ACTIVATE, module: "英雄皮肤", description: "消耗激活券获得皮肤权益" },
+    { name: Protocol.HERO_FASHION_EQUIP, module: "英雄皮肤", description: "穿戴或卸下实例皮肤" },
+    { name: Protocol.HERO_FASHION_UPGRADE, module: "英雄皮肤", description: "强化永久皮肤" },
+    { name: Protocol.HERO_FASHION_DECOMPOSE, module: "英雄皮肤", description: "分解未用皮肤券" },
     { name: Protocol.TIME_TEMPLE_OVERVIEW, module: "时光神殿", description: "查询高星英雄及可用材料" },
     { name: Protocol.TIME_TEMPLE_ROLLBACK_PREVIEW, module: "时光神殿", description: "预览降星消耗与返还" },
     { name: Protocol.TIME_TEMPLE_ROLLBACK, module: "时光神殿", description: "原位回退到九星" },

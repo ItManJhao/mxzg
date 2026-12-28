@@ -1,5 +1,6 @@
 /** 开发沙盒只展示已冻结报价。三种测试结果由 CommerceController 送达服务端。 */
 import { _decorator, Button, Label, UITransform } from "cc";
+import { HERO_FASHION_RULES } from "../../../game/config/HeroFashionRules.generated";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
@@ -47,6 +48,19 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
         }
     }
 
+    /** 仅确认本店冻结的沙盒订单，不接管其他商业化窗口的订单。 */
+    public static openFashion(parent: BaseView): void {
+        const order = CommerceModel.instance.snapshot.sandboxOrder;
+        const ui = GlobalUI.instance;
+        if (order && CommerceSandboxView.fashion(order) && !ui.isOpen(CommerceSandboxView)) {
+            void ui.openChild(parent, CommerceSandboxView, { order }).catch(() => {});
+        }
+    }
+
+    private static fashion(order: CommerceOrderData) {
+        return HERO_FASHION_RULES.shops.find(row => String(row.productId) === order.productId);
+    }
+
     /** 展示冻结报价；同一时刻只受理一个测试结果。 */
     public onOpen(): void {
         const controller = CommerceController.instance;
@@ -92,6 +106,7 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
         return !!FUND_PRODUCT_NAMES[order.productId] || order.productId.startsWith("limited_pack_")
             || order.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX) || order.productId === HERO_PASS_PREMIUM_PRODUCT
             || order.productId === HERO_PRAYER_PRODUCT
+            || !!CommerceSandboxView.fashion(order)
             || CommerceSandboxView.isPrivilegeOrder(order);
     }
 
@@ -105,7 +120,9 @@ export class CommerceSandboxView extends BaseView<CommerceSandboxArgs> {
             ?? (order.productId.startsWith(TRIGGER_GIFT_PRODUCT_PREFIX) ? "city.pack" : null)
             ?? (order.productId === HERO_PRAYER_PRODUCT ? "commerce.heroPrayer.title" : null)
             ?? (order.productId === HERO_PASS_PREMIUM_PRODUCT ? "commerce.heroPass.premiumTitle" : null);
-        this.diamondsText.string = label ? i18n.t(label) : i18n.t("commerce.diamonds", order.baseDiamonds);
+        const fashion = CommerceSandboxView.fashion(order);
+        this.diamondsText.string = fashion ? i18n.t("fashion.order", fashion.diamonds)
+            : label ? i18n.t(label) : i18n.t("commerce.diamonds", order.baseDiamonds);
         this.priceText.string = i18n.t("commerce.sandboxPrice", price);
         this.orderText.string = i18n.t("commerce.sandboxOrder", order.orderId.slice(0, 8));
     }

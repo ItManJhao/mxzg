@@ -20,6 +20,9 @@ final class BlackMarketRules {
     static final int PROPHECY = 100300;
     /** 竞技场货架必须沿用竞技场的商店数据和限购记录。 */
     static final int ARENA = 100500;
+    /** 体验券独立日限购，不套用永久皮肤店的等级和开服日。 */
+    static final int FASHION = 101500;
+    private static final int FRAGMENTS = 906201;
     /** 道具摊位唯一用于真实扣费的钱包货币。 */
     private static final int DIAMONDS = 900002;
     private static final int HERO_PROOF = 901802;
@@ -34,7 +37,7 @@ final class BlackMarketRules {
 
         /** 角色达到页签等级后，英雄货架还取决于本服 020 日礼包周期。 */
         boolean available(boolean dailyPacksOpen) {
-            return shopType == STALL || shopType == ARENA || shopType == PROPHECY
+            return shopType == STALL || shopType == ARENA || shopType == PROPHECY || shopType == FASHION
                     || (shopType == HERO && dailyPacksOpen);
         }
     }
@@ -66,14 +69,21 @@ final class BlackMarketRules {
             }
             validateProducts(catalog);
         }
-        if (config.minimumLevel() <= 0 || !catalogIds.containsAll(List.of(STALL, HERO, ARENA, PROPHECY))) {
+        if (config.minimumLevel() <= 0 || !catalogIds.containsAll(List.of(STALL, HERO, ARENA, PROPHECY, FASHION))) {
             throw new IllegalStateException("黑市入口或基础摊位配置不合法");
         }
         var stall = catalog(STALL).products();
-        if (stall.size() != 18 || !stall.get(15).equals(new Product(16, 100, 0, 901903, 1, DIAMONDS, 200, 10, 100))
+        if (stall.size() != 19 || !stall.get(15).equals(new Product(16, 100, 0, 901903, 1, DIAMONDS, 200, 10, 100))
                 || !stall.get(16).equals(new Product(17, 100, 0, 902054, 1, DIAMONDS, 500, 5, 100))
-                || !stall.get(17).equals(new Product(18, 32, 0, 901807, 1, DIAMONDS, 200, 2, 100))) {
+                || !stall.get(17).equals(new Product(18, 32, 0, 901807, 1, DIAMONDS, 200, 2, 100))
+                || !stall.get(18).equals(new Product(19, 1, 0, FRAGMENTS, 1, DIAMONDS, 100, 2, 100))) {
             throw new IllegalStateException("单服材料货架与批准的日限购价格不一致");
+        }
+        var fashion = catalog(FASHION);
+        if (fashion.minimumLevel() != 1 || fashion.refreshMode() != 1 || !fashion.showRefreshTime()
+                || fashion.currencyItemId() != FRAGMENTS || !fashion.products().equals(List.of(
+                        trial(1, 906203), trial(2, 906232), trial(3, 906292), trial(4, 906212)))) {
+            throw new IllegalStateException("黑市皮肤摊位门槛、货币、券或限购不合法");
         }
         var prophecy = catalog(PROPHECY);
         if (prophecy.minimumLevel() != 1 || prophecy.refreshMode() != 0 || prophecy.showRefreshTime()
@@ -86,6 +96,11 @@ final class BlackMarketRules {
                 || catalog(ARENA).refreshMode() != 2 || catalog(ARENA).currencyItemId() != 900901) {
             throw new IllegalStateException("黑市货架的期次与币种不合法");
         }
+    }
+
+    /** 原表体验券每款每日一件，不与道具摊的碎片增量混算。 */
+    private static Product trial(int id, int itemId) {
+        return new Product(id, 1, 0, itemId, 1, FRAGMENTS, 20, 1, 100);
     }
 
     /** 商品 ID 只在各自货架内唯一。先知商品永久不限购，不能写入道具和英雄限购表。 */

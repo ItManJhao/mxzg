@@ -142,7 +142,7 @@ public class SessionSnapshotService implements GameSocketPresence {
         events.publishEvent(event);
     }
 
-    /** 同一角色锁内组装角色、名册及图鉴进度，用实际主队补齐公开战力，不改变资产版本。 */
+    /** 同一角色锁内组装角色、名册及图鉴进度，用实际主队补齐公开战力，到期回收与名册共用同一秒和事务版本。 */
     @Transactional(isolation = Isolation.READ_COMMITTED, propagation = Propagation.REQUIRES_NEW)
     public Snapshot snapshot(String token) {
         String role = sessions.requireRole(token);
@@ -150,7 +150,7 @@ public class SessionSnapshotService implements GameSocketPresence {
         sessions.requireRole(token);
         var formation = formations.refresh(role);
         long now = clock.epochSeconds();
-        roleProfiles.expireEquippedBorder(role, now);
+        roleProfiles.expireDecorations(role, now);
         var timedState = timed.current(role, now);
         var spiritState = spirits.current(role);
         var chapter = chapters.current(token);
@@ -161,7 +161,7 @@ public class SessionSnapshotService implements GameSocketPresence {
                 chapter.challengeLimit(), chapter.firstRewardProgress());
         var idleState = idle.snapshot(role, chapter.maxCleared(), now);
         idleState = idle.withLineup(role, idleState, formation);
-        var roster = heroes.list(role);
+        var roster = heroes.list(role, now);
         powers.projectCurrentFromRoster(role, roster);
         var profile = roles.findById(role).orElseThrow().withGuildName(guilds.nameForRole(role));
         return new Snapshot(profile, roster, inventory.list(role),

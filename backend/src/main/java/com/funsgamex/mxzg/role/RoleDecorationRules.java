@@ -28,6 +28,8 @@ public class RoleDecorationRules {
     private final Set<Integer> freeHeads;
     /** 已获得的英雄模板到其解锁的头像配置 ID。 */
     private final Map<Integer, List<Integer>> headsByHero;
+    /** 头像与皮肤使用相同 ID，仅在有效权益集合内开放。 */
+    private final Set<Integer> fashionHeads;
     /** 配置 ID 到头像框及其激活要求。 */
     private final Map<Integer, Border> borders;
 
@@ -47,9 +49,10 @@ public class RoleDecorationRules {
         }
     }
 
-    /** 装配旧配置，皮肤头像等待获得皮肤后再交对应领域接入。 */
+    /** 装配图鉴与皮肤头像，后者只认当前权益。 */
     public RoleDecorationRules(ObjectMapper mapper) {
         var free = new HashSet<Integer>();
+        var unlockedByFashion = new HashSet<Integer>();
         var byHero = new HashMap<Integer, List<Integer>>();
         var seen = new HashSet<Integer>();
         for (var row : rows(mapper, "headunlock")) {
@@ -63,6 +66,12 @@ public class RoleDecorationRules {
                 continue;
             }
             var task = mapper.readTree(row.path("unlock_task").asString());
+            if ("GET_NEW_FASHION".equals(task.path("type").asString())) {
+                if (number(task, "condition", 1) != id) {
+                    throw new IllegalStateException("头像与皮肤条件不匹配：" + id);
+                }
+                unlockedByFashion.add(id);
+            }
             if ("GET_NEW_HERO".equals(task.path("type").asString())) {
                 int template = number(task, "condition", 1);
                 byHero.computeIfAbsent(template, key -> new ArrayList<>()).add(id);
@@ -71,6 +80,7 @@ public class RoleDecorationRules {
         if (!free.contains(1)) {
             throw new IllegalStateException("默认头像 1 未配置为免费");
         }
+        fashionHeads = Set.copyOf(unlockedByFashion);
         freeHeads = Set.copyOf(free);
         byHero.replaceAll((id, icons) -> List.copyOf(icons));
         headsByHero = Map.copyOf(byHero);
@@ -92,9 +102,10 @@ public class RoleDecorationRules {
         borders = Map.copyOf(definitions);
     }
 
-    /** 将历史获得过的英雄及免费默认项合并为角色的可用头像配置。 */
-    List<Integer> heads(List<com.funsgamex.mxzg.hero.HeroRepository.Illustration> heroes) {
+    /** 图鉴头像永久保留，皮肤头像仅在有效期开放。 */
+    List<Integer> heads(List<com.funsgamex.mxzg.hero.HeroRepository.Illustration> heroes, List<Integer> activeFashions) {
         var ids = new HashSet<>(freeHeads);
+        activeFashions.stream().filter(fashionHeads::contains).forEach(ids::add);
         for (var hero : heroes) {
             ids.addAll(headsByHero.getOrDefault(hero.templateId(), List.of()));
         }

@@ -24,6 +24,8 @@ mxzg:
     cross-rooms: ${MXZG_CHAT_CROSS_ROOMS:local-1=dev-cross,local-2=dev-cross}
     global-rooms: ${MXZG_CHAT_GLOBAL_ROOMS:local-1=dev-global,local-2=dev-global}
   commerce:
+    # 独立停购开关。仅 local 的沙盒验付器存在时生效，production 禁装。
+    skin-shop-sandbox-enabled: ${MXZG_COMMERCE_SKIN_SHOP_SANDBOX_ENABLED:true}
     sandbox:
       enabled: ${MXZG_COMMERCE_SANDBOX_ENABLED:true}
   websocket:

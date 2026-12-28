@@ -4,6 +4,8 @@
  * 短期缓存实例由 GlobalUI 管理，重开重新读取当前库存及开放门槛。
  */
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
+import { HeroFashionVoucherView } from "../../fashion/ui/HeroFashionVoucherView";
+import { HeroFashionUtils } from "../../fashion/utils/HeroFashionUtils";
 import { UITabGroup } from "../../../kernel/framework/ui/UITabGroup";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import type { BagItemAction, BagOpenArgs } from "../data/BagViewData";
@@ -108,7 +110,7 @@ export class BagView extends BaseView<BagOpenArgs> {
     /** 当前选中的格子key（堆叠、期限或精灵实例）；条目消失、离开当前分类或关页后清空。 */
     private pickedId: string | null = null;
     /** 本页最近选择的详情类型；同类交框架更新参数，换类型或关闭时只取消本页孩子。 */
-    private infoKind: "item" | "equip" | "spirit" | "godEquip" | BagItemAction | null = null;
+    private infoKind: "fashion" | "item" | "equip" | "spirit" | "godEquip" | BagItemAction | null = null;
     /** 最近一次详情选择的本地意图引用；换选择或关闭即失效，旧失败不能清除新的选中项。 */
     private infoIntent: object | null = null;
     /** 下次需隐藏过期格子的服务器秒，无期限格子时为无穷大。 */
@@ -540,7 +542,8 @@ export class BagView extends BaseView<BagOpenArgs> {
             GlobalEvent.instance.emit(DragonEvent.DETAIL, { relicId: item.itemId, slot: 0 });
             return;
         }
-        const kind = item.godEquipment ? "godEquip" : item.spirit ? "spirit"
+        const kind = HeroFashionUtils.ticket(item.itemId) ? "fashion"
+            : item.godEquipment ? "godEquip" : item.spirit ? "spirit"
             : ProjectConfigStore.instance.getConfig(GlobalConfig.Item, item.itemId)?.mode === 1 ? "equip" : "item";
         if (this.infoKind !== kind) {
             this.dismissInfo();
@@ -549,7 +552,8 @@ export class BagView extends BaseView<BagOpenArgs> {
         const intent = {};
         this.infoIntent = intent;
         const ui = GlobalUI.instance;
-        const opening = item.godEquipment ? ui.openChild(this, BagGodEquipmentInfoView, {
+        const opening = kind === "fashion" ? ui.openChild(this, HeroFashionVoucherView, { itemId: item.itemId })
+            : item.godEquipment ? ui.openChild(this, BagGodEquipmentInfoView, {
             instanceId: item.godEquipment.instanceId,
             onEquip: this.args?.openHero,
             onUpgrade: this.args?.openSmith && (() => this.args?.openSmith?.("god") ?? false),

@@ -3,13 +3,30 @@
  * 只绘制这一格的数据，无页面状态、阵容规则或协议依赖。
  */
 import type { HeroPortraitRankBindingsData } from "../data/HeroUtilityData";
-import { Label, Node, Sprite, SpriteFrame } from "cc";
+import { assetManager, Label, Node, Sprite, SpriteFrame } from "cc";
+import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
+import { HERO_FACE_FALLBACK } from "../ui/HeroListPresentation";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { HeroGrowthDisplayUtils } from "./HeroGrowthDisplayUtils";
 
 export class HeroPortraitDisplayUtils {
     /** 头像绘制工具不持有实例。 */
     private constructor() {}
+
+    /** 只用调用方提供的名册或冻结外观。已加载图标包缺图时直接走模板，避免发起失败请求。 */
+    public static faces(fashionId: number | undefined, template: string | null | undefined): string[] {
+        const faces = template ? [template, HERO_FACE_FALLBACK] : [HERO_FACE_FALLBACK];
+        const skin = fashionId && GameAssetPathUtils.portrait(fashionId);
+        if (skin) {
+            const asset = ResourceAssetsUtils.sprite(skin);
+            const bundle = assetManager.getBundle(asset.bundle);
+            if (!bundle?.getInfoWithPath || bundle.getInfoWithPath(asset.loadPath, SpriteFrame)) {
+                faces.unshift(skin);
+            }
+        }
+        return faces;
+    }
 
     /** 核对品质框、普通星与高星翼徽的预制体资源是否完整。 */
     public static hasRankBindings(view: HeroPortraitRankBindingsData): boolean {

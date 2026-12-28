@@ -252,6 +252,17 @@ async function checkApplication(bytes: Uint8Array, badContent: Uint8Array, manif
                 }
             }
         }
+        const fashions = [30101001, 30201211, 30205221, 30305001];
+        assert.deepEqual(imageTabs[3].map(row => row.id), fashions);
+        const heads = (headIds: number[]) => RolePersonalChoiceUtils.heads(0, {
+            headIds, borders: [], totalRecharge: 0, showPeerage: false,
+        }).filter(row => row.available).map(row => row.id);
+        assert.deepEqual(heads(fashions), fashions, "服务端可用的四款皮肤头像均可选");
+        assert.deepEqual(heads([]), [], "皮肤解锁不由客户端图鉴推断");
+        for (const row of imageTabs[3]) {
+            assert.equal(row.icon[0], "icons/hero/hero-icon_" + row.id);
+            assert.equal(row.modelId, row.id);
+        }
         const evolved = imageTabs[0].find(row => row.modelId === 10506008);
         assert.equal(evolved?.icon[0], "icons/hero/hero-icon_20506008");
         const titleStatus = (endTimeSeconds: number, now: number) =>

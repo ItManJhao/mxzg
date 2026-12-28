@@ -3,6 +3,8 @@ import type { MarketOffer } from "../../market/data/MarketModelData";
 
 /** 主城入口和黑市日常任务进入的原摊位类型。 */
 export const BLACK_MARKET_STALL = 100800;
+/** 体验券与道具摊均按区服自然日重置。 */
+export const BLACK_MARKET_FASHION = 101500;
 /** 黑市第三签与树内弹窗共用的先知货架。 */
 export const BLACK_MARKET_PROPHET = 100300;
 

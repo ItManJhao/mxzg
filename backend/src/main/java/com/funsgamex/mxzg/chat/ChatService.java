@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.chat;
 
 import com.funsgamex.mxzg.guild.GuildService.GuildDisbanded;
+import com.funsgamex.mxzg.hero.HeroFashionRepository;
 import com.funsgamex.mxzg.role.RoleProfile;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
@@ -33,6 +34,7 @@ public class ChatService {
 
     /** 可信角色资料用于频道鉴权；角色行锁串行化个人发送、已读和关系变更。 */
     private final RoleRepository roles;
+    private final HeroFashionRepository fashions;
     /** 当前范围内的历史、回执和已读位置持久仓储。 */
     private final ChatRepository chat;
     /** 提供原策划发言条件和运营配置的房间分组。 */
@@ -97,7 +99,8 @@ public class ChatService {
 
     /** 装配消息仓储、权威角色资料、时间和事务完成通知。 */
     ChatService(RoleRepository roles, ChatRepository chat, ChatRules rules, GameClock clock,
-                ApplicationEventPublisher events) {
+                ApplicationEventPublisher events, HeroFashionRepository fashions) {
+        this.fashions = fashions;
         this.roles = roles;
         this.chat = chat;
         this.rules = rules;
@@ -251,7 +254,7 @@ public class ChatService {
     /** 在已锁定的房间使用当前持久角色资料，普通发言和分享共用同一消息序列。 */
     private Message insertFromRole(RoleProfile role, ChatRoom room, String text, long now) {
         var basics = role.basics();
-        var draft = new Message(0, role.id(), role.nickname(), basics.headId(), basics.borderId(), role.level(),
+        var draft = new Message(0, role.id(), role.nickname(), fashions.visibleHead(role, now), basics.borderId(), role.level(),
                 text, now, room.channel(), role.serverId(), 0, List.of(), null);
         return draft.identified(chat.insertMessage(room, draft));
     }

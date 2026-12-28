@@ -58,6 +58,8 @@ export interface BattleReplayUnitData {
     readonly star?: number | null;
     /** 历史头像资源ID；缺失时不读取当前英雄外观。 */
     readonly portraitIconId?: number | null;
+    /** 开战时的穿戴，旧战报缺失时不补查现役英雄。 */
+    readonly fashionId?: number;
 }
 
 /** 冻结圣龙的四个槽位。空位同时保留两个 0，不参与英雄站位和生命计算。 */

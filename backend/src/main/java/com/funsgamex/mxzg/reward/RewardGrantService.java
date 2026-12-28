@@ -7,6 +7,7 @@ package com.funsgamex.mxzg.reward;
 
 import com.funsgamex.mxzg.hero.GodEquipmentRepository;
 import com.funsgamex.mxzg.hero.GodEquipmentRules;
+import com.funsgamex.mxzg.hero.HeroFashionRules;
 import com.funsgamex.mxzg.hero.HeroGrantService;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.inventory.TimedInventoryService;
@@ -251,7 +252,8 @@ public class RewardGrantService {
                                 RewardGrantResult.BonusSource.ROLE_LEVEL_UP, 900002, gain.diamonds()));
                     }
                 }
-                case 5, 6 -> {
+                // 皮肤券在激活前属于普通堆叠库存，7 天有效期从激活时开始。
+                case 5, 6, 13 -> {
                     var added = inventory.credit(roleId, id, requested);
                     stacks.add(added);
                     Integer quality = equipmentQualities.get(id);
@@ -378,6 +380,7 @@ public class RewardGrantService {
             }
             case 11 -> itemId == 900401;
             case 12 -> godEquipment != null && godEquipment.supportsTemplate(itemId);
+            case 13 -> HeroFashionRules.supportsTicket(itemId);
             case 14 -> itemId == GodEquipmentRules.RANDOM_EQUIPMENT_ITEM_ID && godEquipment != null;
             case 8 -> {
                 SpiritInventoryService.requireSupportedGrant(itemId, 1);

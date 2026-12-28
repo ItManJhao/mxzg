@@ -3,6 +3,7 @@ package com.funsgamex.mxzg.commerce;
 
 import com.funsgamex.mxzg.commerce.heropass.HeroPassRules;
 import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftRules;
+import com.funsgamex.mxzg.hero.HeroFashionRules;
 import java.io.IOException;
 import java.util.Currency;
 import java.util.LinkedHashMap;
@@ -30,6 +31,7 @@ public class CommerceCatalog {
     static final String TRIGGER_GIFT_PREFIX = "trigger_gift_";
     static final String HERO_PASS = "HERO_PASS";
     static final String HERO_PRAYER = "HERO_PRAYER";
+    static final String HERO_FASHION = "HERO_FASHION";
     private static final String HERO_PRAYER_PRODUCT = "hero_prayer_30d";
     private static final String HERO_PASS_PRODUCT = "hero_pass_premium";
     static final long MAX_WIRE_INTEGER = 9_007_199_254_740_991L;
@@ -79,17 +81,18 @@ public class CommerceCatalog {
     @Autowired
     public CommerceCatalog(ObjectMapper mapper,
             @Value("${mxzg.commerce.catalog-location:classpath:gameplay/commerce-catalog.json}") Resource resource,
-            CommercePackRules packRules, TriggerGiftRules triggerRules, HeroPassRules heroPassRules) {
-        this(mapper, resource, packRules.products(), packRules.version(), triggerRules, heroPassRules);
+            CommercePackRules packRules, TriggerGiftRules triggerRules, HeroPassRules heroPassRules,
+            HeroFashionRules fashionRules) {
+        this(mapper, resource, packRules.products(), packRules.version(), triggerRules, heroPassRules, fashionRules);
     }
 
     CommerceCatalog(ObjectMapper mapper, Resource resource) {
-        this(mapper, resource, List.of(), "", null, null);
+        this(mapper, resource, List.of(), "", null, null, null);
     }
 
     private CommerceCatalog(ObjectMapper mapper, Resource resource,
                             List<CommercePackRules.ProductQuote> packQuotes, String packVersion,
-                            TriggerGiftRules triggerRules, HeroPassRules heroPassRules) {
+                            TriggerGiftRules triggerRules, HeroPassRules heroPassRules, HeroFashionRules fashionRules) {
         var config = read(mapper, resource);
         if (config == null || !isIdentifier(config.catalogVersion())
                 || config.products() == null || config.products().isEmpty()) {
@@ -134,6 +137,17 @@ public class CommerceCatalog {
                 throw new IllegalStateException("商业化目录商品重复：" + id);
             }
             catalogVersion = combinedVersion(catalogVersion, heroPassRules.version());
+        }
+        // 皮肤档仅进入订单索引，销售条件另由皮肤店判定；正式渠道尚未签定，不得绑定 standard。
+        if (fashionRules != null) {
+            for (var row : fashionRules.shops()) {
+                String id = Integer.toString(row.productId());
+                var product = new Product(id, HERO_FASHION, "CNY", row.priceCents(), row.diamonds(), 0,
+                        row.priceCents(), fashionRules.minimumLevel(), Map.of(SANDBOX_CHANNEL, id));
+                if (validated.putIfAbsent(id, product) != null) {
+                    throw new IllegalStateException("商业化目录商品重复：" + id);
+                }
+            }
         }
         version = catalogVersion;
         products = List.copyOf(validated.values());
@@ -215,6 +229,7 @@ public class CommerceCatalog {
                 || LIMITED_PACK.equals(entry.category()) || entry.productId().startsWith(LIMITED_PACK_PREFIX)
                 || TRIGGER_GIFT.equals(entry.category()) || entry.productId().startsWith(TRIGGER_GIFT_PREFIX)
                 || HERO_PASS.equals(entry.category()) || HERO_PASS_PRODUCT.equals(entry.productId())
+                || HERO_FASHION.equals(entry.category())
                 || !isCurrency(entry.currency()) || !inRange(entry.priceMinor(), 1, MAX_PRICE_MINOR)
                 || prayer != HERO_PRAYER_PRODUCT.equals(entry.productId())
                 || !inRange(entry.baseDiamonds(), cashGift || fund || prayer ? 0 : 1, MAX_WIRE_INTEGER)

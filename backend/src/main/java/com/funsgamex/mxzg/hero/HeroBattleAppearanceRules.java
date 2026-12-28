@@ -29,7 +29,13 @@ public final class HeroBattleAppearanceRules {
         }
     }
 
-    /** 解析本场只读外观；0/0为未进化，未知或不完整进化状态拒绝。皮肤系统未恢复，不伪造穿戴。 */
+    /** 已由本人名册或派遣快照确认穿戴有效。开战只读取输入，不能再查任何一方当前的权益。 */
+    public int icon(HeroProfile hero) {
+        return hero.fashionId() != null ? hero.fashionId()
+                : icon(hero.templateId(), hero.star(), hero.evolution().type(), hero.evolution().level());
+    }
+
+    /** 解析非皮肤外观；0/0 为未进化，未知或不完整进化状态拒绝。 */
     public int icon(int template, int star, int evolutionType, int evolutionLevel) {
         if (template <= 0 || star <= 0 || evolutionType < 0 || evolutionLevel < 0
             || (evolutionType == 0) != (evolutionLevel == 0)) {

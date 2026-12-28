@@ -203,6 +203,10 @@ const suites = [
   ["time-temple-controller", "ts", "client/tools/time-temple-controller-check.ts"],
   ["time-temple-protocol", "ts", "client/tools/time-temple-protocol-check.ts"],
   ["time-temple-rules-generated", "python", "tools/export_time_temple_rules.py", "--check"],
+  ["hero-fashion-display", "ts", "client/tools/hero-fashion-display-check.ts"],
+  ["hero-fashion-controller", "ts", "client/tools/hero-fashion-controller-check.ts"],
+  ["hero-fashion-protocol", "ts", "client/tools/hero-fashion-protocol-check.ts"],
+  ["hero-fashion-rules-generated", "python", "tools/export_hero_fashion_rules.py", "--check"],
   ["dragon-controller", "ts", "client/tools/dragon-controller-check.ts"],
   ["battle-dragon-show", "ts", "client/tools/battle-dragon-show-check.ts"],
   ["dragon-protocol", "ts", "client/tools/dragon-protocol-check.ts"],
@@ -326,7 +330,7 @@ if (selected.some(([, kind]) => kind === "ts")) {
 await mkdir(output, { recursive: true });
 // 业务 UI 与导航按上线时的顺序读取真实中文语言包；语言装配专项自行构造启动状态。
 const localizedUiSuites = new Set(["god-equipment-improve", "video-controller", "video-display",
-  "time-temple-controller", "dragon-controller", "battle-dragon-show", "hero-comment", "ruins-controller", "shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
+  "time-temple-controller", "hero-fashion-display", "hero-fashion-controller", "dragon-controller", "battle-dragon-show", "hero-comment", "ruins-controller", "shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
   "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
   "chat-controller", "feature-navigation", "remake-navigation", "flat-navigation", "city", "blessing-pool", "account-operations",
   "hero-piece-compose", "item-detail", "reward-binding", "reward-controller", "formation-view", "formation-matrix", "hero-level-quote", "guild-client", "guild-technology-controller", "game-protocol", "game-socket",

@@ -45,6 +45,7 @@ import com.funsgamex.mxzg.hero.GodEquipmentRepository;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService.AffixRef;
 import com.funsgamex.mxzg.hero.HeroRepository;
+import com.funsgamex.mxzg.hero.HeroFashionService;
 import com.funsgamex.mxzg.hero.TimeTempleService;
 import com.funsgamex.mxzg.hero.HeroAwakenService;
 import com.funsgamex.mxzg.dragon.DragonCommand;
@@ -450,7 +451,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V133，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V134，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -462,7 +463,13 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("133", appliedMigrations().getLast());
+        assertEquals("134", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT fashion_id FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
+        assertEquals(3, number("""
+                SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE()
+                AND TABLE_NAME IN ('game_hero_fashion','game_hero_fashion_request','game_hero_fashion_purchase')
+                AND REFERENCED_TABLE_NAME='game_role' AND DELETE_RULE='CASCADE'
+                """));
         assertEquals(0, number("SELECT COUNT(*) FROM game_time_temple_request"));
         assertEquals(1, number("""
                 SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE()
@@ -2940,6 +2947,70 @@ class MySqlIT {
         assertEquals(300, number("SELECT diamonds FROM game_role WHERE id=?", player.id()));
         assertEquals(revision + 4, roles.revision(player.id()));
         assertEquals(4, number("SELECT COUNT(*) FROM game_god_equipment_improve_request WHERE role_id=?", player.id()));
+    }
+
+    /** V134 验证两类皮肤商店、临时转正、属性强化、分解和重启后交易重放。 */
+    @Test @Order(66)
+    void heroFashionSurvivesRestart() throws Exception {
+        var owner = player();
+        String role = owner.id();
+        String server = "local-1";
+        String hero = palaceHero(owner, 10105008, 5);
+        jdbc.update("UPDATE game_role SET role_level=24,diamonds=200 WHERE id=?", role);
+        jdbc.update("INSERT INTO game_inventory(instance_id,role_id,item_id,quantity) VALUES (?,?,906201,28)",
+                UUID.randomUUID().toString(), role);
+        jdbc.update("INSERT INTO game_inventory(instance_id,role_id,item_id,quantity) VALUES (?,?,906202,2)",
+                UUID.randomUUID().toString(), role);
+        var market = app.getBean(BlackMarketService.class);
+        market.buy(owner.token(), UUID.randomUUID().toString(), 100800, market.list(owner.token(), 100800).shelfVersion(), 19, 2);
+        market.buy(owner.token(), UUID.randomUUID().toString(), 101500, market.list(owner.token(), 101500).shelfVersion(), 1, 1);
+        var service = app.getBean(HeroFashionService.class);
+        var trial = new HeroFashionService.Command(UUID.randomUUID().toString(), 906203, "", 0, 0, 0);
+        var temporary = service.activate(owner.token(), trial);
+        assertTrue(temporary.endTimeSeconds() > 0);
+        service.equip(owner.token(), new HeroFashionService.Command(UUID.randomUUID().toString(), 0, hero, 30101001, 0, 0));
+        service.activate(owner.token(), new HeroFashionService.Command(UUID.randomUUID().toString(), 906202, "", 0, 0, 0));
+        var upgrade = new HeroFashionService.Command(UUID.randomUUID().toString(), 0, "", 30101001, 0, 0);
+        var upgraded = service.upgrade(owner.token(), upgrade);
+        assertEquals(1, upgraded.level());
+        assertEquals(48, service.decompose(owner.token(),
+                new HeroFashionService.Command(UUID.randomUUID().toString(), 906202, "", 0, 0, 1)).fragments());
+        assertMysqlCheck("ck_hero_fashion_state", () -> jdbc.update(
+                "UPDATE game_hero_fashion SET level=11 WHERE role_id=?", role));
+
+        var orders = app.getBean(CommerceOrders.class);
+        var clock = app.getBean(GameClock.class);
+        Long original = jdbc.queryForObject("SELECT opened_at_seconds FROM game_server WHERE id=?", Long.class, server);
+        try {
+            jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", clock.epochSeconds() - 8 * 86400, server);
+            assertTrue(service.state(owner.token()).shop().open());
+            var order = orders.createOrder(server, role, "3303", orders.catalog(server, role, true).catalogVersion(),
+                    UUID.randomUUID().toString(), true);
+            assertEquals(CommerceOrders.OrderStatus.FULFILLED,
+                    provePackPayment(orders, server, role, order, order.createdAt()).status());
+        } finally {
+            jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id=?", original, server);
+        }
+        long version = app.getBean(RoleRepository.class).revision(role);
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        var resumed = app.getBean(HeroFashionService.class);
+        assertEquals(temporary, resumed.activate(owner.token(), trial));
+        assertEquals(upgraded, resumed.upgrade(owner.token(), upgrade));
+        var state = resumed.state(owner.token());
+        assertEquals(version, state.assetRevision());
+        assertTrue(state.shop().blockedFashionIds().contains(30201211));
+        assertEquals(0, state.fashions().getFirst().endTimeSeconds());
+        assertEquals(1, state.fashions().getFirst().level());
+        assertEquals(30101001, number("SELECT fashion_id FROM game_hero WHERE id=?", hero));
+        assertEquals(5, number("SELECT COUNT(*) FROM game_hero_fashion_request WHERE role_id=?", role));
+        assertEquals(48, number("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=906201", role));
+        assertEquals(1, number("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=906231", role));
+        assertEquals(2880, number("SELECT diamonds FROM game_role WHERE id=?", role));
+        assertEquals(1, number("SELECT COUNT(*) FROM game_hero_fashion_purchase WHERE role_id=? AND fulfilled_at IS NOT NULL", role));
+        System.out.println("[MYSQL-IT] V134 fashion: both shops, activation, equip, upgrade, decompose, FK and restart replay verified");
     }
 
     /** V133 真实购表、置换再回退。重启后即使原模板与星级已失效，仍重放两份首单。 */

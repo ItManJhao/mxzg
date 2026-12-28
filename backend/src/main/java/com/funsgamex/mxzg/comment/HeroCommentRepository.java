@@ -5,6 +5,7 @@ import static com.funsgamex.mxzg.network.SocketFieldUtils.rejected;
 
 import com.funsgamex.mxzg.comment.HeroCommentService.Entry;
 import com.funsgamex.mxzg.comment.HeroCommentService.State;
+import com.funsgamex.mxzg.hero.HeroFashionRepository;
 import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import com.funsgamex.mxzg.role.RoleProfile;
 import java.util.List;
@@ -21,8 +22,10 @@ class HeroCommentRepository {
     private final JdbcTemplate jdbc;
     private final RewardReceiptPayloads payloads;
     private final HeroCommentRules rules;
+    private final HeroFashionRepository fashions;
 
-    HeroCommentRepository(JdbcTemplate jdbc, RewardReceiptPayloads payloads, HeroCommentRules rules) {
+    HeroCommentRepository(JdbcTemplate jdbc, RewardReceiptPayloads payloads, HeroCommentRules rules, HeroFashionRepository fashions) {
+        this.fashions = fashions;
         this.jdbc = jdbc;
         this.payloads = payloads;
         this.rules = rules;
@@ -128,7 +131,7 @@ class HeroCommentRepository {
         jdbc.update("""
                 INSERT INTO game_hero_comment_entry(server_id,template_id,comment_id,author_role_id,
                     author_name,author_avatar,author_level,content,created_at) VALUES (?,?,?,?,?,?,?,?,?)
-                """, pool.server(), pool.template(), id, author.id(), author.nickname(), author.basics().headId(),
+                """, pool.server(), pool.template(), id, author.id(), author.nickname(), fashions.visibleHead(author, seconds),
                 author.level(), content, seconds);
         // 插入后从全部有效评论选最冷且最早的一条，满池都有互动时可能淘汰刚发的新评。
         int size = jdbc.queryForObject("""

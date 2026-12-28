@@ -1,7 +1,8 @@
-/** 持久英雄只读投影。面板合入生效的穿戴、神位、科技、女神、星盘、天赋和觉醒属性，未折算属性和套装技能供战斗使用。 */
+/** 持久英雄只读投影。面板合入生效的穿戴、神位、科技、女神、星盘、天赋、觉醒与有效皮肤属性，未折算属性和套装技能供战斗使用。 */
 package com.funsgamex.mxzg.hero;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.funsgamex.mxzg.talent.HeroTalentState;
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +12,7 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
                           int stage, HeroGrowthRules.Stats baseStats, HeroEquipmentRepository.State equipment,
                           HeroPanelRules.State panelStats, HeroEvolutionRules.State evolution, Gems gems,
                           HeroTalentState talents, Awaken awaken,
+                          @JsonInclude(JsonInclude.Include.NON_NULL) Integer fashionId,
                           @JsonIgnore Map<Integer, Long> growthAttributes,
                           @JsonIgnore List<HeroEvolutionRules.Skill> loadoutSkills) {
     /** 下标按配置原序，未选时整个 awaken 缺失。 */
@@ -29,7 +31,7 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
                        HeroPanelRules.State panelStats, HeroEvolutionRules.State evolution, Gems gems,
                        Map<Integer, Long> growthAttributes, List<HeroEvolutionRules.Skill> loadoutSkills) {
         this(id, templateId, level, star, locked, deployed, stage, baseStats, equipment, panelStats, evolution,
-                gems, null, null, growthAttributes, loadoutSkills);
+                gems, null, null, null, growthAttributes, loadoutSkills);
     }
 
     /** 保留领域调用方式；持久读取时才补齐装备和进化，null不冒充未进化。 */
@@ -54,6 +56,7 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
     public HeroProfile withLoadout(HeroEquipmentRepository.State value, Gems gemSlots, Map<Integer, Long> attributes,
                                   Map<Integer, Long> shrineAttributes, Map<Integer, Long> technologyAttributes,
                                   Map<Integer, Long> goddessAttributes, Map<Integer, Long> astrolabeAttributes,
+                                  Map<Integer, Long> fashionAttributes, Integer equippedFashion,
                                   HeroPanelRules rules, HeroSkillPanelRules skillRules,
                                   HeroEvolutionRules evolutionRules, List<HeroEvolutionRules.Skill> loadoutSkills) {
         var bonuses = new HashMap<>(attributes);
@@ -61,6 +64,7 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
         technologyAttributes.forEach((type, amount) -> bonuses.merge(type, amount, Math::addExact));
         goddessAttributes.forEach((type, amount) -> bonuses.merge(type, amount, Math::addExact));
         mergeAstrolabe(bonuses, astrolabeAttributes);
+        fashionAttributes.forEach((type, amount) -> bonuses.merge(type, amount, Math::addExact));
         var definition = evolutionRules.resolve(templateId, evolution.type(), evolution.level());
         var panel = rules.calculate(baseStats, value, add -> {
             skillRules.contribute(templateId, star, stage, add);
@@ -87,9 +91,12 @@ public record HeroProfile(String id, int templateId, int level, int star, boolea
         if (!astrolabeAttributes.isEmpty()) {
             included.add("astrolabe");
         }
+        if (!fashionAttributes.isEmpty()) {
+            included.add("fashion");
+        }
         panel = new HeroPanelRules.State(panel.values(), List.copyOf(included), panel.pendingSources(),
                 panel.complete(), panel.power(), panel.rawAttributes());
         return new HeroProfile(id, templateId, level, star, locked, deployed, stage, baseStats, value, panel,
-                evolution, gemSlots, talents, awaken, Map.copyOf(bonuses), List.copyOf(loadoutSkills));
+                evolution, gemSlots, talents, awaken, equippedFashion, Map.copyOf(bonuses), List.copyOf(loadoutSkills));
     }
 }

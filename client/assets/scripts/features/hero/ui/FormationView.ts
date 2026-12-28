@@ -447,7 +447,7 @@ export class FormationView extends BaseView<FormationRequest> {
             const qualification = this.args?.formation?.heroState?.(hero);
             cell.show({ kind: "owned", instanceId: hero.id,
                 name: qualification?.caption || face?.name || String(hero.templateId), showName: !!qualification?.caption,
-                face: face?.icon || null, elem: face?.elem || null, level: hero.level, stars: hero.star,
+                face: face?.icon || null, fashionId: hero.fashionId, elem: face?.elem || null, level: hero.level, stars: hero.star,
                 locked: qualification?.canDeploy === false, deployed,
             });
             cell.button!.interactable = editable && (deployed || qualification?.canDeploy !== false);
@@ -460,7 +460,7 @@ export class FormationView extends BaseView<FormationRequest> {
             const bonus = slot.position === ASSISTANCE_POSITION ? null
                 : matrix?.slots[slot.position - 1]?.bonus ?? "";
             slot.show(state.openPositions?.includes(slot.position) === true, !editable,
-                hero ? { face: face?.icon ?? null, stars: hero.star, level: hero.level } : null, bonus);
+                hero ? { face: face?.icon ?? null, fashionId: hero.fashionId, stars: hero.star, level: hero.level } : null, bonus);
         });
     }
 

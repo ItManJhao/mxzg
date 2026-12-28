@@ -18348,5 +18348,305 @@
   "socket.failure.TIME_TEMPLE_EQUIPMENT": {
     "zh-Hans": "穿戴与目标职业不兼容，请先卸下",
     "ja": "置換先の職業に合わない装備を外してください"
+  },
+  "fashion.title": {
+    "zh-Hans": "皮肤",
+    "ja": "スキン"
+  },
+  "fashion.shop": {
+    "zh-Hans": "永久皮肤商店",
+    "ja": "永久スキンショップ"
+  },
+  "fashion.voucher": {
+    "zh-Hans": "皮肤激活券",
+    "ja": "スキン解放券"
+  },
+  "fashion.original": {
+    "zh-Hans": "原皮",
+    "ja": "初期スキン"
+  },
+  "fashion.base": {
+    "zh-Hans": "[1]的初始外观",
+    "ja": "[1]の初期スキン"
+  },
+  "fashion.originalHint": {
+    "zh-Hans": "换回原皮不会失去已激活的属性",
+    "ja": "初期スキンに戻しても解放済みの能力は有効です"
+  },
+  "fashion.worn": {
+    "zh-Hans": "穿戴中",
+    "ja": "着用中"
+  },
+  "fashion.restore": {
+    "zh-Hans": "换回原皮",
+    "ja": "初期に戻す"
+  },
+  "fashion.equip": {
+    "zh-Hans": "穿戴",
+    "ja": "着用"
+  },
+  "fashion.remove": {
+    "zh-Hans": "卸下",
+    "ja": "外す"
+  },
+  "fashion.upgrade": {
+    "zh-Hans": "强化",
+    "ja": "強化"
+  },
+  "fashion.max": {
+    "zh-Hans": "已满级",
+    "ja": "レベル最大"
+  },
+  "fashion.level": {
+    "zh-Hans": "皮肤 Lv.[1] / 10",
+    "ja": "スキン Lv.[1] / 10"
+  },
+  "fashion.preview": {
+    "zh-Hans": "满级预览  Lv.[1]",
+    "ja": "最大時  Lv.[1]"
+  },
+  "fashion.showMax": {
+    "zh-Hans": "满级预览",
+    "ja": "最大時の能力"
+  },
+  "fashion.back": {
+    "zh-Hans": "返回当前",
+    "ja": "現在に戻る"
+  },
+  "fashion.stat201": {
+    "zh-Hans": "攻击  [1]",
+    "ja": "攻撃  [1]"
+  },
+  "fashion.stat102": {
+    "zh-Hans": "生命  [1]",
+    "ja": "HP  [1]"
+  },
+  "fashion.stat207": {
+    "zh-Hans": "暴击  [1]",
+    "ja": "会心  [1]"
+  },
+  "fashion.stat208": {
+    "zh-Hans": "抗暴  [1]",
+    "ja": "会心耐性  [1]"
+  },
+  "fashion.stat101": {
+    "zh-Hans": "速度  [1]",
+    "ja": "速度  [1]"
+  },
+  "fashion.shared": {
+    "zh-Hans": "激活后同名英雄共享加成，未穿戴也生效\n仅当前等级的整组属性生效",
+    "ja": "解放後は未着用でも同じ英雄全員に有効\n現在のレベルの能力のみ適用"
+  },
+  "fashion.time": {
+    "zh-Hans": "体验剩余 [1]  ·  不可强化",
+    "ja": "お試し残り [1]  ·  強化不可"
+  },
+  "fashion.inactive": {
+    "zh-Hans": "未激活",
+    "ja": "未解放"
+  },
+  "fashion.permanent": {
+    "zh-Hans": "永久有效",
+    "ja": "永久に有効"
+  },
+  "fashion.convert": {
+    "zh-Hans": "转为永久",
+    "ja": "永久に切替"
+  },
+  "fashion.replace": {
+    "zh-Hans": "消耗 1 张永久券替换体验，保留 Lv.0 和当前穿戴。确认转换？",
+    "ja": "永久券を1枚使い、お試しから永久に切り替えます。Lv.0と着用状態は維持されます。よろしいですか？"
+  },
+  "fashion.activateTrial": {
+    "zh-Hans": "使用7天体验券",
+    "ja": "7日間体験券を使う"
+  },
+  "fashion.activatePermanent": {
+    "zh-Hans": "使用永久券",
+    "ja": "永久券を使う"
+  },
+  "fashion.trialMarket": {
+    "zh-Hans": "黑市体验券",
+    "ja": "闇市で体験券を購入"
+  },
+  "fashion.itemMarket": {
+    "zh-Hans": "道具摊",
+    "ja": "道具売場"
+  },
+  "fashion.cost": {
+    "zh-Hans": "皮肤碎片 [1]  /  需 [2]",
+    "ja": "スキンの欠片 [1]  /  必要 [2]"
+  },
+  "fashion.stock": {
+    "zh-Hans": "皮肤碎片 ×[1]",
+    "ja": "スキンの欠片 ×[1]"
+  },
+  "fashion.owner": {
+    "zh-Hans": "专属英雄  [1]",
+    "ja": "対象英雄  [1]"
+  },
+  "fashion.foreverStock": {
+    "zh-Hans": "永久券  ·  持有 [1] 张",
+    "ja": "永久券  ·  所持 [1]枚"
+  },
+  "fashion.trialStock": {
+    "zh-Hans": "7天体验券  ·  持有 [1] 张",
+    "ja": "7日間体験券  ·  所持 [1]枚"
+  },
+  "fashion.trial": {
+    "zh-Hans": "7天体验券",
+    "ja": "7日間体験券"
+  },
+  "fashion.forever": {
+    "zh-Hans": "永久券",
+    "ja": "永久券"
+  },
+  "fashion.minus": {
+    "zh-Hans": "−",
+    "ja": "−"
+  },
+  "fashion.plus": {
+    "zh-Hans": "+",
+    "ja": "+"
+  },
+  "fashion.amount": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "fashion.all": {
+    "zh-Hans": "全部",
+    "ja": "全て"
+  },
+  "fashion.return": {
+    "zh-Hans": "分解可得皮肤碎片 ×[1]",
+    "ja": "分解でスキンの欠片 ×[1] を獲得"
+  },
+  "fashion.confirm": {
+    "zh-Hans": "分解「[1]」[2] ×[3]，获得皮肤碎片 ×[4]。确认分解？",
+    "ja": "「[1]」の[2]を[3]枚分解し、スキンの欠片 ×[4] を獲得します。よろしいですか？"
+  },
+  "fashion.recycle": {
+    "zh-Hans": "分解",
+    "ja": "分解"
+  },
+  "fashion.order": {
+    "zh-Hans": "永久券 ×1 ＋ 赠 [1] 钻",
+    "ja": "永久券 ×1 ＋ おまけ [1] ダイヤ"
+  },
+  "fashion.gift": {
+    "zh-Hans": "永久皮肤券 ×1\n赠 [1] 钻石",
+    "ja": "永久スキン券 ×1\n特典 [1] ダイヤ"
+  },
+  "fashion.sandbox": {
+    "zh-Hans": "沙盒测试，不会实际扣款",
+    "ja": "テスト購入です。実際の請求はありません"
+  },
+  "fashion.disabled": {
+    "zh-Hans": "暂未开放购买",
+    "ja": "現在購入できません"
+  },
+  "fashion.price": {
+    "zh-Hans": "沙盒价 CNY [1]",
+    "ja": "テスト価格 CNY [1]"
+  },
+  "fashion.purchase": {
+    "zh-Hans": "沙盒购买",
+    "ja": "テスト購入"
+  },
+  "fashion.resume": {
+    "zh-Hans": "继续订单",
+    "ja": "注文を再開"
+  },
+  "fashion.blocked": {
+    "zh-Hans": "不可重复购买",
+    "ja": "再購入不可"
+  },
+  "fashion.action.activated": {
+    "zh-Hans": "皮肤已激活",
+    "ja": "スキンを解放しました"
+  },
+  "fashion.action.equipped": {
+    "zh-Hans": "已穿戴皮肤",
+    "ja": "スキンを着用しました"
+  },
+  "fashion.action.removed": {
+    "zh-Hans": "已恢复原皮",
+    "ja": "初期スキンに戻しました"
+  },
+  "fashion.action.level": {
+    "zh-Hans": "皮肤已强化至 Lv.%s",
+    "ja": "スキンが Lv.%s になりました"
+  },
+  "fashion.action.refund": {
+    "zh-Hans": "获得皮肤碎片 ×%s",
+    "ja": "スキンの欠片 ×%s を獲得しました"
+  },
+  "fashion.action.orderSave": {
+    "zh-Hans": "无法保存订单，暂不能购买",
+    "ja": "注文を保存できないため購入できません"
+  },
+  "socket.failure.HERO_FASHION_NO_HERO": {
+    "zh-Hans": "请先获得对应英雄",
+    "ja": "対象の英雄を先に獲得してください"
+  },
+  "socket.failure.HERO_FASHION_ALREADY_PERMANENT": {
+    "zh-Hans": "已永久激活此皮肤",
+    "ja": "このスキンは永久解放済みです"
+  },
+  "socket.failure.HERO_FASHION_TRIAL_ACTIVE": {
+    "zh-Hans": "体验期间不能重复使用体验券",
+    "ja": "体験中は体験券を使用できません"
+  },
+  "socket.failure.HERO_FASHION_TEMPLATE": {
+    "zh-Hans": "此皮肤与英雄不匹配",
+    "ja": "この英雄は対象外です"
+  },
+  "socket.failure.HERO_FASHION_INACTIVE": {
+    "zh-Hans": "皮肤未激活或体验已到期",
+    "ja": "スキンが未解放か体験期限切れです"
+  },
+  "socket.failure.HERO_FASHION_TRIAL_NO_UPGRADE": {
+    "zh-Hans": "体验皮肤不可强化",
+    "ja": "体験スキンは強化できません"
+  },
+  "socket.failure.HERO_FASHION_MAX_LEVEL": {
+    "zh-Hans": "皮肤已满级",
+    "ja": "スキンは最大レベルです"
+  },
+  "socket.failure.HERO_FASHION_CHANGED": {
+    "zh-Hans": "皮肤状态已更新，请重新确认",
+    "ja": "スキンの状態が変わりました。再度ご確認ください"
+  },
+  "socket.failure.HERO_FASHION_ITEM_LACK": {
+    "zh-Hans": "皮肤券或碎片不足",
+    "ja": "スキン券または欠片が不足しています"
+  },
+  "socket.failure.HERO_FASHION_INVALID": {
+    "zh-Hans": "请重新选择皮肤或数量",
+    "ja": "スキンまたは数量を選び直してください"
+  },
+  "socket.failure.HERO_FASHION_SHOP_DISABLED": {
+    "zh-Hans": "暂未开放购买",
+    "ja": "現在は購入できません"
+  },
+  "socket.failure.HERO_FASHION_SHOP_LIMIT": {
+    "zh-Hans": "已购买、持有永久券或订单处理中",
+    "ja": "購入済み、永久券所持または注文処理中です"
+  },
+  "socket.failure.HERO_FASHION_SHOP_LEVEL_AND_DAY": {
+    "zh-Hans": "开服第8天且角色达到24级开启",
+    "ja": "サーバー開設8日目、キャラLv.24で開放"
+  },
+  "socket.failure.HERO_FASHION_SHOP_LEVEL": {
+    "zh-Hans": "角色达到24级开启",
+    "ja": "キャラLv.24で開放"
+  },
+  "socket.failure.HERO_FASHION_SHOP_DAY": {
+    "zh-Hans": "开服第8天开启",
+    "ja": "サーバー開設8日目に開放"
+  },
+  "fashion.profile": {
+    "zh-Hans": "个人空间",
+    "ja": "マイページ"
   }
 }

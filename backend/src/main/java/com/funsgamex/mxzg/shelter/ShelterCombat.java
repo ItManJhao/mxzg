@@ -54,7 +54,7 @@ class ShelterCombat {
             var base = HeroBattleAttributeUtils.opening(attributes);
             var carried = new HeroBattleAttributeUtils.Opening(hp, base.maxHp(), base.attack(), base.defense(), base.speed());
             return new Unit(unit.id(), unit.faction(), templateId(), level(), star(), unit.stage(), unit.position(),
-                    attributes, carried, unit.skills(), unit.portraitIconId());
+                    attributes, carried, unit.skills(), unit.portraitIconId(), unit.fashionId());
         }
     }
 

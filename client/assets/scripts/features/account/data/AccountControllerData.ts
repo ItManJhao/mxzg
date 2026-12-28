@@ -27,7 +27,7 @@ export interface OwnedRoleTitleData {
 
 /** 服务端交付当前角色的装饰资格，个人空间窗口按需显示。 */
 export interface RoleDecorationsData {
-    /** 已永久解锁的头像 ID。 */
+    /** 服务端当前可用头像 ID，含有效期内的皮肤头像。 */
     readonly headIds: readonly number[];
     /** 已激活的头像框及期限，-1 表示永久。 */
     readonly borders: readonly { readonly id: number; readonly expiresAtSeconds: number }[];

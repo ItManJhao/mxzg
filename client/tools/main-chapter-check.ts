@@ -1167,6 +1167,12 @@ async function main(): Promise<void> {
     assert.equal(ChapterSettlementUtils.historicalSpine(99999999, appearanceSkins, appearanceEvolutions), null);
     assert.equal(ChapterSettlementUtils.historicalSpine(20104004, appearanceSkins, appearanceEvolutions), "10104004");
     assert.equal(ChapterSettlementUtils.historicalSpine(20105004, appearanceSkins, appearanceEvolutions), "10105004");
+    // 结算以战报中冻结的皮肤为准，不能把实际穿戴误判为星级外观缺失。
+    for (const id of [30101001, 30305001, 30201211, 30205221]) {
+        assert.equal(ChapterSettlementUtils.historicalSpine(id, appearanceSkins, appearanceEvolutions), String(id));
+        const actor = JSON.parse(readFileSync("client/assets/bundles/resources/spine/" + id + ".json", "utf8"));
+        assert.ok(actor.animations.stand);
+    }
     // 遍历真实进化配置，避免只验证两张头像；必须有对应骨骼与胜利页使用的stand动作。
     for (const row of appearanceEvolutions) {
         const stem = ChapterSettlementUtils.historicalSpine(row.evolve_icon_id, appearanceSkins, appearanceEvolutions);

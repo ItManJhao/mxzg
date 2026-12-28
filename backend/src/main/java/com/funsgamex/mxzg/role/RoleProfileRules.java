@@ -84,6 +84,14 @@ class RoleProfileRules {
             .toList();
     }
 
+    /** 普通形象按图鉴星级解锁，八位皮肤 ID 由当前权益授权，两类互不放宽。 */
+    List<Integer> images(List<com.funsgamex.mxzg.hero.HeroRepository.Illustration> heroes,
+                         List<Integer> activeFashions) {
+        return java.util.stream.Stream.concat(
+                heroes.stream().flatMap(hero -> unlockedImages(hero.templateId(), hero.maxStar()).stream()),
+                activeFashions.stream()).toList();
+    }
+
     /** 返回持有足够改名卡时应扣的普通物品成本。 */
     RenameCost renameCard() {
         return renameCard;

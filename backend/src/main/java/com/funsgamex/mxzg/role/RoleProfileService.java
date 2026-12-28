@@ -5,6 +5,8 @@
 package com.funsgamex.mxzg.role;
 
 import com.funsgamex.mxzg.auth.SessionService;
+import com.funsgamex.mxzg.hero.HeroFashionExpiry;
+import com.funsgamex.mxzg.hero.HeroFashionRepository;
 import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.time.GameClock;
@@ -49,6 +51,8 @@ public class RoleProfileService {
     private final RoleDecorationRepository decorationRepository;
     /** 游戏时间用于头像框激活与有效期检查。 */
     private final GameClock clock;
+    private final HeroFashionRepository fashions;
+    private final HeroFashionExpiry expiry;
 
     /** 一个已激活头像框的配置 ID，结束时间为 Unix 秒，-1 为永久。 */
     public record RoleBorder(int id, long expiresAtSeconds) {}
@@ -62,7 +66,8 @@ public class RoleProfileService {
     /** 注入个人空间的持久入口与同源配置，用于读取和原子写入。 */
     RoleProfileService(SessionService sessions, RoleRepository roles, HeroRepository heroes,
             InventoryService inventory, RoleNameRules names, RoleProfileRules rules,
-            RoleDecorationRules decorationRules, RoleDecorationRepository decorationRepository, GameClock clock) {
+            RoleDecorationRules decorationRules, RoleDecorationRepository decorationRepository, GameClock clock,
+            HeroFashionRepository fashions, HeroFashionExpiry expiry) {
         this.sessions = sessions;
         this.roles = roles;
         this.heroes = heroes;
@@ -72,6 +77,8 @@ public class RoleProfileService {
         this.decorationRules = decorationRules;
         this.decorationRepository = decorationRepository;
         this.clock = clock;
+        this.fashions = fashions;
+        this.expiry = expiry;
     }
 
     /** 一次返回真实头像资格、有效头像框和贵重标记状态；必要时同事务回收过期佩戴。 */
@@ -87,7 +94,7 @@ public class RoleProfileService {
         borders.addAll(decorationRepository.activeBorders(role.id(), now));
         borders.sort(Comparator.comparingInt(RoleBorder::id));
         var peerage = decorationRepository.peerage(role.id());
-        return new Decorations(decorationRules.heads(heroes.illustrations(role.id())),
+        return new Decorations(decorationRules.heads(heroes.illustrations(role.id()), activeFashions(role.id())),
             List.copyOf(borders), peerage.totalRecharge(), peerage.showPeerage());
     }
 
@@ -95,7 +102,7 @@ public class RoleProfileService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void changeHead(String authorization, int id) {
         var role = lockedRole(authorization);
-        if (!decorationRules.heads(heroes.illustrations(role.id())).contains(id)) {
+        if (!decorationRules.heads(heroes.illustrations(role.id()), activeFashions(role.id())).contains(id)) {
             throw rejected("ROLE_HEAD_UNAVAILABLE");
         }
         if (role.basics().headId() != id) {
@@ -148,14 +155,16 @@ public class RoleProfileService {
         decorationRepository.setPeerageVisibility(role.id(), show);
     }
 
-    /** 统一快照在已持有角色锁时回收过期的佩戴框，下一份状态会显示免费框。 */
-    public void expireEquippedBorder(String roleId, long now) {
+    /** 统一快照在已持有角色锁时回收过期头像框和皮肤，名册与资料共用同一版本。 */
+    public void expireDecorations(String roleId, long now) {
+        expiry.settle(roleId, now);
         decorationRepository.expireEquippedBorder(roleId, now);
     }
 
-    /** 查询该角色图鉴已开放的普通形象 ID，未接入的时装不能由请求任意解锁。 */
+    /** 查询已解锁的普通形象和当前有效皮肤，按需清理过期记录。 */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public List<Integer> images(String authorization) {
-        return unlockedImages(sessions.requireRole(authorization));
+        return unlockedImages(lockedRole(authorization).id());
     }
 
     /** 沿用旧称号查询，返回角色取得过的称号及所存期限，包含失效和已回收记录。 */
@@ -167,13 +176,15 @@ public class RoleProfileService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void changeImage(String authorization, int imageId) {
         var role = lockedRole(authorization);
-        if (imageId > 0 && imageId == role.basics().imageId()) {
+        if (imageId >= 100_000_000 && imageId == role.basics().imageId()) {
             return;
         }
         if (!unlockedImages(role.id()).contains(imageId)) {
             throw rejected("ROLE_IMAGE_UNAVAILABLE");
         }
-        roles.changeImage(role.id(), imageId);
+        if (imageId != role.basics().imageId()) {
+            roles.changeImage(role.id(), imageId);
+        }
     }
 
     /** 首次命名后才可付费改名，服务端校验同服唯一性、报价和实际扣费。 */
@@ -204,9 +215,13 @@ public class RoleProfileService {
 
     /** 计算同一角色的图鉴形象，供客户端查询及选择时重新校验。 */
     private List<Integer> unlockedImages(String roleId) {
-        return heroes.illustrations(roleId).stream()
-            .flatMap(hero -> rules.unlockedImages(hero.templateId(), hero.maxStar()).stream())
-            .toList();
+        return rules.images(heroes.illustrations(roleId), activeFashions(roleId));
+    }
+
+    private List<Integer> activeFashions(String roleId) {
+        long now = clock.epochSeconds();
+        expiry.settle(roleId, now);
+        return fashions.active(roleId, now).stream().map(HeroFashionRepository.Fashion::fashionId).toList();
     }
 
     /** 检查单个配置是否仍在当前角色的合法持有范围。 */

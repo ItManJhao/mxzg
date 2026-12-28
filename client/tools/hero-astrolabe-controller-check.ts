@@ -124,7 +124,7 @@ function openHeroList() {
     const dragon = button();
     new Node("RedDot").parent = dragon.node;
     Object.assign(view, {
-        astrolabeButton: entry, dragonTab: dragon, btnHero: button(), catalogTab: button(),
+        astrolabeButton: entry, dragonTab: dragon, btnHero: button(), catalogTab: button(), fashionShopButton: button(),
         evolutionCatalogButton: button(), elemButtons: Array.from({ length: 6 }, button),
         catalogElements: Array.from({ length: 5 }, button), catalogSelection: Array.from({ length: 5 }, () => new Node()),
         rosterSelection: Array.from({ length: 6 }, () => new Node()), capacityLabel: new Node().addComponent(Label),

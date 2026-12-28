@@ -3,6 +3,7 @@
  * 由当前场景的 ApplicationPages 持有，复用账号准入和页面宿主，不复制玩家数据。
  */
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
+import { HeroFashionEvent } from "../../features/fashion/utils/HeroFashionEvent";
 import { HeroAstrolabeEvent } from "../../features/astrolabe/utils/HeroAstrolabeEvent";
 import { HeroTalentEvent } from "../../features/hero/utils/HeroTalentEvent";
 import { BagEvent } from "../../features/bag/utils/BagEvent";
@@ -70,6 +71,7 @@ interface FeatureHost {
 type FeatureTab = "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | "clan" | "fetter" | "arena" | "tower" | "blessing";
 
 interface FeatureDestinationArgs {
+    readonly shopType?: number;
     readonly fromAncient?: boolean;
     readonly initialDungeon?: DailyDungeonKind;
     readonly smithTab?: "spirit" | "god";
@@ -151,6 +153,7 @@ export class HomeFeatureNavigation {
     private readonly stopTalentShop: () => void;
     private readonly stopItemStall: () => void;
     private readonly stopDragon: () => void;
+    private readonly stopFashion: () => void;
     private readonly stopWatch: () => void;
     private readonly stopTimeTemple: () => void;
     private readonly stopRuins: () => void;
@@ -169,6 +172,8 @@ export class HomeFeatureNavigation {
         });
         this.stopTalentShop = GlobalEvent.instance.on(HeroTalentEvent.ShopRequested, this, () => this.open("main_talent_shop"));
         this.stopItemStall = GlobalEvent.instance.on(BagEvent.OpenItemStall, this, () => this.open("main_black_market"));
+        this.stopFashion = GlobalEvent.instance.on(HeroFashionEvent.STALL, this,
+            shopType => this.open("main_black_market", { shopType }));
         this.stopWatch = GlobalEvent.instance.on(TimeTempleEvent.WATCH, this, () => this.open("main_black_market"));
         this.stopTimeTemple = GlobalEvent.instance.on(TimeTempleEvent.OPEN, this, args => {
             if (this.host.authorized()) {
@@ -344,7 +349,7 @@ export class HomeFeatureNavigation {
         } else if (id === "main_shop") {
             args = this.host.account;
         } else if (id === "main_black_market") {
-            args = { account: this.host.account, backToCity: () => this.open("city") };
+            args = { shopType: destination?.shopType, account: this.host.account, backToCity: () => this.open("city") };
         } else if (id === "smith") {
             args = { account: this.host.account, backToCity: () => this.open("city"),
                 openFeature: (featureId: string) => this.open(featureId), tab: destination?.smithTab };
@@ -625,6 +630,7 @@ export class HomeFeatureNavigation {
         this.stopItemStall();
         this.stopDragon();
         this.stopWatch();
+        this.stopFashion();
         this.stopTimeTemple();
         this.stopRuins();
         this.reset();

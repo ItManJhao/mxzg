@@ -17,6 +17,7 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { BagModel } from "../../bag/BagModel";
+import { HeroFashionEvent } from "../../fashion/utils/HeroFashionEvent";
 import { BagEvent } from "../../bag/utils/BagEvent";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { RolePersonalChoiceUtils } from "../utils/RolePersonalChoiceUtils";
@@ -97,6 +98,8 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
     private choices: readonly RoleImageChoice[] = [];
     /** 收到回复前防止快速切换页签重复查询。 */
     private readonly pending = new Set<Catalog>();
+    /** 资格变化发生在查询途中时，丢弃该次旧回应再按当前页补读。 */
+    private readonly stale = new Set<Catalog>();
     /** 查询失败的页签；再次进入该页签可以重试。 */
     private readonly failed = new Set<Catalog>();
     /** 同一显示期的控件只绑定一次，重复打开只重新定位页签。 */
@@ -155,6 +158,19 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
                 this.render();
             }
         }));
+        this.ownListener(events.on(HeroFashionEvent.ENTITLEMENTS, this, () => {
+            this.images = null;
+            this.decorations = null;
+            for (const catalog of this.pending) {
+                if (catalog !== "title") {
+                    this.stale.add(catalog);
+                }
+            }
+            if (this.mode !== "title") {
+                this.requestCatalog();
+                this.render();
+            }
+        }));
         this.ownListener(events.on(RoleProfileEvent.Decorations, this, data => {
             this.decorations = data;
             this.queryFinished("portraits", data !== null);
@@ -187,6 +203,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
         this.titles = null;
         this.titleSource = "";
         this.pending.clear();
+        this.stale.clear();
         this.failed.clear();
         this.listening = false;
         this.saving = false;
@@ -258,6 +275,17 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
     /** 查询结束后刷新可见页，其他页签下保留结果等待切入。 */
     private queryFinished(catalog: Catalog, ok: boolean): void {
         this.pending.delete(catalog);
+        if (this.stale.delete(catalog)) {
+            if (catalog === "image") {
+                this.images = null;
+            } else {
+                this.decorations = null;
+            }
+            if (catalog === this.catalog()) {
+                this.requestCatalog();
+            }
+            return;
+        }
         if (ok) {
             this.failed.delete(catalog);
         } else {
@@ -363,7 +391,8 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
             detail: choice.star ? GlobalI18n.instance.t("account.decor.stars", choice.star) : "", selected: this.selected === choice.id,
             status: "", dim: this.images !== null && !this.images.has(choice.id),
         })));
-        this.showAction(GlobalI18n.instance.t("account.decor.change"), !!picked, !!this.images && this.selected !== current);
+        this.showAction(GlobalI18n.instance.t("account.decor.change"), !!picked,
+            !!picked && !!this.images?.has(picked.id) && picked.id !== current);
         this.showPreview(picked);
     }
 
@@ -416,7 +445,10 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
     /** 显示固定形象属性和开放条件，模型只在内容改变时重建。 */
     private showPreview(choice?: RoleImageChoice): void {
         this.previewLabel!.string = choice ? choice.bonus || GlobalI18n.instance.t("account.decor.noImageStats") : "";
-        this.previewCondition!.string = choice?.condition ?? "";
+        const current = this.args!.account.snapshot.role?.basics?.imageId;
+        this.previewCondition!.string = choice && this.images?.has(choice.id)
+            ? GlobalI18n.instance.t(choice.id === current ? "account.decor.equipped" : "account.decor.active")
+            : choice?.condition ?? "";
         if (!choice) {
             this.releaseActor();
             return;
@@ -435,7 +467,7 @@ export class RolePersonalChoiceView extends BaseView<RolePersonalChoiceArgs> {
                 actor.failed = true;
                 this.previewLabel!.string = GlobalI18n.instance.t("account.decor.previewMissing");
             }
-        }, { seatY: 0, scale: 0.88 });
+        }, this.imageTab === 3 ? { seatY: 30, scale: 0.47 } : { seatY: 0, scale: 0.88 });
         actor.node = mounted.node;
     }
 

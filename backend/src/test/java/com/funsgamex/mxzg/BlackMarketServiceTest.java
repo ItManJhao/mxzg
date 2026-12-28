@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.funsgamex.mxzg.arena.ArenaSeasonService;
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.blackmarket.BlackMarketService;
+import com.funsgamex.mxzg.blackmarket.BlackMarketSocketHandler;
 import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.market.MarketService;
 import com.funsgamex.mxzg.network.AssetSyncService;
@@ -47,6 +48,8 @@ import org.springframework.web.server.ResponseStatusException;
 class BlackMarketServiceTest {
     /** 实际道具摊位编号与黑市任务的计数来源参数。 */
     private static final int STALL = 100800;
+    private static final int FASHION = 101500;
+    private static final int FRAGMENTS = 906201;
     private static final int HERO = 101000;
     private static final int HERO_PROOF = 901802;
     private static final int PROPHECY = 100300;
@@ -58,6 +61,7 @@ class BlackMarketServiceTest {
     @Autowired private DevelopmentLoginService login;
     /** 与长连接使用同一实际黑市交易入口。 */
     @Autowired private BlackMarketService market;
+    @Autowired private BlackMarketSocketHandler blackMarketSocket;
     /** 读取另一入口的真实竞技货架与交易结果。 */
     @Autowired private ArenaSeasonService arena;
     /** 检查已持久化每日任务进度及跳转。 */
@@ -84,7 +88,7 @@ class BlackMarketServiceTest {
         var stall = market.list(player.token(), STALL);
         assertEquals(List.of(100800, 101000, 100300, 101500), stall.tabs().stream()
                 .map(BlackMarketService.Tab::shopType).toList());
-        assertEquals(14, stall.offers().size());
+        assertEquals(15, stall.offers().size());
         var first = offer(stall, 1);
         assertEquals(901812, first.itemId());
         assertEquals(10, first.quantity());
@@ -102,9 +106,9 @@ class BlackMarketServiceTest {
         jdbc.update("UPDATE game_role SET clergy_level=7,role_level=80 WHERE id=?", player.id());
         assertTrue(offer(market.list(player.token(), STALL), 14).purchasable());
         assertEquals(902002, offer(market.list(player.token(), STALL), 15).itemId());
-        var fashion = market.list(player.token(), 101500);
-        assertTrue(fashion.offers().stream().noneMatch(MarketService.Offer::purchasable));
-        assertFailure("BLACK_MARKET_UNAVAILABLE", () -> purchase(player, fashion, 1, 1));
+        var fashion = market.list(player.token(), FASHION);
+        assertTrue(fashion.offers().stream().allMatch(MarketService.Offer::purchasable));
+        assertFailure("BLACK_MARKET_INSUFFICIENT", () -> purchase(player, fashion, 1, 1));
         assertFailure("INVALID_BLACK_MARKET_REQUEST", () -> market.list(player.token(), 101300));
         assertFailure("INVALID_BLACK_MARKET_REQUEST", () -> market.buy(player.token(), id(), 101300, 1, 1, 1));
         assertEquals(1000, diamonds(player));
@@ -357,6 +361,88 @@ class BlackMarketServiceTest {
         String restored = "Bearer " + login.login(player.account()).session().accessToken();
         assertEquals(2, offer(market.list(restored, STALL), 1).purchased());
         assertEquals(receipt, market.buy(restored, requestId, STALL, stall.shelfVersion(), 1, 2));
+    }
+
+    /** 不经永久店和已激活检测。皮肤页签走独立日限购、货币和任务参数。 */
+    @Test
+    void fashionExchangeDebitsFragmentsAndKeepsOwnDailyLimit() {
+        var player = player(1, 0);
+        try {
+            long midnight = Instant.parse("2026-11-25T16:00:00Z").getEpochSecond();
+            clock.setEpochSeconds(midnight - 600);
+            jdbc.update("""
+                    INSERT INTO game_hero_fashion(role_id,fashion_id,template_id,level,end_time_seconds)
+                    VALUES (?,30101001,10105008,0,0)
+                    """, player.id());
+            var shelf = market.list(player.token(), FASHION);
+            assertEquals(midnight, shelf.shelfVersion());
+            assertEquals(midnight, shelf.nextRefreshAt());
+            assertEquals(FRAGMENTS, shelf.currencyItemId());
+            assertTrue(shelf.tabs().stream().anyMatch(tab -> tab.shopType() == FASHION && tab.available()));
+            assertEquals(List.of(906203, 906232, 906292, 906212),
+                    shelf.offers().stream().map(MarketService.Offer::itemId).toList());
+            assertTrue(shelf.offers().stream().allMatch(row -> row.purchasable() && row.costQuantity() == 20
+                    && row.costItemId() == FRAGMENTS && row.quantity() == 1 && row.purchaseLimit() == 1));
+            assertFailure("BLACK_MARKET_INSUFFICIENT", () -> purchase(player, shelf, 1, 1));
+            credit(player, FRAGMENTS, 100);
+            events.clear();
+            for (var row : shelf.offers()) {
+                int id = row.productId();
+                var receipt = purchase(player, shelf, id, 1);
+                assertEquals(receipt, market.buy(player.token(), receipt.requestId(), FASHION, midnight, id, 1));
+                assertEquals(100 - id * 20, quantity(player, FRAGMENTS));
+                assertEquals(1, quantity(player, row.itemId()));
+                assertEquals(1, offer(receipt.state(), id).purchased());
+                assertFailure("BLACK_MARKET_LIMIT", () -> purchase(player, shelf, id, 1));
+            }
+            assertEquals(4, events.stream(QuestProgressEvent.class).filter(event -> event.metric() == QuestMetric.SHOP_BUY
+                    && event.condition() == FASHION && event.amount() == 1).count());
+            assertEquals(4, events.stream(RewardFeedbackService.Committed.class).count());
+            assertEquals(4, jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM game_black_market_purchase
+                    WHERE role_id=? AND shop_type=101500 AND purchased=1 AND reset_at=?
+                    """, Integer.class, player.id(), midnight));
+            assertEquals(0, offer(market.list(player.token(), STALL), 1).purchased());
+            clock.setEpochSeconds(midnight);
+            var next = market.list(player.token(), FASHION);
+            assertTrue(next.offers().stream().allMatch(row -> row.purchased() == 0));
+            assertFailure("BLACK_MARKET_SHELF_CHANGED", () -> purchase(player, shelf, 1, 1));
+            purchase(player, next, 1, 1);
+            assertEquals(0, quantity(player, FRAGMENTS));
+            assertEquals(2, quantity(player, 906203));
+        } finally {
+            clock.reset();
+        }
+    }
+
+    /** Lv.1 空库存从每日道具摊连续十个上海自然日凑齐首张体验券，不存在主动刷新入口。 */
+    @Test
+    void stallProvidesATrialInTenDaysWithNoRefreshCommand() {
+        var player = player(1, 2000);
+        assertEquals(java.util.Set.of("black-market.list", "black-market.buy"), blackMarketSocket.protocols());
+        try {
+            for (int day = 1; day <= 10; day++) {
+                var today = market.list(player.token(), STALL);
+                var row = offer(today, 19);
+                assertEquals(FRAGMENTS, row.itemId());
+                assertEquals(900002, row.costItemId());
+                assertEquals(100, row.costQuantity());
+                assertEquals(2, row.purchaseLimit());
+                assertEquals(0, row.purchased());
+                assertEquals(100, row.discount());
+                var receipt = purchase(player, today, 19, 2);
+                assertEquals(2, offer(receipt.state(), 19).purchased());
+                assertFailure("BLACK_MARKET_LIMIT", () -> purchase(player, today, 19, 1));
+                assertEquals(2000 - day * 200, diamonds(player));
+                assertEquals(day * 2, quantity(player, FRAGMENTS));
+                clock.setEpochSeconds(today.nextRefreshAt());
+            }
+            purchase(player, market.list(player.token(), FASHION), 1, 1);
+            assertEquals(0, quantity(player, FRAGMENTS));
+            assertEquals(1, quantity(player, 906203));
+        } finally {
+            clock.reset();
+        }
     }
 
     /** 时光怀表沿用每日道具摊限购。低等级不能直接发单，跨日不能复用旧报价。 */

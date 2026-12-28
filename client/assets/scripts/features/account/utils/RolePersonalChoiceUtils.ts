@@ -12,6 +12,7 @@ import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
+import { HeroPortraitDisplayUtils } from "../../hero/utils/HeroPortraitDisplayUtils";
 
 interface SkinRow {
     readonly type: number;
@@ -126,11 +127,10 @@ export class RolePersonalChoiceUtils {
         if (tab === 3) {
             return config.getConfig(GlobalConfig.HeroFashion).map(row => {
                 const face = HeroCatalog.find(row.hero_type);
-                const name = RolePersonalChoiceUtils.lang(row.fashion_name, row.hero_name || face?.name || String(row.fashion_id));
+                const name = RolePersonalChoiceUtils.lang(row.fashion_name, face?.name || String(row.fashion_id));
                 return {
                     id: row.fashion_id, name, star: 0, modelId: row.fashion_id,
-                    icon: [GameAssetPathUtils.portrait(row.fashion_id), face?.icon, HERO_FACE_FALLBACK]
-                        .filter((source): source is string => !!source),
+                    icon: HeroPortraitDisplayUtils.faces(row.fashion_id, face?.icon),
                     condition: GlobalI18n.instance.t("account.decor.ownSkin", name), bonus: "",
                 };
             }).sort((a, b) => Number(b.id === currentId) - Number(a.id === currentId) || a.id - b.id);

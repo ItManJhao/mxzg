@@ -39,7 +39,7 @@ import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { HeroCatalog } from "../utils/HeroCatalog";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
-import { _decorator, AudioSource, Button, Color, Label, Node, Sprite, SpriteFrame, tween, Tween, UIOpacity, UITransform, Vec3 } from "cc";
+import { _decorator, assetManager, AudioSource, Button, Color, Label, Node, sp, Sprite, SpriteFrame, tween, Tween, UIOpacity, UITransform, Vec3 } from "cc";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
@@ -59,6 +59,7 @@ interface HeroPortraitData {
     readonly name: string;
     readonly level: number;
     readonly star?: number;
+    readonly fashionId?: number;
     readonly evolution?: OwnedHeroData["evolution"];
 }
 
@@ -553,7 +554,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             }
         }
         this.show({ templateId: hero.templateId, name: template?.name || GlobalI18n.instance.t("hero.detail.unknownHero"), level: hero.level,
-            star: hero.star, evolution: hero.evolution });
+            star: hero.star, evolution: hero.evolution, fashionId: hero.fashionId });
         const levelLimit = this.refreshUpgrade();
         if (this.summary) {
             const level = levelLimit === null ? String(hero.level) : `${hero.level}/${levelLimit}`;
@@ -888,7 +889,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         this.nameLabel.node.active = true;
     }
 
-    /** 优先加载正式服当前形态的全身立绘，缺图时使用已迁移的 Q 版。 */
+    /** 穿戴皮肤优先使用旧版展示骨骼。星段图鉴的进化形态独立于名册皮肤。 */
     private mountPortrait(hero: HeroPortraitData): void {
         const host = this.portrait;
         if (!host) {
@@ -896,13 +897,25 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
             return;
         }
         host.active = true;
-        const art = this.portraitImage && HeroPortraitUtils.find(hero.templateId, hero.star ?? 1, hero.evolution);
-        const key = `${hero.templateId}:${hero.star ?? 1}:${hero.evolution?.type ?? 0}:${hero.evolution?.level ?? 0}`;
+        const key = `${hero.templateId}:${hero.fashionId ?? 0}:${hero.star ?? 1}:${hero.evolution?.type ?? 0}:${hero.evolution?.level ?? 0}`;
         if (this.portraitKey === key) {
             return;
         }
         this.releasePortrait();
         this.portraitKey = key;
+        if (hero.fashionId && BattleSpineService.instance.runtimeReady()) {
+            const asset = ResourceAssetsUtils.address("spine/" + hero.fashionId, "SkeletonData");
+            if (assetManager.getBundle(asset.bundle)?.getInfoWithPath?.(asset.loadPath, sp.SkeletonData)) {
+                this.mountSpine(host, hero.fashionId, () => this.mountTemplatePortrait(host, hero));
+                return;
+            }
+        }
+        this.mountTemplatePortrait(host, hero);
+    }
+
+    /** 穿戴为空或皮肤资源不可用时，恢复当前星段立绘及原有 Q 版兜底。 */
+    private mountTemplatePortrait(host: Node, hero: HeroPortraitData): void {
+        const art = this.portraitImage && HeroPortraitUtils.find(hero.templateId, hero.star ?? 1, hero.evolution);
         const image = this.portraitImage;
         if (!art || !image) {
             this.mountSpine(host, hero.templateId);
@@ -940,11 +953,19 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         });
     }
 
-    /** 回退骨骼保持在圆光前和装备按钮后，沿用已有动画和资源释放。 */
-    private mountSpine(host: Node, templateId: number): void {
-        const actor = BattleSpineService.instance.mountBattleSpine(host, String(templateId), () => {
-            /* 骨骼服务报告回退资源失败，页面仍保留姓名和装备。 */
-        }, { seatY: -160, scale: 2.13 });
+    /** 只接受当前挂点的失败回调。服务可能同步失败，或在切英雄销毁旧节点后才报告取消。 */
+    private mountSpine(host: Node, id: number, fallback?: () => void): void {
+        const actor = BattleSpineService.instance.mountBattleSpine(host, String(id), () => {
+            void Promise.resolve().then(() => {
+                if (this.spineNode === actor.node && host.isValid) {
+                    this.spineNode = null;
+                    if (actor.node.isValid) {
+                        actor.node.destroy();
+                    }
+                    fallback?.();
+                }
+            });
+        }, fallback ? { seatY: -68, scale: 0.66 } : { seatY: -160, scale: 2.13 });
         this.spineNode = actor.node;
         if (this.spineNode.parent === host) {
             this.spineNode.setSiblingIndex(this.portraitImage ? 2 : 1);

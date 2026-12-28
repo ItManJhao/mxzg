@@ -356,7 +356,10 @@ async function checkNotices(): Promise<void> {
     assert.equal(requests.length, 0);
     append(185);
     await changed();
-    await wait(1_300);
+    // 先等聊天探测触发，再等殿堂合并查询。高负载时两个计时器可能跨事件循环。
+    await wait(1_050);
+    assert.deepEqual(cursors.slice(full), ["10", "10"], "满未读后的新增公告从原游标继续补读");
+    await wait(250);
     take(Protocol.HERO_PALACE_STATUS).reply(status);
     assert.equal(ChatModel.instance.unread("system"), 10);
     assert.equal(ChatModel.instance.read({ channel: "system" })?.latestId, "11");

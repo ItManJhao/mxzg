@@ -43,6 +43,7 @@ export class HeroSnapshotUtils {
         return Object.freeze({
             evolution: HeroSnapshotUtils.readEvolution(row.evolution),
             awaken: row.awaken as OwnedHeroData["awaken"],
+            fashionId: row.fashionId as OwnedHeroData["fashionId"],
             talents: row.talents as OwnedHeroData["talents"],
             panelStats, equipment, gems, baseStats, stage: row.stage as number | undefined,
             deployed: row.deployed as boolean | undefined, locked: row.locked as boolean | undefined,

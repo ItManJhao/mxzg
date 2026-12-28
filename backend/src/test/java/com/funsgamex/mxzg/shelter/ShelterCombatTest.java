@@ -32,7 +32,7 @@ class ShelterCombatTest {
                 GROWTH.stats(template, star, level, stage), null, null, new HeroEvolutionRules.State(0, 0, null),
                 null, Map.of(), List.of());
         return hero.withLoadout(new HeroEquipmentRepository.State(List.of()), new HeroProfile.Gems(List.of()),
-                Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), PANEL, SKILLS, EVOLUTION, List.of(skills));
+                Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), null, PANEL, SKILLS, EVOLUTION, List.of(skills));
     }
 
     private static ShelterCombat.Fighter reload(ShelterCombat.Fighter fighter) {

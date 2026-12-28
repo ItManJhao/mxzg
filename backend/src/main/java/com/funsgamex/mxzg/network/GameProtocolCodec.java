@@ -41,6 +41,8 @@ public final class GameProtocolCodec {
         "heroCommentListRequest", "heroCommentListState",
         "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt",
         "heroCommentPostRequest", "heroCommentPostReceipt",
+        "heroFashionState", "heroFashionActivateRequest", "heroFashionEquipRequest",
+        "heroFashionUpgradeRequest", "heroFashionDecomposeRequest", "heroFashionReceipt",
         "timeTempleOverview", "timeTemplePreviewRequest", "timeTemplePreview",
         "timeTempleRequest", "timeTempleReceipt",
         "dragonState", "dragonReceipt",
@@ -236,6 +238,11 @@ public final class GameProtocolCodec {
                 case "hero.comment.likeHero" -> "heroCommentLikeHeroRequest";
                 case "hero.comment.post" -> "heroCommentPostRequest";
                 case "hero.comment.vote" -> "heroCommentVoteRequest";
+                case "heroFashion.state" -> "empty";
+                case "heroFashion.activate" -> "heroFashionActivateRequest";
+                case "heroFashion.equip" -> "heroFashionEquipRequest";
+                case "heroFashion.upgrade" -> "heroFashionUpgradeRequest";
+                case "heroFashion.decompose" -> "heroFashionDecomposeRequest";
                 case "timeTemple.overview" -> "empty";
                 case "timeTemple.rollback.preview" -> "timeTemplePreviewRequest";
                 case "timeTemple.rollback" -> "timeTempleRequest";
@@ -512,6 +519,9 @@ public final class GameProtocolCodec {
             case "hero.comment.likeHero" -> "heroCommentLikeHeroReceipt";
             case "hero.comment.post" -> "heroCommentPostReceipt";
             case "hero.comment.vote" -> "heroCommentVoteReceipt";
+            case "heroFashion.state" -> "heroFashionState";
+            case "heroFashion.activate", "heroFashion.equip", "heroFashion.upgrade",
+                    "heroFashion.decompose" -> "heroFashionReceipt";
             case "timeTemple.overview" -> "timeTempleOverview";
             case "timeTemple.rollback.preview" -> "timeTemplePreview";
             case "timeTemple.rollback" -> "timeTempleReceipt";

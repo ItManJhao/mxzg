@@ -23,6 +23,7 @@ import { BlackMarketModel } from "../BlackMarketModel";
 import {
     BLACK_MARKET_NAME_KEYS,
     BLACK_MARKET_STALL,
+    BLACK_MARKET_FASHION,
     BLACK_MARKET_PROPHET,
     type BlackMarketState,
     type BlackMarketTab,
@@ -85,6 +86,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
     /** 页面选中的先知元素，0 表示全部，切换货架后复位。 */
     private element = 0;
     /** 当前已显示的货架 ID，跨页签切换时复位滚动与元素。 */
+    private revealShop = 0;
     private renderedShop: number | null = null;
     /** 已为哪个货架的哪个 Unix 秒边界触发查询，避免连接故障时每秒重发。 */
     private requestedReset = "";
@@ -94,6 +96,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
     /** 绑定静态控件与状态通知，再请求所选的权威货架。 */
     public onOpen(args?: BlackMarketOpenArgs): void {
         super.onOpen(args);
+        this.revealShop = args?.shopType ?? 0;
         this.validateBindings();
         this.renderedShop = null;
         this.requestedReset = "";
@@ -186,11 +189,19 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
             const caption = key ? i18n.text(key) ?? tab.name : tab.name;
             node.getComponent(BlackMarketTabCell)!.render(caption, tab.shopType === selected);
         });
+        if (this.revealShop && tabs.length) {
+            const index = tabs.findIndex(row => row.shopType === this.revealShop);
+            if (index >= 0) {
+                this._tabs!.centerItem(index);
+            }
+            this.revealShop = 0;
+        }
         this._elements!.active = prophet;
         this._elementTabs!.select(String(this.element), false);
         this._shelf!.node.active = !prophet;
         this._prophetShelf!.node.active = prophet;
-        const limitKey = selected === BLACK_MARKET_STALL ? "blackmarket.dailyLimit"
+        const daily = selected === BLACK_MARKET_STALL || selected === BLACK_MARKET_FASHION;
+        const limitKey = daily ? "blackmarket.dailyLimit"
             : selected === ARENA_SHOP ? "blackmarket.weeklyLimit" : "blackmarket.limit";
         const offers = BlackMarketShelfUtils.offers(state, this.element);
         const tab = tabs.find(row => row.shopType === selected);
@@ -205,7 +216,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         this._status!.string = this.shelfStatus(state, tab, controller.busy, offers.length);
         this._resetFooter!.active = !closed && !!state?.nextRefreshAt;
         if (this._resetFooter!.active) {
-            this._shelfNotice!.string = i18n.t(selected === BLACK_MARKET_STALL ? "blackmarket.dailyReset"
+            this._shelfNotice!.string = i18n.t(daily ? "blackmarket.dailyReset"
                 : selected === ARENA_SHOP ? "blackmarket.weeklyReset" : "blackmarket.reset");
         } else {
             this._shelfNotice!.string = closed ? i18n.t("blackmarket.dailyPacksClosed") : "";

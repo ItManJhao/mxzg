@@ -31,6 +31,8 @@ export interface HeroAwakenState {
 
 /** 服务端英雄实例 ID 保持字符串 UUID，templateId 为独立的英雄类型配置键。 */
 export interface OwnedHeroData {
+    /** 英雄实例或分享时的穿戴，旧快照缺失表示默认外观。 */
+    readonly fashionId?: number;
     /** 仅已保存方案时存在，基础下标 0 是第一项。 */
     readonly awaken?: HeroAwakenState;
     readonly talents?: { readonly slots: readonly HeroTalentSlot[] };

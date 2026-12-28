@@ -58,6 +58,7 @@ import { ShelterController } from "../../features/shelter/ShelterController";
 import { RuinsController } from "../../features/ruins/RuinsController";
 import { DragonController } from "../../features/dragon/DragonController";
 import { TimeTempleController } from "../../features/timetemple/TimeTempleController";
+import { HeroFashionController } from "../../features/fashion/HeroFashionController";
 import { HeroPalaceController } from "../../features/heropalace/HeroPalaceController";
 import { RankingController } from "../../features/ranking/RankingController";
 import type { RewardNotice } from "../../features/reward/data/RewardNoticeData";
@@ -132,6 +133,7 @@ export class FeatureSessions {
             start(RuinsController.instance, operations, model),
             start(DragonController.instance, operations, model),
             start(TimeTempleController.instance, operations, model),
+            start(HeroFashionController.instance, operations, model),
             start(VideoController.instance, operations, model),
             start(TowerController.instance, operations, rewards),
             start(ArenaController.instance, operations, rewards),

@@ -37,6 +37,9 @@ public final class HeroBattleReplayProtocolUtils {
                 .setTotalRecovery(totalRecovery(report.recoveries(), unit.id()))
                 .setStar(unit.star())
                 .setPortraitIconId(java.util.Objects.requireNonNull(unit.portraitIconId(), "战报历史头像未冻结"));
+            if (unit.fashionId() != null) {
+                wireUnit.setFashionId(unit.fashionId());
+            }
             var health = report.continuedHealth().get(unit.id());
             if (health != null && health.maxHp() != unit.opening().maxHp()) {
                 wireUnit.setFinalMaxHp(health.maxHp());

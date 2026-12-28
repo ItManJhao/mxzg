@@ -35,6 +35,7 @@ export class HeroRosterUtils {
                 cells.push({
                     kind: "owned",
                     instanceId: hero.id,
+                    fashionId: hero.fashionId,
                     name: template?.name || GlobalI18n.instance.t("hero.detail.unknownTemplate", hero.templateId),
                     showName: false,
                     face: template?.icon || null,

@@ -427,6 +427,12 @@ message Frame {
     TimeTemplePreview time_temple_preview = 417;
     TimeTempleRequest time_temple_request = 418;
     TimeTempleReceipt time_temple_receipt = 419;
+    HeroFashionState hero_fashion_state = 420;
+    HeroFashionActivateRequest hero_fashion_activate_request = 421;
+    HeroFashionEquipRequest hero_fashion_equip_request = 422;
+    HeroFashionUpgradeRequest hero_fashion_upgrade_request = 423;
+    HeroFashionDecomposeRequest hero_fashion_decompose_request = 424;
+    HeroFashionReceipt hero_fashion_receipt = 425;
   }
 }
 
@@ -2744,6 +2750,8 @@ message Hero {
   optional HeroJewelState gems = 12;
   optional HeroTalentState talents = 13;
   optional HeroAwakenState awaken = 14;
+  // 本实例有效穿戴，含分享时的冻结值。缺失或零表示默认外观。
+  optional uint32 fashion_id = 15;
 }
 
 // 已选方案才随英雄下发，特殊属性按原表下标升序保存。
@@ -2934,6 +2942,66 @@ message TimeTempleReceipt {
   required uint32 level = 8;
   required uint32 watch_cost = 9;
   repeated Item rewards = 10;
+}
+
+// 皮肤权益归角色所有，与英雄实例上的穿戴独立。零为永久，到期秒仍有效。
+message HeroFashion {
+  required uint32 fashion_id = 1;
+  required uint32 template_id = 2;
+  required uint32 level = 3;
+  required int64 end_time_seconds = 4;
+}
+
+message HeroFashionShop {
+  required bool open = 1;
+  required string reason = 2;
+  repeated uint32 blocked_fashion_ids = 3;
+  required bool sandbox_enabled = 4;
+  required uint32 server_day = 5;
+  required uint32 minimum_level = 6;
+  required uint32 minimum_day = 7;
+}
+
+message HeroFashionState {
+  required string role_id = 1;
+  required int64 asset_revision = 2;
+  repeated HeroFashion fashions = 3;
+  required HeroFashionShop shop = 4;
+}
+
+message HeroFashionActivateRequest {
+  required string request_id = 1;
+  required uint32 item_id = 2;
+}
+
+message HeroFashionEquipRequest {
+  required string request_id = 1;
+  required string hero_id = 2;
+  // 必须明确传零才能卸下。
+  required uint32 fashion_id = 3;
+}
+
+message HeroFashionUpgradeRequest {
+  required string request_id = 1;
+  required uint32 fashion_id = 2;
+  required uint32 expected_level = 3;
+}
+
+message HeroFashionDecomposeRequest {
+  required string request_id = 1;
+  required uint32 item_id = 2;
+  required uint32 quantity = 3;
+}
+
+message HeroFashionReceipt {
+  required string role_id = 1;
+  required int64 asset_revision = 2;
+  required string request_id = 3;
+  required string operation = 4;
+  required uint32 fashion_id = 5;
+  required uint32 level = 6;
+  required int64 end_time_seconds = 7;
+  required uint32 fragments = 8;
 }
 
 message Item {
@@ -3382,6 +3450,8 @@ message BattleReplayUnit {
   optional uint32 portrait_icon_id = 13;
   // 最大生命在对局内改变时记录最终值，缺失沿用开场上限。
   optional int64 final_max_hp = 14;
+  // 开战时冻结。旧战报缺失时不得从当前名册推算。
+  optional uint32 fashion_id = 15;
 }
 message BattleReplayPhase {
   required uint32 round = 1;

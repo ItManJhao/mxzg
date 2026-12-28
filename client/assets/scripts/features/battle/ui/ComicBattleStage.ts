@@ -10,7 +10,7 @@ import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
 import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
-import { HERO_FACE_FALLBACK } from "../../hero/ui/HeroListPresentation";
+import { HeroPortraitDisplayUtils } from "../../hero/utils/HeroPortraitDisplayUtils";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import type { BattleReplayPlaybackOptions } from "../data/BattleRuntimeData";
 import type { BattleReplayStep, ParsedBattleReplayData } from "../data/BattleUtilityData";
@@ -271,7 +271,8 @@ export class ComicBattleStage extends Component {
             const first = faction === 2 ? defender : units.find(unit => unit.faction === faction);
             const icon = first && HeroCatalog.find(first.templateId)?.icon;
             const head = header.getChildByPath((faction === 1 ? "Ally" : "Enemy") + "Portrait/Circle/Head")!;
-            GlobalRes.setSprite(head, icon ? [icon, HERO_FACE_FALLBACK] : HERO_FACE_FALLBACK);
+            const fashion = first?.fashionId ? first.portraitIconId || first.fashionId : undefined;
+            GlobalRes.setSprite(head, HeroPortraitDisplayUtils.faces(fashion, icon));
         }
         const controls = hud.getChildByName("Bottom_Controls")!;
         const speed = controls.getChildByName("BtnSpeed")!;

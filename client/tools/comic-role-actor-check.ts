@@ -17,6 +17,7 @@ const calls: string[] = [];
 const skins = new Set(["normal", "damaged"]);
 const slots = Array.from({ length: 18 }, () => ({ color: { a: 1 } }));
 let available = true;
+let missing = "";
 let late: (() => void) | null = null;
 let waitForData = false;
 const paths: string[] = [];
@@ -53,7 +54,7 @@ function install(): void {
     });
     assetManager.getBundle = (name: string) => ({
         getInfoWithPath(path: string) {
-            return name !== "spine" || (available && path.startsWith("comic/")) ? {} : null;
+            return path !== missing && (name !== "spine" || (available && path.startsWith("comic/"))) ? {} : null;
         },
         load(path: string, type: unknown, done: Function) {
             paths.push(name + "/" + path);
@@ -207,6 +208,29 @@ async function checkTwelve(): Promise<void> {
 }
 
 /** 静态卡按秒呼吸，冻结、加速与中途切页遵守同一个战斗时钟。 */
+/** 仅从冻结外观逐级选择演员。即使旧皮肤的展示骨骼存在也不能走旧目录。 */
+async function checkFashion(): Promise<void> {
+    const hero = { ...unit, fashionId: 30101001, portraitIconId: 30101001 };
+    const verify = async (path: string) => {
+        const start = paths.length;
+        const actor = new ComicRoleActor(new Node("fashion"), hero);
+        await flush();
+        frame();
+        assert.equal(actor.usesSpine, path.startsWith("spine/"));
+        assert.deepEqual(paths.slice(start), [path]);
+        actor.dispose();
+    };
+    await verify("spine/comic/30101001/role");
+    missing = "comic/30101001/role";
+    await verify("spine/comic/10105008/role");
+    available = false;
+    await verify("icons/hero/hero-icon_30101001/spriteFrame");
+    missing = "hero/hero-icon_30101001/spriteFrame";
+    await verify("hero/portraits/10105008_01/spriteFrame");
+    missing = "";
+    available = true;
+}
+
 async function checkFallback(): Promise<void> {
     available = false;
     const host = new Node("Role");
@@ -365,8 +389,9 @@ async function main(): Promise<void> {
     await checkTwelve();
     await checkColdStart();
     await checkCancellation();
+    await checkFashion();
     await checkFallback();
-    console.log("ComicRoleActor passed: 109 heroes, monsters, WASM fallback, 12 concurrent slots, 12 cold frames, cancellation, REALTIME, focus, skins, segment gate, fallback, speed, lifecycle");
+    console.log("ComicRoleActor passed: 109 heroes, frozen fashion, monsters, WASM fallback, 12 concurrent slots, 12 cold frames, cancellation, REALTIME, focus, skins, segment gate, fallback, speed, lifecycle");
 }
 
 void main().catch(error => { console.error(error); process.exitCode = 1; });

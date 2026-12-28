@@ -7,6 +7,8 @@ export interface HeroShareDetailState {
     readonly hero: {
         readonly id: string;
         readonly templateId: number;
+        /** 发送时的外观；旧镜像未带此字段。 */
+        readonly fashionId?: number;
         readonly level: number;
         readonly star: number;
         readonly locked?: boolean;

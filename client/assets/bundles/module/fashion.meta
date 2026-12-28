@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "2dc17fbe-cb4a-58d9-9adc-a35a09f70268",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "fashion",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}
