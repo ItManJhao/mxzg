@@ -39,6 +39,7 @@ import { QuestModel } from "../../features/quest/QuestModel";
 import { HeroAstrolabeController } from "../../features/astrolabe/HeroAstrolabeController";
 import { ShelterController } from "../../features/shelter/ShelterController";
 import { RuinsController } from "../../features/ruins/RuinsController";
+import { DragonController } from "../../features/dragon/DragonController";
 import { HeroAstrolabeEvent } from "../../features/astrolabe/utils/HeroAstrolabeEvent";
 import { HeroPalaceController } from "../../features/heropalace/HeroPalaceController";
 import { HeroPalaceEvent } from "../../features/heropalace/utils/HeroPalaceEvent";
@@ -149,6 +150,7 @@ export class ApplicationRedDots {
                 HeroPalaceController.instance.tick();
                 ShelterController.instance.tick();
                 RuinsController.instance.tick();
+                DragonController.instance.tick();
             }, 1_000);
         } else if (this.clockTask !== null) {
             clearInterval(this.clockTask);

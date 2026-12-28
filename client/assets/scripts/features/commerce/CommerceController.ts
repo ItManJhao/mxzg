@@ -369,7 +369,9 @@ export class CommerceController extends BaseController {
             }
             if (receipt.category === "PRIVILEGE_GIFT") {
                 this.emit(PrivilegeShopEvent.CashChanged, undefined);
-                GlobalUI.instance.toast(GlobalI18n.instance.t("commerce.privilege.cashFulfilled"));
+                if (receipt.notice?.mode !== "POPUP") {
+                    GlobalUI.instance.toast(GlobalI18n.instance.t("commerce.privilege.cashFulfilled"));
+                }
                 return;
             }
             if (receipt.productId === "growth_fund") {

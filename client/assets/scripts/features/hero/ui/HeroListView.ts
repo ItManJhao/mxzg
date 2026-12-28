@@ -18,6 +18,7 @@ import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
 import { GlobalErrorUtils } from "../../../kernel/core/GlobalErrorUtils";
 import { HeroAstrolabeController } from "../../astrolabe/HeroAstrolabeController";
+import { DragonEvent } from "../../dragon/utils/DragonEvent";
 import { HeroAstrolabeEvent } from "../../astrolabe/utils/HeroAstrolabeEvent";
 import { BattleSpineService } from "../../battle/ui/BattleSpineService";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
@@ -123,6 +124,8 @@ export class HeroListView extends BaseView {
         this.bindScroll(this.heroScroll!, this.onRender, this.onSelect);
         this.onEvent(HeroRosterEvent.Updated, this.refresh);
         this.onEvent(HeroAstrolabeEvent.Updated, this.onAstrolabeUpdated);
+        const dragonDot = this.dragonTab!.node.getChildByName("RedDot")!;
+        this.ownListener(GlobalRedDot.instance.watch(GameRedDotKey.HERO_DRAGON, visible => { dragonDot.active = visible; }));
         const dot = this.astrolabeButton!.node.getChildByName("RedDot")!;
         this.ownListener(GlobalRedDot.instance.watch(GameRedDotKey.HERO_ASTROLABE, visible => { dot.active = visible; }));
         HeroAstrolabeController.instance.refresh();
@@ -329,7 +332,7 @@ export class HeroListView extends BaseView {
                     }
                 });
         });
-        bind(this.dragonTab, () => GlobalUI.instance.toast(GlobalI18n.instance.t("hero.detail.dragonUnavailable")));
+        bind(this.dragonTab, () => GlobalEvent.instance.emit(DragonEvent.OPEN, { tab: "identify" }));
         bind(this.astrolabeButton, () => {
             const controller = HeroAstrolabeController.instance;
             if (!controller.model.state) {

@@ -8,6 +8,7 @@ import { CommerceModel } from "../assets/scripts/features/commerce/CommerceModel
 import { PrivilegeShopController } from "../assets/scripts/features/commerce/PrivilegeShopController";
 import { PrivilegeShopModel } from "../assets/scripts/features/commerce/PrivilegeShopModel";
 import type { CommerceOrderData } from "../assets/scripts/features/commerce/data/CommerceData";
+import { PRIVILEGE_GIFT_ART_ORDER } from "../assets/scripts/features/commerce/data/PrivilegeShopData";
 import type { PrivilegeShopItemData, PrivilegeShopState } from "../assets/scripts/features/commerce/data/PrivilegeShopData";
 import { CommerceSandboxView } from "../assets/scripts/features/commerce/ui/CommerceSandboxView";
 import { PrivilegeShopCell } from "../assets/scripts/features/commerce/ui/PrivilegeShopCell";
@@ -77,9 +78,14 @@ function makeCell() {
     const actionRedDot = new Node("ActionRedDot");
     const actionDisabled = new Node("ActionDisabled");
     const actionPriceIcon = new Node("ActionPriceIcon");
+    let endsAt = 0;
     let itemClick = (_index: number) => {};
     let rewardItems: readonly PrivilegeShopItemData["rewards"][number][] = [];
     Object.assign(cell, {
+        countdown: {
+            stop: () => { endsAt = 0; },
+            startUntil: (target: number) => { endsAt = target; },
+        },
         ...labels, actionButton, actionRedDot, actionDisabled, actionPriceIcon,
         productIcon: new Node().addComponent(Sprite), ribbonRed: new Node(), ribbonBlue: new Node(), permanentBadge: new Node(),
         rewardStrip: {
@@ -94,7 +100,7 @@ function makeCell() {
         text: (name: string) => labels[name].node.getComponent(Label)!.string,
         click: () => actionButton.node.emit(Button.EventType.CLICK),
         reward: (index: number) => itemClick(index),
-        preview: () => rewardItems,
+        preview: () => rewardItems, endsAt: () => endsAt,
     };
 }
 
@@ -107,9 +113,11 @@ function makeView(owner: BaseView) {
     const details: number[][] = [];
     let repaintCount = 0;
     let scrollStarts = 0;
+    const centers: number[] = [];
     Object.assign(view, {
         scroll: {
             toStart: () => { scrollStarts++; },
+            centerItem: (index: number) => centers.push(index),
             list: {
                 node: nodes,
                 setData: (items: readonly PrivilegeShopItemData[]) => {
@@ -123,7 +131,7 @@ function makeView(owner: BaseView) {
             },
         },
     });
-    return { view, cells, details, repaintCount: () => repaintCount, scrollStarts: () => scrollStarts, open: () => view.runOpen({
+    return { view, cells, details, centers, repaintCount: () => repaintCount, scrollStarts: () => scrollStarts, open: () => view.runOpen({
         owner, openItemInfo: (parent, id, qty) => {
             assert.equal(parent, owner);
             details.push([id, qty]);
@@ -235,7 +243,7 @@ async function run(): Promise<void> {
     }
 
     controller.configure(operations, rewards);
-    commerce.configure(operations);
+    commerce.configure(operations, rewards);
     controller.initialize();
     commerce.initialize();
     owner.runOpen();
@@ -392,6 +400,62 @@ async function run(): Promise<void> {
         assert.equal(cell(100210).actionButton.interactable, false);
         assert.equal(cell(100210).text("actionLabel"), "明日可领");
         assert.match(cell(100210).text("settlementLabel"), /邮箱已满/);
+
+        popups[1].onClosed?.();
+        await new Promise<void>(resolve => setImmediate(resolve));
+        assert.deepEqual(PRIVILEGE_GIFT_ART_ORDER, [100200, 100210, 100610, 100700, 100800, 100900]);
+        const dragon = gift(100900, 2, {
+            minLevel: 80, productId: "privilege_gift_100900", currency: "CNY", priceMinor: 3000,
+            rewards: [{itemId: 900002, quantity: 300}, {itemId: 906108, quantity: 1},
+                {itemId: 902023, quantity: 2}, {itemId: 902013, quantity: 1}],
+        });
+        const refreshDragon = (item: PrivilegeShopItemData) => {
+            changed();
+            takeStatus().reply({ ...status([fiveStars, item, experience]), serverTimeSeconds: nowSeconds });
+        };
+        fixture.view.focusGift(100900);
+        refreshDragon({ ...dragon, levelMet: false, canBuy: false });
+        assert.equal(fixture.centers.pop(), 2, "延迟目录按排序结果定位未解锁的圣龙商品");
+        fixture.centers.length = 0;
+        assert.equal(cell(100900).text("actionLabel"), "Lv.80 解锁");
+        assert.deepEqual(cell(100900).preview(), dragon.rewards);
+        refreshDragon(dragon);
+        assert.equal(cell(100900).text("actionLabel").replace("¥", ""), "30");
+        assert.equal(cell(100900).endsAt(), 0);
+        nowSeconds += 123;
+        const activeDragon = { ...dragon, canBuy: false, active: true, endsAtSeconds: nowSeconds + 604800 };
+        const dragonNotice: RewardNotice = {
+            roleId: cash.roleId, receiptId: "3218f7d1-9e96-4576-b77f-000000100900", schemaVersion: 1,
+            assetRevision: 10, mode: "POPUP",
+            items: dragon.rewards.map(row => ({itemId: row.itemId, credited: row.quantity})),
+        };
+        const paidDragon = { ...cash, productId: dragon.productId, receiptId: dragonNotice.receiptId,
+            orderId: "dragon-order", assetRevision: dragonNotice.assetRevision, notice: dragonNotice };
+        const feedbackBefore = feedback.length;
+        rewards.controller.receive({ version: 1, kind: "event", name: Protocol.REWARD_GRANTED, body: dragonNotice });
+        for (let i = 0; i < 2; i++) {
+            ProtocolRouter.instance.dispatch(commerce, {
+                version: 1, kind: "event", name: Protocol.COMMERCE_ORDER_FULFILLED, body: paidDragon,
+            });
+        }
+        takeStatus().reply({ ...status([fiveStars, activeDragon, experience]), serverTimeSeconds: nowSeconds });
+        take(Protocol.COMMERCE_CATALOG).reply({sandboxEnabled: true, products: [], catalogVersion: "cash-v103", totalRecharge: 6000});
+        assert.equal(feedback.length, feedbackBefore, "支付奖励窗无需叠加到账文字");
+        assert.equal(popups.length, 3, "发奖通知与订单重复回执只弹一次");
+        assert.deepEqual(popups[2].items, dragonNotice.items);
+        assert.equal(cell(100900).endsAt(), nowSeconds + 604800);
+        assert.equal(cell(100900).text("actionLabel"), "生效中");
+        assert.equal(cell(100900).actionButton.interactable, false);
+        refreshDragon({ ...activeDragon, endsAtSeconds: 0 });
+        assert.equal(timers.size, 0, "旧永久持有记录不可每五秒循环查状态");
+        nowSeconds = activeDragon.endsAtSeconds - 11;
+        refreshDragon(activeDragon);
+        nowSeconds += 11;
+        fire(11_000);
+        takeStatus().reply({ ...status([{ ...dragon, expired: true }]), serverTimeSeconds: nowSeconds });
+        assert.equal(cell(100900).endsAt(), 0, "到期复用时重置时钟");
+        assert.equal(cell(100900).text("actionLabel").replace("¥", ""), "30", "到期恢复续购报价");
+        assert.deepEqual(fixture.centers, [], "状态变化不重复执行直达操作");
 
         fixture.view.onDestroy();
         const repaints = fixture.repaintCount();

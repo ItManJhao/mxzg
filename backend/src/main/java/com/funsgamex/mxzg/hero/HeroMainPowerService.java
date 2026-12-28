@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.hero;
 
 import com.funsgamex.mxzg.auth.SessionService;
+import com.funsgamex.mxzg.dragon.DragonRepository;
 import com.funsgamex.mxzg.quest.QuestMetric;
 import com.funsgamex.mxzg.quest.QuestProgressEvent;
 import com.funsgamex.mxzg.role.RoleRepository;
@@ -35,6 +36,8 @@ public class HeroMainPowerService {
     private final HeroBattleElementRules elements;
     /** 逐英雄按同源评分阈值换算战力。 */
     private final HeroPowerRules powers;
+    /** 只读角色本人的圣龙，不向英雄面板叠加。 */
+    private final DragonRepository dragons;
     /** 主阵容战力峰值写入后通知任务领域，始终使用持久战力。 */
     private final ApplicationEventPublisher events;
 
@@ -61,7 +64,8 @@ public class HeroMainPowerService {
 
     /** 注入认证、阵容、英雄和评分规则，草稿与保存后的队伍共用同一口径。 */
     public HeroMainPowerService(SessionService sessions, HeroBattleInputService inputs, HeroRepository heroes, RoleRepository roles,
-                                HeroBattleElementRules elements, HeroPowerRules powers, ApplicationEventPublisher events) {
+                                HeroBattleElementRules elements, HeroPowerRules powers, ApplicationEventPublisher events,
+                                DragonRepository dragons) {
         this.sessions = sessions;
         this.inputs = inputs;
         this.heroes = heroes;
@@ -69,6 +73,7 @@ public class HeroMainPowerService {
         this.elements = elements;
         this.powers = powers;
         this.events = events;
+        this.dragons = dragons;
     }
 
     /** 只有影响推荐分项的培养变更才采样，草稿与玩法门槛查询不建峰。 */
@@ -117,12 +122,27 @@ public class HeroMainPowerService {
             }
             team.add(hero);
         }
-        return new DraftPower(requestId, heroIds, scoreFormation(team), roles.revision(roleId));
+        return new DraftPower(requestId, heroIds, scoreFormation(roleId, team), roles.revision(roleId));
     }
 
-    /** 按统一元素规则计算已核验的队伍，不读取资料或写入角色战力。 */
+    /** 圣龙面板与角色总战力共用同一个评分入口。 */
+    public int dragonPower(HeroBattleDragon dragon) {
+        return powers.dragonPower(dragon);
+    }
+
+    /** 按出战方计算草稿分数，助战英雄只提供个人属性。 */
+    public int scoreFormation(String roleId, List<HeroProfile> team) {
+        return team.isEmpty() ? 0 : scoreFormation(team, dragons.battle(roleId));
+    }
+
+    /** 纯英雄评分兼容无龙队伍。 */
     public int scoreFormation(List<HeroProfile> team) {
-        return total(scoreTeam(team));
+        return scoreFormation(team, null);
+    }
+
+    /** 以同一份战前快照计分，不额外读取养成数据。 */
+    public int scoreFormation(List<HeroProfile> team, HeroBattleDragon dragon) {
+        return total(scoreTeam(team), dragon);
     }
 
     /** 规范实例与请求编号，防止同一个编号使用不同文本表示。 */
@@ -132,13 +152,13 @@ public class HeroMainPowerService {
 
     /** 公会遇到未计算的旧角色时，只读其真实主队。调用方提供一致读事务，不锁定或修改目标角色。 */
     public int readCurrentForRole(String roleId) {
-        return totalDeployed(heroes.list(roleId));
+        return totalDeployed(roleId, heroes.list(roleId));
     }
 
     /** 调用方在角色锁内取得当前名册，补齐当前值，避免快照再次读取或组装战斗输入。 */
     @Transactional(propagation = Propagation.MANDATORY)
     public void projectCurrentFromRoster(String roleId, List<HeroProfile> roster) {
-        roles.projectCurrentMainPower(roleId, totalDeployed(roster));
+        roles.projectCurrentMainPower(roleId, totalDeployed(roleId, roster));
     }
 
     /**
@@ -154,12 +174,13 @@ public class HeroMainPowerService {
         for (var hero : team) {
             pending.addAll(hero.panelStats().pendingSources());
         }
-        return new State(input.assetRevision(), input.lineupVersion(), total(scores), scores, List.copyOf(pending));
+        return new State(input.assetRevision(), input.lineupVersion(), total(scores, input.dragon()),
+                scores, List.copyOf(pending));
     }
 
     /** 从名册的真实上阵标记挑选主战成员，沿公共队伍规则计分。 */
-    private int totalDeployed(List<HeroProfile> roster) {
-        return scoreFormation(roster.stream().filter(HeroProfile::deployed).toList());
+    private int totalDeployed(String roleId, List<HeroProfile> roster) {
+        return scoreFormation(roleId, roster.stream().filter(HeroProfile::deployed).toList());
     }
 
     /** 同一份队伍光环应用到各自个人属性，不使用含格位或临时状态的战斗输入属性。 */
@@ -178,7 +199,7 @@ public class HeroMainPowerService {
     }
 
     /** 对已经逐人换算的战力求和，空队伍为0，拒绝超出协议范围的和。 */
-    private static int total(Map<String, Integer> scores) {
-        return scores.values().stream().reduce(0, Math::addExact);
+    private int total(Map<String, Integer> scores, HeroBattleDragon dragon) {
+        return scores.isEmpty() ? 0 : scores.values().stream().reduce(dragonPower(dragon), Math::addExact);
     }
 }

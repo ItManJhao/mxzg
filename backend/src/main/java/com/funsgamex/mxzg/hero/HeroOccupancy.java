@@ -1,5 +1,5 @@
 /**
- * 祭坛、先知树共用的阵位和派遣占用查询。
+ * 祭坛、先知树、圣龙鉴定室共用的阵位和派遣占用查询。
  * 名册、穿戴、阵容和派遣写入方在角色锁内重放原回执后，统一检查待确认置换。
  */
 package com.funsgamex.mxzg.hero;
@@ -7,7 +7,9 @@ package com.funsgamex.mxzg.hero;
 import com.funsgamex.mxzg.lineup.Lineup;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeSet;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -20,9 +22,17 @@ public class HeroOccupancy {
     private static final TypeReference<List<String>> HERO_IDS = new TypeReference<>() {};
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
+    /** 玩法保存阵容也依赖本服务，按需解析以免构造期循环。 */
+    private final ObjectProvider<PersistentLineup> lineups;
+
+    /** 玩法负责识别当前有效的阵位和派遣；历史战报不参与。 */
+    public interface PersistentLineup {
+        boolean usesAnyHero(String roleId, Set<String> heroIds, long nowSeconds);
+    }
 
     /** 共享业务事务，酒馆以派遣时保存的实例列表为准。 */
-    public HeroOccupancy(JdbcTemplate jdbc, ObjectMapper mapper) {
+    public HeroOccupancy(JdbcTemplate jdbc, ObjectMapper mapper, ObjectProvider<PersistentLineup> lineups) {
+        this.lineups = lineups;
         this.jdbc = jdbc;
         this.mapper = mapper;
     }
@@ -55,9 +65,27 @@ public class HeroOccupancy {
         return List.copyOf(ids);
     }
 
+    /** 鉴定室逐批审查有效占用，调用方先在角色锁内校验归属、星级、锁定和数量。 */
+    public void requireConsumable(String roleId, List<String> heroIds, long nowSeconds) {
+        requireMutable(roleId, heroIds);
+        var ids = Set.copyOf(heroIds);
+        if (ids.isEmpty()) {
+            return;
+        }
+        if (occupiedForSwap(roleId, ids, nowSeconds)
+                || lineups.stream().anyMatch(lineup -> lineup.usesAnyHero(roleId, ids, nowSeconds))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "DRAGON_HERO_OCCUPIED");
+        }
+    }
+
     /** 置换不清除独立站位，所有按实例实时读取的阵位都参与校验。 */
     boolean occupiedForSwap(String roleId, String heroId, long nowSeconds) {
-        if (sharedSlots(roleId, nowSeconds).contains(heroId)) {
+        return occupiedForSwap(roleId, Set.of(heroId), nowSeconds);
+    }
+
+    /** 同一批材料只读取一次各玩法的站位。 */
+    private boolean occupiedForSwap(String roleId, Set<String> heroIds, long nowSeconds) {
+        if (sharedSlots(roleId, nowSeconds).stream().anyMatch(heroIds::contains)) {
             return true;
         }
         return jdbc.queryForList("""
@@ -65,7 +93,7 @@ public class HeroOccupancy {
                 UNION ALL SELECT hero_id FROM game_rainbow_formation_slot WHERE role_id=?
                 UNION ALL SELECT hero_id FROM game_guild_dungeon_formation_slot WHERE role_id=?
                 UNION ALL SELECT hero_id FROM game_guild_world_boss_slot WHERE role_id=?
-                """, String.class, roleId, roleId, roleId, roleId).contains(heroId);
+                """, String.class, roleId, roleId, roleId, roleId).stream().anyMatch(heroIds::contains);
     }
 
     /** 主线含助战位、竞技场防守和仍在途的酒馆派遣。派遣到期秒即释放。 */

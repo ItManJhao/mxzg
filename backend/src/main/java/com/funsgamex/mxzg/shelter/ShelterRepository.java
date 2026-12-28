@@ -3,6 +3,7 @@ package com.funsgamex.mxzg.shelter;
 
 import static com.funsgamex.mxzg.network.SocketFieldUtils.rejected;
 
+import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.protocol.GameProtocol.BattleReplay;
 import com.funsgamex.mxzg.rank.RankService;
 import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
@@ -15,6 +16,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -23,7 +25,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 @Repository
-class ShelterRepository {
+class ShelterRepository implements HeroOccupancy.PersistentLineup {
     private static final ZoneId ZONE = ZoneId.of("Asia/Shanghai");
     private final JdbcTemplate jdbc;
     private final ObjectMapper mapper;
@@ -73,6 +75,22 @@ class ShelterRepository {
     private Round readRound(String server) {
         return jdbc.query("SELECT started_at_seconds,ends_at_seconds FROM game_shelter_round WHERE server_id=?",
                 row -> row.next() ? new Round(row.getLong(1), row.getLong(2)) : null, server);
+    }
+
+    /** 只保护当前轮已锁定的队伍。过期秒即放行，不触发懒换轮。 */
+    @Override
+    public boolean usesAnyHero(String roleId, Set<String> heroIds, long nowSeconds) {
+        return jdbc.query("""
+                SELECT p.team_json FROM game_shelter_progress p
+                JOIN game_shelter_round r ON r.server_id=p.server_id AND r.round_id=p.current_round_id
+                WHERE p.role_id=? AND p.team_locked=TRUE AND r.started_at_seconds<=? AND r.ends_at_seconds>?
+                """, row -> {
+            if (!row.next()) {
+                return false;
+            }
+            List<ShelterCombat.Fighter> team = mapper.readValue(row.getString(1), new TypeReference<>() {});
+            return team.stream().anyMatch(fighter -> heroIds.contains(fighter.heroId()));
+        }, roleId, nowSeconds, nowSeconds);
     }
 
     /** 登录只预取已有且到期的角色，不为未进入过的角色开图。 */

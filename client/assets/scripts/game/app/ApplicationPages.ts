@@ -82,6 +82,11 @@ import "../../features/video/ui/VideoPersonalView";
 import "../../features/video/ui/VideoShareChannelView";
 import "../../features/hero/ui/HeroSettingsDialog";
 import { HeroCommentView } from "../../features/hero/ui/HeroCommentView";
+import { DragonController } from "../../features/dragon/DragonController";
+import { DragonEvent } from "../../features/dragon/utils/DragonEvent";
+import { DragonView } from "../../features/dragon/ui/DragonView";
+import { DragonRelicDetailView } from "../../features/dragon/ui/DragonRelicDetailView";
+import { PrivilegeShopEvent } from "../../features/commerce/utils/PrivilegeShopEvent";
 import { HeroCommentEvent } from "../../features/hero/utils/HeroCommentEvent";
 import "../../features/shelter/ui/ShelterView";
 import "../../features/ruins/ui/AncientBattlefieldView";
@@ -213,7 +218,7 @@ export class ApplicationPages {
             };
             void ui.openChild(owner, HeroAdviceView, args).catch(() => {});
         };
-        const openPromotionShell = (group: PromotionGroup, tabId?: string) => {
+        const openPromotionShell = (group: PromotionGroup, tabId?: string, privilegeGiftId?: number) => {
             const home = this.home;
             if (home && commerceOpen()) {
                 // 两张独立整页共用主城宿主，切换时也撤销对方在途的资源加载。
@@ -221,7 +226,7 @@ export class ApplicationPages {
                 this.features.reset();
                 ui.invalidatePending();
                 void ui.openChild(home, PromotionShell, {
-                    group, tabId, account: model, openItemInfo,
+                    group, tabId, privilegeGiftId, account: model, openItemInfo,
                     bottomNavigationHeight: () => home.bottomNavigationHeight,
                 }).catch(() => {});
             }
@@ -335,6 +340,13 @@ export class ApplicationPages {
             notice: text => this.showNotice(text),
             resumeMusic: () => this.home?.resumeVisibleMusic(),
             openLineups: owner => openAdvice(owner, 3),
+            openDragon: args => {
+                if (!DragonController.instance.open) {
+                    ui.toast(GlobalI18n.instance.t("dragon.gate"));
+                    return;
+                }
+                void ui.open(DragonView, args).catch(() => {});
+            },
             openAstrolabe: owner => {
                 if (ui.isOpen(HeroAstrolabeView) || ui.isOpen(HeroAstrolabeUnlockView)) {
                     return;
@@ -374,6 +386,19 @@ export class ApplicationPages {
         };
         ui.install(this.navigation, {showToast: context.showToast});
         this.unregister = [
+            GlobalEvent.instance.on(DragonEvent.DETAIL, this, args => {
+                if (authorized()) {
+                    void ui.open(DragonRelicDetailView, args).catch(() => {});
+                }
+            }),
+            GlobalEvent.instance.on(DragonEvent.PRIVILEGE, this, () => {
+                if (authorized()) {
+                    openPromotionShell("recharge", "privilege-shop", 100900);
+                }
+            }),
+            GlobalEvent.instance.on(PrivilegeShopEvent.CashChanged, this, () => {
+                void DragonController.instance.refresh();
+            }),
             GlobalEvent.instance.on(HeroCommentEvent.Open, this, args => {
                 if (authorized()) {
                     void ui.open(HeroCommentView, args).catch(() => { /* GlobalUI 统一处理开窗失败。 */ });

@@ -25,6 +25,25 @@ export class PrivilegeShopView extends BaseView<PrivilegeShopViewArgs> {
     @property(I18nText) private emptyLabel: I18nText | null = null;
 
     private orderedGiftIds: number[] = [];
+    private focusGiftId?: number;
+    private payingGiftId?: number;
+
+    /** 直达操作只执行一次，状态尚未返回时等目录更新。 */
+    public focusGift(giftId: number): void {
+        this.focusGiftId = giftId;
+        this.applyFocus();
+    }
+
+    private applyFocus(): void {
+        if (this.focusGiftId === undefined) {
+            return;
+        }
+        const index = this.orderedGiftIds.indexOf(this.focusGiftId);
+        if (index >= 0) {
+            this.scroll.centerItem(index);
+            this.focusGiftId = undefined;
+        }
+    }
 
     /** 壳内页随宿主调整尺寸，横幅与裁剪范围沿用 Prefab 的对齐约束。 */
     public setContentSize(width: number, height: number): void {
@@ -58,8 +77,15 @@ export class PrivilegeShopView extends BaseView<PrivilegeShopViewArgs> {
         this.scroll.list.setData(items);
         if (orderChanged) {
             this.orderedGiftIds = items.map(item => item.giftId);
-            this.scroll.toStart();
+            // 现金单预占后行序改变，保留玩家刚点击的卡片，结算后可直接看到有效期。
+            if (this.payingGiftId !== undefined) {
+                this.focusGiftId = this.payingGiftId;
+                this.payingGiftId = undefined;
+            } else {
+                this.scroll.toStart();
+            }
         }
+        this.applyFocus();
         if (this.emptyLabel) {
             this.emptyLabel.node.active = !items.length;
             if (!items.length) {
@@ -90,7 +116,9 @@ export class PrivilegeShopView extends BaseView<PrivilegeShopViewArgs> {
                 controller.claim(item.giftId);
                 break;
             case "cash":
-                controller.buyCash(item.giftId);
+                if (controller.buyCash(item.giftId)) {
+                    this.payingGiftId = item.giftId;
+                }
                 break;
             case "diamonds": {
                 const ui = GlobalUI.instance;

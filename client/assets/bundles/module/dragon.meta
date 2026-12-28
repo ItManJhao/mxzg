@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "fbaa7916-4ae6-5f0a-bfb4-b766b574a3e2",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "dragon",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

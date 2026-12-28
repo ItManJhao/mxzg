@@ -101,6 +101,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
     private readonly pages = new Map<PromotionPage, EmbeddedPage>();
     private readonly loading = new Map<PromotionPage, Promise<EmbeddedPage | undefined>>();
     private current?: EmbeddedPage;
+    private privilegeGiftId?: number;
 
     /** 首次绑定公共栏及窗口级事务；之后的深链仅切换分组和页签。 */
     public onOpen(args: PromotionShellArgs): void {
@@ -120,7 +121,17 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
             bar.configure([{ itemId: 900001 }, { itemId: 900002 }]);
             this.openSandbox();
         }
+        this.privilegeGiftId = args.privilegeGiftId;
         this.navigate(args.group, args.tabId);
+        this.focusPrivilege();
+    }
+
+    /** 复用已打开的商城或异步挂载后定位商品，后续自由切签保留玩家滚动位置。 */
+    private focusPrivilege(): void {
+        if (this.current instanceof PrivilegeShopView && this.privilegeGiftId !== undefined) {
+            this.current.focusGift(this.privilegeGiftId);
+            this.privilegeGiftId = undefined;
+        }
     }
 
     /** 同一个壳内变换路由，挂载过的子页与沙盒窗仍由本壳持有。 */
@@ -434,6 +445,7 @@ export class PromotionShell extends BaseView<PromotionShellArgs> {
         page.setContentSize(this.contentHost.width, this.contentHost.height);
         page.node.active = true;
         this.current = page;
+        this.focusPrivilege();
         if (page instanceof TriggerGiftPanel) {
             this.onOrderChanged();
         }

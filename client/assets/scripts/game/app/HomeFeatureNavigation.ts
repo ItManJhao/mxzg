@@ -6,6 +6,8 @@ import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 import { HeroAstrolabeEvent } from "../../features/astrolabe/utils/HeroAstrolabeEvent";
 import { HeroTalentEvent } from "../../features/hero/utils/HeroTalentEvent";
 import { BagEvent } from "../../features/bag/utils/BagEvent";
+import { DragonEvent } from "../../features/dragon/utils/DragonEvent";
+import type { DragonArgs } from "../../features/dragon/data/DragonData";
 import { RuinsEvent } from "../../features/ruins/utils/RuinsEvent";
 import { HeroGodEquipmentController } from "../../features/hero/HeroGodEquipmentController";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
@@ -55,6 +57,7 @@ interface FeatureHost {
     resumeMusic?(): void;
     /** 从召唤页直达推荐窗口的布阵页签。 */
     openLineups?(owner: BaseView): void;
+    openDragon?(args: DragonArgs): void;
     openAstrolabe?(owner: BaseView): void;
     openPrayer(owner: BaseView): void;
     openOnlineReward?(owner: BaseView): void;
@@ -144,6 +147,7 @@ export class HomeFeatureNavigation {
     private readonly stopAstrolabe: () => void;
     private readonly stopTalentShop: () => void;
     private readonly stopItemStall: () => void;
+    private readonly stopDragon: () => void;
     private readonly stopRuins: () => void;
 
     /**
@@ -160,6 +164,11 @@ export class HomeFeatureNavigation {
         });
         this.stopTalentShop = GlobalEvent.instance.on(HeroTalentEvent.ShopRequested, this, () => this.open("main_talent_shop"));
         this.stopItemStall = GlobalEvent.instance.on(BagEvent.OpenItemStall, this, () => this.open("main_black_market"));
+        this.stopDragon = GlobalEvent.instance.on(DragonEvent.OPEN, this, args => {
+            if (this.host.authorized()) {
+                this.host.openDragon?.(args);
+            }
+        });
         this.stopRuins = GlobalEvent.instance.on(RuinsEvent.Navigate, this, id => {
             if (id === "ancient-shelter") {
                 this.open("shelter", { fromAncient: true });
@@ -596,6 +605,7 @@ export class HomeFeatureNavigation {
         this.stopAstrolabe();
         this.stopTalentShop();
         this.stopItemStall();
+        this.stopDragon();
         this.stopRuins();
         this.reset();
     }

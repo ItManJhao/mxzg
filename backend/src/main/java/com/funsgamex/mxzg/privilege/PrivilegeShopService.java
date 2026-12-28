@@ -13,7 +13,6 @@ import com.funsgamex.mxzg.reward.RewardGrantService.Reward;
 import com.funsgamex.mxzg.reward.RewardReceiptPayloads;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -28,6 +27,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class PrivilegeShopService {
+    private static final int DRAGON = 100900;
     private static final int GOD_EQUIPMENT = 100210;
 
     private record Offer(int giftId, int rank, int minLevel, Long diamondCost, List<Reward> rewards) {
@@ -36,9 +36,11 @@ public class PrivilegeShopService {
         }
     }
 
-    /** 白名单仅包含已批准的五项特权，现金金额从支付目录读取。 */
+    /** 白名单仅包含已批准的六项特权，现金金额从支付目录读取。 */
     private static final List<Offer> OFFERS = List.of(
         new Offer(100200, 1, 20, null, List.of(new Reward(900002, 680), new Reward(900202, 10), new Reward(900102, 500))),
+        new Offer(DRAGON, 2, 80, null, List.of(new Reward(900002, 300), new Reward(906108, 1),
+                new Reward(902023, 2), new Reward(902013, 1))),
         new Offer(GOD_EQUIPMENT, 3, 70, null, GodEquipmentPrivilegeService.rewards()),
         new Offer(100610, 4, 1, null, List.of(new Reward(900002, 300), new Reward(900202, 3), new Reward(900702, 1))),
         new Offer(100700, 5, 1, 980L, List.of(new Reward(900202, 5), new Reward(900102, 200))),
@@ -106,7 +108,12 @@ public class PrivilegeShopService {
         var slot = shop.slot(serverId, roleId, offer.giftId(), false);
         var owned = slot == null || slot.giftRecordId() == null ? null : held.stream()
                 .filter(gift -> gift.recordId().equals(slot.giftRecordId())).findFirst().orElseThrow();
-        boolean active = owned != null && owned.active() == 1 && owned.purchasedAtSeconds() <= now && unexpired(owned, now);
+        if (offer.giftId() == DRAGON) {
+            // 旧持有记录也能开第二槽，不依赖新订单槽位或 906108 库存。
+            owned = held.stream().filter(gift -> gift.giftId() == DRAGON && gift.activeAt(now))
+                    .findFirst().orElse(owned);
+        }
+        boolean active = owned != null && owned.activeAt(now);
         if (owned == null && offer.giftId() == 100610) {
             // 旧记录本来就能参与挂机经验计算，也应显示该永久权益。
             active = held.stream().anyMatch(gift -> gift.giftId() == 100610
@@ -219,9 +226,7 @@ public class PrivilegeShopService {
     }
 
     private String grant(String serverId, String roleId, Offer offer, Slot slot, long now) {
-        int days = rules.config(offer.giftId()).limitDays();
-        long ends = days == 0 ? 0 : Instant.ofEpochSecond(now).atZone(clock.zone()).toLocalDate()
-                .plusDays(days).atStartOfDay(clock.zone()).toEpochSecond();
+        long ends = rules.renewedEndTime(offer.giftId(), 0, now, clock.zone());
         return shop.grant(serverId, roleId, offer.giftId(), slot, now, ends);
     }
 
@@ -250,6 +255,9 @@ public class PrivilegeShopService {
     }
 
     private static boolean alreadyHeld(List<Gift> held, int giftId, Slot slot, long now) {
+        if (giftId == DRAGON) {
+            return held.stream().anyMatch(gift -> gift.giftId() == DRAGON && gift.activeAt(now));
+        }
         String managed = slot == null ? null : slot.giftRecordId();
         // 旧 V20 仅能触发挂机收益，100610 必须防止与旧有效记录重复相加。
         return held.stream().anyMatch(gift -> gift.giftId() == giftId

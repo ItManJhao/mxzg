@@ -51,12 +51,8 @@ public class HeroStarService {
     /** 请求指纹与原成功回执一起保存，用于拒绝同键异参。 */
     private record StoredReceipt(String fingerprint, Receipt receipt) {}
 
-    /** 按旧物品编号区分金币钱包、英雄经验和进阶石。 */
+    /** 金币入钱包，其他成长资源返包。 */
     private static final int GOLD_ITEM_ID = 900001;
-    /** 普通升级投入的英雄经验物品。 */
-    private static final int EXPERIENCE_ITEM_ID = 900101;
-    /** 强化投入的进阶石物品。 */
-    private static final int STONE_ITEM_ID = 900102;
     /** 客户端物件和请求 ID 都采用 UUID 字符串。 */
     private static final Pattern UUID = Pattern.compile("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
     /** 限制单包素材记录数，远高于旧配方涉及的最大数量。 */
@@ -167,10 +163,7 @@ public class HeroStarService {
                 throw error(HttpStatus.CONFLICT, "INSUFFICIENT_HERO_STAR_ITEMS");
             }
         }
-        Map<Integer, Long> refunds = new TreeMap<>();
-        for (var material : materials) {
-            collectRefund(material, refunds);
-        }
+        var refunds = heroMaterials.growthRefund(materials);
         // 轮初名册需包含这次即将消耗的材料，失败由外层事务一并回滚。
         events.publishEvent(new HeroRosterChange.Acquired(roleId, recipe.toStar(), 1));
         if (!heroMaterials.remove(roleId, materials)) {
@@ -280,25 +273,6 @@ public class HeroStarService {
                 }
                 materials.add(material);
             }
-        }
-    }
-
-    /** 从素材实际等级和进阶进度汇总成长返还，卸装与删除统一按批执行。 */
-    private void collectRefund(HeroProfile material, Map<Integer, Long> refunds) {
-        var levels = growth.costBetween(1, material.level());
-        addRefund(refunds, GOLD_ITEM_ID, levels.gold());
-        addRefund(refunds, EXPERIENCE_ITEM_ID, levels.experience());
-        for (int stage = 0; stage < material.stage(); stage++) {
-            var cost = growth.stageRequirement(stage);
-            addRefund(refunds, GOLD_ITEM_ID, cost.gold());
-            addRefund(refunds, STONE_ITEM_ID, cost.stone());
-        }
-    }
-
-    /** 合并正数的实际成长投入，一级零阶素材不会产生零到账项。 */
-    private static void addRefund(Map<Integer, Long> refunds, int itemId, long quantity) {
-        if (quantity > 0) {
-            refunds.merge(itemId, quantity, Math::addExact);
         }
     }
 

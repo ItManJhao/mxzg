@@ -62,7 +62,7 @@ public class MainChapterIdleBattleService {
             slot.heroId().equals(unit.hero().id()) && slot.position() == unit.position())).toList();
         if (selected.size() != state.slots().size()) throw new IllegalStateException("挂机选择与当前名册不一致");
         var input = new HeroBattleInputService.Input(current.assetRevision(), current.lineupVersion(),
-            current.formationId(), selected, current.pending());
+            current.formationId(), selected, current.pending(), null);
         int enemyCount = battles.enemies(stage).size();
         var random = ThreadLocalRandom.current();
         var replay = battles.runIdle(stage, input, random.nextInt(3), random.nextInt(enemyCount), rate -> random.nextDouble() < rate);

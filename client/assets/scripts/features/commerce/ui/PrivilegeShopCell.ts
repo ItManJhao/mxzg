@@ -1,6 +1,7 @@
 /** 复用特权商品格绘制原皮、奖励预览与唯一动作；点击交给宿主页。 */
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { CountdownLabel } from "../../../kernel/framework/ui/CountdownLabel";
 import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { UIButton } from "../../../kernel/framework/ui/UIButton";
 import type { RewardStripItemData } from "../../common/data/CommonComponentData";
@@ -35,9 +36,11 @@ export class PrivilegeShopCell extends Component {
     @property(Node) private actionRedDot!: Node;
     @property(Node) private actionDisabled!: Node;
     @property(I18nText) private detailLabel!: I18nText;
+    @property(CountdownLabel) private countdown!: CountdownLabel;
     @property(I18nText) private settlementLabel!: I18nText;
 
     private activate?: () => void;
+    private endsAt = 0;
     private stop?: () => void;
 
     /** 展示一次列表绑定，重用时以最新操作覆盖此前格子的点击意图。 */
@@ -64,8 +67,10 @@ export class PrivilegeShopCell extends Component {
         this.actionDisabled.active = !enabled;
         this.actionPriceIcon.active = action.kind === "diamonds";
         this.actionRedDot.active = hasClaimableReward && item.claimable;
-        this.detailLabel.node.active = godEquipment && item.active;
-        if (this.detailLabel.node.active) {
+        this.endsAt = action.kind === "active" ? item.endsAtSeconds : 0;
+        this.detailLabel.node.active = (godEquipment && item.active) || this.endsAt > 0;
+        this.syncCountdown();
+        if (godEquipment && item.active) {
             this.detailLabel.node.getComponent(Label)!.string = i18n.t("commerce.privilege.godProgress",
                 PrivilegeShopDisplayUtils.remainingDays(item, nowSeconds), item.claimedDays, GOD_EQUIPMENT_PRIVILEGE_DAYS);
         }
@@ -75,7 +80,20 @@ export class PrivilegeShopCell extends Component {
         }
     }
 
+    /** 虚拟格离屏后计时组件自动停用。复用或切回时按原始到期秒恢复，绝不自行解锁。 */
+    private syncCountdown(): void {
+        if (this.endsAt > 0) {
+            this.countdown.startUntil(this.endsAt, {
+                mode: "dhms", formatKey: "commerce.privilege.expiry", expiredKey: "commerce.privilege.refreshing",
+            });
+        } else {
+            this.countdown.stop();
+        }
+    }
+
+    /** 仅在显示期响应玩家操作。 */
     protected onEnable(): void {
+        this.syncCountdown();
         this.stop = UIButton.bind(this.actionButton.node, () => {
             if (this.actionButton.interactable) {
                 this.activate?.();

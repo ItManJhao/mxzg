@@ -1,4 +1,4 @@
-/** 串行读取特权状态、扣钻与领取日奖；离线重放和自然日计时由当前角色会话持有。 */
+/** 串行读取特权状态、扣钻与领取日奖，当前角色会话持有离线重放和到期计时。 */
 import { Protocol, type ProtocolName } from "../../game/protocol/Protocol";
 import { ProtocolRouter } from "../../game/protocol/ProtocolRouter";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
@@ -16,6 +16,7 @@ import { CommerceController } from "./CommerceController";
 import { CommerceModel } from "./CommerceModel";
 import { PrivilegeShopModel } from "./PrivilegeShopModel";
 import {
+    DRAGON_PRIVILEGE_GIFT_ID,
     GOD_EQUIPMENT_PRIVILEGE_GIFT_ID,
     type PrivilegeDiamondQuoteData,
     type PrivilegeShopReceipt,
@@ -236,14 +237,18 @@ export class PrivilegeShopController extends BaseController {
         this.emit(PrivilegeShopEvent.Updated, undefined);
     }
 
-    /** 活跃限时权益在下一次区服零点补读，刷新次日资格、剩余天数和完成状态。 */
+    /** 圣龙按购买秒到期，其余限时权益按区服零点。共用一个计时器，仅补读最早变化。 */
     private scheduleDay(state: PrivilegeShopState): void {
         clearTimeout(this.dayTimer);
         this.dayTimer = undefined;
-        if (!state.items.some(item => item.active && !item.permanent)) {
+        const deadlines = state.items.filter(item => item.active && !item.permanent)
+            .map(item => item.giftId === DRAGON_PRIVILEGE_GIFT_ID
+                ? item.endsAtSeconds : PrivilegeShopDisplayUtils.nextDaySeconds(state.serverTimeSeconds))
+            .filter(deadline => deadline > 0);
+        if (!deadlines.length) {
             return;
         }
-        const reset = PrivilegeShopDisplayUtils.nextDaySeconds(state.serverTimeSeconds);
+        const reset = Math.min(...deadlines);
         const now = GlobalClock.instance.nowSeconds() ?? state.serverTimeSeconds;
         this.dayTimer = setTimeout(() => {
             this.dayTimer = undefined;

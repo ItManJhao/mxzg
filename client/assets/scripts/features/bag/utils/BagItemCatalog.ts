@@ -38,10 +38,15 @@ export class BagItemCatalog {
     /**
      * 普通道具按旧 BackpackData.getItemsByPageSign 的 item.sort 降序排列。
      * 只排序副本，不改变服务器库存；同权重保持输入顺序，旧 Lua 未定义次序。
-     * 其他分类需要各自的实例/装备数据，暂保留原顺序，不能套用道具规则。
+     * 圣物按旧 BackpackData 的星级降序、同星 relic_type 升序，其他页保留原顺序。
      */
     public static sortForTab<T extends BagItemData>(items: readonly T[], tab: BagTabKind,
         config = ProjectConfigStore.instance): readonly T[] {
+        if (tab === "relic") {
+            return items.map(item => ({ item, star: config.getConfig(GlobalConfig.Item, item.itemId)?.star ?? 0 }))
+                .sort((a, b) => b.star - a.star || a.item.itemId - b.item.itemId)
+                .map(entry => entry.item);
+        }
         if (tab !== "item") {
             return items;
         }
@@ -50,12 +55,17 @@ export class BagItemCatalog {
             .map(entry => entry.item);
     }
 
+    /** 收到圣龙状态前，已入库的圣物仍可从独立页签访问。 */
+    public static hasRelic(items: readonly BagItemData[], config = ProjectConfigStore.instance): boolean {
+        return items.some(item => this.category(config.getConfig(GlobalConfig.Item, item.itemId)) === "relic");
+    }
+
     /** 合并显示投影而非库存：期限与精灵每件一格，精灵只放精灵页，已过期只隐藏不删除Model。 */
     public static list(items: readonly BagItemData[], timedItems: readonly BagTimedItem[], tab: BagTabKind, now: number | null,
         spiritItems: readonly BagSpiritItem[] = [], config = ProjectConfigStore.instance): readonly BagListItem[] {
         const rows: BagListItem[] = items.filter(item => {
             const row = config.getConfig(GlobalConfig.Item, item.itemId);
-            return row?.place !== 0 && this.category(row?.place) === tab;
+            return row?.place !== 0 && this.category(row) === tab;
         }).map(item => ({ ...item, key: "stack:" + (item.instanceId || item.itemId) }));
         if (tab === "item" && now !== null) {
             for (const item of timedItems) {
@@ -162,7 +172,7 @@ export class BagItemCatalog {
     public static face(id: number, quantity: number, config = ProjectConfigStore.instance): BagItemDisplayData {
         const row = config.getConfig(GlobalConfig.Item, id);
         const place = row?.place;
-        const category = this.category(place);
+        const category = this.category(row);
         const name = row?.name === undefined ? GlobalI18n.instance.t("bag.unknownItem", id)
             : config.getConfig(GlobalConfig.Language, Number(row.name))?.value || GlobalI18n.instance.t("bag.unknownItem", id);
         const icon = BagItemCatalog.iconSource(row) || GameAssetPathUtils.sharedControl("backpack_spr-default");
@@ -181,12 +191,17 @@ export class BagItemCatalog {
             frame: GameAssetPathUtils.qualityFrame(rare),
             category,
             hiddenInBag: place === 0,
+            ...(category === "relic" ? { relicStars: row?.star } : {}),
             ...(shard ? { shard } : {})
         };
     }
 
     /** 将旧物品place转成背包页签；未知类型沿用普通道具分类，不创建分类索引。 */
-    private static category(place: number | undefined): BagTabKind {
+    private static category(row: ItemRow | undefined): BagTabKind {
+        const place = row?.place;
+        if (place === 7 && row?.mode === 15) {
+            return "relic";
+        }
         return place === 1 ? "equip" : place === 3 ? "shard" : place === 4 ? "spirit" : "item";
     }
 }

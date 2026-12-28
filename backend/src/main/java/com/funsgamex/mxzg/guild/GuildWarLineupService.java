@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.guild;
 
+import com.funsgamex.mxzg.hero.HeroBattleDragon;
+
 import com.funsgamex.mxzg.guild.GuildRepository.Guild;
 import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.guild.GuildWarRepository.RoundKey;
@@ -41,7 +43,7 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
-public class GuildWarLineupService {
+public class GuildWarLineupService implements HeroOccupancy.PersistentLineup {
     /** 公会战阵容类型 6 在原 battleformation 中的上阵等级。 */
     private static final int MINIMUM_HERO_LEVEL = 80;
     /** 原阵型的第九格为永久解锁的本方助战位。 */
@@ -79,14 +81,14 @@ public class GuildWarLineupService {
     /** 调整请求摘要含目标队伍与一基位置，不能重放成另一种操作。 */
     private record AdjustCommand(Scope scope, String targetRoleId, int road, int sort) {}
 
-    /** 保存的引擎单位及实际选中的女神，旧版存档中女神为空。 */
-    private record FrozenBattle(int schemaVersion, String units, BattleGoddess goddess) {}
+    /** 保存本轮英雄、女神和圣龙，旧版缺少的独立单位保持为空。 */
+    private record FrozenBattle(int schemaVersion, String units, BattleGoddess goddess, HeroBattleDragon dragon) {}
 
     /** 玩家再次编辑使用的英雄站位和女神；旧版只保存站位数组。 */
     private record PresetFormation(List<Slot> slots, int goddessId) {}
 
-    /** 已通过签名校验的原报名快照，包含普通英雄以及本轮实际选中的女神。 */
-    record BattleFormation(List<Unit> units, BattleGoddess goddess) {}
+    /** 已通过摘要校验的报名快照，续战不查询角色当前阵容。 */
+    record BattleFormation(List<Unit> units, BattleGoddess goddess, HeroBattleDragon dragon) {}
 
     /** 获取角色、公会和对阵锁之后的有效变更范围。 */
     private record Access(RoleProfile actor, Guild guild, RoundKey key, long revision, Stage stage, long eligibleAt) {}
@@ -171,9 +173,15 @@ public class GuildWarLineupService {
 
     /** 与下一次编辑复用同一份最近预设，不追溯过往报名及冻结战斗输入。 */
     public boolean usesHero(String roleId, String heroId, long nowSeconds) {
+        return usesAnyHero(roleId, Set.of(heroId), nowSeconds);
+    }
+
+    /** 批量消耗校验共用同一份有效进度，不按材料数量重复读取冻结战报。 */
+    @Override
+    public boolean usesAnyHero(String roleId, Set<String> heroIds, long nowSeconds) {
         var preset = lineups.preset(roleId, nowSeconds);
         return preset != null && readPreset(preset.slotsJson()).slots().stream()
-                .anyMatch(slot -> heroId.equals(slot.heroId()));
+                .anyMatch(slot -> heroIds.contains(slot.heroId()));
     }
 
     /** 祭坛持有角色锁，清理可编辑预设，保留已提交的战斗快照、报名与路线。 */
@@ -203,7 +211,7 @@ public class GuildWarLineupService {
         if (frozen.schemaVersion() != 1) {
             throw new IllegalStateException("公会战阵容存档版本无效");
         }
-        return new BattleFormation(List.of(mapper.readValue(frozen.units(), Unit[].class)), frozen.goddess());
+        return new BattleFormation(List.of(mapper.readValue(frozen.units(), Unit[].class)), frozen.goddess(), frozen.dragon());
     }
 
     /** 仅读取摘要首位英雄的调用沿用同一份签名快照。 */
@@ -247,14 +255,14 @@ public class GuildWarLineupService {
         var input = withTeamAttributes(battleInput.forFormation(roleId, access.revision() + 1, formationId, ordered),
                 selected.attributes());
         var snapshot = payloads.freeze(new FrozenBattle(1,
-                mapper.writeValueAsString(battles.freezeGuildWarFormation(input)), selected.goddess()));
+                mapper.writeValueAsString(battles.freezeGuildWarFormation(input)), selected.goddess(), input.dragon()));
         var members = lineups.members(access.key(), guildId);
         var existing = findMember(members, roleId);
         int sort = existing != null && existing.road() == road ? existing.sort()
                 : (int) members.stream().filter(member -> member.road() == road).count() + 1;
         var actor = access.actor();
         var first = input.units().getFirst().hero();
-        long power = input.units().stream().mapToLong(unit -> selected.attributes().isEmpty()
+        long power = powers.dragonPower(input.dragon()) + input.units().stream().mapToLong(unit -> selected.attributes().isEmpty()
                 ? unit.hero().panelStats().power()
                 : powers.score(withAttributes(unit.hero().panelStats().rawAttributes(), selected.attributes()))).sum();
         var member = new RoadMember(roleId, actor.nickname(), actor.level(), actor.basics().headId(),
@@ -280,7 +288,7 @@ public class GuildWarLineupService {
                     HeroBattleAttributeUtils.opening(combined), unit.skillSchedule(), unit.element());
         }).toList();
         return new HeroBattleInputService.Input(input.assetRevision(), input.lineupVersion(), input.formationId(),
-                units, input.pending());
+                units, input.pending(), input.dragon());
     }
 
     /** 面板评分和战斗共用被动差额，恰好抵消时移除该项，扣减超过已有值时拒绝冻结。 */

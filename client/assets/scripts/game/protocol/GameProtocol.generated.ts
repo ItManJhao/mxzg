@@ -3145,9 +3145,21 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.heroCommentVoteReceipt = null;
       Frame.prototype.heroAwakenSelectRequest = null;
       Frame.prototype.heroAwakenSelectReceipt = null;
+      Frame.prototype.dragonState = null;
+      Frame.prototype.dragonShopBuyRequest = null;
+      Frame.prototype.dragonLevelUpRequest = null;
+      Frame.prototype.dragonRoomUpgradeRequest = null;
+      Frame.prototype.dragonIdentifyStartRequest = null;
+      Frame.prototype.dragonIdentifySpeedRequest = null;
+      Frame.prototype.dragonIdentifyFinishRequest = null;
+      Frame.prototype.dragonRelicEquipRequest = null;
+      Frame.prototype.dragonRelicSwapRequest = null;
+      Frame.prototype.dragonRelicUpgradeRequest = null;
+      Frame.prototype.dragonRelicDismantleRequest = null;
+      Frame.prototype.dragonReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState", "heroCommentListRequest", "heroCommentListState", "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt", "heroCommentPostRequest", "heroCommentPostReceipt", "heroCommentVoteRequest", "heroCommentVoteReceipt", "heroAwakenSelectRequest", "heroAwakenSelectReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState", "heroCommentListRequest", "heroCommentListState", "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt", "heroCommentPostRequest", "heroCommentPostReceipt", "heroCommentVoteRequest", "heroCommentVoteReceipt", "heroAwakenSelectRequest", "heroAwakenSelectReceipt", "dragonState", "dragonShopBuyRequest", "dragonLevelUpRequest", "dragonRoomUpgradeRequest", "dragonIdentifyStartRequest", "dragonIdentifySpeedRequest", "dragonIdentifyFinishRequest", "dragonRelicEquipRequest", "dragonRelicSwapRequest", "dragonRelicUpgradeRequest", "dragonRelicDismantleRequest", "dragonReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -5157,6 +5169,66 @@ var mxzg = $root.mxzg = (() => {
             /* id 402, wireType 2 =*/
             3218
           ).fork(), q + 1).ldelim();
+        if (message.dragonState != null && Object.hasOwnProperty.call(message, "dragonState"))
+          $root.mxzg.game.DragonState.encode(message.dragonState, writer.uint32(
+            /* id 403, wireType 2 =*/
+            3226
+          ).fork(), q + 1).ldelim();
+        if (message.dragonShopBuyRequest != null && Object.hasOwnProperty.call(message, "dragonShopBuyRequest"))
+          $root.mxzg.game.DragonShopBuyRequest.encode(message.dragonShopBuyRequest, writer.uint32(
+            /* id 404, wireType 2 =*/
+            3234
+          ).fork(), q + 1).ldelim();
+        if (message.dragonLevelUpRequest != null && Object.hasOwnProperty.call(message, "dragonLevelUpRequest"))
+          $root.mxzg.game.DragonLevelUpRequest.encode(message.dragonLevelUpRequest, writer.uint32(
+            /* id 405, wireType 2 =*/
+            3242
+          ).fork(), q + 1).ldelim();
+        if (message.dragonRoomUpgradeRequest != null && Object.hasOwnProperty.call(message, "dragonRoomUpgradeRequest"))
+          $root.mxzg.game.DragonRoomUpgradeRequest.encode(message.dragonRoomUpgradeRequest, writer.uint32(
+            /* id 406, wireType 2 =*/
+            3250
+          ).fork(), q + 1).ldelim();
+        if (message.dragonIdentifyStartRequest != null && Object.hasOwnProperty.call(message, "dragonIdentifyStartRequest"))
+          $root.mxzg.game.DragonIdentifyStartRequest.encode(message.dragonIdentifyStartRequest, writer.uint32(
+            /* id 407, wireType 2 =*/
+            3258
+          ).fork(), q + 1).ldelim();
+        if (message.dragonIdentifySpeedRequest != null && Object.hasOwnProperty.call(message, "dragonIdentifySpeedRequest"))
+          $root.mxzg.game.DragonIdentifySpeedRequest.encode(message.dragonIdentifySpeedRequest, writer.uint32(
+            /* id 408, wireType 2 =*/
+            3266
+          ).fork(), q + 1).ldelim();
+        if (message.dragonIdentifyFinishRequest != null && Object.hasOwnProperty.call(message, "dragonIdentifyFinishRequest"))
+          $root.mxzg.game.DragonIdentifyFinishRequest.encode(message.dragonIdentifyFinishRequest, writer.uint32(
+            /* id 409, wireType 2 =*/
+            3274
+          ).fork(), q + 1).ldelim();
+        if (message.dragonRelicEquipRequest != null && Object.hasOwnProperty.call(message, "dragonRelicEquipRequest"))
+          $root.mxzg.game.DragonRelicEquipRequest.encode(message.dragonRelicEquipRequest, writer.uint32(
+            /* id 410, wireType 2 =*/
+            3282
+          ).fork(), q + 1).ldelim();
+        if (message.dragonRelicSwapRequest != null && Object.hasOwnProperty.call(message, "dragonRelicSwapRequest"))
+          $root.mxzg.game.DragonRelicSwapRequest.encode(message.dragonRelicSwapRequest, writer.uint32(
+            /* id 411, wireType 2 =*/
+            3290
+          ).fork(), q + 1).ldelim();
+        if (message.dragonRelicUpgradeRequest != null && Object.hasOwnProperty.call(message, "dragonRelicUpgradeRequest"))
+          $root.mxzg.game.DragonRelicUpgradeRequest.encode(message.dragonRelicUpgradeRequest, writer.uint32(
+            /* id 412, wireType 2 =*/
+            3298
+          ).fork(), q + 1).ldelim();
+        if (message.dragonRelicDismantleRequest != null && Object.hasOwnProperty.call(message, "dragonRelicDismantleRequest"))
+          $root.mxzg.game.DragonRelicDismantleRequest.encode(message.dragonRelicDismantleRequest, writer.uint32(
+            /* id 413, wireType 2 =*/
+            3306
+          ).fork(), q + 1).ldelim();
+        if (message.dragonReceipt != null && Object.hasOwnProperty.call(message, "dragonReceipt"))
+          $root.mxzg.game.DragonReceipt.encode(message.dragonReceipt, writer.uint32(
+            /* id 414, wireType 2 =*/
+            3314
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -6780,6 +6852,54 @@ var mxzg = $root.mxzg = (() => {
             }
             case 402: {
               message.heroAwakenSelectReceipt = $root.mxzg.game.HeroAwakenSelectReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 403: {
+              message.dragonState = $root.mxzg.game.DragonState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 404: {
+              message.dragonShopBuyRequest = $root.mxzg.game.DragonShopBuyRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 405: {
+              message.dragonLevelUpRequest = $root.mxzg.game.DragonLevelUpRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 406: {
+              message.dragonRoomUpgradeRequest = $root.mxzg.game.DragonRoomUpgradeRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 407: {
+              message.dragonIdentifyStartRequest = $root.mxzg.game.DragonIdentifyStartRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 408: {
+              message.dragonIdentifySpeedRequest = $root.mxzg.game.DragonIdentifySpeedRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 409: {
+              message.dragonIdentifyFinishRequest = $root.mxzg.game.DragonIdentifyFinishRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 410: {
+              message.dragonRelicEquipRequest = $root.mxzg.game.DragonRelicEquipRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 411: {
+              message.dragonRelicSwapRequest = $root.mxzg.game.DragonRelicSwapRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 412: {
+              message.dragonRelicUpgradeRequest = $root.mxzg.game.DragonRelicUpgradeRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 413: {
+              message.dragonRelicDismantleRequest = $root.mxzg.game.DragonRelicDismantleRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 414: {
+              message.dragonReceipt = $root.mxzg.game.DragonReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -10759,6 +10879,126 @@ var mxzg = $root.mxzg = (() => {
               return "heroAwakenSelectReceipt." + error;
           }
         }
+        if (message.dragonState != null && Object.hasOwnProperty.call(message, "dragonState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.DragonState.verify(message.dragonState, long + 1);
+            if (error)
+              return "dragonState." + error;
+          }
+        }
+        if (message.dragonShopBuyRequest != null && Object.hasOwnProperty.call(message, "dragonShopBuyRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.DragonShopBuyRequest.verify(message.dragonShopBuyRequest, long + 1);
+            if (error)
+              return "dragonShopBuyRequest." + error;
+          }
+        }
+        if (message.dragonLevelUpRequest != null && Object.hasOwnProperty.call(message, "dragonLevelUpRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.DragonLevelUpRequest.verify(message.dragonLevelUpRequest, long + 1);
+            if (error)
+              return "dragonLevelUpRequest." + error;
+          }
+        }
+        if (message.dragonRoomUpgradeRequest != null && Object.hasOwnProperty.call(message, "dragonRoomUpgradeRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.DragonRoomUpgradeRequest.verify(message.dragonRoomUpgradeRequest, long + 1);
+            if (error)
+              return "dragonRoomUpgradeRequest." + error;
+          }
+        }
+        if (message.dragonIdentifyStartRequest != null && Object.hasOwnProperty.call(message, "dragonIdentifyStartRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.DragonIdentifyStartRequest.verify(message.dragonIdentifyStartRequest, long + 1);
+            if (error)
+              return "dragonIdentifyStartRequest." + error;
+          }
+        }
+        if (message.dragonIdentifySpeedRequest != null && Object.hasOwnProperty.call(message, "dragonIdentifySpeedRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.DragonIdentifySpeedRequest.verify(message.dragonIdentifySpeedRequest, long + 1);
+            if (error)
+              return "dragonIdentifySpeedRequest." + error;
+          }
+        }
+        if (message.dragonIdentifyFinishRequest != null && Object.hasOwnProperty.call(message, "dragonIdentifyFinishRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.DragonIdentifyFinishRequest.verify(message.dragonIdentifyFinishRequest, long + 1);
+            if (error)
+              return "dragonIdentifyFinishRequest." + error;
+          }
+        }
+        if (message.dragonRelicEquipRequest != null && Object.hasOwnProperty.call(message, "dragonRelicEquipRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.DragonRelicEquipRequest.verify(message.dragonRelicEquipRequest, long + 1);
+            if (error)
+              return "dragonRelicEquipRequest." + error;
+          }
+        }
+        if (message.dragonRelicSwapRequest != null && Object.hasOwnProperty.call(message, "dragonRelicSwapRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.DragonRelicSwapRequest.verify(message.dragonRelicSwapRequest, long + 1);
+            if (error)
+              return "dragonRelicSwapRequest." + error;
+          }
+        }
+        if (message.dragonRelicUpgradeRequest != null && Object.hasOwnProperty.call(message, "dragonRelicUpgradeRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.DragonRelicUpgradeRequest.verify(message.dragonRelicUpgradeRequest, long + 1);
+            if (error)
+              return "dragonRelicUpgradeRequest." + error;
+          }
+        }
+        if (message.dragonRelicDismantleRequest != null && Object.hasOwnProperty.call(message, "dragonRelicDismantleRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.DragonRelicDismantleRequest.verify(message.dragonRelicDismantleRequest, long + 1);
+            if (error)
+              return "dragonRelicDismantleRequest." + error;
+          }
+        }
+        if (message.dragonReceipt != null && Object.hasOwnProperty.call(message, "dragonReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.DragonReceipt.verify(message.dragonReceipt, long + 1);
+            if (error)
+              return "dragonReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -12752,6 +12992,66 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.heroAwakenSelectReceipt))
             throw TypeError(".mxzg.game.Frame.heroAwakenSelectReceipt: object expected");
           message.heroAwakenSelectReceipt = $root.mxzg.game.HeroAwakenSelectReceipt.fromObject(object.heroAwakenSelectReceipt, long + 1);
+        }
+        if (object.dragonState != null) {
+          if (!$util.isObject(object.dragonState))
+            throw TypeError(".mxzg.game.Frame.dragonState: object expected");
+          message.dragonState = $root.mxzg.game.DragonState.fromObject(object.dragonState, long + 1);
+        }
+        if (object.dragonShopBuyRequest != null) {
+          if (!$util.isObject(object.dragonShopBuyRequest))
+            throw TypeError(".mxzg.game.Frame.dragonShopBuyRequest: object expected");
+          message.dragonShopBuyRequest = $root.mxzg.game.DragonShopBuyRequest.fromObject(object.dragonShopBuyRequest, long + 1);
+        }
+        if (object.dragonLevelUpRequest != null) {
+          if (!$util.isObject(object.dragonLevelUpRequest))
+            throw TypeError(".mxzg.game.Frame.dragonLevelUpRequest: object expected");
+          message.dragonLevelUpRequest = $root.mxzg.game.DragonLevelUpRequest.fromObject(object.dragonLevelUpRequest, long + 1);
+        }
+        if (object.dragonRoomUpgradeRequest != null) {
+          if (!$util.isObject(object.dragonRoomUpgradeRequest))
+            throw TypeError(".mxzg.game.Frame.dragonRoomUpgradeRequest: object expected");
+          message.dragonRoomUpgradeRequest = $root.mxzg.game.DragonRoomUpgradeRequest.fromObject(object.dragonRoomUpgradeRequest, long + 1);
+        }
+        if (object.dragonIdentifyStartRequest != null) {
+          if (!$util.isObject(object.dragonIdentifyStartRequest))
+            throw TypeError(".mxzg.game.Frame.dragonIdentifyStartRequest: object expected");
+          message.dragonIdentifyStartRequest = $root.mxzg.game.DragonIdentifyStartRequest.fromObject(object.dragonIdentifyStartRequest, long + 1);
+        }
+        if (object.dragonIdentifySpeedRequest != null) {
+          if (!$util.isObject(object.dragonIdentifySpeedRequest))
+            throw TypeError(".mxzg.game.Frame.dragonIdentifySpeedRequest: object expected");
+          message.dragonIdentifySpeedRequest = $root.mxzg.game.DragonIdentifySpeedRequest.fromObject(object.dragonIdentifySpeedRequest, long + 1);
+        }
+        if (object.dragonIdentifyFinishRequest != null) {
+          if (!$util.isObject(object.dragonIdentifyFinishRequest))
+            throw TypeError(".mxzg.game.Frame.dragonIdentifyFinishRequest: object expected");
+          message.dragonIdentifyFinishRequest = $root.mxzg.game.DragonIdentifyFinishRequest.fromObject(object.dragonIdentifyFinishRequest, long + 1);
+        }
+        if (object.dragonRelicEquipRequest != null) {
+          if (!$util.isObject(object.dragonRelicEquipRequest))
+            throw TypeError(".mxzg.game.Frame.dragonRelicEquipRequest: object expected");
+          message.dragonRelicEquipRequest = $root.mxzg.game.DragonRelicEquipRequest.fromObject(object.dragonRelicEquipRequest, long + 1);
+        }
+        if (object.dragonRelicSwapRequest != null) {
+          if (!$util.isObject(object.dragonRelicSwapRequest))
+            throw TypeError(".mxzg.game.Frame.dragonRelicSwapRequest: object expected");
+          message.dragonRelicSwapRequest = $root.mxzg.game.DragonRelicSwapRequest.fromObject(object.dragonRelicSwapRequest, long + 1);
+        }
+        if (object.dragonRelicUpgradeRequest != null) {
+          if (!$util.isObject(object.dragonRelicUpgradeRequest))
+            throw TypeError(".mxzg.game.Frame.dragonRelicUpgradeRequest: object expected");
+          message.dragonRelicUpgradeRequest = $root.mxzg.game.DragonRelicUpgradeRequest.fromObject(object.dragonRelicUpgradeRequest, long + 1);
+        }
+        if (object.dragonRelicDismantleRequest != null) {
+          if (!$util.isObject(object.dragonRelicDismantleRequest))
+            throw TypeError(".mxzg.game.Frame.dragonRelicDismantleRequest: object expected");
+          message.dragonRelicDismantleRequest = $root.mxzg.game.DragonRelicDismantleRequest.fromObject(object.dragonRelicDismantleRequest, long + 1);
+        }
+        if (object.dragonReceipt != null) {
+          if (!$util.isObject(object.dragonReceipt))
+            throw TypeError(".mxzg.game.Frame.dragonReceipt: object expected");
+          message.dragonReceipt = $root.mxzg.game.DragonReceipt.fromObject(object.dragonReceipt, long + 1);
         }
         return message;
       };
@@ -14750,6 +15050,66 @@ var mxzg = $root.mxzg = (() => {
           object.heroAwakenSelectReceipt = $root.mxzg.game.HeroAwakenSelectReceipt.toObject(message.heroAwakenSelectReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "heroAwakenSelectReceipt";
+        }
+        if (message.dragonState != null && Object.hasOwnProperty.call(message, "dragonState")) {
+          object.dragonState = $root.mxzg.game.DragonState.toObject(message.dragonState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "dragonState";
+        }
+        if (message.dragonShopBuyRequest != null && Object.hasOwnProperty.call(message, "dragonShopBuyRequest")) {
+          object.dragonShopBuyRequest = $root.mxzg.game.DragonShopBuyRequest.toObject(message.dragonShopBuyRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "dragonShopBuyRequest";
+        }
+        if (message.dragonLevelUpRequest != null && Object.hasOwnProperty.call(message, "dragonLevelUpRequest")) {
+          object.dragonLevelUpRequest = $root.mxzg.game.DragonLevelUpRequest.toObject(message.dragonLevelUpRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "dragonLevelUpRequest";
+        }
+        if (message.dragonRoomUpgradeRequest != null && Object.hasOwnProperty.call(message, "dragonRoomUpgradeRequest")) {
+          object.dragonRoomUpgradeRequest = $root.mxzg.game.DragonRoomUpgradeRequest.toObject(message.dragonRoomUpgradeRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "dragonRoomUpgradeRequest";
+        }
+        if (message.dragonIdentifyStartRequest != null && Object.hasOwnProperty.call(message, "dragonIdentifyStartRequest")) {
+          object.dragonIdentifyStartRequest = $root.mxzg.game.DragonIdentifyStartRequest.toObject(message.dragonIdentifyStartRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "dragonIdentifyStartRequest";
+        }
+        if (message.dragonIdentifySpeedRequest != null && Object.hasOwnProperty.call(message, "dragonIdentifySpeedRequest")) {
+          object.dragonIdentifySpeedRequest = $root.mxzg.game.DragonIdentifySpeedRequest.toObject(message.dragonIdentifySpeedRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "dragonIdentifySpeedRequest";
+        }
+        if (message.dragonIdentifyFinishRequest != null && Object.hasOwnProperty.call(message, "dragonIdentifyFinishRequest")) {
+          object.dragonIdentifyFinishRequest = $root.mxzg.game.DragonIdentifyFinishRequest.toObject(message.dragonIdentifyFinishRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "dragonIdentifyFinishRequest";
+        }
+        if (message.dragonRelicEquipRequest != null && Object.hasOwnProperty.call(message, "dragonRelicEquipRequest")) {
+          object.dragonRelicEquipRequest = $root.mxzg.game.DragonRelicEquipRequest.toObject(message.dragonRelicEquipRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "dragonRelicEquipRequest";
+        }
+        if (message.dragonRelicSwapRequest != null && Object.hasOwnProperty.call(message, "dragonRelicSwapRequest")) {
+          object.dragonRelicSwapRequest = $root.mxzg.game.DragonRelicSwapRequest.toObject(message.dragonRelicSwapRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "dragonRelicSwapRequest";
+        }
+        if (message.dragonRelicUpgradeRequest != null && Object.hasOwnProperty.call(message, "dragonRelicUpgradeRequest")) {
+          object.dragonRelicUpgradeRequest = $root.mxzg.game.DragonRelicUpgradeRequest.toObject(message.dragonRelicUpgradeRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "dragonRelicUpgradeRequest";
+        }
+        if (message.dragonRelicDismantleRequest != null && Object.hasOwnProperty.call(message, "dragonRelicDismantleRequest")) {
+          object.dragonRelicDismantleRequest = $root.mxzg.game.DragonRelicDismantleRequest.toObject(message.dragonRelicDismantleRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "dragonRelicDismantleRequest";
+        }
+        if (message.dragonReceipt != null && Object.hasOwnProperty.call(message, "dragonReceipt")) {
+          object.dragonReceipt = $root.mxzg.game.DragonReceipt.toObject(message.dragonReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "dragonReceipt";
         }
         return object;
       };
@@ -78739,6 +79099,3017 @@ var mxzg = $root.mxzg = (() => {
       };
       return HeroAwakenSelectReceipt;
     })();
+    game.BattleReplayDragon = (function() {
+      function BattleReplayDragon(properties) {
+        this.slotSkills = [];
+        this.slotSkillLevels = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      BattleReplayDragon.prototype.unitId = 0;
+      BattleReplayDragon.prototype.faction = 0;
+      BattleReplayDragon.prototype.levelIndex = 0;
+      BattleReplayDragon.prototype.stage = 0;
+      BattleReplayDragon.prototype.relicUnlock = 0;
+      BattleReplayDragon.prototype.slotSkills = $util.emptyArray;
+      BattleReplayDragon.prototype.slotSkillLevels = $util.emptyArray;
+      BattleReplayDragon.create = function create(properties) {
+        return new BattleReplayDragon(properties);
+      };
+      BattleReplayDragon.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.unitId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.faction);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.levelIndex);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.stage);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.relicUnlock);
+        if (message.slotSkills != null && message.slotSkills.length)
+          for (let i = 0; i < message.slotSkills.length; ++i)
+            writer.uint32(
+              /* id 6, wireType 0 =*/
+              48
+            ).uint32(message.slotSkills[i]);
+        if (message.slotSkillLevels != null && message.slotSkillLevels.length)
+          for (let i = 0; i < message.slotSkillLevels.length; ++i)
+            writer.uint32(
+              /* id 7, wireType 0 =*/
+              56
+            ).uint32(message.slotSkillLevels[i]);
+        return writer;
+      };
+      BattleReplayDragon.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.BattleReplayDragon();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.unitId = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.faction = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.levelIndex = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.stage = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.relicUnlock = reader.uint32();
+              break;
+            }
+            case 6: {
+              if (!(message.slotSkills && message.slotSkills.length))
+                message.slotSkills = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.slotSkills.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.slotSkills.push(reader.uint32());
+              break;
+            }
+            case 7: {
+              if (!(message.slotSkillLevels && message.slotSkillLevels.length))
+                message.slotSkillLevels = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.slotSkillLevels.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.slotSkillLevels.push(reader.uint32());
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "unitId"))
+          throw $util.ProtocolError("missing required 'unitId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "faction"))
+          throw $util.ProtocolError("missing required 'faction'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "levelIndex"))
+          throw $util.ProtocolError("missing required 'levelIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "stage"))
+          throw $util.ProtocolError("missing required 'stage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "relicUnlock"))
+          throw $util.ProtocolError("missing required 'relicUnlock'", { instance: message });
+        return message;
+      };
+      BattleReplayDragon.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.unitId))
+          return "unitId: integer expected";
+        if (!$util.isInteger(message.faction))
+          return "faction: integer expected";
+        if (!$util.isInteger(message.levelIndex))
+          return "levelIndex: integer expected";
+        if (!$util.isInteger(message.stage))
+          return "stage: integer expected";
+        if (!$util.isInteger(message.relicUnlock))
+          return "relicUnlock: integer expected";
+        if (message.slotSkills != null && Object.hasOwnProperty.call(message, "slotSkills")) {
+          if (!Array.isArray(message.slotSkills))
+            return "slotSkills: array expected";
+          for (let i = 0; i < message.slotSkills.length; ++i)
+            if (!$util.isInteger(message.slotSkills[i]))
+              return "slotSkills: integer[] expected";
+        }
+        if (message.slotSkillLevels != null && Object.hasOwnProperty.call(message, "slotSkillLevels")) {
+          if (!Array.isArray(message.slotSkillLevels))
+            return "slotSkillLevels: array expected";
+          for (let i = 0; i < message.slotSkillLevels.length; ++i)
+            if (!$util.isInteger(message.slotSkillLevels[i]))
+              return "slotSkillLevels: integer[] expected";
+        }
+        return null;
+      };
+      BattleReplayDragon.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.BattleReplayDragon)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.BattleReplayDragon: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.BattleReplayDragon();
+        if (object.unitId != null)
+          message.unitId = object.unitId >>> 0;
+        if (object.faction != null)
+          message.faction = object.faction >>> 0;
+        if (object.levelIndex != null)
+          message.levelIndex = object.levelIndex >>> 0;
+        if (object.stage != null)
+          message.stage = object.stage >>> 0;
+        if (object.relicUnlock != null)
+          message.relicUnlock = object.relicUnlock >>> 0;
+        if (object.slotSkills) {
+          if (!Array.isArray(object.slotSkills))
+            throw TypeError(".mxzg.game.BattleReplayDragon.slotSkills: array expected");
+          message.slotSkills = [];
+          for (let i = 0; i < object.slotSkills.length; ++i)
+            message.slotSkills[i] = object.slotSkills[i] >>> 0;
+        }
+        if (object.slotSkillLevels) {
+          if (!Array.isArray(object.slotSkillLevels))
+            throw TypeError(".mxzg.game.BattleReplayDragon.slotSkillLevels: array expected");
+          message.slotSkillLevels = [];
+          for (let i = 0; i < object.slotSkillLevels.length; ++i)
+            message.slotSkillLevels[i] = object.slotSkillLevels[i] >>> 0;
+        }
+        return message;
+      };
+      BattleReplayDragon.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.slotSkills = [];
+          object.slotSkillLevels = [];
+        }
+        if (options.defaults) {
+          object.unitId = 0;
+          object.faction = 0;
+          object.levelIndex = 0;
+          object.stage = 0;
+          object.relicUnlock = 0;
+        }
+        if (message.unitId != null && Object.hasOwnProperty.call(message, "unitId"))
+          object.unitId = message.unitId;
+        if (message.faction != null && Object.hasOwnProperty.call(message, "faction"))
+          object.faction = message.faction;
+        if (message.levelIndex != null && Object.hasOwnProperty.call(message, "levelIndex"))
+          object.levelIndex = message.levelIndex;
+        if (message.stage != null && Object.hasOwnProperty.call(message, "stage"))
+          object.stage = message.stage;
+        if (message.relicUnlock != null && Object.hasOwnProperty.call(message, "relicUnlock"))
+          object.relicUnlock = message.relicUnlock;
+        if (message.slotSkills && message.slotSkills.length) {
+          object.slotSkills = [];
+          for (let j = 0; j < message.slotSkills.length; ++j)
+            object.slotSkills[j] = message.slotSkills[j];
+        }
+        if (message.slotSkillLevels && message.slotSkillLevels.length) {
+          object.slotSkillLevels = [];
+          for (let j = 0; j < message.slotSkillLevels.length; ++j)
+            object.slotSkillLevels[j] = message.slotSkillLevels[j];
+        }
+        return object;
+      };
+      BattleReplayDragon.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      BattleReplayDragon.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.BattleReplayDragon";
+      };
+      return BattleReplayDragon;
+    })();
+    game.DragonIdentifySlot = (function() {
+      function DragonIdentifySlot(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonIdentifySlot.prototype.slot = 0;
+      DragonIdentifySlot.prototype.remainsId = 0;
+      DragonIdentifySlot.prototype.startedAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      DragonIdentifySlot.prototype.speedPoints = 0;
+      DragonIdentifySlot.prototype.targetPoints = 0;
+      DragonIdentifySlot.create = function create(properties) {
+        return new DragonIdentifySlot(properties);
+      };
+      DragonIdentifySlot.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.slot);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.remainsId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.startedAtSeconds);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.speedPoints);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.targetPoints);
+        return writer;
+      };
+      DragonIdentifySlot.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonIdentifySlot();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.slot = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.remainsId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.startedAtSeconds = reader.int64();
+              break;
+            }
+            case 4: {
+              message.speedPoints = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.targetPoints = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "slot"))
+          throw $util.ProtocolError("missing required 'slot'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "remainsId"))
+          throw $util.ProtocolError("missing required 'remainsId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "startedAtSeconds"))
+          throw $util.ProtocolError("missing required 'startedAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "speedPoints"))
+          throw $util.ProtocolError("missing required 'speedPoints'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "targetPoints"))
+          throw $util.ProtocolError("missing required 'targetPoints'", { instance: message });
+        return message;
+      };
+      DragonIdentifySlot.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.slot))
+          return "slot: integer expected";
+        if (!$util.isInteger(message.remainsId))
+          return "remainsId: integer expected";
+        if (!$util.isInteger(message.startedAtSeconds) && !(message.startedAtSeconds && $util.isInteger(message.startedAtSeconds.low) && $util.isInteger(message.startedAtSeconds.high)))
+          return "startedAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.speedPoints))
+          return "speedPoints: integer expected";
+        if (!$util.isInteger(message.targetPoints))
+          return "targetPoints: integer expected";
+        return null;
+      };
+      DragonIdentifySlot.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonIdentifySlot)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonIdentifySlot: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonIdentifySlot();
+        if (object.slot != null)
+          message.slot = object.slot >>> 0;
+        if (object.remainsId != null)
+          message.remainsId = object.remainsId >>> 0;
+        if (object.startedAtSeconds != null) {
+          if ($util.Long)
+            message.startedAtSeconds = $util.Long.fromValue(object.startedAtSeconds, false);
+          else if (typeof object.startedAtSeconds === "string")
+            message.startedAtSeconds = parseInt(object.startedAtSeconds, 10);
+          else if (typeof object.startedAtSeconds === "number")
+            message.startedAtSeconds = object.startedAtSeconds;
+          else if (typeof object.startedAtSeconds === "object")
+            message.startedAtSeconds = new $util.LongBits(object.startedAtSeconds.low >>> 0, object.startedAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.speedPoints != null)
+          message.speedPoints = object.speedPoints >>> 0;
+        if (object.targetPoints != null)
+          message.targetPoints = object.targetPoints >>> 0;
+        return message;
+      };
+      DragonIdentifySlot.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.slot = 0;
+          object.remainsId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.startedAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.startedAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.speedPoints = 0;
+          object.targetPoints = 0;
+        }
+        if (message.slot != null && Object.hasOwnProperty.call(message, "slot"))
+          object.slot = message.slot;
+        if (message.remainsId != null && Object.hasOwnProperty.call(message, "remainsId"))
+          object.remainsId = message.remainsId;
+        if (message.startedAtSeconds != null && Object.hasOwnProperty.call(message, "startedAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.startedAtSeconds = typeof message.startedAtSeconds === "number" ? BigInt(message.startedAtSeconds) : $util.Long.fromBits(message.startedAtSeconds.low >>> 0, message.startedAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.startedAtSeconds === "number")
+            object.startedAtSeconds = options.longs === String ? String(message.startedAtSeconds) : message.startedAtSeconds;
+          else
+            object.startedAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.startedAtSeconds) : options.longs === Number ? new $util.LongBits(message.startedAtSeconds.low >>> 0, message.startedAtSeconds.high >>> 0).toNumber() : message.startedAtSeconds;
+        if (message.speedPoints != null && Object.hasOwnProperty.call(message, "speedPoints"))
+          object.speedPoints = message.speedPoints;
+        if (message.targetPoints != null && Object.hasOwnProperty.call(message, "targetPoints"))
+          object.targetPoints = message.targetPoints;
+        return object;
+      };
+      DragonIdentifySlot.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonIdentifySlot.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonIdentifySlot";
+      };
+      return DragonIdentifySlot;
+    })();
+    game.DragonState = (function() {
+      function DragonState(properties) {
+        this.relicIds = [];
+        this.slots = [];
+        this.pity = [];
+        this.collection = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonState.prototype.roleId = "";
+      DragonState.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      DragonState.prototype.open = false;
+      DragonState.prototype.serverTimeSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      DragonState.prototype.levelIndex = 0;
+      DragonState.prototype.relicUnlock = 0;
+      DragonState.prototype.roomLevel = 0;
+      DragonState.prototype.roomSpeed = 0;
+      DragonState.prototype.relicIds = $util.emptyArray;
+      DragonState.prototype.slots = $util.emptyArray;
+      DragonState.prototype.pity = $util.emptyArray;
+      DragonState.prototype.collection = $util.emptyArray;
+      DragonState.prototype.secondSlotActive = false;
+      DragonState.prototype.privilegeEndsAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      DragonState.prototype.shopPurchased = 0;
+      DragonState.prototype.shopLimit = 0;
+      DragonState.prototype.shopPrice = 0;
+      DragonState.prototype.shopResetAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      DragonState.prototype.totalRecharge = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      DragonState.prototype.power = 0;
+      DragonState.create = function create(properties) {
+        return new DragonState(properties);
+      };
+      DragonState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.assetRevision);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).bool(message.open);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.serverTimeSeconds);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.levelIndex);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.relicUnlock);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).uint32(message.roomLevel);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).uint32(message.roomSpeed);
+        if (message.relicIds != null && message.relicIds.length)
+          for (let i = 0; i < message.relicIds.length; ++i)
+            writer.uint32(
+              /* id 9, wireType 0 =*/
+              72
+            ).uint32(message.relicIds[i]);
+        if (message.slots != null && message.slots.length)
+          for (let i = 0; i < message.slots.length; ++i)
+            $root.mxzg.game.DragonIdentifySlot.encode(message.slots[i], writer.uint32(
+              /* id 10, wireType 2 =*/
+              82
+            ).fork(), q + 1).ldelim();
+        if (message.pity != null && message.pity.length)
+          for (let i = 0; i < message.pity.length; ++i)
+            writer.uint32(
+              /* id 11, wireType 0 =*/
+              88
+            ).uint32(message.pity[i]);
+        if (message.collection != null && message.collection.length)
+          for (let i = 0; i < message.collection.length; ++i)
+            writer.uint32(
+              /* id 12, wireType 0 =*/
+              96
+            ).uint32(message.collection[i]);
+        writer.uint32(
+          /* id 13, wireType 0 =*/
+          104
+        ).bool(message.secondSlotActive);
+        writer.uint32(
+          /* id 14, wireType 0 =*/
+          112
+        ).int64(message.privilegeEndsAtSeconds);
+        writer.uint32(
+          /* id 15, wireType 0 =*/
+          120
+        ).uint32(message.shopPurchased);
+        writer.uint32(
+          /* id 16, wireType 0 =*/
+          128
+        ).uint32(message.shopLimit);
+        writer.uint32(
+          /* id 17, wireType 0 =*/
+          136
+        ).uint32(message.shopPrice);
+        writer.uint32(
+          /* id 18, wireType 0 =*/
+          144
+        ).int64(message.shopResetAtSeconds);
+        writer.uint32(
+          /* id 19, wireType 0 =*/
+          152
+        ).int64(message.totalRecharge);
+        writer.uint32(
+          /* id 20, wireType 0 =*/
+          160
+        ).uint32(message.power);
+        return writer;
+      };
+      DragonState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 3: {
+              message.open = reader.bool();
+              break;
+            }
+            case 4: {
+              message.serverTimeSeconds = reader.int64();
+              break;
+            }
+            case 5: {
+              message.levelIndex = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.relicUnlock = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.roomLevel = reader.uint32();
+              break;
+            }
+            case 8: {
+              message.roomSpeed = reader.uint32();
+              break;
+            }
+            case 9: {
+              if (!(message.relicIds && message.relicIds.length))
+                message.relicIds = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.relicIds.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.relicIds.push(reader.uint32());
+              break;
+            }
+            case 10: {
+              if (!(message.slots && message.slots.length))
+                message.slots = [];
+              message.slots.push($root.mxzg.game.DragonIdentifySlot.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 11: {
+              if (!(message.pity && message.pity.length))
+                message.pity = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.pity.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.pity.push(reader.uint32());
+              break;
+            }
+            case 12: {
+              if (!(message.collection && message.collection.length))
+                message.collection = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.collection.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.collection.push(reader.uint32());
+              break;
+            }
+            case 13: {
+              message.secondSlotActive = reader.bool();
+              break;
+            }
+            case 14: {
+              message.privilegeEndsAtSeconds = reader.int64();
+              break;
+            }
+            case 15: {
+              message.shopPurchased = reader.uint32();
+              break;
+            }
+            case 16: {
+              message.shopLimit = reader.uint32();
+              break;
+            }
+            case 17: {
+              message.shopPrice = reader.uint32();
+              break;
+            }
+            case 18: {
+              message.shopResetAtSeconds = reader.int64();
+              break;
+            }
+            case 19: {
+              message.totalRecharge = reader.int64();
+              break;
+            }
+            case 20: {
+              message.power = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "open"))
+          throw $util.ProtocolError("missing required 'open'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "serverTimeSeconds"))
+          throw $util.ProtocolError("missing required 'serverTimeSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "levelIndex"))
+          throw $util.ProtocolError("missing required 'levelIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "relicUnlock"))
+          throw $util.ProtocolError("missing required 'relicUnlock'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roomLevel"))
+          throw $util.ProtocolError("missing required 'roomLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roomSpeed"))
+          throw $util.ProtocolError("missing required 'roomSpeed'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "secondSlotActive"))
+          throw $util.ProtocolError("missing required 'secondSlotActive'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "privilegeEndsAtSeconds"))
+          throw $util.ProtocolError("missing required 'privilegeEndsAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shopPurchased"))
+          throw $util.ProtocolError("missing required 'shopPurchased'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shopLimit"))
+          throw $util.ProtocolError("missing required 'shopLimit'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shopPrice"))
+          throw $util.ProtocolError("missing required 'shopPrice'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "shopResetAtSeconds"))
+          throw $util.ProtocolError("missing required 'shopResetAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "totalRecharge"))
+          throw $util.ProtocolError("missing required 'totalRecharge'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "power"))
+          throw $util.ProtocolError("missing required 'power'", { instance: message });
+        return message;
+      };
+      DragonState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        if (typeof message.open !== "boolean")
+          return "open: boolean expected";
+        if (!$util.isInteger(message.serverTimeSeconds) && !(message.serverTimeSeconds && $util.isInteger(message.serverTimeSeconds.low) && $util.isInteger(message.serverTimeSeconds.high)))
+          return "serverTimeSeconds: integer|Long expected";
+        if (!$util.isInteger(message.levelIndex))
+          return "levelIndex: integer expected";
+        if (!$util.isInteger(message.relicUnlock))
+          return "relicUnlock: integer expected";
+        if (!$util.isInteger(message.roomLevel))
+          return "roomLevel: integer expected";
+        if (!$util.isInteger(message.roomSpeed))
+          return "roomSpeed: integer expected";
+        if (message.relicIds != null && Object.hasOwnProperty.call(message, "relicIds")) {
+          if (!Array.isArray(message.relicIds))
+            return "relicIds: array expected";
+          for (let i = 0; i < message.relicIds.length; ++i)
+            if (!$util.isInteger(message.relicIds[i]))
+              return "relicIds: integer[] expected";
+        }
+        if (message.slots != null && Object.hasOwnProperty.call(message, "slots")) {
+          if (!Array.isArray(message.slots))
+            return "slots: array expected";
+          for (let i = 0; i < message.slots.length; ++i) {
+            let error = $root.mxzg.game.DragonIdentifySlot.verify(message.slots[i], long + 1);
+            if (error)
+              return "slots." + error;
+          }
+        }
+        if (message.pity != null && Object.hasOwnProperty.call(message, "pity")) {
+          if (!Array.isArray(message.pity))
+            return "pity: array expected";
+          for (let i = 0; i < message.pity.length; ++i)
+            if (!$util.isInteger(message.pity[i]))
+              return "pity: integer[] expected";
+        }
+        if (message.collection != null && Object.hasOwnProperty.call(message, "collection")) {
+          if (!Array.isArray(message.collection))
+            return "collection: array expected";
+          for (let i = 0; i < message.collection.length; ++i)
+            if (!$util.isInteger(message.collection[i]))
+              return "collection: integer[] expected";
+        }
+        if (typeof message.secondSlotActive !== "boolean")
+          return "secondSlotActive: boolean expected";
+        if (!$util.isInteger(message.privilegeEndsAtSeconds) && !(message.privilegeEndsAtSeconds && $util.isInteger(message.privilegeEndsAtSeconds.low) && $util.isInteger(message.privilegeEndsAtSeconds.high)))
+          return "privilegeEndsAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.shopPurchased))
+          return "shopPurchased: integer expected";
+        if (!$util.isInteger(message.shopLimit))
+          return "shopLimit: integer expected";
+        if (!$util.isInteger(message.shopPrice))
+          return "shopPrice: integer expected";
+        if (!$util.isInteger(message.shopResetAtSeconds) && !(message.shopResetAtSeconds && $util.isInteger(message.shopResetAtSeconds.low) && $util.isInteger(message.shopResetAtSeconds.high)))
+          return "shopResetAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.totalRecharge) && !(message.totalRecharge && $util.isInteger(message.totalRecharge.low) && $util.isInteger(message.totalRecharge.high)))
+          return "totalRecharge: integer|Long expected";
+        if (!$util.isInteger(message.power))
+          return "power: integer expected";
+        return null;
+      };
+      DragonState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.open != null)
+          message.open = Boolean(object.open);
+        if (object.serverTimeSeconds != null) {
+          if ($util.Long)
+            message.serverTimeSeconds = $util.Long.fromValue(object.serverTimeSeconds, false);
+          else if (typeof object.serverTimeSeconds === "string")
+            message.serverTimeSeconds = parseInt(object.serverTimeSeconds, 10);
+          else if (typeof object.serverTimeSeconds === "number")
+            message.serverTimeSeconds = object.serverTimeSeconds;
+          else if (typeof object.serverTimeSeconds === "object")
+            message.serverTimeSeconds = new $util.LongBits(object.serverTimeSeconds.low >>> 0, object.serverTimeSeconds.high >>> 0).toNumber();
+        }
+        if (object.levelIndex != null)
+          message.levelIndex = object.levelIndex >>> 0;
+        if (object.relicUnlock != null)
+          message.relicUnlock = object.relicUnlock >>> 0;
+        if (object.roomLevel != null)
+          message.roomLevel = object.roomLevel >>> 0;
+        if (object.roomSpeed != null)
+          message.roomSpeed = object.roomSpeed >>> 0;
+        if (object.relicIds) {
+          if (!Array.isArray(object.relicIds))
+            throw TypeError(".mxzg.game.DragonState.relicIds: array expected");
+          message.relicIds = [];
+          for (let i = 0; i < object.relicIds.length; ++i)
+            message.relicIds[i] = object.relicIds[i] >>> 0;
+        }
+        if (object.slots) {
+          if (!Array.isArray(object.slots))
+            throw TypeError(".mxzg.game.DragonState.slots: array expected");
+          message.slots = [];
+          for (let i = 0; i < object.slots.length; ++i) {
+            if (!$util.isObject(object.slots[i]))
+              throw TypeError(".mxzg.game.DragonState.slots: object expected");
+            message.slots[i] = $root.mxzg.game.DragonIdentifySlot.fromObject(object.slots[i], long + 1);
+          }
+        }
+        if (object.pity) {
+          if (!Array.isArray(object.pity))
+            throw TypeError(".mxzg.game.DragonState.pity: array expected");
+          message.pity = [];
+          for (let i = 0; i < object.pity.length; ++i)
+            message.pity[i] = object.pity[i] >>> 0;
+        }
+        if (object.collection) {
+          if (!Array.isArray(object.collection))
+            throw TypeError(".mxzg.game.DragonState.collection: array expected");
+          message.collection = [];
+          for (let i = 0; i < object.collection.length; ++i)
+            message.collection[i] = object.collection[i] >>> 0;
+        }
+        if (object.secondSlotActive != null)
+          message.secondSlotActive = Boolean(object.secondSlotActive);
+        if (object.privilegeEndsAtSeconds != null) {
+          if ($util.Long)
+            message.privilegeEndsAtSeconds = $util.Long.fromValue(object.privilegeEndsAtSeconds, false);
+          else if (typeof object.privilegeEndsAtSeconds === "string")
+            message.privilegeEndsAtSeconds = parseInt(object.privilegeEndsAtSeconds, 10);
+          else if (typeof object.privilegeEndsAtSeconds === "number")
+            message.privilegeEndsAtSeconds = object.privilegeEndsAtSeconds;
+          else if (typeof object.privilegeEndsAtSeconds === "object")
+            message.privilegeEndsAtSeconds = new $util.LongBits(object.privilegeEndsAtSeconds.low >>> 0, object.privilegeEndsAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.shopPurchased != null)
+          message.shopPurchased = object.shopPurchased >>> 0;
+        if (object.shopLimit != null)
+          message.shopLimit = object.shopLimit >>> 0;
+        if (object.shopPrice != null)
+          message.shopPrice = object.shopPrice >>> 0;
+        if (object.shopResetAtSeconds != null) {
+          if ($util.Long)
+            message.shopResetAtSeconds = $util.Long.fromValue(object.shopResetAtSeconds, false);
+          else if (typeof object.shopResetAtSeconds === "string")
+            message.shopResetAtSeconds = parseInt(object.shopResetAtSeconds, 10);
+          else if (typeof object.shopResetAtSeconds === "number")
+            message.shopResetAtSeconds = object.shopResetAtSeconds;
+          else if (typeof object.shopResetAtSeconds === "object")
+            message.shopResetAtSeconds = new $util.LongBits(object.shopResetAtSeconds.low >>> 0, object.shopResetAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.totalRecharge != null) {
+          if ($util.Long)
+            message.totalRecharge = $util.Long.fromValue(object.totalRecharge, false);
+          else if (typeof object.totalRecharge === "string")
+            message.totalRecharge = parseInt(object.totalRecharge, 10);
+          else if (typeof object.totalRecharge === "number")
+            message.totalRecharge = object.totalRecharge;
+          else if (typeof object.totalRecharge === "object")
+            message.totalRecharge = new $util.LongBits(object.totalRecharge.low >>> 0, object.totalRecharge.high >>> 0).toNumber();
+        }
+        if (object.power != null)
+          message.power = object.power >>> 0;
+        return message;
+      };
+      DragonState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.relicIds = [];
+          object.slots = [];
+          object.pity = [];
+          object.collection = [];
+        }
+        if (options.defaults) {
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.open = false;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.serverTimeSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.serverTimeSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.levelIndex = 0;
+          object.relicUnlock = 0;
+          object.roomLevel = 0;
+          object.roomSpeed = 0;
+          object.secondSlotActive = false;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.privilegeEndsAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.privilegeEndsAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.shopPurchased = 0;
+          object.shopLimit = 0;
+          object.shopPrice = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.shopResetAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.shopResetAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.totalRecharge = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.totalRecharge = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.power = 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.open != null && Object.hasOwnProperty.call(message, "open"))
+          object.open = message.open;
+        if (message.serverTimeSeconds != null && Object.hasOwnProperty.call(message, "serverTimeSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.serverTimeSeconds = typeof message.serverTimeSeconds === "number" ? BigInt(message.serverTimeSeconds) : $util.Long.fromBits(message.serverTimeSeconds.low >>> 0, message.serverTimeSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.serverTimeSeconds === "number")
+            object.serverTimeSeconds = options.longs === String ? String(message.serverTimeSeconds) : message.serverTimeSeconds;
+          else
+            object.serverTimeSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.serverTimeSeconds) : options.longs === Number ? new $util.LongBits(message.serverTimeSeconds.low >>> 0, message.serverTimeSeconds.high >>> 0).toNumber() : message.serverTimeSeconds;
+        if (message.levelIndex != null && Object.hasOwnProperty.call(message, "levelIndex"))
+          object.levelIndex = message.levelIndex;
+        if (message.relicUnlock != null && Object.hasOwnProperty.call(message, "relicUnlock"))
+          object.relicUnlock = message.relicUnlock;
+        if (message.roomLevel != null && Object.hasOwnProperty.call(message, "roomLevel"))
+          object.roomLevel = message.roomLevel;
+        if (message.roomSpeed != null && Object.hasOwnProperty.call(message, "roomSpeed"))
+          object.roomSpeed = message.roomSpeed;
+        if (message.relicIds && message.relicIds.length) {
+          object.relicIds = [];
+          for (let j = 0; j < message.relicIds.length; ++j)
+            object.relicIds[j] = message.relicIds[j];
+        }
+        if (message.slots && message.slots.length) {
+          object.slots = [];
+          for (let j = 0; j < message.slots.length; ++j)
+            object.slots[j] = $root.mxzg.game.DragonIdentifySlot.toObject(message.slots[j], options, q + 1);
+        }
+        if (message.pity && message.pity.length) {
+          object.pity = [];
+          for (let j = 0; j < message.pity.length; ++j)
+            object.pity[j] = message.pity[j];
+        }
+        if (message.collection && message.collection.length) {
+          object.collection = [];
+          for (let j = 0; j < message.collection.length; ++j)
+            object.collection[j] = message.collection[j];
+        }
+        if (message.secondSlotActive != null && Object.hasOwnProperty.call(message, "secondSlotActive"))
+          object.secondSlotActive = message.secondSlotActive;
+        if (message.privilegeEndsAtSeconds != null && Object.hasOwnProperty.call(message, "privilegeEndsAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.privilegeEndsAtSeconds = typeof message.privilegeEndsAtSeconds === "number" ? BigInt(message.privilegeEndsAtSeconds) : $util.Long.fromBits(message.privilegeEndsAtSeconds.low >>> 0, message.privilegeEndsAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.privilegeEndsAtSeconds === "number")
+            object.privilegeEndsAtSeconds = options.longs === String ? String(message.privilegeEndsAtSeconds) : message.privilegeEndsAtSeconds;
+          else
+            object.privilegeEndsAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.privilegeEndsAtSeconds) : options.longs === Number ? new $util.LongBits(message.privilegeEndsAtSeconds.low >>> 0, message.privilegeEndsAtSeconds.high >>> 0).toNumber() : message.privilegeEndsAtSeconds;
+        if (message.shopPurchased != null && Object.hasOwnProperty.call(message, "shopPurchased"))
+          object.shopPurchased = message.shopPurchased;
+        if (message.shopLimit != null && Object.hasOwnProperty.call(message, "shopLimit"))
+          object.shopLimit = message.shopLimit;
+        if (message.shopPrice != null && Object.hasOwnProperty.call(message, "shopPrice"))
+          object.shopPrice = message.shopPrice;
+        if (message.shopResetAtSeconds != null && Object.hasOwnProperty.call(message, "shopResetAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.shopResetAtSeconds = typeof message.shopResetAtSeconds === "number" ? BigInt(message.shopResetAtSeconds) : $util.Long.fromBits(message.shopResetAtSeconds.low >>> 0, message.shopResetAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.shopResetAtSeconds === "number")
+            object.shopResetAtSeconds = options.longs === String ? String(message.shopResetAtSeconds) : message.shopResetAtSeconds;
+          else
+            object.shopResetAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.shopResetAtSeconds) : options.longs === Number ? new $util.LongBits(message.shopResetAtSeconds.low >>> 0, message.shopResetAtSeconds.high >>> 0).toNumber() : message.shopResetAtSeconds;
+        if (message.totalRecharge != null && Object.hasOwnProperty.call(message, "totalRecharge"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.totalRecharge = typeof message.totalRecharge === "number" ? BigInt(message.totalRecharge) : $util.Long.fromBits(message.totalRecharge.low >>> 0, message.totalRecharge.high >>> 0, false).toBigInt();
+          else if (typeof message.totalRecharge === "number")
+            object.totalRecharge = options.longs === String ? String(message.totalRecharge) : message.totalRecharge;
+          else
+            object.totalRecharge = options.longs === String ? $util.Long.prototype.toString.call(message.totalRecharge) : options.longs === Number ? new $util.LongBits(message.totalRecharge.low >>> 0, message.totalRecharge.high >>> 0).toNumber() : message.totalRecharge;
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          object.power = message.power;
+        return object;
+      };
+      DragonState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonState";
+      };
+      return DragonState;
+    })();
+    game.DragonReceipt = (function() {
+      function DragonReceipt(properties) {
+        this.rewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonReceipt.prototype.roleId = "";
+      DragonReceipt.prototype.requestId = "";
+      DragonReceipt.prototype.receiptId = "";
+      DragonReceipt.prototype.operation = "";
+      DragonReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      DragonReceipt.prototype.state = null;
+      DragonReceipt.prototype.costDiamonds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      DragonReceipt.prototype.rewards = $util.emptyArray;
+      DragonReceipt.create = function create(properties) {
+        return new DragonReceipt(properties);
+      };
+      DragonReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.receiptId);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.operation);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.assetRevision);
+        $root.mxzg.game.DragonState.encode(message.state, writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int64(message.costDiamonds);
+        if (message.rewards != null && message.rewards.length)
+          for (let i = 0; i < message.rewards.length; ++i)
+            $root.mxzg.game.Item.encode(message.rewards[i], writer.uint32(
+              /* id 8, wireType 2 =*/
+              66
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      DragonReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 3: {
+              message.receiptId = reader.string();
+              break;
+            }
+            case 4: {
+              message.operation = reader.string();
+              break;
+            }
+            case 5: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 6: {
+              message.state = $root.mxzg.game.DragonState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 7: {
+              message.costDiamonds = reader.int64();
+              break;
+            }
+            case 8: {
+              if (!(message.rewards && message.rewards.length))
+                message.rewards = [];
+              message.rewards.push($root.mxzg.game.Item.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "receiptId"))
+          throw $util.ProtocolError("missing required 'receiptId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "operation"))
+          throw $util.ProtocolError("missing required 'operation'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "costDiamonds"))
+          throw $util.ProtocolError("missing required 'costDiamonds'", { instance: message });
+        return message;
+      };
+      DragonReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.receiptId))
+          return "receiptId: string expected";
+        if (!$util.isString(message.operation))
+          return "operation: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        {
+          let error = $root.mxzg.game.DragonState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        if (!$util.isInteger(message.costDiamonds) && !(message.costDiamonds && $util.isInteger(message.costDiamonds.low) && $util.isInteger(message.costDiamonds.high)))
+          return "costDiamonds: integer|Long expected";
+        if (message.rewards != null && Object.hasOwnProperty.call(message, "rewards")) {
+          if (!Array.isArray(message.rewards))
+            return "rewards: array expected";
+          for (let i = 0; i < message.rewards.length; ++i) {
+            let error = $root.mxzg.game.Item.verify(message.rewards[i], long + 1);
+            if (error)
+              return "rewards." + error;
+          }
+        }
+        return null;
+      };
+      DragonReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonReceipt();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.receiptId != null)
+          message.receiptId = String(object.receiptId);
+        if (object.operation != null)
+          message.operation = String(object.operation);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.DragonReceipt.state: object expected");
+          message.state = $root.mxzg.game.DragonState.fromObject(object.state, long + 1);
+        }
+        if (object.costDiamonds != null) {
+          if ($util.Long)
+            message.costDiamonds = $util.Long.fromValue(object.costDiamonds, false);
+          else if (typeof object.costDiamonds === "string")
+            message.costDiamonds = parseInt(object.costDiamonds, 10);
+          else if (typeof object.costDiamonds === "number")
+            message.costDiamonds = object.costDiamonds;
+          else if (typeof object.costDiamonds === "object")
+            message.costDiamonds = new $util.LongBits(object.costDiamonds.low >>> 0, object.costDiamonds.high >>> 0).toNumber();
+        }
+        if (object.rewards) {
+          if (!Array.isArray(object.rewards))
+            throw TypeError(".mxzg.game.DragonReceipt.rewards: array expected");
+          message.rewards = [];
+          for (let i = 0; i < object.rewards.length; ++i) {
+            if (!$util.isObject(object.rewards[i]))
+              throw TypeError(".mxzg.game.DragonReceipt.rewards: object expected");
+            message.rewards[i] = $root.mxzg.game.Item.fromObject(object.rewards[i], long + 1);
+          }
+        }
+        return message;
+      };
+      DragonReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.rewards = [];
+        if (options.defaults) {
+          object.roleId = "";
+          object.requestId = "";
+          object.receiptId = "";
+          object.operation = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.costDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.costDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.receiptId != null && Object.hasOwnProperty.call(message, "receiptId"))
+          object.receiptId = message.receiptId;
+        if (message.operation != null && Object.hasOwnProperty.call(message, "operation"))
+          object.operation = message.operation;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.DragonState.toObject(message.state, options, q + 1);
+        if (message.costDiamonds != null && Object.hasOwnProperty.call(message, "costDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.costDiamonds = typeof message.costDiamonds === "number" ? BigInt(message.costDiamonds) : $util.Long.fromBits(message.costDiamonds.low >>> 0, message.costDiamonds.high >>> 0, false).toBigInt();
+          else if (typeof message.costDiamonds === "number")
+            object.costDiamonds = options.longs === String ? String(message.costDiamonds) : message.costDiamonds;
+          else
+            object.costDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.costDiamonds) : options.longs === Number ? new $util.LongBits(message.costDiamonds.low >>> 0, message.costDiamonds.high >>> 0).toNumber() : message.costDiamonds;
+        if (message.rewards && message.rewards.length) {
+          object.rewards = [];
+          for (let j = 0; j < message.rewards.length; ++j)
+            object.rewards[j] = $root.mxzg.game.Item.toObject(message.rewards[j], options, q + 1);
+        }
+        return object;
+      };
+      DragonReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonReceipt";
+      };
+      return DragonReceipt;
+    })();
+    game.DragonShopBuyRequest = (function() {
+      function DragonShopBuyRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonShopBuyRequest.prototype.requestId = "";
+      DragonShopBuyRequest.prototype.count = 0;
+      DragonShopBuyRequest.create = function create(properties) {
+        return new DragonShopBuyRequest(properties);
+      };
+      DragonShopBuyRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.count);
+        return writer;
+      };
+      DragonShopBuyRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonShopBuyRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.count = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "count"))
+          throw $util.ProtocolError("missing required 'count'", { instance: message });
+        return message;
+      };
+      DragonShopBuyRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.count))
+          return "count: integer expected";
+        return null;
+      };
+      DragonShopBuyRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonShopBuyRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonShopBuyRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonShopBuyRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.count != null)
+          message.count = object.count >>> 0;
+        return message;
+      };
+      DragonShopBuyRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.count = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.count != null && Object.hasOwnProperty.call(message, "count"))
+          object.count = message.count;
+        return object;
+      };
+      DragonShopBuyRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonShopBuyRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonShopBuyRequest";
+      };
+      return DragonShopBuyRequest;
+    })();
+    game.DragonLevelUpRequest = (function() {
+      function DragonLevelUpRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonLevelUpRequest.prototype.requestId = "";
+      DragonLevelUpRequest.prototype.expectedLevelIndex = 0;
+      DragonLevelUpRequest.create = function create(properties) {
+        return new DragonLevelUpRequest(properties);
+      };
+      DragonLevelUpRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.expectedLevelIndex);
+        return writer;
+      };
+      DragonLevelUpRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonLevelUpRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedLevelIndex = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedLevelIndex"))
+          throw $util.ProtocolError("missing required 'expectedLevelIndex'", { instance: message });
+        return message;
+      };
+      DragonLevelUpRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedLevelIndex))
+          return "expectedLevelIndex: integer expected";
+        return null;
+      };
+      DragonLevelUpRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonLevelUpRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonLevelUpRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonLevelUpRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedLevelIndex != null)
+          message.expectedLevelIndex = object.expectedLevelIndex >>> 0;
+        return message;
+      };
+      DragonLevelUpRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.expectedLevelIndex = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedLevelIndex != null && Object.hasOwnProperty.call(message, "expectedLevelIndex"))
+          object.expectedLevelIndex = message.expectedLevelIndex;
+        return object;
+      };
+      DragonLevelUpRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonLevelUpRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonLevelUpRequest";
+      };
+      return DragonLevelUpRequest;
+    })();
+    game.DragonRoomUpgradeRequest = (function() {
+      function DragonRoomUpgradeRequest(properties) {
+        this.heroIds = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonRoomUpgradeRequest.prototype.requestId = "";
+      DragonRoomUpgradeRequest.prototype.expectedRoomLevel = 0;
+      DragonRoomUpgradeRequest.prototype.heroIds = $util.emptyArray;
+      DragonRoomUpgradeRequest.create = function create(properties) {
+        return new DragonRoomUpgradeRequest(properties);
+      };
+      DragonRoomUpgradeRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.expectedRoomLevel);
+        if (message.heroIds != null && message.heroIds.length)
+          for (let i = 0; i < message.heroIds.length; ++i)
+            writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).string(message.heroIds[i]);
+        return writer;
+      };
+      DragonRoomUpgradeRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonRoomUpgradeRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedRoomLevel = reader.uint32();
+              break;
+            }
+            case 3: {
+              if (!(message.heroIds && message.heroIds.length))
+                message.heroIds = [];
+              message.heroIds.push(reader.string());
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedRoomLevel"))
+          throw $util.ProtocolError("missing required 'expectedRoomLevel'", { instance: message });
+        return message;
+      };
+      DragonRoomUpgradeRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedRoomLevel))
+          return "expectedRoomLevel: integer expected";
+        if (message.heroIds != null && Object.hasOwnProperty.call(message, "heroIds")) {
+          if (!Array.isArray(message.heroIds))
+            return "heroIds: array expected";
+          for (let i = 0; i < message.heroIds.length; ++i)
+            if (!$util.isString(message.heroIds[i]))
+              return "heroIds: string[] expected";
+        }
+        return null;
+      };
+      DragonRoomUpgradeRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonRoomUpgradeRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonRoomUpgradeRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonRoomUpgradeRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedRoomLevel != null)
+          message.expectedRoomLevel = object.expectedRoomLevel >>> 0;
+        if (object.heroIds) {
+          if (!Array.isArray(object.heroIds))
+            throw TypeError(".mxzg.game.DragonRoomUpgradeRequest.heroIds: array expected");
+          message.heroIds = [];
+          for (let i = 0; i < object.heroIds.length; ++i)
+            message.heroIds[i] = String(object.heroIds[i]);
+        }
+        return message;
+      };
+      DragonRoomUpgradeRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.heroIds = [];
+        if (options.defaults) {
+          object.requestId = "";
+          object.expectedRoomLevel = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedRoomLevel != null && Object.hasOwnProperty.call(message, "expectedRoomLevel"))
+          object.expectedRoomLevel = message.expectedRoomLevel;
+        if (message.heroIds && message.heroIds.length) {
+          object.heroIds = [];
+          for (let j = 0; j < message.heroIds.length; ++j)
+            object.heroIds[j] = message.heroIds[j];
+        }
+        return object;
+      };
+      DragonRoomUpgradeRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonRoomUpgradeRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonRoomUpgradeRequest";
+      };
+      return DragonRoomUpgradeRequest;
+    })();
+    game.DragonIdentifyStartRequest = (function() {
+      function DragonIdentifyStartRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonIdentifyStartRequest.prototype.requestId = "";
+      DragonIdentifyStartRequest.prototype.slot = 0;
+      DragonIdentifyStartRequest.prototype.remainsId = 0;
+      DragonIdentifyStartRequest.create = function create(properties) {
+        return new DragonIdentifyStartRequest(properties);
+      };
+      DragonIdentifyStartRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.slot);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.remainsId);
+        return writer;
+      };
+      DragonIdentifyStartRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonIdentifyStartRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.slot = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.remainsId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slot"))
+          throw $util.ProtocolError("missing required 'slot'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "remainsId"))
+          throw $util.ProtocolError("missing required 'remainsId'", { instance: message });
+        return message;
+      };
+      DragonIdentifyStartRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.slot))
+          return "slot: integer expected";
+        if (!$util.isInteger(message.remainsId))
+          return "remainsId: integer expected";
+        return null;
+      };
+      DragonIdentifyStartRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonIdentifyStartRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonIdentifyStartRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonIdentifyStartRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.slot != null)
+          message.slot = object.slot >>> 0;
+        if (object.remainsId != null)
+          message.remainsId = object.remainsId >>> 0;
+        return message;
+      };
+      DragonIdentifyStartRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.slot = 0;
+          object.remainsId = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.slot != null && Object.hasOwnProperty.call(message, "slot"))
+          object.slot = message.slot;
+        if (message.remainsId != null && Object.hasOwnProperty.call(message, "remainsId"))
+          object.remainsId = message.remainsId;
+        return object;
+      };
+      DragonIdentifyStartRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonIdentifyStartRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonIdentifyStartRequest";
+      };
+      return DragonIdentifyStartRequest;
+    })();
+    game.DragonIdentifySpeedRequest = (function() {
+      function DragonIdentifySpeedRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonIdentifySpeedRequest.prototype.requestId = "";
+      DragonIdentifySpeedRequest.prototype.slot = 0;
+      DragonIdentifySpeedRequest.prototype.itemId = 0;
+      DragonIdentifySpeedRequest.prototype.count = 0;
+      DragonIdentifySpeedRequest.prototype.autoBuy = false;
+      DragonIdentifySpeedRequest.prototype.expectedCostDiamonds = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      DragonIdentifySpeedRequest.create = function create(properties) {
+        return new DragonIdentifySpeedRequest(properties);
+      };
+      DragonIdentifySpeedRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.slot);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.itemId);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.count);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).bool(message.autoBuy);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint64(message.expectedCostDiamonds);
+        return writer;
+      };
+      DragonIdentifySpeedRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonIdentifySpeedRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.slot = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.itemId = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.count = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.autoBuy = reader.bool();
+              break;
+            }
+            case 6: {
+              message.expectedCostDiamonds = reader.uint64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slot"))
+          throw $util.ProtocolError("missing required 'slot'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "itemId"))
+          throw $util.ProtocolError("missing required 'itemId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "count"))
+          throw $util.ProtocolError("missing required 'count'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "autoBuy"))
+          throw $util.ProtocolError("missing required 'autoBuy'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedCostDiamonds"))
+          throw $util.ProtocolError("missing required 'expectedCostDiamonds'", { instance: message });
+        return message;
+      };
+      DragonIdentifySpeedRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.slot))
+          return "slot: integer expected";
+        if (!$util.isInteger(message.itemId))
+          return "itemId: integer expected";
+        if (!$util.isInteger(message.count))
+          return "count: integer expected";
+        if (typeof message.autoBuy !== "boolean")
+          return "autoBuy: boolean expected";
+        if (!$util.isInteger(message.expectedCostDiamonds) && !(message.expectedCostDiamonds && $util.isInteger(message.expectedCostDiamonds.low) && $util.isInteger(message.expectedCostDiamonds.high)))
+          return "expectedCostDiamonds: integer|Long expected";
+        return null;
+      };
+      DragonIdentifySpeedRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonIdentifySpeedRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonIdentifySpeedRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonIdentifySpeedRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.slot != null)
+          message.slot = object.slot >>> 0;
+        if (object.itemId != null)
+          message.itemId = object.itemId >>> 0;
+        if (object.count != null)
+          message.count = object.count >>> 0;
+        if (object.autoBuy != null)
+          message.autoBuy = Boolean(object.autoBuy);
+        if (object.expectedCostDiamonds != null) {
+          if ($util.Long)
+            message.expectedCostDiamonds = $util.Long.fromValue(object.expectedCostDiamonds, true);
+          else if (typeof object.expectedCostDiamonds === "string")
+            message.expectedCostDiamonds = parseInt(object.expectedCostDiamonds, 10);
+          else if (typeof object.expectedCostDiamonds === "number")
+            message.expectedCostDiamonds = object.expectedCostDiamonds;
+          else if (typeof object.expectedCostDiamonds === "object")
+            message.expectedCostDiamonds = new $util.LongBits(object.expectedCostDiamonds.low >>> 0, object.expectedCostDiamonds.high >>> 0).toNumber(true);
+        }
+        return message;
+      };
+      DragonIdentifySpeedRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.slot = 0;
+          object.itemId = 0;
+          object.count = 0;
+          object.autoBuy = false;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.expectedCostDiamonds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.expectedCostDiamonds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.slot != null && Object.hasOwnProperty.call(message, "slot"))
+          object.slot = message.slot;
+        if (message.itemId != null && Object.hasOwnProperty.call(message, "itemId"))
+          object.itemId = message.itemId;
+        if (message.count != null && Object.hasOwnProperty.call(message, "count"))
+          object.count = message.count;
+        if (message.autoBuy != null && Object.hasOwnProperty.call(message, "autoBuy"))
+          object.autoBuy = message.autoBuy;
+        if (message.expectedCostDiamonds != null && Object.hasOwnProperty.call(message, "expectedCostDiamonds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.expectedCostDiamonds = typeof message.expectedCostDiamonds === "number" ? BigInt(message.expectedCostDiamonds) : $util.Long.fromBits(message.expectedCostDiamonds.low >>> 0, message.expectedCostDiamonds.high >>> 0, true).toBigInt();
+          else if (typeof message.expectedCostDiamonds === "number")
+            object.expectedCostDiamonds = options.longs === String ? String(message.expectedCostDiamonds) : message.expectedCostDiamonds;
+          else
+            object.expectedCostDiamonds = options.longs === String ? $util.Long.prototype.toString.call(message.expectedCostDiamonds) : options.longs === Number ? new $util.LongBits(message.expectedCostDiamonds.low >>> 0, message.expectedCostDiamonds.high >>> 0).toNumber(true) : message.expectedCostDiamonds;
+        return object;
+      };
+      DragonIdentifySpeedRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonIdentifySpeedRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonIdentifySpeedRequest";
+      };
+      return DragonIdentifySpeedRequest;
+    })();
+    game.DragonIdentifyFinishRequest = (function() {
+      function DragonIdentifyFinishRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonIdentifyFinishRequest.prototype.requestId = "";
+      DragonIdentifyFinishRequest.create = function create(properties) {
+        return new DragonIdentifyFinishRequest(properties);
+      };
+      DragonIdentifyFinishRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        return writer;
+      };
+      DragonIdentifyFinishRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonIdentifyFinishRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      DragonIdentifyFinishRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        return null;
+      };
+      DragonIdentifyFinishRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonIdentifyFinishRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonIdentifyFinishRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonIdentifyFinishRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        return message;
+      };
+      DragonIdentifyFinishRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.requestId = "";
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        return object;
+      };
+      DragonIdentifyFinishRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonIdentifyFinishRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonIdentifyFinishRequest";
+      };
+      return DragonIdentifyFinishRequest;
+    })();
+    game.DragonRelicEquipRequest = (function() {
+      function DragonRelicEquipRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonRelicEquipRequest.prototype.requestId = "";
+      DragonRelicEquipRequest.prototype.slot = 0;
+      DragonRelicEquipRequest.prototype.relicId = 0;
+      DragonRelicEquipRequest.create = function create(properties) {
+        return new DragonRelicEquipRequest(properties);
+      };
+      DragonRelicEquipRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.slot);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.relicId);
+        return writer;
+      };
+      DragonRelicEquipRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonRelicEquipRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.slot = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.relicId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slot"))
+          throw $util.ProtocolError("missing required 'slot'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "relicId"))
+          throw $util.ProtocolError("missing required 'relicId'", { instance: message });
+        return message;
+      };
+      DragonRelicEquipRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.slot))
+          return "slot: integer expected";
+        if (!$util.isInteger(message.relicId))
+          return "relicId: integer expected";
+        return null;
+      };
+      DragonRelicEquipRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonRelicEquipRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonRelicEquipRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonRelicEquipRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.slot != null)
+          message.slot = object.slot >>> 0;
+        if (object.relicId != null)
+          message.relicId = object.relicId >>> 0;
+        return message;
+      };
+      DragonRelicEquipRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.slot = 0;
+          object.relicId = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.slot != null && Object.hasOwnProperty.call(message, "slot"))
+          object.slot = message.slot;
+        if (message.relicId != null && Object.hasOwnProperty.call(message, "relicId"))
+          object.relicId = message.relicId;
+        return object;
+      };
+      DragonRelicEquipRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonRelicEquipRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonRelicEquipRequest";
+      };
+      return DragonRelicEquipRequest;
+    })();
+    game.DragonRelicSwapRequest = (function() {
+      function DragonRelicSwapRequest(properties) {
+        this.relicIds = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonRelicSwapRequest.prototype.requestId = "";
+      DragonRelicSwapRequest.prototype.relicIds = $util.emptyArray;
+      DragonRelicSwapRequest.create = function create(properties) {
+        return new DragonRelicSwapRequest(properties);
+      };
+      DragonRelicSwapRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        if (message.relicIds != null && message.relicIds.length)
+          for (let i = 0; i < message.relicIds.length; ++i)
+            writer.uint32(
+              /* id 2, wireType 0 =*/
+              16
+            ).uint32(message.relicIds[i]);
+        return writer;
+      };
+      DragonRelicSwapRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonRelicSwapRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              if (!(message.relicIds && message.relicIds.length))
+                message.relicIds = [];
+              if ((tag & 7) === 2) {
+                let end2 = reader.uint32() + reader.pos;
+                if (end2 > reader.len)
+                  throw RangeError("index out of range");
+                reader.len = end2;
+                while (reader.pos < end2)
+                  message.relicIds.push(reader.uint32());
+                if (reader.pos !== end2)
+                  throw RangeError("index out of range");
+                reader.len = end;
+              } else
+                message.relicIds.push(reader.uint32());
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        return message;
+      };
+      DragonRelicSwapRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (message.relicIds != null && Object.hasOwnProperty.call(message, "relicIds")) {
+          if (!Array.isArray(message.relicIds))
+            return "relicIds: array expected";
+          for (let i = 0; i < message.relicIds.length; ++i)
+            if (!$util.isInteger(message.relicIds[i]))
+              return "relicIds: integer[] expected";
+        }
+        return null;
+      };
+      DragonRelicSwapRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonRelicSwapRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonRelicSwapRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonRelicSwapRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.relicIds) {
+          if (!Array.isArray(object.relicIds))
+            throw TypeError(".mxzg.game.DragonRelicSwapRequest.relicIds: array expected");
+          message.relicIds = [];
+          for (let i = 0; i < object.relicIds.length; ++i)
+            message.relicIds[i] = object.relicIds[i] >>> 0;
+        }
+        return message;
+      };
+      DragonRelicSwapRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.relicIds = [];
+        if (options.defaults)
+          object.requestId = "";
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.relicIds && message.relicIds.length) {
+          object.relicIds = [];
+          for (let j = 0; j < message.relicIds.length; ++j)
+            object.relicIds[j] = message.relicIds[j];
+        }
+        return object;
+      };
+      DragonRelicSwapRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonRelicSwapRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonRelicSwapRequest";
+      };
+      return DragonRelicSwapRequest;
+    })();
+    game.DragonRelicUpgradeRequest = (function() {
+      function DragonRelicUpgradeRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonRelicUpgradeRequest.prototype.requestId = "";
+      DragonRelicUpgradeRequest.prototype.slot = 0;
+      DragonRelicUpgradeRequest.prototype.relicId = 0;
+      DragonRelicUpgradeRequest.create = function create(properties) {
+        return new DragonRelicUpgradeRequest(properties);
+      };
+      DragonRelicUpgradeRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.slot);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.relicId);
+        return writer;
+      };
+      DragonRelicUpgradeRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonRelicUpgradeRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.slot = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.relicId = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slot"))
+          throw $util.ProtocolError("missing required 'slot'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "relicId"))
+          throw $util.ProtocolError("missing required 'relicId'", { instance: message });
+        return message;
+      };
+      DragonRelicUpgradeRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.slot))
+          return "slot: integer expected";
+        if (!$util.isInteger(message.relicId))
+          return "relicId: integer expected";
+        return null;
+      };
+      DragonRelicUpgradeRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonRelicUpgradeRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonRelicUpgradeRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonRelicUpgradeRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.slot != null)
+          message.slot = object.slot >>> 0;
+        if (object.relicId != null)
+          message.relicId = object.relicId >>> 0;
+        return message;
+      };
+      DragonRelicUpgradeRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.slot = 0;
+          object.relicId = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.slot != null && Object.hasOwnProperty.call(message, "slot"))
+          object.slot = message.slot;
+        if (message.relicId != null && Object.hasOwnProperty.call(message, "relicId"))
+          object.relicId = message.relicId;
+        return object;
+      };
+      DragonRelicUpgradeRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonRelicUpgradeRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonRelicUpgradeRequest";
+      };
+      return DragonRelicUpgradeRequest;
+    })();
+    game.DragonRelicDismantleRequest = (function() {
+      function DragonRelicDismantleRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      DragonRelicDismantleRequest.prototype.requestId = "";
+      DragonRelicDismantleRequest.prototype.relicId = 0;
+      DragonRelicDismantleRequest.prototype.count = $util.Long ? $util.Long.fromBits(0, 0, true) : 0;
+      DragonRelicDismantleRequest.create = function create(properties) {
+        return new DragonRelicDismantleRequest(properties);
+      };
+      DragonRelicDismantleRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.relicId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint64(message.count);
+        return writer;
+      };
+      DragonRelicDismantleRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.DragonRelicDismantleRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.relicId = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.count = reader.uint64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "relicId"))
+          throw $util.ProtocolError("missing required 'relicId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "count"))
+          throw $util.ProtocolError("missing required 'count'", { instance: message });
+        return message;
+      };
+      DragonRelicDismantleRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.relicId))
+          return "relicId: integer expected";
+        if (!$util.isInteger(message.count) && !(message.count && $util.isInteger(message.count.low) && $util.isInteger(message.count.high)))
+          return "count: integer|Long expected";
+        return null;
+      };
+      DragonRelicDismantleRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.DragonRelicDismantleRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.DragonRelicDismantleRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.DragonRelicDismantleRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.relicId != null)
+          message.relicId = object.relicId >>> 0;
+        if (object.count != null) {
+          if ($util.Long)
+            message.count = $util.Long.fromValue(object.count, true);
+          else if (typeof object.count === "string")
+            message.count = parseInt(object.count, 10);
+          else if (typeof object.count === "number")
+            message.count = object.count;
+          else if (typeof object.count === "object")
+            message.count = new $util.LongBits(object.count.low >>> 0, object.count.high >>> 0).toNumber(true);
+        }
+        return message;
+      };
+      DragonRelicDismantleRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.relicId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, true);
+            object.count = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.count = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.relicId != null && Object.hasOwnProperty.call(message, "relicId"))
+          object.relicId = message.relicId;
+        if (message.count != null && Object.hasOwnProperty.call(message, "count"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.count = typeof message.count === "number" ? BigInt(message.count) : $util.Long.fromBits(message.count.low >>> 0, message.count.high >>> 0, true).toBigInt();
+          else if (typeof message.count === "number")
+            object.count = options.longs === String ? String(message.count) : message.count;
+          else
+            object.count = options.longs === String ? $util.Long.prototype.toString.call(message.count) : options.longs === Number ? new $util.LongBits(message.count.low >>> 0, message.count.high >>> 0).toNumber(true) : message.count;
+        return object;
+      };
+      DragonRelicDismantleRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      DragonRelicDismantleRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.DragonRelicDismantleRequest";
+      };
+      return DragonRelicDismantleRequest;
+    })();
     game.HeroBaseStats = (function() {
       function HeroBaseStats(properties) {
         if (properties) {
@@ -90727,6 +94098,7 @@ var mxzg = $root.mxzg = (() => {
         this.units = [];
         this.phases = [];
         this.goddesses = [];
+        this.dragons = [];
         if (properties) {
           for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
             if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -90742,6 +94114,7 @@ var mxzg = $root.mxzg = (() => {
       BattleReplay.prototype.attackerName = "";
       BattleReplay.prototype.defenderName = "";
       BattleReplay.prototype.goddesses = $util.emptyArray;
+      BattleReplay.prototype.dragons = $util.emptyArray;
       BattleReplay.create = function create(properties) {
         return new BattleReplay(properties);
       };
@@ -90795,6 +94168,12 @@ var mxzg = $root.mxzg = (() => {
             $root.mxzg.game.BattleReplayGoddess.encode(message.goddesses[i], writer.uint32(
               /* id 9, wireType 2 =*/
               74
+            ).fork(), q + 1).ldelim();
+        if (message.dragons != null && message.dragons.length)
+          for (let i = 0; i < message.dragons.length; ++i)
+            $root.mxzg.game.BattleReplayDragon.encode(message.dragons[i], writer.uint32(
+              /* id 10, wireType 2 =*/
+              82
             ).fork(), q + 1).ldelim();
         return writer;
       };
@@ -90861,6 +94240,12 @@ var mxzg = $root.mxzg = (() => {
               if (!(message.goddesses && message.goddesses.length))
                 message.goddesses = [];
               message.goddesses.push($root.mxzg.game.BattleReplayGoddess.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 10: {
+              if (!(message.dragons && message.dragons.length))
+                message.dragons = [];
+              message.dragons.push($root.mxzg.game.BattleReplayDragon.decode(reader, reader.uint32(), void 0, long + 1));
               break;
             }
             default:
@@ -90933,6 +94318,15 @@ var mxzg = $root.mxzg = (() => {
               return "goddesses." + error;
           }
         }
+        if (message.dragons != null && Object.hasOwnProperty.call(message, "dragons")) {
+          if (!Array.isArray(message.dragons))
+            return "dragons: array expected";
+          for (let i = 0; i < message.dragons.length; ++i) {
+            let error = $root.mxzg.game.BattleReplayDragon.verify(message.dragons[i], long + 1);
+            if (error)
+              return "dragons." + error;
+          }
+        }
         return null;
       };
       BattleReplay.fromObject = function fromObject(object, long) {
@@ -90987,6 +94381,16 @@ var mxzg = $root.mxzg = (() => {
             message.goddesses[i] = $root.mxzg.game.BattleReplayGoddess.fromObject(object.goddesses[i], long + 1);
           }
         }
+        if (object.dragons) {
+          if (!Array.isArray(object.dragons))
+            throw TypeError(".mxzg.game.BattleReplay.dragons: array expected");
+          message.dragons = [];
+          for (let i = 0; i < object.dragons.length; ++i) {
+            if (!$util.isObject(object.dragons[i]))
+              throw TypeError(".mxzg.game.BattleReplay.dragons: object expected");
+            message.dragons[i] = $root.mxzg.game.BattleReplayDragon.fromObject(object.dragons[i], long + 1);
+          }
+        }
         return message;
       };
       BattleReplay.toObject = function toObject(message, options, q) {
@@ -91001,6 +94405,7 @@ var mxzg = $root.mxzg = (() => {
           object.units = [];
           object.phases = [];
           object.goddesses = [];
+          object.dragons = [];
         }
         if (options.defaults) {
           object.schemaVersion = 0;
@@ -91036,6 +94441,11 @@ var mxzg = $root.mxzg = (() => {
           object.goddesses = [];
           for (let j = 0; j < message.goddesses.length; ++j)
             object.goddesses[j] = $root.mxzg.game.BattleReplayGoddess.toObject(message.goddesses[j], options, q + 1);
+        }
+        if (message.dragons && message.dragons.length) {
+          object.dragons = [];
+          for (let j = 0; j < message.dragons.length; ++j)
+            object.dragons[j] = $root.mxzg.game.BattleReplayDragon.toObject(message.dragons[j], options, q + 1);
         }
         return object;
       };
@@ -91922,6 +95332,7 @@ var mxzg = $root.mxzg = (() => {
       BattleReplayEvent.prototype.removalReason = "";
       BattleReplayEvent.prototype.maxHp = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
       BattleReplayEvent.prototype.goddessEnergy = 0;
+      BattleReplayEvent.prototype.dragonNextRound = 0;
       BattleReplayEvent.create = function create(properties) {
         return new BattleReplayEvent(properties);
       };
@@ -92003,6 +95414,11 @@ var mxzg = $root.mxzg = (() => {
             /* id 15, wireType 0 =*/
             120
           ).uint32(message.goddessEnergy);
+        if (message.dragonNextRound != null && Object.hasOwnProperty.call(message, "dragonNextRound"))
+          writer.uint32(
+            /* id 16, wireType 0 =*/
+            128
+          ).uint32(message.dragonNextRound);
         return writer;
       };
       BattleReplayEvent.decode = function decode(reader, length, error, long) {
@@ -92088,6 +95504,10 @@ var mxzg = $root.mxzg = (() => {
               message.goddessEnergy = reader.uint32();
               break;
             }
+            case 16: {
+              message.dragonNextRound = reader.uint32();
+              break;
+            }
             default:
               reader.skipType(tag & 7, long);
               break;
@@ -92166,6 +95586,10 @@ var mxzg = $root.mxzg = (() => {
         if (message.goddessEnergy != null && Object.hasOwnProperty.call(message, "goddessEnergy")) {
           if (!$util.isInteger(message.goddessEnergy))
             return "goddessEnergy: integer expected";
+        }
+        if (message.dragonNextRound != null && Object.hasOwnProperty.call(message, "dragonNextRound")) {
+          if (!$util.isInteger(message.dragonNextRound))
+            return "dragonNextRound: integer expected";
         }
         return null;
       };
@@ -92249,6 +95673,8 @@ var mxzg = $root.mxzg = (() => {
         }
         if (object.goddessEnergy != null)
           message.goddessEnergy = object.goddessEnergy >>> 0;
+        if (object.dragonNextRound != null)
+          message.dragonNextRound = object.dragonNextRound >>> 0;
         return message;
       };
       BattleReplayEvent.toObject = function toObject(message, options, q) {
@@ -92295,6 +95721,7 @@ var mxzg = $root.mxzg = (() => {
           } else
             object.maxHp = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
           object.goddessEnergy = 0;
+          object.dragonNextRound = 0;
         }
         if (message.kind != null && Object.hasOwnProperty.call(message, "kind"))
           object.kind = message.kind;
@@ -92351,6 +95778,8 @@ var mxzg = $root.mxzg = (() => {
             object.maxHp = options.longs === String ? $util.Long.prototype.toString.call(message.maxHp) : options.longs === Number ? new $util.LongBits(message.maxHp.low >>> 0, message.maxHp.high >>> 0).toNumber() : message.maxHp;
         if (message.goddessEnergy != null && Object.hasOwnProperty.call(message, "goddessEnergy"))
           object.goddessEnergy = message.goddessEnergy;
+        if (message.dragonNextRound != null && Object.hasOwnProperty.call(message, "dragonNextRound"))
+          object.dragonNextRound = message.dragonNextRound;
         return object;
       };
       BattleReplayEvent.prototype.toJSON = function toJSON() {

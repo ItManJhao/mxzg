@@ -43,7 +43,7 @@ public class CommerceCatalog {
     private static final String LIMITED_PACK_PREFIX = "limited_pack_";
     private static final Map<String, CashOffer> CASH_OFFERS = Stream.of(
             new CashOffer(100200, 6800, 680, 20), new CashOffer(100610, 3000, 300, 1),
-            new CashOffer(100210, 3000, 0, 70))
+            new CashOffer(100210, 3000, 0, 70), new CashOffer(100900, 3000, 300, 80))
             .collect(Collectors.toUnmodifiableMap(offer -> PRIVILEGE_PRODUCT_PREFIX + offer.giftId(), Function.identity()));
 
     private static final Map<String, FundOffer> FUND_OFFERS = Map.of(

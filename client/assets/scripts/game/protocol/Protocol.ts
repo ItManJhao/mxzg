@@ -126,6 +126,28 @@ export class Protocol {
     public static readonly HERO_COMMENT_POST = "hero.comment.post";
     /** 英雄评价，对单条评价点赞或点踩。 */
     public static readonly HERO_COMMENT_VOTE = "hero.comment.vote";
+    /** 圣龙，查询圣龙、鉴定室与金币日商。 */
+    public static readonly DRAGON_STATUS = "dragon.status";
+    /** 圣龙，按日限购破损遗物。 */
+    public static readonly DRAGON_SHOP_BUY = "dragon.shop.buy";
+    /** 圣龙，升级或升阶圣龙。 */
+    public static readonly DRAGON_LEVEL_UP = "dragon.level.up";
+    /** 圣龙，消耗五星英雄提升鉴定室。 */
+    public static readonly DRAGON_ROOM_UPGRADE = "dragon.room.upgrade";
+    /** 圣龙，向指定鉴定位投入遗物。 */
+    public static readonly DRAGON_IDENTIFY_START = "dragon.identify.start";
+    /** 圣龙，批量加速并按报价补足消耗。 */
+    public static readonly DRAGON_IDENTIFY_SPEED = "dragon.identify.speed";
+    /** 圣龙，按槽序结算所有已完成遗物。 */
+    public static readonly DRAGON_IDENTIFY_FINISH = "dragon.identify.finish";
+    /** 圣龙，单槽穿戴替换或卸下。 */
+    public static readonly DRAGON_RELIC_EQUIP = "dragon.relic.equip";
+    /** 圣龙，重排四个已穿戴槽位。 */
+    public static readonly DRAGON_RELIC_SWAP = "dragon.relic.swap";
+    /** 圣龙，背包或原位升星。 */
+    public static readonly DRAGON_RELIC_UPGRADE = "dragon.relic.upgrade";
+    /** 圣龙，分解未穿戴圣物。 */
+    public static readonly DRAGON_RELIC_DISMANTLE = "dragon.relic.dismantle";
     public static readonly HERO_AWAKEN_SELECT = "hero.awaken.select";
     /** 诸神遗迹，查询章节进度和今日次数。 */
     public static readonly RUINS_STATE = "ruins.state";
@@ -634,6 +656,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS | typeof Protocol.RETENTION_STATUS
     | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS
     | typeof Protocol.HERO_PRAYER_STATUS | typeof Protocol.HERO_PALACE_STATUS | typeof Protocol.ASTROLABE_STATUS
+    | typeof Protocol.DRAGON_STATUS
     | typeof Protocol.HERO_COMMENT_LIST
     | typeof Protocol.RUINS_STATE | typeof Protocol.RUINS_RANK
     | typeof Protocol.TALENT_SHOP_STATUS | typeof Protocol.SHELTER_STATE | typeof Protocol.SHELTER_RANK
@@ -648,6 +671,16 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.TALENT_SHOP_REFRESH | typeof Protocol.TALENT_SHOP_BUY
     | typeof Protocol.VIDEO_KEEP | typeof Protocol.VIDEO_UNKEEP | typeof Protocol.VIDEO_SHARE | typeof Protocol.HERO_SHARE
     | typeof Protocol.HERO_COMMENT_LIKE_HERO | typeof Protocol.HERO_COMMENT_POST | typeof Protocol.HERO_COMMENT_VOTE
+    | typeof Protocol.DRAGON_SHOP_BUY
+    | typeof Protocol.DRAGON_LEVEL_UP
+    | typeof Protocol.DRAGON_ROOM_UPGRADE
+    | typeof Protocol.DRAGON_IDENTIFY_START
+    | typeof Protocol.DRAGON_IDENTIFY_SPEED
+    | typeof Protocol.DRAGON_IDENTIFY_FINISH
+    | typeof Protocol.DRAGON_RELIC_EQUIP
+    | typeof Protocol.DRAGON_RELIC_SWAP
+    | typeof Protocol.DRAGON_RELIC_UPGRADE
+    | typeof Protocol.DRAGON_RELIC_DISMANTLE
     | typeof Protocol.HERO_AWAKEN_SELECT
     | typeof Protocol.RUINS_CHALLENGE | typeof Protocol.RUINS_BUY_COUNT
     | typeof Protocol.RUINS_CLAIM_STAR_REWARD | typeof Protocol.RUINS_SWEEP
@@ -1842,6 +1875,17 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.HERO_COMMENT_LIST, module: "英雄评价", description: "查询本服模板评论与个人互动状态" },
     { name: Protocol.HERO_COMMENT_LIKE_HERO, module: "英雄评价", description: "给本服英雄模板点赞" },
     { name: Protocol.HERO_COMMENT_POST, module: "英雄评价", description: "发表评价并刷新本服列表" },
+    { name: Protocol.DRAGON_STATUS, module: "圣龙", description: "查询圣龙、鉴定室与金币日商" },
+    { name: Protocol.DRAGON_SHOP_BUY, module: "圣龙", description: "按日限购破损遗物" },
+    { name: Protocol.DRAGON_LEVEL_UP, module: "圣龙", description: "升级或升阶圣龙" },
+    { name: Protocol.DRAGON_ROOM_UPGRADE, module: "圣龙", description: "消耗五星英雄提升鉴定室" },
+    { name: Protocol.DRAGON_IDENTIFY_START, module: "圣龙", description: "向指定鉴定位投入遗物" },
+    { name: Protocol.DRAGON_IDENTIFY_SPEED, module: "圣龙", description: "批量加速并按报价补足消耗" },
+    { name: Protocol.DRAGON_IDENTIFY_FINISH, module: "圣龙", description: "按槽序结算所有已完成遗物" },
+    { name: Protocol.DRAGON_RELIC_EQUIP, module: "圣龙", description: "单槽穿戴替换或卸下" },
+    { name: Protocol.DRAGON_RELIC_SWAP, module: "圣龙", description: "重排四个已穿戴槽位" },
+    { name: Protocol.DRAGON_RELIC_UPGRADE, module: "圣龙", description: "背包或原位升星" },
+    { name: Protocol.DRAGON_RELIC_DISMANTLE, module: "圣龙", description: "分解未穿戴圣物" },
     { name: Protocol.HERO_AWAKEN_SELECT, module: "英雄觉醒", description: "保存英雄觉醒属性方案" },
     { name: Protocol.HERO_COMMENT_VOTE, module: "英雄评价", description: "对单条评价点赞或点踩" },
     { name: Protocol.RUINS_STATE, module: "诸神遗迹", description: "查询章节进度和今日次数" },

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.network.SocketRejectedException;
+import com.funsgamex.mxzg.privilege.PrivilegeGiftService.Gift;
 import com.funsgamex.mxzg.privilege.PrivilegeShopService;
 import java.util.List;
 import java.util.UUID;
@@ -28,18 +29,23 @@ class PrivilegeShopTest {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private PrivilegeShopService shop;
 
-    /** 五项货架按策划排序，现金商品受真实门槛限制。 */
+    /** 六项货架按策划排序，现金商品受真实门槛限制。 */
     @Test
     void catalogIsRankedAndShowsLevelAndPaymentKind() {
         String role = player(0);
         var status = shop.status(SERVER, role);
         assertTrue(status.open());
-        assertEquals(List.of(100200, 100210, 100610, 100700, 100800),
+        assertEquals(List.of(100200, 100900, 100210, 100610, 100700, 100800),
                 status.items().stream().map(PrivilegeShopService.Item::giftId).toList());
-        assertEquals(List.of(false, false, true, true, true),
+        assertEquals(List.of(false, false, false, true, true, true),
                 status.items().stream().map(PrivilegeShopService.Item::canBuy).toList());
         assertEquals(6800L, status.items().getFirst().priceMinor());
-        assertEquals(980L, status.items().get(3).diamondCost());
+        var dragon = status.items().get(1);
+        assertEquals(80, dragon.minLevel());
+        assertEquals("privilege_gift_100900", dragon.productId());
+        assertEquals(3000L, dragon.priceMinor());
+        assertFalse(dragon.permanent());
+        assertEquals(980L, status.items().get(4).diamondCost());
         assertFalse(status.hasClaimableReward());
         for (int unavailable : List.of(100100, 100200, 100210, 100610, 100620, 100900, 101000)) {
             assertEquals("PRIVILEGE_UNAVAILABLE", assertThrows(SocketRejectedException.class,
@@ -101,9 +107,34 @@ class PrivilegeShopTest {
             INSERT INTO game_privilege_gift(id,role_id,gift_id,purchased_at_seconds,ends_at_seconds,purchase_count,active)
             VALUES (?,?,100610,1,0,1,1)
             """, id(), role);
-        var experience = shop.status(SERVER, role).items().get(2);
+        var experience = shop.status(SERVER, role).items().get(3);
         assertTrue(experience.active());
         assertFalse(experience.canBuy());
+    }
+
+    /** V20 权限左闭右开，未关联支付槽位的老记录也必须阻止重复下单。 */
+    @Test
+    void dragonUsesActiveV20RecordEvenWithoutOrderSlot() {
+        var gift = new Gift(id(), 100900, 1000, 605800, 1, 1);
+        assertFalse(gift.activeAt(999));
+        assertTrue(gift.activeAt(1000));
+        assertTrue(gift.activeAt(605799));
+        assertFalse(gift.activeAt(605800));
+        assertFalse(new Gift(id(), 100900, 1, 0, 1, 0).activeAt(605800));
+        assertTrue(new Gift(id(), 100900, 1, 0, 1, 1).activeAt(605800));
+        String role = player(0);
+        jdbc.update("UPDATE game_role SET role_level=80 WHERE id=?", role);
+        jdbc.update("""
+            INSERT INTO game_privilege_gift(id,role_id,gift_id,purchased_at_seconds,ends_at_seconds,purchase_count,active)
+            VALUES (?,?,100900,1,0,1,1)
+            """, id(), role);
+        var live = shop.status(SERVER, role).items().get(1);
+        assertTrue(live.active());
+        assertFalse(live.canBuy());
+        jdbc.update("UPDATE game_privilege_gift SET active=0 WHERE role_id=?", role);
+        var inactive = shop.status(SERVER, role).items().get(1);
+        assertFalse(inactive.active());
+        assertTrue(inactive.canBuy());
     }
 
     private String player(long diamonds) {

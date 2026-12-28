@@ -410,6 +410,18 @@ message Frame {
     HeroCommentVoteReceipt hero_comment_vote_receipt = 400;
     HeroAwakenSelectRequest hero_awaken_select_request = 401;
     HeroAwakenSelectReceipt hero_awaken_select_receipt = 402;
+    DragonState dragon_state = 403;
+    DragonShopBuyRequest dragon_shop_buy_request = 404;
+    DragonLevelUpRequest dragon_level_up_request = 405;
+    DragonRoomUpgradeRequest dragon_room_upgrade_request = 406;
+    DragonIdentifyStartRequest dragon_identify_start_request = 407;
+    DragonIdentifySpeedRequest dragon_identify_speed_request = 408;
+    DragonIdentifyFinishRequest dragon_identify_finish_request = 409;
+    DragonRelicEquipRequest dragon_relic_equip_request = 410;
+    DragonRelicSwapRequest dragon_relic_swap_request = 411;
+    DragonRelicUpgradeRequest dragon_relic_upgrade_request = 412;
+    DragonRelicDismantleRequest dragon_relic_dismantle_request = 413;
+    DragonReceipt dragon_receipt = 414;
   }
 }
 
@@ -2751,6 +2763,119 @@ message HeroAwakenSelectReceipt {
   required uint64 asset_revision = 5;
   required string role_id = 6;
 }
+// 独立圣龙保留 4 槽位置。空槽技能和等级均为 0，位置决定初始回合。
+message BattleReplayDragon {
+  required uint32 unit_id = 1;
+  required uint32 faction = 2;
+  required uint32 level_index = 3;
+  required uint32 stage = 4;
+  required uint32 relic_unlock = 5;
+  repeated uint32 slot_skills = 6;
+  repeated uint32 slot_skill_levels = 7;
+}
+
+message DragonIdentifySlot {
+  required uint32 slot = 1;
+  required uint32 remains_id = 2;
+  required int64 started_at_seconds = 3;
+  required uint32 speed_points = 4;
+  required uint32 target_points = 5;
+}
+
+// 时间为服务端秒值，速度为点/秒。鉴定保底按遗物档次排列，圣物 ID 固定四槽。
+message DragonState {
+  required string role_id = 1;
+  required int64 asset_revision = 2;
+  required bool open = 3;
+  required int64 server_time_seconds = 4;
+  required uint32 level_index = 5;
+  required uint32 relic_unlock = 6;
+  required uint32 room_level = 7;
+  required uint32 room_speed = 8;
+  repeated uint32 relic_ids = 9;
+  repeated DragonIdentifySlot slots = 10;
+  repeated uint32 pity = 11;
+  repeated uint32 collection = 12;
+  required bool second_slot_active = 13;
+  required int64 privilege_ends_at_seconds = 14;
+  required uint32 shop_purchased = 15;
+  required uint32 shop_limit = 16;
+  required uint32 shop_price = 17;
+  required int64 shop_reset_at_seconds = 18;
+  required int64 total_recharge = 19;
+  required uint32 power = 20;
+}
+
+message DragonReceipt {
+  required string role_id = 1;
+  required string request_id = 2;
+  required string receipt_id = 3;
+  required string operation = 4;
+  required int64 asset_revision = 5;
+  required DragonState state = 6;
+  required int64 cost_diamonds = 7;
+  repeated Item rewards = 8;
+}
+
+// 按日限购破损遗物
+message DragonShopBuyRequest {
+  required string request_id = 1;
+  required uint32 count = 2;
+}
+// 升级或升阶圣龙
+message DragonLevelUpRequest {
+  required string request_id = 1;
+  required uint32 expected_level_index = 2;
+}
+// 消耗五星英雄提升鉴定室
+message DragonRoomUpgradeRequest {
+  required string request_id = 1;
+  required uint32 expected_room_level = 2;
+  repeated string hero_ids = 3;
+}
+// 向指定鉴定位投入遗物
+message DragonIdentifyStartRequest {
+  required string request_id = 1;
+  required uint32 slot = 2;
+  required uint32 remains_id = 3;
+}
+// 批量加速并按报价补足消耗
+message DragonIdentifySpeedRequest {
+  required string request_id = 1;
+  required uint32 slot = 2;
+  required uint32 item_id = 3;
+  required uint32 count = 4;
+  required bool auto_buy = 5;
+  required uint64 expected_cost_diamonds = 6;
+}
+// 按槽序结算所有已完成遗物
+message DragonIdentifyFinishRequest {
+  required string request_id = 1;
+}
+// 单槽穿戴替换或卸下
+message DragonRelicEquipRequest {
+  required string request_id = 1;
+  required uint32 slot = 2;
+  required uint32 relic_id = 3;
+}
+// 重排四个已穿戴槽位
+message DragonRelicSwapRequest {
+  required string request_id = 1;
+  repeated uint32 relic_ids = 2;
+}
+// 背包或原位升星
+message DragonRelicUpgradeRequest {
+  required string request_id = 1;
+  required uint32 slot = 2;
+  required uint32 relic_id = 3;
+}
+// 分解未穿戴圣物
+message DragonRelicDismantleRequest {
+  required string request_id = 1;
+  required uint32 relic_id = 2;
+  required uint64 count = 3;
+}
+
 message HeroBaseStats { required uint32 hp = 1; required uint32 atk = 2; required uint32 def = 3; required uint32 spd = 4; }
 message Item {
   required uint32 item_id = 1;
@@ -3163,6 +3288,7 @@ message BattleReplay {
   optional string attacker_name = 7;
   optional string defender_name = 8;
   repeated BattleReplayGoddess goddesses = 9;
+  repeated BattleReplayDragon dragons = 10;
 }
 
 // 女神属于独立施法方，不能被选为目标，也不计入英雄的存活人数。
@@ -3223,6 +3349,7 @@ message BattleReplayEvent {
   optional int64 max_hp = 14;
   // 女神回合事件记录结算后的能量，满能量施法时归零。
   optional uint32 goddess_energy = 15;
+  optional uint32 dragon_next_round = 16;
 }
 
 // 开发只读试战：只提交关卡，不接受角色、阵容、属性或伤害；不产生通关与奖励。

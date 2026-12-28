@@ -8,7 +8,7 @@ export type ComicAction = "skill1" | "skill3" | "attack" | "passive";
 export interface ComicCast {
     readonly id: number;
     readonly source: number;
-    readonly action: ComicAction;
+    readonly action: ComicAction | "dragon";
     readonly start: number;
     readonly hit: number;
     readonly release: number;
@@ -50,8 +50,10 @@ export class ComicBattleTimelineUtils {
     }
 
     /** 时间均为 1X 的毫秒数。尾段仅保留退场动效，下一行动不用等它。 */
-    public static timing(action: ComicAction, group: boolean) {
+    public static timing(action: ComicCast["action"], group: boolean) {
         switch (action) {
+            // 旧演出在 1 秒吐息，2.4 秒交给下一位。无论是否加载到骨架，战报时钟一致。
+            case "dragon": return { hit: 1000, release: 2400, end: 2400 };
             case "skill1": return { hit: 950, release: group ? 1950 : 1650, end: group ? 2800 : 2400 };
             case "skill3": return { hit: 400, release: group ? 1300 : 1150, end: 1700 };
             case "attack": return { hit: 250, release: 500, end: 800 };
@@ -83,7 +85,8 @@ export class ComicBattleTimelineUtils {
             const actor = report.units.find(row => row.unitId === step.sourceId);
             const hero = heroes && actor ? store.getConfig(GlobalConfig.HeroType, actor.templateId) : undefined;
             const skill = skills.find(row => row.type === step.configId && row.level === step.skillLevel);
-            const action = this.action(step, hero, skill?.active_type);
+            const dragon = report.dragons?.find(row => row.unitId === step.sourceId);
+            const action = dragon ? "dragon" : this.action(step, hero, skill?.active_type);
             const damage = new Set<number>();
             const healing = new Set<number>();
             const statuses = new Set<number>();
@@ -103,14 +106,19 @@ export class ComicBattleTimelineUtils {
             if (damage.size > 1) {
                 damage.delete(step.sourceId);
             }
+            // 龙技锚点只决定镜头，可能与真实目标完全不同，甚至只有 Buff 或空施法。
+            if (dragon) {
+                healing.forEach(id => damage.add(id));
+                statuses.forEach(id => damage.add(id));
+            }
             const targets = damage.size ? damage : healing.size ? healing : statuses;
-            if (!targets.size) {
+            if (!dragon && !targets.size) {
                 targets.add(step.targetId);
             }
             const timing = this.timing(action, targets.size > 1);
             const hit = cursor + timing.hit;
             const release = cursor + timing.release;
-            const cast = { id, source: step.sourceId, action, start: cursor, hit, release,
+            const cast: ComicCast = { id, source: step.sourceId, action, start: cursor, hit, release,
                 end: cursor + timing.end, targets: Array.from(targets), nameKey: skill?.lan_name };
             casts.set(id, cast);
             const counts = new Map<number, number>();

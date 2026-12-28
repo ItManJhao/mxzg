@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.dreamland;
 
+import com.funsgamex.mxzg.hero.HeroBattleDragon;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.auth.SessionService;
@@ -52,7 +54,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-public class DreamlandService {
+public class DreamlandService implements HeroOccupancy.PersistentLineup {
     /** 已确认的胜场提升历史最高层时发布，生成战报时还不能计入。 */
     public record LevelReached(String roleId, int highestFloor, long occurredAtSeconds) {}
 
@@ -164,14 +166,14 @@ public class DreamlandService {
         }
     }
 
-    /** 序列化冻结攻方、出战助战、续战生命及用量；期限为 Unix 秒。 */
+    /** 序列化冻结攻方、圣龙、出战助战、续战生命及用量；期限为 Unix 秒。 */
     record Run(int currentFloor, Phase phase, long deadline, int activeBuffId, List<Integer> buffChoices,
                List<Unit> attacker, Map<Integer, Long> remainingHp, Map<Integer, Map<Integer, Integer>> effectUses,
-               String battleId, boolean won, AssistHero assistance) {
+               String battleId, boolean won, AssistHero assistance, HeroBattleDragon dragon) {
         /** 回放确认会替换阶段和期限，同时清除已确认战报的身份。 */
         Run advanced(int nextFloor, Phase nextPhase, long nextDeadline) {
             return new Run(nextFloor, nextPhase, nextDeadline, activeBuffId, buffChoices,
-                    attacker, remainingHp, effectUses, null, false, assistance);
+                    attacker, remainingHp, effectUses, null, false, assistance, dragon);
         }
     }
 
@@ -214,12 +216,18 @@ public class DreamlandService {
 
     /** 自有阵位跨日保留，派给好友的冻结英雄只占用到本日重置秒。 */
     public boolean usesHero(String roleId, String heroId, long nowSeconds) {
+        return usesAnyHero(roleId, Set.of(heroId), nowSeconds);
+    }
+
+    /** 批量消耗校验共用同一份有效进度，不按材料数量重复读取冻结战报。 */
+    @Override
+    public boolean usesAnyHero(String roleId, Set<String> heroIds, long nowSeconds) {
         var stored = repository.find(roleId);
-        if (stored != null && stored.progress().slots().stream().anyMatch(slot -> heroId.equals(slot.heroId()))) {
+        if (stored != null && stored.progress().slots().stream().anyMatch(slot -> heroIds.contains(slot.heroId()))) {
             return true;
         }
         var dispatch = assists.ownDispatch(roleId, nextReset(nowSeconds));
-        return dispatch != null && heroId.equals(dispatch.hero().id());
+        return dispatch != null && heroIds.contains(dispatch.hero().id());
     }
 
     /** 祭坛持有角色锁并将消费与预设清槽一起提交，保留挑战进度和战报。 */
@@ -301,7 +309,7 @@ public class DreamlandService {
             requireReady(progress);
         }
         var draft = formationDraft(role, progress, formationId, slots);
-        return new FormationPower(requestId, version, formationPower.scoreFormation(draft.team(inputs)));
+        return new FormationPower(requestId, version, formationPower.scoreFormation(role, draft.team(inputs)));
     }
 
     /** 自动推进与玩家命令串行，取得角色锁后重新取时，避免批次等待时越过区服日界。 */
@@ -594,7 +602,7 @@ public class DreamlandService {
         var attacker = battles.freezeDreamlandFormation(input);
         var run = new Run(before.startFloor(), Phase.SELECT_BUFF, now + rules.config().buffAutoSeconds(),
                 0, rules.chooseBuffs(ThreadLocalRandom.current()), attacker, Map.of(), Map.of(), null, false,
-                hasBorrowed ? dispatch.view() : null);
+                hasBorrowed ? dispatch.view() : null, input.dragon());
         var started = new Progress(before.version(), before.startFloor(), before.highestFloor(),
                 before.todayHighestFloor(), before.todayRewardFloor(), Math.incrementExact(before.challengeCount()),
                 before.resetAt(), lineup.formationId(), lineup.slots(), before.claimedMilestone(), run);
@@ -609,7 +617,7 @@ public class DreamlandService {
         }
         var selected = new Run(run.currentFloor(), Phase.NEXT_BATTLE, now, choice,
                 rules.chooseBuffs(ThreadLocalRandom.current()), run.attacker(), run.remainingHp(),
-                run.effectUses(), null, false, run.assistance());
+                run.effectUses(), null, false, run.assistance(), run.dragon());
         return fight(profile, progress.withRun(selected), now, true);
     }
 
@@ -655,7 +663,7 @@ public class DreamlandService {
         try {
             result = battles.dreamland(floor, run.attacker(), rules.stage(floor).enemies(), run.remainingHp(),
                     run.effectUses(), applyBuff ? buff.attributeId() : 0, applyBuff ? buff.value() : 0,
-                    chance -> random.nextDouble() < chance);
+                    chance -> random.nextDouble() < chance, run.dragon());
         } catch (IllegalArgumentException | UnsupportedOperationException failure) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "DREAMLAND_BATTLE_UNAVAILABLE", failure);
         }
@@ -667,7 +675,7 @@ public class DreamlandService {
         long deadline = firstWithBuff ? now + rules.config().battleFrequencySeconds() : resultDeadline(run, now);
         var resolved = new Run(run.currentFloor(), Phase.RESULT, deadline,
                 run.activeBuffId(), run.buffChoices(), run.attacker(), remainingHp, result.effectUses(),
-                UUID.randomUUID().toString(), won, run.assistance());
+                UUID.randomUUID().toString(), won, run.assistance(), run.dragon());
         events.publishEvent(new QuestProgressEvent(profile.id(), QuestMetric.INFINITE_CHALLENGE, 0, 1, now));
         return new Step(progress.withRun(resolved), report, List.of());
     }

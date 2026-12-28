@@ -247,10 +247,74 @@ class CommerceOrdersTest {
         long stones = inventoryQuantity(player, 900102);
         var fulfilled = pay(player, create(player, QUICK_BATTLE_GIFT));
         assertReceipt(fulfilled, 680, 0, before.totalRecharge() + 6800, before.revision() + 1);
+        assertEquals(RewardFeedbackService.Mode.SILENT, fulfilled.receipt().notice().mode());
         assertEquals(tickets + 10, inventoryQuantity(player, 900202));
         assertEquals(stones + 500, inventoryQuantity(player, 900102));
         assertEquals(OrderStatus.FAILED, create(player, QUICK_BATTLE_GIFT, version, request).status());
         privilegeRejected("PRIVILEGE_ALREADY_OWNED", () -> create(player, QUICK_BATTLE_GIFT));
+    }
+
+    /** 80 级可购，真实验付重放不重复发钻，第二槽续开只认持有记录，库存凭证不延时。 */
+    @Test
+    void dragonPrivilegePaysOnceAndRenewsForExactlySevenDays() {
+        var player = player("local-1");
+        String role = player.roleId();
+        String gift = "privilege_gift_100900";
+        jdbc.update("UPDATE game_role SET role_level=79 WHERE id=?", role);
+        rejected("COMMERCE_PRODUCT_UNAVAILABLE", () -> create(player, gift));
+        jdbc.update("UPDATE game_role SET role_level=80 WHERE id=?", role);
+        var before = assets(player);
+        long token = inventoryQuantity(player, 906108);
+        long remains = inventoryQuantity(player, 902023);
+        long speed = inventoryQuantity(player, 902013);
+        var request = id();
+        var version = catalogVersion(player);
+        var pending = create(player, gift, version, request);
+        privilegeRejected("PRIVILEGE_PAYMENT_PENDING", () -> create(player, gift));
+        var proof = new VerifiedProof(PaymentOutcome.PAID, id());
+        var paid = verify(player, pending, CommerceOrdersTest::verified, proof);
+        assertReceipt(paid, 300, 0, before.totalRecharge() + 3000, before.revision() + 1);
+        assertEquals(3000, paid.receipt().rechargeCredit());
+        var notice = paid.receipt().notice();
+        assertEquals(RewardFeedbackService.Mode.POPUP, notice.mode());
+        assertEquals(paid.receipt().receiptId(), notice.receiptId());
+        assertEquals(paid.receipt().assetRevision(), notice.assetRevision());
+        assertEquals(List.of(new RewardFeedbackService.Item(900002, 300), new RewardFeedbackService.Item(902013, 1),
+                new RewardFeedbackService.Item(902023, 2), new RewardFeedbackService.Item(906108, 1)),
+                notice.items().stream().sorted(java.util.Comparator.comparingInt(RewardFeedbackService.Item::itemId)).toList());
+        assertEquals(paid, verify(player, pending, CommerceOrdersTest::verified, proof));
+        assertEquals(paid, create(player, gift, version, request));
+        assertEquals(before.diamonds() + 300, assets(player).diamonds());
+        assertEquals(before.totalRecharge() + 3000, assets(player).totalRecharge());
+        assertEquals(before.revision() + 1, assets(player).revision());
+        assertEquals(token + 1, inventoryQuantity(player, 906108));
+        assertEquals(remains + 2, inventoryQuantity(player, 902023));
+        assertEquals(speed + 1, inventoryQuantity(player, 902013));
+        String periods = """
+            SELECT ends_at_seconds - purchased_at_seconds FROM game_privilege_gift
+            WHERE role_id=? AND gift_id=100900 AND active=1
+            """;
+        assertEquals(List.of(604800L), jdbc.queryForList(periods, Long.class, role));
+        assertTrue(privilegeShop.status(player.serverId(), role).items().get(1).active());
+        privilegeRejected("PRIVILEGE_ALREADY_OWNED", () -> create(player, gift));
+
+        // 模拟第一期已满七日。保留库存凭证和失效持有行，验证续购创建独立周期。
+        long now = clock.epochSeconds();
+        jdbc.update("""
+            UPDATE game_privilege_gift SET purchased_at_seconds=?,ends_at_seconds=?
+            WHERE role_id=? AND gift_id=100900
+            """, now - 604800, now, role);
+        var expired = privilegeShop.status(player.serverId(), role).items().get(1);
+        assertFalse(expired.active());
+        assertTrue(expired.expired());
+        assertTrue(expired.canBuy());
+        var renewed = pay(player, create(player, gift));
+        assertReceipt(renewed, 300, 0, before.totalRecharge() + 6000, before.revision() + 2);
+        assertEquals(RewardFeedbackService.Mode.POPUP, renewed.receipt().notice().mode());
+        assertNotEquals(notice.receiptId(), renewed.receipt().notice().receiptId());
+        assertEquals(List.of(604800L, 604800L), jdbc.queryForList(periods, Long.class, role));
+        assertEquals(token + 2, inventoryQuantity(player, 906108));
+        assertEquals(before.diamonds() + 600, assets(player).diamonds());
     }
 
     /** 同角色对同档特权并发创建新单，仅一个事务持久化订单和预占。 */

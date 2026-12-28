@@ -148,7 +148,8 @@ public class RainbowCombat {
         }
         var input = battleInputs.forFormation(roleId, formation.version(), formation.formationId(), formation.slots());
         // 原版在战斗触发前统计出战属性，计入阵型站位与神位加成。
-        int power = input.units().stream().map(unit -> powers.score(unit.attributes())).reduce(0, Math::addExact);
+        int power = input.units().stream().map(unit -> powers.score(unit.attributes()))
+                .reduce(powers.dragonPower(input.dragon()), Math::addExact);
         var random = ThreadLocalRandom.current();
         try {
             var report = battles.configured(scenario, input, enemies, probability -> random.nextDouble() < probability);

@@ -36,6 +36,15 @@ public class HeroSkillPanelRules {
             id -> battleTargets(id, false)).compile(skills);
     }
 
+    /** 仅从圣龙结构索引取动作，禁止将圣龙技能注册到英雄槽。 */
+    List<BattleEffectPlan.Art> dragonArts(HeroBattleSkillUtils.Skill skill) {
+        var plan = effectPlans.dragons().get(skill.skillId() + ":" + skill.level());
+        if (plan == null) {
+            throw new IllegalArgumentException("圣龙技能缺少完整动作树：" + skill.skillId());
+        }
+        return plan.arts();
+    }
+
     /** 未收录的技能仍需通过下方原有的逐项校验。 */
     BattleEffectPlan effectPlan(int skillId, int level) {
         return effectPlans.skills().get(skillId + ":" + level);
@@ -516,7 +525,7 @@ public class HeroSkillPanelRules {
     public HeroBattleBuffState.Spec battleBuff(int buffId) {
         var effect = effect(buffId);
         if (effect != null && switch (effect.type()) {
-            case 142, 151, 153, 180, 196, 231, 350, 351, 352, 601, 651, 652, 1401 -> true;
+            case 142, 151, 153, 161, 168, 180, 196, 203, 1203, 1206, 231, 350, 351, 352, 601, 651, 652, 1401 -> true;
             case 141, 160, 165, 170, 171, 172, 173, 175, 177, 181, 190, 236, 328, 501, 510,
                     1004, 1005, 1006, 1009, 1013, 1015, 1201, 1202, 1205, 1207 -> true;
             default -> false;
@@ -3192,6 +3201,11 @@ public class HeroSkillPanelRules {
 
     /** 解析已核对的持续伤害，森林之主与火灵的 1206 烈火按施加者最大生命计算。 */
     public AttackDamageOverTime attackDamageOverTime(int buffId) {
+        var planned = effect(buffId);
+        if (planned != null && (planned.type() == 1203 || planned.type() == 1206)) {
+            return new AttackDamageOverTime(planned.type(), planned.value(0), planned.chance(),
+                    BattleStatusEffects.resistance(planned.type()));
+        }
         var buff = row("buff", buffId);
         int type = buff.path("type").asInt();
         boolean curse = type == 1207;

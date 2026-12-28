@@ -391,8 +391,13 @@ public class CommerceOrders {
                 String receiptId = UUID.randomUUID().toString();
                 Notice notice = null;
                 RewardGrantResult privilegeRewards = null;
+                var cashMode = RewardFeedbackService.Mode.SILENT;
                 if (PRIVILEGE_GIFT.equals(order.category())) {
-                    privilegeRewards = privilegeShop.fulfillCash(serverId, roleId, cashGiftId(order.productId()), orderId);
+                    int giftId = cashGiftId(order.productId());
+                    privilegeRewards = privilegeShop.fulfillCash(serverId, roleId, giftId, orderId);
+                    if (giftId == 100900) {
+                        cashMode = RewardFeedbackService.Mode.POPUP;
+                    }
                 } else if (FUND.equals(order.category())) {
                     notice = funds.fulfillCash(serverId, roleId, order.productId(), orderId, receiptId);
                 } else if (LIMITED_PACK.equals(order.category())) {
@@ -416,7 +421,7 @@ public class CommerceOrders {
                 }
                 long revision = roles.revision(roleId);
                 if (notice == null && (diamonds > 0 || privilegeRewards != null)) {
-                    notice = cashRewardNotice(receiptId, roleId, revision, diamonds, privilegeRewards);
+                    notice = cashRewardNotice(receiptId, roleId, revision, diamonds, privilegeRewards, cashMode);
                 }
                 var receipt = new ReceiptData(orderId, receiptId, roleId, serverId, order.productId(),
                         order.baseDiamonds(), bonus, order.rechargeCredit(), totalRecharge, revision, order.category(), notice);
@@ -445,9 +450,9 @@ public class CommerceOrders {
         }
     }
 
-    /** 直充、特权保留原到账提示，真实发奖明细与订单回执共用展示身份。 */
+    /** 圣龙特权按真实发货明细弹窗，其他现金商品保留原提示。实时推送与补单共用订单回执身份。 */
     private Notice cashRewardNotice(String receiptId, String roleId, long revision, long diamonds,
-                                   RewardGrantResult privilegeRewards) {
+                                   RewardGrantResult privilegeRewards, RewardFeedbackService.Mode mode) {
         var items = new ArrayList<RewardFeedbackService.Item>();
         if (diamonds > 0) {
             items.add(new RewardFeedbackService.Item(900002, diamonds));
@@ -458,7 +463,7 @@ public class CommerceOrders {
             privilegeRewards.bonuses().stream()
                     .map(item -> new RewardFeedbackService.Item(item.itemId(), item.quantity())).forEach(items::add);
         }
-        return feedback.publishItems(receiptId, roleId, revision, RewardFeedbackService.Mode.SILENT, items, null);
+        return feedback.publishItems(receiptId, roleId, revision, mode, items, null);
     }
 
     /** 已付款订单逐笔独立补发，失败订单保留 PAID，客户端仍可读取账户历史和已提交回执。 */

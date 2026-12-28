@@ -256,6 +256,22 @@
       ]
     },
     {
+      "directory": "bundles/module/dragon/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "圣龙鉴定、遗物供给、加速、鉴定室升级、圣物穿戴与图鉴",
+      "names": [
+        "DragonHeroCell",
+        "DragonRelicCell",
+        "DragonRelicDetailView",
+        "DragonRelicView",
+        "DragonRoomView",
+        "DragonSupplyView",
+        "DragonView"
+      ]
+    },
+    {
       "directory": "bundles/module/ruins/prefabs",
       "phases": [
         "当前已实现"

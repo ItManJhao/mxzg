@@ -71,6 +71,11 @@ public final class HeroPowerRules {
         return Math.toIntExact(result);
     }
 
+    /** 圣龙只按自己的等级和圣物属性计一次分，不吃我方元素光环。 */
+    public int dragonPower(HeroBattleDragon dragon) {
+        return dragon == null ? 0 : score(dragon.attributes());
+    }
+
     /** 装备评分逐属性向上取整，缺少该属性权重时贡献为零。 */
     public long equipmentScore(int attribute, long amount) {
         return (long) Math.ceil(Math.multiplyExact(amount, (long) equipmentRatio(attribute)) / 10000D);

@@ -168,7 +168,7 @@ function checkPrefab(): void {
     const node = layer.find(row => row._name === name)!;
     const title = layer.find(row => row.__type__ === "cc.Node" && row._name === "Label" && idOf(row._parent) === layer.indexOf(node))!;
     assert(uiHeight(layer, layer.indexOf(title)) === 32, name + "页签文字在Prefab保存可读高度");
-    assert(node._active === (name !== "DragonTab"), "名册与图鉴页签默认显示，圣龙仅在图鉴模式展示");
+    assert(node._active, "名册、图鉴、圣龙三个页签默认可见");
   }
   assertComp(layer, view.comp, "catalogTab", 261, "cc.Button");
   assertComp(layer, view.comp, "evolutionCatalogButton", 172, "cc.Button");
@@ -468,6 +468,7 @@ function makeView(): HeroListView {
   });
   view.dragonTab = buttonOn("DragonTab");
   view.dragonTab.node.parent = host;
+  new Node("RedDot").parent = view.dragonTab.node;
   view.astrolabeButton = buttonOn("AstrolabeButton");
   view.astrolabeButton.node.parent = host;
   new Node("RedDot").parent = view.astrolabeButton.node;
@@ -476,7 +477,7 @@ function makeView(): HeroListView {
   view.modeState = host.addComponent(UIStateSwitch);
   view.modeState.configure([
     { state: "roster", nodes: [view.capacityLabel.node.parent!, view.elemButtons[0].node.parent!] },
-    { state: "catalog", nodes: [catalog, view.dragonTab.node, view.astrolabeButton.node, view.evolutionCatalogButton.node] },
+    { state: "catalog", nodes: [catalog, view.astrolabeButton.node, view.evolutionCatalogButton.node] },
   ]);
 
   return view;

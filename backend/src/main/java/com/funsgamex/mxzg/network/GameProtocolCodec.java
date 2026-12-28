@@ -41,6 +41,17 @@ public final class GameProtocolCodec {
         "heroCommentListRequest", "heroCommentListState",
         "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt",
         "heroCommentPostRequest", "heroCommentPostReceipt",
+        "dragonState", "dragonReceipt",
+        "dragonShopBuyRequest",
+        "dragonLevelUpRequest",
+        "dragonRoomUpgradeRequest",
+        "dragonIdentifyStartRequest",
+        "dragonIdentifySpeedRequest",
+        "dragonIdentifyFinishRequest",
+        "dragonRelicEquipRequest",
+        "dragonRelicSwapRequest",
+        "dragonRelicUpgradeRequest",
+        "dragonRelicDismantleRequest",
         "heroAwakenSelectRequest", "heroAwakenSelectReceipt",
         "heroCommentVoteRequest", "heroCommentVoteReceipt",
         "godRelicStateRequest", "godRelicState",
@@ -223,6 +234,17 @@ public final class GameProtocolCodec {
                 case "hero.comment.likeHero" -> "heroCommentLikeHeroRequest";
                 case "hero.comment.post" -> "heroCommentPostRequest";
                 case "hero.comment.vote" -> "heroCommentVoteRequest";
+                case "dragon.status" -> "empty";
+                case "dragon.shop.buy" -> "dragonShopBuyRequest";
+                case "dragon.level.up" -> "dragonLevelUpRequest";
+                case "dragon.room.upgrade" -> "dragonRoomUpgradeRequest";
+                case "dragon.identify.start" -> "dragonIdentifyStartRequest";
+                case "dragon.identify.speed" -> "dragonIdentifySpeedRequest";
+                case "dragon.identify.finish" -> "dragonIdentifyFinishRequest";
+                case "dragon.relic.equip" -> "dragonRelicEquipRequest";
+                case "dragon.relic.swap" -> "dragonRelicSwapRequest";
+                case "dragon.relic.upgrade" -> "dragonRelicUpgradeRequest";
+                case "dragon.relic.dismantle" -> "dragonRelicDismantleRequest";
                 case "hero.awaken.select" -> "heroAwakenSelectRequest";
                 case "ruins.state" -> "godRelicStateRequest";
                 case "ruins.challenge" -> "godRelicChallengeRequest";
@@ -484,6 +506,17 @@ public final class GameProtocolCodec {
             case "hero.comment.likeHero" -> "heroCommentLikeHeroReceipt";
             case "hero.comment.post" -> "heroCommentPostReceipt";
             case "hero.comment.vote" -> "heroCommentVoteReceipt";
+            case "dragon.status" -> "dragonState";
+            case "dragon.shop.buy",
+                    "dragon.level.up",
+                    "dragon.room.upgrade",
+                    "dragon.identify.start",
+                    "dragon.identify.speed",
+                    "dragon.identify.finish",
+                    "dragon.relic.equip",
+                    "dragon.relic.swap",
+                    "dragon.relic.upgrade",
+                    "dragon.relic.dismantle" -> "dragonReceipt";
             case "hero.awaken.select" -> "heroAwakenSelectReceipt";
             case "ruins.state" -> "godRelicState";
             case "ruins.challenge" -> "godRelicChallengeReceipt";

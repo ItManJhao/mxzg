@@ -2,10 +2,12 @@
 import { BattleReplayQueue } from "./BattleReplayQueue";
 import type {
     BattleReplayGoddessData,
+    BattleReplayDragonData,
     BattleReplayStep,
     BattleReplayUnitData,
     ParsedBattleReplayData,
 } from "../data/BattleUtilityData";
+import { DRAGON_RULES } from "../../../game/config/DragonRules.generated";
 import { ARENA_REPLAY_ROSTERS } from "../../../game/config/ArenaReplayRoster.generated";
 import {
     REPLAY_DEATH_STATUS, REPLAY_PERIODIC, REPLAY_REFLECTION, REPLAY_REVIVAL, REPLAY_ROUND_HITS,
@@ -33,6 +35,7 @@ interface WireEvent {
     maxHp?: WireLong;
     /** 女神独立能量推进后的值，第三点触发技能后归零。 */
     goddessEnergy?: number;
+    dragonNextRound?: number;
 }
 /** 协议单位：身份、阵营和生命各自独立，不用模板或ID推断阵营。 */
 interface WireUnit {
@@ -62,6 +65,7 @@ interface WireReplay {
     phases: Array<{ round: number; sourceId: number; events: WireEvent[] }>;
     /** 只有公会战当前允许独立的女神施法队列。 */
     goddesses?: BattleReplayGoddessData[];
+    dragons?: BattleReplayDragonData[];
 }
 
 type WirePhase = WireReplay["phases"][number];
@@ -75,6 +79,33 @@ type FallenUnit = {
 };
 
 export class BattleReplayUtils {
+    /** 只校验回放结构和来源。星级、技能与解锁关系来自同源规则，不读取当前养成。 */
+    private static validateDragons(entries: readonly BattleReplayDragonData[], allowed: boolean,
+                                   defender: boolean): readonly BattleReplayDragonData[] {
+        const seen = new Set<number>();
+        return entries.map(dragon => {
+            const level = DRAGON_RULES.levels[dragon.levelIndex];
+            if (!allowed || !level || level.stage !== dragon.stage || level.relicUnlock !== dragon.relicUnlock
+                || (dragon.faction !== 1 && !(defender && dragon.faction === 2))
+                || dragon.unitId !== 20 + dragon.faction || seen.has(dragon.unitId)
+                || dragon.slotSkills.length !== 4 || dragon.slotSkillLevels.length !== 4) {
+                throw new Error("圣龙来源或等级无效");
+            }
+            seen.add(dragon.unitId);
+            const skills = new Set<number>();
+            dragon.slotSkills.forEach((skill, index) => {
+                const rank = dragon.slotSkillLevels[index];
+                if (!skill && !rank) return;
+                const relic = DRAGON_RULES.relics[2010000 + rank * 1000 + (skill - 400000001) / 10000];
+                if (!relic || relic.skill !== skill || relic.star !== rank || index >= dragon.relicUnlock || skills.has(skill)) {
+                    throw new Error("圣龙技能、星级或空槽无效");
+                }
+                skills.add(skill);
+            });
+            return dragon;
+        });
+    }
+
     /** 识别森林之主、莫露可及三种天赋的 150 自体重生效果，供解析与表现预检共用。 */
     public static isSelfRebirthBuff(configId: number): boolean {
         return Number.isInteger(configId)
@@ -294,6 +325,10 @@ export class BattleReplayUtils {
         const ruinsSecond = !!configuredRoster && report.scenario.startsWith("ruins:") && report.scenario.endsWith(":2");
         const roster = this.validateUnits(report.units, dreamland || trial || guildWar || ruinsSecond, trial || guildWar, guildWar);
         const goddesses = this.validateGoddesses(report.goddesses ?? [], guildWar);
+        const dragons = this.validateDragons(report.dragons ?? [],
+            indexedRoster && !report.scenario.startsWith("shelter:") && !report.scenario.startsWith("idle:"),
+            playerArena || trial || guildWar || worldBossPlunder);
+        const byDragonId = new Map(dragons.map(unit => [unit.unitId, unit]));
         const byGoddessId = new Map(goddesses.map(unit => [unit.unitId, unit]));
         const goddessEnergy = new Map(goddesses.map(unit => [unit.unitId, unit.initialEnergy]));
         if (configuredRoster) {
@@ -334,6 +369,8 @@ export class BattleReplayUtils {
             }
             hp.set(unit.unitId, unit.initialHp);
         }
+        const bothAlive = () => [1, 2].every(side => roster.some(unit =>
+            unit.faction === side && hp.get(unit.unitId)! > 0));
         const queue = new BattleReplayQueue(roster, hp, report.scenario);
         const steps: BattleReplayStep[] = [];
         // 记录真实实例施加时点和原期限；一次属性仍有实例，下一回合过期不能凭配置ID猜测。
@@ -354,6 +391,8 @@ export class BattleReplayUtils {
             queue.beginPhase(phase.sourceId, round);
             let skill: WireEvent | null = null;
             // 回合阶段内每位女神只推进一次，能量归零必须紧随真实技能起止。
+            const dragonCasts = new Set<number>();
+            const slot = (round - 1) % 4;
             const goddessTicks = new Set<number>();
             let castingGoddess: number | null = null;
             const deathsInPhase = new Set<number>();
@@ -365,7 +404,14 @@ export class BattleReplayUtils {
             for (const [eventIndex, event] of phase.events.entries()) {
                 const goddessTick = event.kind === "goddess-energy";
                 const goddess = byGoddessId.get(event.sourceId);
-                if ((!hp.has(event.sourceId) && !goddess) || (!hp.has(event.targetId) && !goddessTick)
+                const dragon = byDragonId.get(event.sourceId);
+                const dragonBegin = dragon && event.kind === "skill.begin";
+                if (Object.prototype.hasOwnProperty.call(event, "dragonNextRound") !== !!dragonBegin
+                    || (dragonBegin && event.dragonNextRound !== round + 3)
+                    || (goddessTick && dragonCasts.size > 0)) {
+                    throw new Error("圣龙冷却或女神次序无效");
+                }
+                if ((!hp.has(event.sourceId) && !goddess && !dragon) || (!hp.has(event.targetId) && !goddessTick)
                     || event.configId <= 0 || (castingGoddess !== null && event.kind !== "skill.begin")) {
                     throw new Error("战报事件单位或配置无效");
                 }
@@ -432,7 +478,16 @@ export class BattleReplayUtils {
                         const goddessCasting = goddess && phase.sourceId === 0 && castingGoddess === event.sourceId
                             && event.configId === goddess.goddess.skillId && event.skillLevel === goddess.goddess.skillLevel
                             && event.skillType === 1;
-                        if (skill || (castingGoddess !== null ? !goddessCasting : !queue.consume(event))) {
+                        if (dragon) {
+                            if (skill || castingGoddess !== null || phase.sourceId !== 0 || dragonCasts.has(event.sourceId)
+                                || !bothAlive() || !hp.get(event.targetId) || faction.get(event.targetId) === dragon.faction
+                                || event.configId !== dragon.slotSkills[slot] || event.skillLevel !== dragon.slotSkillLevels[slot]
+                                || event.skillType !== 1) {
+                                throw new Error("圣龙技能槽、目标或回合无效");
+                            }
+                            dragonCasts.add(event.sourceId);
+                        } else if (skill || Math.floor(event.configId / 100000000) === 4
+                            || (castingGoddess !== null ? !goddessCasting : !queue.consume(event))) {
                             throw new Error("技能开始顺序无效");
                         }
                         castingGoddess = null;
@@ -618,6 +673,7 @@ export class BattleReplayUtils {
                     buffValue: isBuff ? event.buffValue.toString() : null,
                     removalReason: event.kind === "buff.remove" ? event.removalReason : null,
                     ...(hpLimit ? { maxHpAfter: maximumHp.get(event.targetId)! } : {}),
+                    ...(dragonBegin ? { dragonNextRound: event.dragonNextRound } : {}),
                     ...(goddessTick ? { goddessEnergy: event.goddessEnergy } : {}),
                     hpByUnit: Object.freeze(Array.from(hp).reduce((snapshot, [id, value]) => {
                         snapshot[id] = value;
@@ -627,6 +683,10 @@ export class BattleReplayUtils {
             if (skill || castingGoddess !== null) throw new Error("战报技能未结束");
             if (exhausted.size) {
                 throw new Error("战报天赋复活缺少原实例消耗");
+            }
+            if (phase.sourceId === 0 && dragons.length && bothAlive()
+                && dragons.some(dragon => dragon.slotSkills[slot] && !dragonCasts.has(dragon.unitId))) {
+                throw new Error("圣龙缺失已到回合的技能");
             }
             queue.finishPhase();
             if (phase.sourceId === 0) {
@@ -662,6 +722,7 @@ export class BattleReplayUtils {
             steps: Object.freeze(steps),
             units: roster,
             goddesses,
+            dragons,
             maxRounds,
             outcome,
             names: Object.freeze({

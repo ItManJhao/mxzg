@@ -60,6 +60,17 @@ export interface BattleReplayUnitData {
     readonly portraitIconId?: number | null;
 }
 
+/** 冻结圣龙的四个槽位。空位同时保留两个 0，不参与英雄站位和生命计算。 */
+export interface BattleReplayDragonData {
+    readonly unitId: number;
+    readonly faction: number;
+    readonly levelIndex: number;
+    readonly stage: number;
+    readonly relicUnlock: number;
+    readonly slotSkills: readonly number[];
+    readonly slotSkillLevels: readonly number[];
+}
+
 /** 独立战报施法来源，任何英雄的可选目标列表都不含此单位。 */
 export interface BattleReplayGoddessData {
     readonly unitId: number;
@@ -96,6 +107,8 @@ export interface BattleReplayStep {
     readonly maxHpAfter?: number;
     /** 女神回合开始后剩余的能量；零值对应本回合实际施法。 */
     readonly goddessEnergy?: number;
+    /** 当前龙技冷却的末回合，只有圣龙 skill.begin 携带。 */
+    readonly dragonNextRound?: number;
     /** 按本场unitId索引的冻结生命快照，不固定为攻守双方各一个数。 */
     readonly hpByUnit: Readonly<Record<number, number>>;
 }
@@ -110,6 +123,8 @@ export interface ParsedBattleReplayData {
     readonly units: readonly BattleReplayUnitData[];
     /** 与存活名册分开冻结的双方女神。 */
     readonly goddesses: readonly BattleReplayGoddessData[];
+    /** 旧战报和无龙阵容解析为空列表。 */
+    readonly dragons?: readonly BattleReplayDragonData[];
     /** 开战时保存的双方名称，缺失为null，保留已记录的空串。 */
     readonly names: Readonly<{ attacker: string | null; defender: string | null }>;
     /** 当前战斗类型的最大回合数，用于显示播放进度。 */

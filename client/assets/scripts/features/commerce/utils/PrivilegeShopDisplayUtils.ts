@@ -1,5 +1,5 @@
 /** 将已到达的权威特权状态投影成单个操作按钮和活动天数。 */
-import { GOD_EQUIPMENT_PRIVILEGE_GIFT_ID, PRIVILEGE_CASH_PRODUCT_PREFIX,
+import { DRAGON_PRIVILEGE_GIFT_ID, GOD_EQUIPMENT_PRIVILEGE_GIFT_ID, PRIVILEGE_CASH_PRODUCT_PREFIX,
     type PrivilegeShopAction, type PrivilegeShopItemData } from "../data/PrivilegeShopData";
 
 const DAY_SECONDS = 86_400;
@@ -33,6 +33,9 @@ export class PrivilegeShopDisplayUtils {
         if (item.active) {
             if (item.permanent) {
                 return { kind: "owned" };
+            }
+            if (item.giftId === DRAGON_PRIVILEGE_GIFT_ID) {
+                return { kind: "active" };
             }
             return item.giftId === GOD_EQUIPMENT_PRIVILEGE_GIFT_ID
                 ? { kind: "tomorrow" } : { kind: "remaining", days: this.remainingDays(item, nowSeconds) };

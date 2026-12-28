@@ -5,6 +5,8 @@
  */
 package com.funsgamex.mxzg.guild;
 
+import com.funsgamex.mxzg.hero.HeroBattleDragon;
+
 import com.funsgamex.mxzg.goddess.GoddessService.BattleGoddess;
 import com.funsgamex.mxzg.guild.GuildWarBattleRepository.Candidate;
 import com.funsgamex.mxzg.guild.GuildWarBattleRepository.Count;
@@ -74,7 +76,7 @@ public class GuildWarBattleService {
 
     /** 冻结开战的英雄、继承的生命及选中女神；原格位映射用于连战。 */
     private record CombatTeam(List<Unit> units, Map<Integer, ContinuedHealth> health, Map<Integer, Integer> frozenPositions,
-                              BattleGoddess goddess) {}
+                              BattleGoddess goddess, HeroBattleDragon dragon) {}
 
     /** 每家从自己一侧看相同结果。settledAtSeconds 为零表示尚未结算。 */
     public record Summary(long roundStartSeconds, String status, String result, long nextBattleSeconds,
@@ -388,7 +390,8 @@ public class GuildWarBattleService {
         var result = battles.guildWar("guild-war:" + battleId,
                 attackTeam.units(), defenseTeam.units(), attackTeam.health(), defenseTeam.health(),
                 goddessCombatant(attackTeam.goddess()), goddessCombatant(defenseTeam.goddess()),
-                identifier.getMostSignificantBits() ^ identifier.getLeastSignificantBits());
+                identifier.getMostSignificantBits() ^ identifier.getLeastSignificantBits(),
+                attackTeam.dragon(), defenseTeam.dragon());
         var report = HeroBattleReplayProtocolUtils.encode(result).toBuilder()
                 .setAttackerName(attacker.nickname()).setDefenderName(defender.nickname()).build();
         boolean won = report.getOutcome().equals("ATTACKER_WIN");
@@ -425,7 +428,7 @@ public class GuildWarBattleService {
             return current == original ? unit : new Unit(unit.id(), unit.faction(), unit.template(), unit.level(),
                     unit.star(), unit.stage(), current, unit.attributes(), unit.opening(), unit.skills(), unit.portraitIconId());
         }).toList();
-        return new CombatTeam(units, continuation, origins, formation.goddess());
+        return new CombatTeam(units, continuation, origins, formation.goddess(), formation.dragon());
     }
 
     /** 识别旧扁平余血、换位对象及附带生命上限与加成的新存档。 */

@@ -6,6 +6,7 @@ package com.funsgamex.mxzg.hero;
 
 import java.util.*;
 import com.funsgamex.mxzg.auth.SessionService;
+import com.funsgamex.mxzg.dragon.DragonRepository;
 import com.funsgamex.mxzg.lineup.Lineup;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.lineup.MainFormationRules;
@@ -34,7 +35,12 @@ public class HeroBattleInputService {
 
     /** 阵型与两个持久版本来自同一角色锁；pending非空表示尚非完整战斗输入。 */
     public record Input(long assetRevision, long lineupVersion, int formationId,
-                        List<Unit> units, List<String> pending) {
+                        List<Unit> units, List<String> pending, HeroBattleDragon dragon) {
+        /** 旧阵容、无龙的演练和静态挂机不补读当前角色。 */
+        public Input(long assetRevision, long lineupVersion, int formationId, List<Unit> units, List<String> pending) {
+            this(assetRevision, lineupVersion, formationId, units, pending, null);
+        }
+
         /** 冻结集合；空阵容保留为空，不代选英雄。 */
         public Input {
             units = List.copyOf(units);
@@ -62,13 +68,16 @@ public class HeroBattleInputService {
     private final HeroBattleElementRules elements;
     /** 共用进化属性和同类型技能覆盖。 */
     private final HeroEvolutionRules evolution;
+    /** 圣龙独立于英雄、阵型与助战，按出战角色取同一版本。 */
+    private final DragonRepository dragons;
 
     /** 注入现有领域入口，不引入资产缓存或新查询协议。 */
     public HeroBattleInputService(SessionService sessions, RoleRepository roles,
                                  MainFormationStateService formations, MainFormationRules formationRules,
                                  HeroRepository heroes, HeroPanelRules panels,
                                  HeroSkillPanelRules skills, HeroEvolutionRules evolution,
-                                 HeroBattleDefenseRules defense, HeroBattleElementRules elements) {
+                                 HeroBattleDefenseRules defense, HeroBattleElementRules elements,
+                                 DragonRepository dragons) {
         this.sessions = sessions;
         this.roles = roles;
         this.formations = formations;
@@ -79,6 +88,7 @@ public class HeroBattleInputService {
         this.evolution = evolution;
         this.defense = defense;
         this.elements = elements;
+        this.dragons = dragons;
     }
 
     /**
@@ -100,7 +110,7 @@ public class HeroBattleInputService {
     @Transactional(propagation = Propagation.MANDATORY)
     public Input forFormation(String role, long version, int formationId, List<Lineup.Slot> slots) {
         var formation = formations.current(role);
-        return assemble(role, formation, version, formationId, formationId, slots, null);
+        return assemble(role, formation, version, formationId, formationId, slots, null, dragons.battle(role));
     }
 
     /** 独立玩法可附一名已核验的派遣英雄，按借用方的当前阵型组装战斗属性。 */
@@ -108,7 +118,7 @@ public class HeroBattleInputService {
     public Input forAssistedFormation(String role, long version, int formationId, List<Lineup.Slot> slots,
                                       HeroProfile borrowed) {
         var formation = formations.current(role);
-        return assemble(role, formation, version, formationId, formationId, slots, borrowed);
+        return assemble(role, formation, version, formationId, formationId, slots, borrowed, dragons.battle(role));
     }
 
     /** 派遣时已冻结科技、神位、女神和星盘属性，重建评分时不叠加任何一方的当前加成。 */
@@ -125,12 +135,13 @@ public class HeroBattleInputService {
         var formation = formations.current(role);
         int attributesFormationId = idle ? 1 : formation.formationId();
         return assemble(role, formation, formation.version(), formation.formationId(),
-                attributesFormationId, formation.slots(), null);
+                attributesFormationId, formation.slots(), null, idle ? null : dragons.battle(role));
     }
 
     /** 复用名册及站位规则；有业务核验过的派遣快照时，只将该英雄加入本次可用名册。 */
     private Input assemble(String role, MainFormationStateService.State unlocked, long version, int formationId,
-                           int attributesFormationId, List<Lineup.Slot> slots, HeroProfile borrowed) {
+                           int attributesFormationId, List<Lineup.Slot> slots, HeroProfile borrowed,
+                           HeroBattleDragon dragon) {
         var battleRoster = new LinkedHashMap<String, HeroProfile>();
         heroes.list(role).forEach(hero -> battleRoster.put(hero.id(), hero));
         if (borrowed != null && battleRoster.putIfAbsent(borrowed.id(), borrowed) != null) {
@@ -168,6 +179,6 @@ public class HeroBattleInputService {
         }
         var pending = List.of("soul_runes", "account_and_team_sources",
                 "battle_special_attributes_and_triggers");
-        return new Input(roles.revision(role), version, attributesFormationId, units, pending);
+        return new Input(roles.revision(role), version, attributesFormationId, units, pending, dragon);
     }
 }

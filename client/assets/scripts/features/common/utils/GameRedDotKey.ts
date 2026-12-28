@@ -7,6 +7,7 @@ export class GameRedDotKey {
     /** 英雄底栏入口，汇总主线阵容与星盘。 */
     public static readonly HERO = "hero";
     /** 已开放且可抽取、开盘或点亮。 */
+    public static readonly HERO_DRAGON = "hero.dragon";
     public static readonly HERO_ASTROLABE = "hero.astrolabe";
     /** 英雄详情分支，按英雄实例和槽位显示。 */
     public static readonly HERO_DETAIL = "heroDetail";

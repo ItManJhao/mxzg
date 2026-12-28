@@ -1,5 +1,5 @@
 {
-    "catalogVersion": "stage0-cn-4",
+    "catalogVersion": "stage0-cn-5",
     "products": [
         {
             "productId": "recharge_gem_1", "category": "RECHARGE_DIAMOND", "currency": "CNY",
@@ -63,6 +63,14 @@
             "channelSkus": [
                 { "channelScope": "standard", "channelSku": "privilege_gift_100200" },
                 { "channelScope": "sandbox", "channelSku": "privilege_gift_100200" }
+            ]
+        },
+        {
+            "productId": "privilege_gift_100900", "category": "PRIVILEGE_GIFT", "currency": "CNY", "giftId": 100900,
+            "priceMinor": 3000, "baseDiamonds": 300, "firstBonusDiamonds": 0, "rechargeCredit": 3000, "minLevel": 80,
+            "channelSkus": [
+                { "channelScope": "standard", "channelSku": "privilege_gift_100900" },
+                { "channelScope": "sandbox", "channelSku": "privilege_gift_100900" }
             ]
         },
         {

@@ -6,7 +6,9 @@ import type { RewardNotice } from "../../reward/data/RewardNoticeData";
 export const PRIVILEGE_CASH_PRODUCT_PREFIX = "privilege_gift_";
 export const GOD_EQUIPMENT_PRIVILEGE_GIFT_ID = 100210;
 export const GOD_EQUIPMENT_PRIVILEGE_DAYS = 7;
-export const PRIVILEGE_GIFT_ART_ORDER: readonly number[] = [100200, 100210, 100610, 100700, 100800];
+export const DRAGON_PRIVILEGE_GIFT_ID = 100900;
+/** 预制体图标槽位固定，独立于服务端商品排序。 */
+export const PRIVILEGE_GIFT_ART_ORDER: readonly number[] = [100200, 100210, 100610, 100700, 100800, 100900];
 
 export interface PrivilegeShopState {
     readonly serverId: string;
@@ -61,7 +63,7 @@ export interface PrivilegeShopViewArgs {
 }
 
 export type PrivilegeShopAction =
-    | { readonly kind: "claim" | "owned" | "tomorrow" | "pending" | "unavailable" }
+    | { readonly kind: "claim" | "owned" | "tomorrow" | "pending" | "unavailable" | "active" }
     | { readonly kind: "lock"; readonly minLevel: number }
     | { readonly kind: "remaining"; readonly days: number }
     | { readonly kind: "diamonds"; readonly cost: number }

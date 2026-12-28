@@ -121,6 +121,16 @@ export class MainSocketOptionsUtils {
         const talentWrite = frame.name === Protocol.HERO_TALENT_LEARN || frame.name === Protocol.HERO_TALENT_UPGRADE
             || frame.name === Protocol.HERO_TALENT_FORGET;
         const talentShopWrite = frame.name === Protocol.TALENT_SHOP_REFRESH || frame.name === Protocol.TALENT_SHOP_BUY;
+        const dragonWrite = frame.name === Protocol.DRAGON_SHOP_BUY
+            || frame.name === Protocol.DRAGON_LEVEL_UP
+            || frame.name === Protocol.DRAGON_ROOM_UPGRADE
+            || frame.name === Protocol.DRAGON_IDENTIFY_START
+            || frame.name === Protocol.DRAGON_IDENTIFY_SPEED
+            || frame.name === Protocol.DRAGON_IDENTIFY_FINISH
+            || frame.name === Protocol.DRAGON_RELIC_EQUIP
+            || frame.name === Protocol.DRAGON_RELIC_SWAP
+            || frame.name === Protocol.DRAGON_RELIC_UPGRADE
+            || frame.name === Protocol.DRAGON_RELIC_DISMANTLE;
         const ruinsWrite = frame.name === Protocol.RUINS_CHALLENGE || frame.name === Protocol.RUINS_SWEEP
             || frame.name === Protocol.RUINS_CLAIM_STAR_REWARD || frame.name === Protocol.RUINS_BUY_COUNT;
         const shelterGrant = frame.name === Protocol.SHELTER_CLAIM_KILL_REWARD || frame.name === Protocol.SHELTER_SHOP_BUY;
@@ -139,6 +149,7 @@ export class MainSocketOptionsUtils {
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_WASH_SAVE
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_RECYCLE
                 || frame.name === Protocol.HERO_COMMENT_LIST || frame.name === Protocol.HERO_COMMENT_LIKE_HERO
+                || dragonWrite || frame.name === Protocol.DRAGON_STATUS
                 || frame.name === Protocol.HERO_AWAKEN_SELECT
                 || frame.name === Protocol.HERO_COMMENT_POST || frame.name === Protocol.HERO_COMMENT_VOTE
                 || ruinsWrite || frame.name === Protocol.RUINS_STATE || frame.name === Protocol.RUINS_RANK
@@ -189,7 +200,7 @@ export class MainSocketOptionsUtils {
         if (frame.name === Protocol.HERO_COMMENT_POST && body.state?.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
-        if ((tavern || ruinsWrite) && (body.state?.roleId !== roleId || body.state.assetRevision !== body.assetRevision)) {
+        if ((tavern || ruinsWrite || dragonWrite) && (body.state?.roleId !== roleId || body.state.assetRevision !== body.assetRevision)) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameTavernState"));
         }
         const altarShop = frame.name === Protocol.ALTAR_SHOP_BUY || frame.name === Protocol.ALTAR_SHOP_REFRESH;

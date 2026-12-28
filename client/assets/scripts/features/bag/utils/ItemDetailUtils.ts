@@ -113,13 +113,16 @@ export class ItemDetailUtils {
     }
 
     /** source为同源导出的JSON数组；未配置或空数组没有来源，损坏值不按字符串长度猜真。 */
-    public static hasSource(raw: string | undefined, source?: number): boolean {
+    public static hasSource(raw: string | undefined, source?: number | "dragonShop"): boolean {
         if (raw === undefined || raw.trim() === "") {
             return false;
         }
         const value: unknown = JSON.parse(raw);
         if (!Array.isArray(value) || value.some(entry => entry === null || typeof entry !== "object" || Array.isArray(entry))) {
             throw new Error("物品来源配置不是有效数组");
+        }
+        if (source === "dragonShop") {
+            return value.some(entry => entry.buy === 1 && entry.shop === 102000);
         }
         return source === undefined ? value.length > 0 : value.some(entry => entry.source === source);
     }

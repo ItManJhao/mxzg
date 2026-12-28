@@ -85,6 +85,15 @@ public final class HeroBattleReplayUtils {
             }
             goddessEnergy.put(goddess.unitId(), goddess.initialEnergy());
         }
+        var dragons = new HashMap<Integer, HeroBattleDragon>();
+        for (var entry : report.dragons()) {
+            if (!indexed || shelter || report.scenario().startsWith("idle:") || entry.dragon() == null
+                    || entry.faction() < 1 || entry.faction() > 2 || entry.unitId() != 20 + entry.faction()
+                    || (entry.faction() == 2 && !(trial || guildWar || worldBossPlunder || playerArena))
+                    || dragons.putIfAbsent(entry.unitId(), entry.dragon()) != null) {
+                throw new IllegalArgumentException("圣龙来源与战场不符");
+            }
+        }
         var positions = new LinkedHashMap<Integer, Integer>();
         var factions = new LinkedHashMap<Integer, Integer>();
         units.forEach(unit -> {
@@ -130,13 +139,19 @@ public final class HeroBattleReplayUtils {
             if (!traced.equals(frame.damages())) throw new IllegalArgumentException("战斗伤害与事件不一致");
             for (var trace : frame.trace()) {
                 boolean energy = trace.kind().equals("goddess-energy");
-                if ((!hp.containsKey(trace.sourceId()) && !goddesses.containsKey(trace.sourceId()))
+                boolean dragon = dragons.containsKey(trace.sourceId());
+                if ((!hp.containsKey(trace.sourceId()) && !goddesses.containsKey(trace.sourceId()) && !dragon)
+                        || (trace.dragonNextRound() != null) != (dragon && trace.kind().equals("skill.begin"))
+                        || dragon && (energy || trace.goddessEnergy() != null || trace.round() != frame.round())
+                        || !dragon && trace.skill() != null && trace.skill().skillId() / 100000000 == 4
                         || (energy ? trace.sourceId() != trace.targetId() : !hp.containsKey(trace.targetId()))) {
                     throw new IllegalArgumentException("战斗事件引用未知单位");
                 }
             }
             // 治疗与伤害必须按原执行顺序重放，分开遍历会丢失同一招的中间血量。
             var charged = new HashSet<Integer>();
+            var casts = new HashSet<Integer>();
+            int castTarget = 0;
             int awaitingCast = 0;
             int casting = 0;
             for (var event : frame.trace()) {
@@ -145,9 +160,28 @@ public final class HeroBattleReplayUtils {
                 if (awaitingCast != 0 && (!event.kind().equals("skill.begin") || source != awaitingCast)) {
                     throw new IllegalArgumentException("女神能量归零后缺少真实施法");
                 }
-                if (event.kind().equals("goddess-energy")) {
+                if (dragons.containsKey(source) && (event.kind().equals("skill.begin") || event.kind().equals("skill.end"))) {
+                    var expected = dragons.get(source).skillAt(lastRound);
+                    boolean beginning = event.kind().equals("skill.begin");
+                    if (!roundStart || expected == null || event.configId() != expected.skillId()
+                            || !expected.equals(event.skill()) || factions.get(event.targetId()) == source - 20
+                            || (beginning ? casting != 0 || !casts.add(source) || event.dragonNextRound() != lastRound + 3
+                            || hp.get(event.targetId()) <= 0 || !bothAlive(hp, factions)
+                            : casting != source || event.targetId() != castTarget)) {
+                        throw new IllegalArgumentException("圣龙施法槽位、次序或冷却不符");
+                    }
+                    if (beginning && casts.size() == 1 && dragons.size() == 2) {
+                        var other = dragons.get(43 - source);
+                        if (other.skillAt(lastRound) != null && fastest(23 - source, hp, factions, positions, speed)
+                                > fastest(source - 20, hp, factions, positions, speed)) {
+                            throw new IllegalArgumentException("圣龙先手与英雄速度不符");
+                        }
+                    }
+                    casting = beginning ? source : 0;
+                    castTarget = beginning ? event.targetId() : 0;
+                } else if (event.kind().equals("goddess-energy")) {
                     var goddess = goddesses.get(source);
-                    if (!roundStart || goddess == null || casting != 0 || !charged.add(source)
+                    if (!roundStart || goddess == null || casting != 0 || !casts.isEmpty() || !charged.add(source)
                             || event.configId() != goddess.goddess().skillId() || event.goddessEnergy() == null
                             || event.goddessEnergy() != (goddessEnergy.get(source) + 1) % 3) {
                         throw new IllegalArgumentException("女神回合能量事件无效");
@@ -183,7 +217,8 @@ public final class HeroBattleReplayUtils {
                     maxHp.put(event.targetId(), event.maxHp());
                 } else if (event.kind().equals("damage")) {
                     var hit = event.damage();
-                    if (hit == null || hit.actual() > 0 || !hp.containsKey(hit.targetId())) {
+                    if (hit == null || hit.actual() > 0 || !hp.containsKey(hit.targetId())
+                            || hit.sourceId() != source || hit.targetId() != event.targetId() || hit.buffId() != event.configId()) {
                         throw new IllegalArgumentException("战斗伤害目标或符号无效");
                     }
                     long value = Math.addExact(hp.get(hit.targetId()), hit.actual());
@@ -208,6 +243,13 @@ public final class HeroBattleReplayUtils {
                     }
                     hp.put(heal.targetId(), value);
                     recoveries.add(heal);
+                }
+            }
+            if (roundStart && !dragons.isEmpty() && bothAlive(hp, factions)) {
+                for (var dragon : dragons.entrySet()) {
+                    if (dragon.getValue().skillAt(lastRound) != null && !casts.contains(dragon.getKey())) {
+                        throw new IllegalArgumentException("圣龙缺失已到回合的技能");
+                    }
                 }
             }
             if (awaitingCast != 0 || casting != 0) {
@@ -268,6 +310,19 @@ public final class HeroBattleReplayUtils {
         positions.put(target, reserve);
     }
 
+    /** 判断尚未分出胜负，保留公会战替补的存活资格。 */
+    private static boolean bothAlive(Map<Integer, Long> hp, Map<Integer, Integer> factions) {
+        return hp.keySet().stream().filter(id -> hp.get(id) > 0).map(factions::get).distinct().count() == 2;
+    }
+
+    /** 只使用轮首实际在场者的当前速度，死亡或未入场助战不能决定先手。 */
+    private static long fastest(int faction, Map<Integer, Long> hp, Map<Integer, Integer> factions,
+                                Map<Integer, Integer> positions, ToLongFunction<Integer> speed) {
+        return hp.keySet().stream().filter(id -> hp.get(id) > 0 && factions.get(id) == faction
+                && positions.get(id) != HeroBattleChapterScenario.RESERVE_POSITION)
+                .mapToLong(speed).max().orElse(Long.MIN_VALUE);
+    }
+
     /** 记录来源及受术者，确保撤销双端速度时不会归还给其他人。 */
     private record SpeedBuff(HeroBattleBuffState.Entry entry, int targetId, int attribute, long amount) {}
 
@@ -282,7 +337,7 @@ public final class HeroBattleReplayUtils {
         if (attribute == 0 && delta == 0 && applied == null && !steal) {
             return;
         }
-        if (entry == null || (!steal && entry.spec().type() != 160 && entry.spec().type() != 1202)
+        if (entry == null || (!steal && entry.spec().type() != 160 && entry.spec().type() != 161 && entry.spec().type() != 1202)
                 || (steal && (attribute != 204 || entry.copiedFromEnemy() || entry.value() <= 0
                     || (event.kind().equals("buff.upsert") ? -entry.value() : entry.value()) != delta))
                 || (attribute != 101 && attribute != 204) || (entry.spec().type() == 1202 && attribute != 204)

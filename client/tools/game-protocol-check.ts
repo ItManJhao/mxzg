@@ -1412,7 +1412,7 @@ function checkVideoShareWire(): void {
     const summary = entries[0];
     const entryId = summary.entryId;
     const battleReport = { schemaVersion: 1, scenario: summary.scenario, outcome: "ATTACKER_WIN", rounds: 1,
-        units: [], phases: [], goddesses: [] };
+        units: [], phases: [], goddesses: [], dragons: [] };
     const detail = { shareId, senderRoleId: summary.defender.roleId, hero, skills: [{ skillId: 10001, level: 2 }],
         godEquipment: [], artifacts: [], artifactSlots: [], attributes: [{ type: 1, value: 4_294_967_299 }] };
     const request = { version: 1, kind: "request", id: requestId } as const;
@@ -1717,7 +1717,7 @@ function checkShelterWire(): void {
     const actual = { roleId, items: [], stacks: [], wallet: { goldBefore: 0, goldAfter: 0, diamondsBefore: 0, diamondsAfter: 0 },
         experience: [], tavern: [], bonuses: [], timedItems: [], spirits: { schemaVersion: 1, items: [] }, heroes: [] };
     const battleReport = { schemaVersion: 1, scenario: "shelter:101:1", outcome: "ATTACKER_WIN", rounds: 1,
-        units: [], phases: [], goddesses: [] };
+        units: [], phases: [], goddesses: [], dragons: [] };
     const coord = { gridX: 1, gridY: 1 };
     const common = { requestId, expectedRoundId: state.roundId, expectedFloor: state.currentFloor };
     for (const [name, args, extra] of [
@@ -2646,7 +2646,7 @@ function checkDailyDungeonWire(): void {
         // 空 repeated 不发送到线上，解码旧回执时仍返回空数组。
         cleared: false, unlocked: true, canChallenge: true, rewardPreview: preview, stages: [] };
     const replay = { schemaVersion: 1, scenario: "dungeon:gold:1", outcome: "ATTACKER_WIN", rounds: 1,
-        units: [], phases: [], goddesses: [] };
+        units: [], phases: [], goddesses: [], dragons: [] };
     const actual = { roleId, items: preview.map(row => ({
         itemId: row.itemId, requested: row.quantity, credited: row.quantity, ignored: 0, reason: "NONE",
     })), wallet: { goldBefore: 0, diamondsBefore: 80, goldAfter: 100_000, diamondsAfter: 80 },
@@ -2773,7 +2773,7 @@ function checkProgressionBattleWire(): void {
     roundTrip({ ...request, name: Protocol.TOWER_REPORT, body: report });
     roundTrip({ ...reply, name: Protocol.TOWER_REPORT, body: { ...report, replay: {
         schemaVersion: 1, scenario: "tower:70", outcome: "ATTACKER_WIN", rounds: 1,
-        units: [], phases: [], goddesses: [],
+        units: [], phases: [], goddesses: [], dragons: [],
     } } });
     roundTrip({ ...request, name: Protocol.TOWER_SWEEP, body: { requestId, floor: 1, maxDiamonds: 0 } });
     roundTrip({ ...request, name: Protocol.TOWER_MILESTONE_CLAIM, body: { requestId, milestoneId: 1 } });

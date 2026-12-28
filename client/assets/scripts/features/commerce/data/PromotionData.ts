@@ -26,6 +26,8 @@ export interface PromotionTabData {
 export interface PromotionShellArgs {
     readonly group: PromotionGroup;
     readonly tabId?: string;
+    /** 特权入口可按商品号定位，排序仍由当前目录决定。 */
+    readonly privilegeGiftId?: number;
     readonly account: AccountModel;
     /** 主城底栏在当前视口中的高度，单位与引擎可见区域一致。 */
     readonly bottomNavigationHeight: () => number;

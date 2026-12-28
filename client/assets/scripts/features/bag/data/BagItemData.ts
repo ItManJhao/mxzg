@@ -28,6 +28,8 @@ export interface BagFaceData {
     fallback: string;
     /** 稀有度对应的底框资源路径。 */
     frame: string;
+    /** 圣物同种多星共图，背包格需额外标出星级和堆叠数量。 */
+    readonly relicStars?: number;
     /** 仅真实精英碎片携带星级与所需数；不把同页签英雄材料当碎片。 */
     readonly shard?: {
         /** 旧物品配置星级，当前精英碎片为1至5。 */

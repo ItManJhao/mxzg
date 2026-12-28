@@ -39,6 +39,8 @@ import { SpiritInfoView } from "./SpiritInfoView";
 import { EquipmentInfoView } from "./EquipmentInfoView";
 import { HeroPieceComposeView } from "./HeroPieceComposeView";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { DragonModel } from "../../dragon/DragonModel";
+import { DragonEvent } from "../../dragon/utils/DragonEvent";
 import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { HeroGodEquipmentController } from "../../hero/HeroGodEquipmentController";
 import { HeroRosterEvent } from "../../hero/utils/HeroRosterEvent";
@@ -117,8 +119,8 @@ export class BagView extends BaseView<BagOpenArgs> {
     private pieceDotAnchor: Node | null = null;
     /** 当前显示期的碎片页签红点，关闭后释放并清空。 */
     private pieceDotBinding: RedDotBinding | null = null;
-    /** 当前进入页签组的分类数量，门槛变化才重新绑定按钮。 */
-    private visibleTabCount = 0;
+    /** 神装与圣物独立开关，门槛变化才重新绑定页签。 */
+    private visibleTabs: BagTabKind[] = [];
     /** 是否已执行首次打开；后续 onOpen 只刷新已有内容。 */
     private opened = false;
     /** 店员骨骼就绪后才显示与之对应的气泡。 */
@@ -294,6 +296,7 @@ export class BagView extends BaseView<BagOpenArgs> {
         }
         this.listBound = true;
         this.onEvent(HeroRosterEvent.Updated, this.refreshFromModel);
+        this.onEvent(DragonEvent.UPDATED, this.refreshFromModel);
         if (this.obtainGodButton) {
             this.onClick(this.obtainGodButton, () => HeroGodEquipmentDrawNavigation.open(this));
         }
@@ -389,25 +392,31 @@ export class BagView extends BaseView<BagOpenArgs> {
                 ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 5788)?.value || GlobalI18n.instance.t("bag.welcome") : GlobalI18n.instance.t("bag.empty");
     }
 
-    /** 按快照决定页签数量。门槛关闭时取消神装选中，保留其余分类与红点。 */
+    /** 开放圣龙或库存中已有圣物时显示圣物签，避免名册迟到影响库存可见性。 */
     private syncTabs(): void {
-        const count = HeroGodEquipmentController.instance.gate() === null ? BAG_TABS.length : BAG_TABS.length - 1;
-        if (count < BAG_TABS.length && this.tab === "godEquip") {
+        const god = HeroGodEquipmentController.instance.gate() === null;
+        const relic = DragonModel.instance.state?.open || BagItemCatalog.hasRelic(BagModel.instance.snapshot.items);
+        const visible = BAG_TABS.map(tab => tab.id)
+            .filter(id => (id !== "godEquip" || god) && (id !== "relic" || relic));
+        if (!visible.includes(this.tab)) {
             this.tab = "item";
             this.resetScroll = true;
         }
-        if (count === this.visibleTabCount) {
+        if (visible.length === this.visibleTabs.length && visible.every((id, i) => this.visibleTabs[i] === id)) {
             return;
         }
-        this.visibleTabCount = count;
-        this.buildTabs(count);
-        const expanded = count === BAG_TABS.length;
+        this.visibleTabs = visible;
+        this.buildTabs(relic ? 6 : god ? 5 : 4);
+        const [start, gap, scale] = visible.length === 6 ? [47, 90, 0.86]
+            : visible.length === 5 ? [56, 108, 1] : [64, 120, 1];
         for (const [index, tab] of this.tabs.entries()) {
-            tab.node.active = index < count;
-            tab.node.setPosition(expanded ? 56 + index * 108 : 64 + index * 120, -24, 0);
+            const position = visible.indexOf(BAG_TABS[index].id);
+            tab.node.active = position >= 0;
+            tab.node.setScale(scale, 1, 1);
+            tab.node.setPosition(start + position * gap, -24, 0);
         }
-        this.tabGroup!.configure(this.tabs.slice(0, count).map((tab, index) => ({
-            key: BAG_TABS[index].id, button: tab.button,
+        this.tabGroup!.configure(this.tabs.filter(tab => tab.node.active).map((tab, index) => ({
+            key: visible[index], button: tab.button,
         })), this.tab);
     }
 
@@ -526,6 +535,11 @@ export class BagView extends BaseView<BagOpenArgs> {
 
     /** 按实例及物品mode选择本页所属的详情；同类参数交框架更新，换类型只取消本页旧孩子。 */
     private showInfo(item: Readonly<BagListItem>): void {
+        if (this.tab === "relic") {
+            this.dismissInfo();
+            GlobalEvent.instance.emit(DragonEvent.DETAIL, { relicId: item.itemId, slot: 0 });
+            return;
+        }
         const kind = item.godEquipment ? "godEquip" : item.spirit ? "spirit"
             : ProjectConfigStore.instance.getConfig(GlobalConfig.Item, item.itemId)?.mode === 1 ? "equip" : "item";
         if (this.infoKind !== kind) {

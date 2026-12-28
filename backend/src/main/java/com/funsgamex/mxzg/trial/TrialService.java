@@ -49,7 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-public class TrialService {
+public class TrialService implements HeroOccupancy.PersistentLineup {
 
     /** 一次客户端操作的身份、比较版本及动作专用参数。 */
     public record Command(String requestId, long expectedVersion, String action, int choice, int formationId,
@@ -205,17 +205,23 @@ public class TrialService {
 
     /** 跨日保留的本人阵位、当天尚有血量记录的参战英雄和当天派遣分别保护。 */
     public boolean usesHero(String roleId, String heroId, long nowSeconds) {
+        return usesAnyHero(roleId, Set.of(heroId), nowSeconds);
+    }
+
+    /** 批量消耗校验共用同一份有效进度，不按材料数量重复读取冻结战报。 */
+    @Override
+    public boolean usesAnyHero(String roleId, Set<String> heroIds, long nowSeconds) {
         var stored = repository.find(roleId);
         long reset = resetAt(nowSeconds);
         if (stored != null) {
             var progress = stored.progress();
-            if (progress.slots.stream().anyMatch(slot -> heroId.equals(slot.heroId()))
-                    || (progress.resetAt == reset && progress.heroHealth.containsKey(heroId))) {
+            if (progress.slots.stream().anyMatch(slot -> heroIds.contains(slot.heroId()))
+                    || (progress.resetAt == reset && heroIds.stream().anyMatch(progress.heroHealth::containsKey))) {
                 return true;
             }
         }
         return repository.ownDispatches(roleId, reset).stream()
-                .anyMatch(dispatch -> heroId.equals(dispatch.snapshot().id()));
+                .anyMatch(dispatch -> heroIds.contains(dispatch.snapshot().id()));
     }
 
     /** 祭坛持有角色锁，清理已消费英雄的预设槽位和本人的出战血量。 */

@@ -218,7 +218,8 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
     }
 
     /** 仅在整棵树受支持时登记动作和效果。其他配置继续交给原预检，不能借单个节点放行整条技能。 */
-    record Index(Map<String, BattleEffectPlan> skills, Map<Integer, Art> arts, Map<Integer, Effect> effects) {
+    record Index(Map<String, BattleEffectPlan> skills, Map<Integer, Art> arts, Map<Integer, Effect> effects,
+                 Map<String, BattleEffectPlan> dragons) {
         private static void collect(List<Art> roots, Map<Integer, Art> arts, Map<Integer, Effect> effects) {
             for (var art : roots) {
                 if (arts.putIfAbsent(art.targets().artId(), art) == null) {
@@ -237,10 +238,30 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
         /** 随规则表一次建索引，运行期只读，预检和执行没有调用顺序要求。 */
         Index compile(Map<String, JsonNode> skills) {
             var plans = new HashMap<String, BattleEffectPlan>();
+            var dragons = new HashMap<String, BattleEffectPlan>();
             var arts = new HashMap<Integer, Art>();
             var effects = new HashMap<Integer, Effect>();
             for (var entry : skills.entrySet()) {
-                var plan = parse(entry.getValue(), effects);
+                var skill = entry.getValue();
+                if (skill.path("type").asInt() / 100000000 == 4) {
+                    var roots = new ArrayList<Art>();
+                    for (int artId : ids(skill, "art_list")) {
+                        var art = parseArt(artId, 0, new HashSet<>());
+                        if (art == null) {
+                            throw new IllegalArgumentException("圣龙动作引用错误：" + artId);
+                        }
+                        roots.add(art);
+                    }
+                    if (roots.isEmpty() || roots.stream().anyMatch(art -> !validDragonArt(art))
+                            || skill.path("active_type").asInt() != 1 || skill.path("initial_round").asInt() != 0
+                            || skill.path("cool_round").asInt() != 3 || skill.path("count_stats").asInt() != 0) {
+                        throw new IllegalArgumentException("圣龙主动技能结构异常：" + entry.getKey());
+                    }
+                    dragons.put(entry.getKey(), new BattleEffectPlan(false, List.copyOf(roots)));
+                    Index.collect(roots, arts, effects);
+                    continue;
+                }
+                var plan = parse(skill, effects);
                 if (plan != null) {
                     plans.put(entry.getKey(), plan);
                 }
@@ -251,7 +272,57 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
             for (var plan : plans.values()) {
                 Index.collect(plan.arts(), arts, effects);
             }
-            return new Index(Map.copyOf(plans), Map.copyOf(arts), Map.copyOf(effects));
+            return new Index(Map.copyOf(plans), Map.copyOf(arts), Map.copyOf(effects), Map.copyOf(dragons));
+        }
+
+        /** 圣龙只接受已实现的动作结构。表现以外的效果不能因缺少子链而变成空动作。 */
+        private static boolean validDragonArt(Art art) {
+            if (art.targets().selectors().equals(SELF) && !art.matches(SELF, 1, 2, 221)) {
+                return false;
+            }
+            for (var effect : art.effects()) {
+                int children = effect.children().size();
+                boolean valid = switch (effect.type()) {
+                    case 2, 132, 134, 150, 160, 1004, 1005, 1202, 1203, 1206 -> children == 0;
+                    case 100 -> children == 0 || effect.hasChild(List.of(2, 4, 11), 1, 132);
+                    case 108 -> children == 0 && effect.value(2) > 0 && effect.value(3) > 0;
+                    case 109 -> effect.hasChild(INHERIT, 0, 1005);
+                    case 161 -> children == 0 && effect.value(0) == 204;
+                    case 167 -> children == 0 && (effect.value(0) == 206 || effect.value(0) == 331);
+                    case 168 -> children == 0 && effect.value(0) == 201;
+                    case 180 -> effect.hasChild(INHERIT, 0, 210);
+                    case 203 -> effect.hasChild(INHERIT, 0, 100);
+                    case 210 -> effect.hasChild(INHERIT, 0, 150);
+                    case 216 -> effect.hasChild(INHERIT, 0, 167);
+                    case 217 -> effect.hasChild(INHERIT, 0, 1005);
+                    case 218 -> effect.hasChild(INHERIT, 0, 180) || effect.hasChild(INHERIT, 0, 167)
+                            || effect.hasChild(INHERIT, 1, 167);
+                    case 219 -> effect.hasChild(INHERIT, 0, 1004);
+                    case 221 -> children == 2 && effect.value(0) >= 0 && effect.value(0) <= 10_000
+                            && effect.children().getFirst().matches(List.of(3, 4, 10), 1, 100)
+                            && effect.children().getLast().matches(ENEMIES, 6, 100);
+                    default -> false;
+                };
+                if (!valid || effect.percent() < 0 || effect.percent() > 10_000
+                        || effect.children().stream().anyMatch(child -> !validDragonArt(child))) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /** 随机多段的每档为累计权重、目标数、伤害倍率、附加率与共享动作引用。 */
+        private static boolean validDamageBands(List<Integer> values) {
+            int previous = 0;
+            for (int index = 0; index < values.size(); index += 5) {
+                if (values.get(index) <= previous || values.get(index + 1) != index / 5 + 1
+                        || values.get(index + 2) <= 0 || values.get(index + 3) < 0 || values.get(index + 3) > 10_000
+                        || !values.get(index + 4).equals(values.get(4))) {
+                    return false;
+                }
+                previous = values.get(index);
+            }
+            return previous == 10_000;
         }
 
         private BattleEffectPlan parse(JsonNode skill, Map<Integer, Effect> effects) {
@@ -396,16 +467,24 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
                 return null;
             }
             var parts = row.path("value").asString().split("\\|", -1);
-            if (parts.length != 4 && !(type == 111 && parts.length == 5)) {
+            if (type == 109 && parts.length > 1 && parts[parts.length - 1].isEmpty()) {
+                parts = Arrays.copyOf(parts, parts.length - 1);
+            }
+            if (type == 109 ? parts.length != 25 : parts.length != 4 && !(type == 111 && parts.length == 5)) {
                 return null;
             }
             var values = Arrays.stream(parts).map(Integer::parseInt).toList();
             var childIds = ids(row, "art_list");
-            if (!childIds.isEmpty() && (type == 143 || type == 145 || type == 241 || type == 244
+            if (type == 109 && !validDamageBands(values)) {
+                return null;
+            }
+            if (!childIds.isEmpty() && (type == 109 || type == 221 || type == 143 || type == 145 || type == 241 || type == 244
                     || type == 154 || type == 205 || type == 156 || type == 157 || type == 307 || type == 325 || type == 327)) {
                 return null;
             }
             childIds = switch (type) {
+                case 109 -> List.of(values.get(4));
+                case 221 -> values.subList(1, 3);
                 case 143 -> List.of(values.getFirst());
                 case 145 -> List.of(values.getFirst(), values.get(2));
                 case 241 -> values.subList(1, 4);
@@ -431,7 +510,7 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
             var spec = new HeroBattleBuffState.Spec(id, type, row.path("round").asInt(),
                 row.path("dispelled").asInt() == 1, row.path("effecttype").asInt(),
                 row.path("conflict_type").asInt(), row.path("stacking_max").asInt(),
-                type == 160 || type == 165 || type == 167 || type == 501);
+                type == 160 || type == 161 || type == 165 || type == 167 || type == 168 || type == 501);
             return new Effect(spec, values, row.path("attach_percent").asInt(), blankCopy ? 0 : row.path("copy_target").asInt(),
                 row.path("life").asInt(), List.copyOf(children));
         }

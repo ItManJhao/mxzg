@@ -21,6 +21,7 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { BagTabKind } from "../data/BagTabKind";
 import { BagModel } from "../BagModel";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
+import { DragonEvent } from "../../dragon/utils/DragonEvent";
 import { RuinsEvent } from "../../ruins/utils/RuinsEvent";
 import { BagEvent } from "../utils/BagEvent";
 import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
@@ -405,10 +406,15 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         this.closeAction?.();
     };
 
-    /** 觉醒材料直达本服道具摊，遗迹和技能店保留原来源。 */
+    /** 破损遗物直达鉴定室金币商店，等级检查统一交给圣龙入口。 */
     private readonly showSourceNotice = (): void => {
         const id = this.detail?.itemId;
         const row = id && ProjectConfigStore.instance.getConfig(GlobalConfig.Item, id);
+        if (id === 902021 && row && ItemDetailUtils.hasSource(row.source, "dragonShop")) {
+            this.closeInfo();
+            GlobalEvent.instance.emit(DragonEvent.OPEN, { tab: "shop" });
+            return;
+        }
         if (row && ItemDetailUtils.fromItemStall(row)) {
             this.closeInfo();
             GlobalEvent.instance.emit(BagEvent.OpenItemStall, undefined);

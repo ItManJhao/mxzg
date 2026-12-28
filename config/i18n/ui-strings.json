@@ -17696,5 +17696,461 @@
     "zh-Hant": "鑽石不足",
     "en": "Not enough diamonds.",
     "ja": "ダイヤが不足しています"
+  },
+  "dragon.gate": {
+    "zh-Hans": "角色85级、世界1级开放",
+    "ja": "Lv.85・世界Lv.1で解放"
+  },
+  "dragon.title": {
+    "zh-Hans": "圣龙",
+    "ja": "聖竜"
+  },
+  "dragon.identify": {
+    "zh-Hans": "鉴定室",
+    "ja": "鑑定室"
+  },
+  "dragon.info": {
+    "zh-Hans": "圣龙养成",
+    "ja": "聖竜育成"
+  },
+  "dragon.upgradeRoom": {
+    "zh-Hans": "升级鉴定室",
+    "ja": "鑑定室強化"
+  },
+  "dragon.position1": {
+    "zh-Hans": "鉴定位 1",
+    "ja": "鑑定枠 1"
+  },
+  "dragon.position2": {
+    "zh-Hans": "鉴定位 2",
+    "ja": "鑑定枠 2"
+  },
+  "dragon.tip": {
+    "zh-Hans": "鉴定完成后自动领取奖励。特权到期后，已投入的遗物仍可加速和领取。",
+    "ja": "鑑定が終わると報酬を自動で受け取ります。特権終了後も鑑定中の遺物は加速・受取が可能です。"
+  },
+  "dragon.shop": {
+    "zh-Hans": "购买破损遗物",
+    "ja": "破損した遺物を購入"
+  },
+  "dragon.sort": {
+    "zh-Hans": "调整顺序",
+    "ja": "順番変更"
+  },
+  "dragon.gallery": {
+    "zh-Hans": "圣物图鉴",
+    "ja": "聖物図鑑"
+  },
+  "dragon.levelUp": {
+    "zh-Hans": "升级",
+    "ja": "レベルアップ"
+  },
+  "dragon.supply": {
+    "zh-Hans": "遗物鉴定",
+    "ja": "遺物鑑定"
+  },
+  "dragon.start": {
+    "zh-Hans": "开始鉴定",
+    "ja": "鑑定開始"
+  },
+  "dragon.minus": {
+    "zh-Hans": "−",
+    "ja": "−"
+  },
+  "dragon.plus": {
+    "zh-Hans": "＋",
+    "ja": "＋"
+  },
+  "dragon.buy": {
+    "zh-Hans": "[1] 金币购买",
+    "ja": "[1] 金貨で購入"
+  },
+  "dragon.empty": {
+    "zh-Hans": "暂无可消耗的5★英雄",
+    "ja": "消費可能な★5英雄がいません"
+  },
+  "dragon.roomTip": {
+    "zh-Hans": "仅可选择未上阵、未锁定且未被占用的5★英雄",
+    "ja": "出陣・ロック・使用中を除く★5英雄のみ選択可能"
+  },
+  "dragon.room": {
+    "zh-Hans": "鉴定室 Lv.[1]",
+    "ja": "鑑定室 Lv.[1]"
+  },
+  "dragon.rate": {
+    "zh-Hans": "速度  [1] 点/秒",
+    "ja": "速度  [1] pt/秒"
+  },
+  "dragon.valid": {
+    "zh-Hans": "鉴定特权剩余  [1]",
+    "ja": "鑑定特権 残り  [1]"
+  },
+  "dragon.locked": {
+    "zh-Hans": "购买鉴定特权可同时鉴定两件遗物",
+    "ja": "鑑定特権で遺物を2つ同時に鑑定可能"
+  },
+  "dragon.value": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "dragon.restricted": {
+    "zh-Hans": "特权专属",
+    "ja": "特権限定"
+  },
+  "dragon.idle": {
+    "zh-Hans": "等待投料",
+    "ja": "鑑定待ち"
+  },
+  "dragon.privilege": {
+    "zh-Hans": "未开通",
+    "ja": "未購入"
+  },
+  "dragon.emptySlot": {
+    "zh-Hans": "选择一件遗物",
+    "ja": "遺物を選択"
+  },
+  "dragon.speedUp": {
+    "zh-Hans": "加速",
+    "ja": "加速"
+  },
+  "dragon.finish": {
+    "zh-Hans": "领取",
+    "ja": "受取"
+  },
+  "dragon.unlock": {
+    "zh-Hans": "前往开通",
+    "ja": "特権を購入"
+  },
+  "dragon.level": {
+    "zh-Hans": "[1]   Lv.[2]   [3]阶",
+    "ja": "[1]   Lv.[2]   [3]段階"
+  },
+  "dragon.power": {
+    "zh-Hans": "圣龙战力   [1]",
+    "ja": "聖竜戦力   [1]"
+  },
+  "dragon.atk": {
+    "zh-Hans": "攻击  [1]",
+    "ja": "攻撃  [1]"
+  },
+  "dragon.def": {
+    "zh-Hans": "防御  [1]",
+    "ja": "防御  [1]"
+  },
+  "dragon.hp": {
+    "zh-Hans": "生命  [1]",
+    "ja": "HP  [1]"
+  },
+  "dragon.spd": {
+    "zh-Hans": "速度  [1]",
+    "ja": "速度  [1]"
+  },
+  "dragon.stars": {
+    "zh-Hans": "[1] ★",
+    "ja": "★ [1]"
+  },
+  "dragon.slot": {
+    "zh-Hans": "槽位 [1] ＋",
+    "ja": "枠 [1] ＋"
+  },
+  "dragon.unlockLevel": {
+    "zh-Hans": "Lv.[1]解锁",
+    "ja": "Lv.[1]で解放"
+  },
+  "dragon.max": {
+    "zh-Hans": "已满级",
+    "ja": "最大レベル"
+  },
+  "dragon.evolve": {
+    "zh-Hans": "升阶",
+    "ja": "ランクアップ"
+  },
+  "dragon.insufficient": {
+    "zh-Hans": "材料或货币不足",
+    "ja": "素材または通貨が不足しています"
+  },
+  "dragon.remaining": {
+    "zh-Hans": "鉴定剩余时间   [1]",
+    "ja": "鑑定残り時間   [1]"
+  },
+  "dragon.daily": {
+    "zh-Hans": "破损遗物 · 今日已购 [1]/[2]",
+    "ja": "破損した遺物・本日購入 [1]/[2]"
+  },
+  "dragon.owned": {
+    "zh-Hans": "[1]  ×[2]",
+    "ja": "[1]  ×[2]"
+  },
+  "dragon.saveTime": {
+    "zh-Hans": "缩短  [1]",
+    "ja": "短縮  [1]"
+  },
+  "dragon.needTime": {
+    "zh-Hans": "鉴定时间  [1]",
+    "ja": "鑑定時間  [1]"
+  },
+  "dragon.points": {
+    "zh-Hans": "[1] 点 · 补购 [2] 钻/包",
+    "ja": "[1] pt・追加 [2] ダイヤ/個"
+  },
+  "dragon.pity": {
+    "zh-Hans": "保底进度  [1]/[2]",
+    "ja": "確定までの進捗  [1]/[2]"
+  },
+  "dragon.autoBuy": {
+    "zh-Hans": "不足自动购买 · 预计 [1] 钻石",
+    "ja": "不足分を自動購入・[1] ダイヤ"
+  },
+  "dragon.price": {
+    "zh-Hans": "破损遗物  [1] 金币/件",
+    "ja": "破損した遺物  [1] 金貨/個"
+  },
+  "dragon.amount": {
+    "zh-Hans": "数量  [1]",
+    "ja": "個数  [1]"
+  },
+  "dragon.maxCount": {
+    "zh-Hans": "最大数量",
+    "ja": "最大数"
+  },
+  "dragon.return": {
+    "zh-Hans": "返回",
+    "ja": "戻る"
+  },
+  "dragon.noItem": {
+    "zh-Hans": "遗物不足，请先获取",
+    "ja": "遺物が不足しています"
+  },
+  "dragon.noPack": {
+    "zh-Hans": "库存不足，可勾选自动购买",
+    "ja": "不足分を自動購入できます"
+  },
+  "dragon.pay": {
+    "zh-Hans": "是否花费 [1] 钻石补购 [2] 个加速包并立即使用？",
+    "ja": "[1] ダイヤで加速パックを [2] 個追加購入し、使用しますか？"
+  },
+  "dragon.nextRoom": {
+    "zh-Hans": "鉴定速度  [1] → [2] 点/秒",
+    "ja": "鑑定速度  [1] → [2] pt/秒"
+  },
+  "dragon.recharge": {
+    "zh-Hans": "累计充值  ¥[1] / ¥[2]",
+    "ja": "累計チャージ  [1] / [2] 元"
+  },
+  "dragon.selected": {
+    "zh-Hans": "5★ 材料英雄  [1] / [2]",
+    "ja": "★5 素材英雄  [1] / [2]"
+  },
+  "dragon.requirement": {
+    "zh-Hans": "请满足累充条件并选足材料英雄",
+    "ja": "チャージ条件と素材英雄の数をご確認ください"
+  },
+  "dragon.consume": {
+    "zh-Hans": "确认消耗所选 [1] 名5★英雄升级鉴定室？",
+    "ja": "選択した★5英雄 [1] 体を消費して鑑定室を強化しますか？"
+  },
+  "dragon.hero": {
+    "zh-Hans": "[1]  5★  Lv.[2]",
+    "ja": "[1]  ★5  Lv.[2]"
+  },
+  "bag.tab.relic": {
+    "zh-Hans": "圣物",
+    "ja": "聖物"
+  },
+  "commerce.privilege.gift.100900.name": {
+    "zh-Hans": "圣龙鉴定特权",
+    "ja": "聖竜鑑定特権"
+  },
+  "commerce.privilege.gift.100900.corner": {
+    "zh-Hans": "限时",
+    "ja": "限定"
+  },
+  "commerce.privilege.gift.100900.description": {
+    "zh-Hans": "开启第 2 个鉴定槽，持续 7 天。\n圣龙鉴定室 85 级开放。",
+    "ja": "第2鑑定枠を7日間解放。\n聖竜鑑定室はLv.85で解放。"
+  },
+  "commerce.privilege.action.active": {
+    "zh-Hans": "生效中",
+    "ja": "有効中"
+  },
+  "commerce.privilege.expiry": {
+    "zh-Hans": "剩余 [1]",
+    "ja": "残り [1]"
+  },
+  "commerce.privilege.refreshing": {
+    "zh-Hans": "更新中",
+    "ja": "更新中"
+  },
+  "dragon.relic.value": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "dragon.relic.emptySlot": {
+    "zh-Hans": "未穿戴",
+    "ja": "未装備"
+  },
+  "dragon.relic.position": {
+    "zh-Hans": "[1]  ·  [2]",
+    "ja": "[1]  ·  [2]"
+  },
+  "dragon.relic.rounds": {
+    "zh-Hans": "第 [1] 回合",
+    "ja": "[1] ターン目"
+  },
+  "dragon.relic.locked": {
+    "zh-Hans": "未解锁",
+    "ja": "未開放"
+  },
+  "dragon.relic.selected": {
+    "zh-Hans": "已选中",
+    "ja": "選択中"
+  },
+  "dragon.relic.swap": {
+    "zh-Hans": "换位",
+    "ja": "入替"
+  },
+  "dragon.relic.equipCount": {
+    "zh-Hans": "穿戴 ×[1]",
+    "ja": "装備 ×[1]"
+  },
+  "dragon.relic.discovered": {
+    "zh-Hans": "已点亮",
+    "ja": "獲得済"
+  },
+  "dragon.relic.unknown": {
+    "zh-Hans": "未点亮",
+    "ja": "未獲得"
+  },
+  "dragon.relic.title": {
+    "zh-Hans": "圣物",
+    "ja": "聖物"
+  },
+  "dragon.relic.orderTitle": {
+    "zh-Hans": "施法顺序　依次点击两个位置互换",
+    "ja": "発動順　入れ替える2枠を順にタップ"
+  },
+  "dragon.relic.equipTitle": {
+    "zh-Hans": "为第 [1] 槽选择圣物",
+    "ja": "[1] 枠目の聖物を選択"
+  },
+  "dragon.relic.bookTitle": {
+    "zh-Hans": "圣物图鉴　[1] / [2]",
+    "ja": "聖物図鑑　[1] / [2]"
+  },
+  "dragon.relic.equipTip": {
+    "zh-Hans": "点击穿戴，同种圣物不能重复上阵",
+    "ja": "タップで装備。同種の聖物は重複不可"
+  },
+  "dragon.relic.bookTip": {
+    "zh-Hans": "点击查看各星级属性与技能",
+    "ja": "タップして各星の能力とスキルを確認"
+  },
+  "dragon.relic.save": {
+    "zh-Hans": "保存顺序",
+    "ja": "並び順を保存"
+  },
+  "dragon.relic.empty": {
+    "zh-Hans": "没有可穿戴的圣物",
+    "ja": "装備可能な聖物がありません"
+  },
+  "dragon.relic.stat": {
+    "zh-Hans": "[1]  +[2]",
+    "ja": "[1]  +[2]"
+  },
+  "dragon.relic.skill": {
+    "zh-Hans": "[1]　Lv.[2]",
+    "ja": "[1]　Lv.[2]"
+  },
+  "dragon.relic.worn": {
+    "zh-Hans": "第 [1] 槽　·　第 [2] 回合触发",
+    "ja": "[1] 枠目　·　[2] ターン目に発動"
+  },
+  "dragon.relic.levelGate": {
+    "zh-Hans": "圣龙 85 级开启",
+    "ja": "聖竜はLv.85で開放"
+  },
+  "dragon.relic.readOnly": {
+    "zh-Hans": "图鉴预览",
+    "ja": "図鑑プレビュー"
+  },
+  "dragon.relic.maxStar": {
+    "zh-Hans": "已达最高星级",
+    "ja": "星は最大です"
+  },
+  "dragon.relic.bagCost": {
+    "zh-Hans": "消耗本体 1 件，另需\n同种 1★  [1]/[2]　鳞片  [3]/[4]",
+    "ja": "本体1個のほかに必要な素材\n同種の星1  [1]/[2]　鱗片  [3]/[4]"
+  },
+  "dragon.relic.cost": {
+    "zh-Hans": "升星材料\n同种 1★  [1]/[2]　鳞片  [3]/[4]",
+    "ja": "星上げ素材\n同種の星1  [1]/[2]　鱗片  [3]/[4]"
+  },
+  "dragon.relic.quantity": {
+    "zh-Hans": "[1] / [2]",
+    "ja": "[1] / [2]"
+  },
+  "dragon.relic.refund": {
+    "zh-Hans": "分解返还　圣龙鳞片 ×[1]",
+    "ja": "分解報酬　聖竜の鱗片 ×[1]"
+  },
+  "dragon.relic.dismantle": {
+    "zh-Hans": "分解",
+    "ja": "分解"
+  },
+  "dragon.relic.confirm": {
+    "zh-Hans": "确定分解 [1]★ [2] ×[3]？\n返还圣龙鳞片 ×[4]",
+    "ja": "★[1] [2] ×[3]を分解しますか？\n聖竜の鱗片 ×[4]を獲得"
+  },
+  "dragon.relic.upgrade": {
+    "zh-Hans": "升星",
+    "ja": "星上げ"
+  },
+  "dragon.relic.minus": {
+    "zh-Hans": "−",
+    "ja": "−"
+  },
+  "dragon.relic.plus": {
+    "zh-Hans": "+",
+    "ja": "+"
+  },
+  "dragon.relic.max": {
+    "zh-Hans": "最大",
+    "ja": "最大"
+  },
+  "dragon.relic.go": {
+    "zh-Hans": "前往穿戴",
+    "ja": "装備へ"
+  },
+  "dragon.relic.replace": {
+    "zh-Hans": "更换",
+    "ja": "変更"
+  },
+  "dragon.relic.remove": {
+    "zh-Hans": "卸下",
+    "ja": "外す"
+  },
+  "dragon.relic.chooseStar": {
+    "zh-Hans": "选择预览星级",
+    "ja": "プレビューする星を選択"
+  },
+  "dragon.relic.star1": {
+    "zh-Hans": "1★",
+    "ja": "1★"
+  },
+  "dragon.relic.star2": {
+    "zh-Hans": "2★",
+    "ja": "2★"
+  },
+  "dragon.relic.star3": {
+    "zh-Hans": "3★",
+    "ja": "3★"
+  },
+  "dragon.relic.star4": {
+    "zh-Hans": "4★",
+    "ja": "4★"
+  },
+  "dragon.relic.star5": {
+    "zh-Hans": "5★",
+    "ja": "5★"
   }
 }

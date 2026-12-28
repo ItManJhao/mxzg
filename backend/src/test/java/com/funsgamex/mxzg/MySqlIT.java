@@ -46,6 +46,8 @@ import com.funsgamex.mxzg.hero.HeroGodEquipmentService;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService.AffixRef;
 import com.funsgamex.mxzg.hero.HeroRepository;
 import com.funsgamex.mxzg.hero.HeroAwakenService;
+import com.funsgamex.mxzg.dragon.DragonCommand;
+import com.funsgamex.mxzg.dragon.DragonService;
 import com.funsgamex.mxzg.hero.HeroStarService;
 import com.funsgamex.mxzg.heropalace.HeroPalaceService;
 import com.funsgamex.mxzg.astrolabe.HeroAstrolabeService;
@@ -447,7 +449,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V131，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V132，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -459,7 +461,7 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("131", appliedMigrations().getLast());
+        assertEquals("132", appliedMigrations().getLast());
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_pool"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_entry"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_role_like"));
@@ -2932,6 +2934,50 @@ class MySqlIT {
         assertEquals(300, number("SELECT diamonds FROM game_role WHERE id=?", player.id()));
         assertEquals(revision + 4, roles.revision(player.id()));
         assertEquals(4, number("SELECT COUNT(*) FROM game_god_equipment_improve_request WHERE role_id=?", player.id()));
+    }
+
+    /** V132 日商、投料、补购、保底、穿戴及冻结重放经真实 InnoDB 事务验证。 */
+    @Test @Order(64)
+    void dragonTransactionsAndConstraints() throws Exception {
+        var owner = player();
+        jdbc.update("UPDATE game_role SET role_level=85,gold=30000000,diamonds=1000 WHERE id=?", owner.id());
+        var service = app.getBean(DragonService.class);
+        String request = UUID.randomUUID().toString();
+        var order = service.write(owner.token(), request, new DragonCommand.Buy(12));
+        assertEquals(12, order.state().shopPurchased());
+        assertEquals(8_400_000, number("SELECT gold FROM game_role WHERE id=?", owner.id()));
+        service.write(owner.token(), UUID.randomUUID().toString(), new DragonCommand.Start(1, 902021));
+        service.write(owner.token(), UUID.randomUUID().toString(), new DragonCommand.Speed(1, 902013, 1, true, 200));
+        jdbc.update("UPDATE game_dragon SET pity_1=129 WHERE role_id=?", owner.id());
+        var result = service.write(owner.token(), UUID.randomUUID().toString(), new DragonCommand.Finish());
+        int relic = result.state().collection().getFirst();
+        assertEquals(0, result.state().pity().getFirst());
+        service.write(owner.token(), UUID.randomUUID().toString(), new DragonCommand.Equip(1, relic));
+        service.write(owner.token(), UUID.randomUUID().toString(), new DragonCommand.Start(1, 902021));
+        for (String invalid : List.of("level_index=0", "level_index=218", "room_level=7", "pity_1=130",
+                "pity_2=40", "pity_3=10", "shop_count=13", "relic_2=2011002", "relic_1=2011016",
+                "level_index=63,relic_4=relic_1+1000")) {
+            assertThrows(org.springframework.dao.DataAccessException.class, () -> jdbc.update(
+                    "UPDATE game_dragon SET " + invalid + " WHERE role_id=?", owner.id()));
+        }
+        assertThrows(org.springframework.dao.DataAccessException.class, () -> jdbc.update(
+                "INSERT INTO game_dragon(role_id) VALUES (?)", UUID.randomUUID().toString()));
+        assertThrows(org.springframework.dao.DataAccessException.class, () -> jdbc.update(
+                "UPDATE game_dragon_identify SET slot_no=3 WHERE role_id=?", owner.id()));
+        assertThrows(org.springframework.dao.DataAccessException.class, () -> jdbc.update(
+                "UPDATE game_dragon_collection SET relic_id=2011999 WHERE role_id=?", owner.id()));
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        var resumed = app.getBean(DragonService.class);
+        assertEquals(order, resumed.write(owner.token(), request, new DragonCommand.Buy(12)));
+        assertEquals(relic, resumed.status(owner.token()).relicIds().getFirst());
+        assertEquals(1, jdbc.update("DELETE FROM game_dragon WHERE role_id=?", owner.id()));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_dragon_collection WHERE role_id=?", owner.id()));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_dragon_identify WHERE role_id=?", owner.id()));
+        assertEquals(6, number("SELECT COUNT(*) FROM game_dragon_request WHERE role_id=?", owner.id()));
+        System.out.println("[MYSQL-IT] V132 dragon write, CHECK, FK, restart and replay verified");
     }
 
     /** V131 原生 CHECK、实例级联和冻结回执均跨真实 MySQL 重启复核。 */

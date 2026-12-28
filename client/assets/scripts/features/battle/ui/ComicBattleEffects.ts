@@ -9,7 +9,7 @@ export class ComicBattleDimmer {
     public opacity = 0;
 
     public acquire(cast: ComicCast): void {
-        if (cast.action === "skill1") {
+        if (cast.action === "skill1" || cast.action === "dragon") {
             this.owners.set(cast.id, cast);
         }
     }
@@ -109,14 +109,16 @@ export class ComicBattleEffects {
         }
         if (title && action !== "attack") {
             const ribbon = this.drawing(this.field.getChildByName("Skill_Name_Banner")!, "SkillTitle");
-            const width = core ? 219 : 178;
-            const height = core ? 43 : 32;
-            this.band(ribbon, -width / 2, -height / 2, width, height, new Color(33, 21, 44, core ? 245 : 184));
+            const dragon = action === "dragon";
+            const width = dragon ? 320 : core ? 219 : 178;
+            const height = dragon ? 55 : core ? 43 : 32;
+            this.band(ribbon, -width / 2, -height / 2, width, height, new Color(33, 21, 44, core || dragon ? 245 : 184));
             this.band(ribbon, -width / 2, -height / 2, width, 3, new Color(255, 200, 77));
-            this.text(ribbon.node, title, core ? 29 : 22, new Color(255, 236, 166), width - 20);
+            this.text(ribbon.node, title, dragon ? 33 : core ? 29 : 22, new Color(255, 236, 166), width - 20);
             ribbon.node.angle = core ? 4 : 0;
             this.run(ribbon.node, start + (core ? 250 : 0), Math.max(600, release - start), t => {
-                ribbon.node.setPosition(x - Math.max(0, 1 - t * 9) * 97, y - 54);
+                const slide = Math.max(0, 1 - t * 9) * 97;
+                ribbon.node.setPosition((dragon ? 0 : x) - slide, dragon ? -16 : y - 54);
             });
         }
     }

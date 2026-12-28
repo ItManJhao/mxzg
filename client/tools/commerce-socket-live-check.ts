@@ -560,7 +560,7 @@ async function privilegePurchases(peer: Peer, quoteOnly: boolean): Promise<void>
     assert(first.open);
     assert.equal(first.roleId, peer.state.role.id);
     assert.equal(first.serverId, peer.state.role.serverId);
-    assert.deepEqual(first.items.map(item => item.giftId), [100200, 100210, 100610, 100700, 100800]);
+    assert.deepEqual(first.items.map(item => item.giftId), [100200, 100900, 100210, 100610, 100700, 100800]);
     assert(first.items.every(item => !item.active));
     await peer.request(Protocol.COMMERCE_PRIVILEGE_BUY, { giftId: 100620, requestId: randomUUID(),
         catalogVersion: first.catalogVersion }, "PRIVILEGE_UNAVAILABLE");

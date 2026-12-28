@@ -12,6 +12,13 @@ public final class HeroBattleReplayProtocolUtils {
         HeroBattleReplayUtils.validate(report);
         var result = GameProtocol.BattleReplay.newBuilder().setSchemaVersion(1)
             .setScenario(report.scenario()).setOutcome(report.outcome().name()).setRounds(report.rounds());
+        for (var entry : report.dragons()) {
+            var dragon = entry.dragon();
+            result.addDragons(GameProtocol.BattleReplayDragon.newBuilder().setUnitId(entry.unitId())
+                    .setFaction(entry.faction()).setLevelIndex(dragon.levelIndex()).setStage(dragon.stage())
+                    .setRelicUnlock(dragon.relicUnlock()).addAllSlotSkills(dragon.slotSkills())
+                    .addAllSlotSkillLevels(dragon.slotSkillLevels()));
+        }
         for (var participation : report.goddesses()) {
             var goddess = participation.goddess();
             var appearance = GameProtocol.GuildWarGoddess.newBuilder().setType(goddess.type())
@@ -58,6 +65,9 @@ public final class HeroBattleReplayProtocolUtils {
                 }
                 if (trace.maxHp() != null) {
                     event.setMaxHp(trace.maxHp());
+                }
+                if (trace.dragonNextRound() != null) {
+                    event.setDragonNextRound(trace.dragonNextRound());
                 }
                 if (trace.goddessEnergy() != null) {
                     event.setGoddessEnergy(trace.goddessEnergy());

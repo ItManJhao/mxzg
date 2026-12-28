@@ -25,7 +25,12 @@ public class PrivilegeGiftService {
      * @param active 原始状态0或1，不在持有读取层过滤
      */
     public record Gift(String recordId, int giftId, long purchasedAtSeconds, long endsAtSeconds,
-                       int purchaseCount, int active) {}
+                       int purchaseCount, int active) {
+        /** 按业务操作秒核对实际持有权，精确到期时刻起失效。 */
+        public boolean activeAt(long now) {
+            return active == 1 && purchasedAtSeconds <= now && (endsAtSeconds == 0 || now < endsAtSeconds);
+        }
+    }
 
     /** 注入现有数据库入口，不装配购买、库存或发奖服务。 */
     public PrivilegeGiftService(JdbcTemplate jdbc) {

@@ -6,6 +6,9 @@ import { AudioPreferences } from "../../../game/config/AudioPreferences";
 export class ComicBattleAudio {
     private readonly action: AudioSource;
     private readonly speaker: AudioSource;
+    private roar?: AudioSource;
+    private dragonSkill?: AudioSource;
+    private dragonVoice = 0;
     private readonly effects = new Map<number, string>();
     private voice?: { clip: AudioClip; remaining: number };
     private voiceId = 0;
@@ -40,6 +43,26 @@ export class ComicBattleAudio {
         }
     }
 
+    /** 飞入、吐息和龙技不与 Buff 音轨抢占。切至下一拍后拒收上一拍的迟到资源。 */
+    public dragon(skillId?: number): void {
+        const voice = ++this.dragonVoice;
+        const play = (track: AudioSource, name: string) => {
+            this.load("audio/" + name, clip => {
+                if (voice === this.dragonVoice) {
+                    track.stop();
+                    track.clip = clip;
+                    AudioPreferences.playEffect(track);
+                }
+            });
+        };
+        this.roar ??= this.track("DragonVoice");
+        play(this.roar, skillId ? "dragon-atk" : "dragon-fly");
+        if (skillId) {
+            this.dragonSkill ??= this.track("DragonSkill");
+            play(this.dragonSkill, "skill-" + skillId);
+        }
+    }
+
     /** 新版角色的可选语音按模板查索引，未交付的角色不发请求，不复用别人的台词。 */
     public speak(templateId: number, action: "skill1" | "damaged"): void {
         const id = ++this.voiceId;
@@ -71,6 +94,8 @@ export class ComicBattleAudio {
         this.voice = undefined;
         this.action.stop();
         this.speaker.stop();
+        this.roar?.stop();
+        this.dragonSkill?.stop();
     }
 
     private track(name: string): AudioSource {

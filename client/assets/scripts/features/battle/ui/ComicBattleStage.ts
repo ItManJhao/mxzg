@@ -21,6 +21,7 @@ import { ComicBattleTimelineUtils, type ComicCast, type ComicTimeline } from "..
 import { ComicBattleEvent } from "../utils/ComicBattleEvent";
 import { ComicBattleCardSlot } from "./ComicBattleCardSlot";
 import { ComicBattleAudio } from "./ComicBattleAudio";
+import { ComicDragonActor } from "./ComicDragonActor";
 import { ComicBattleEffects } from "./ComicBattleEffects";
 import { ComicBattleState } from "./ComicBattleState";
 
@@ -75,6 +76,7 @@ export class ComicBattleStage extends Component {
     private elite?: number;
     private pvp = false;
     private group?: ComicCast;
+    private dragon?: ComicDragonActor;
 
     /** 日常副本空闲帧只预取新版两个模板，不唤起旧出场动画。 */
     public static warmChallengeOpening(host: Node): void {
@@ -163,6 +165,7 @@ export class ComicBattleStage extends Component {
             }
         }
         this.layers();
+        this.dragon?.update(this.time);
         this.effects.update(this.time, 250);
         this.audio = new ComicBattleAudio(this.node, rows.rows);
         this.sound = this.node.addComponent(AudioSource);
@@ -346,6 +349,7 @@ export class ComicBattleStage extends Component {
             }
             this.options.playback?.onStepIndex?.(this.stepIndex, this.time);
             this.layers();
+            this.updateDragon(before);
             this.effects.update(this.time, delta);
             if (this.time >= this.plan.duration) {
                 this.finish(false);
@@ -357,14 +361,43 @@ export class ComicBattleStage extends Component {
         }
     }
 
+    /** 施法音只跨过吐息时间点时消费，恢复时不重放已过的飞入音与吐息。 */
+    private updateDragon(before: number): void {
+        const actor = this.dragon;
+        if (!actor) {
+            return;
+        }
+        const { start, hit, release, id } = actor.cast;
+        if (this.time >= release) {
+            actor.dispose();
+            this.dragon = undefined;
+            return;
+        }
+        // 飞入前 200 ms 是骨架的屏外空段。首个逻辑刻度可能已由后台提交。
+        if (before < hit && this.time >= hit) {
+            this.audio?.dragon(this.report.steps[id].configId);
+        } else if (before < start + 200 && this.time >= start + 200) {
+            this.audio?.dragon();
+        }
+        actor.update(this.time);
+    }
+
     private cast(cast: ComicCast, restore: boolean): void {
         this.group = cast;
+        const title = cast.nameKey ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, cast.nameKey)?.value : "";
+        if (cast.action === "dragon") {
+            const dragon = this.report.dragons!.find(row => row.unitId === cast.source)!;
+            const step = this.report.steps[cast.id];
+            this.dragon?.dispose();
+            this.dragon = new ComicDragonActor(this.field, dragon, cast, step, this.units.get(step.targetId)?.root);
+            this.effects.cast(cast, this.dragon.root, title ?? "");
+            return;
+        }
         const card = this.units.get(cast.source);
         if (!card) {
             return;
         }
         this.active.set(cast.id, cast);
-        const title = cast.nameKey ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, cast.nameKey)?.value : "";
         this.effects.cast(cast, card.root, title ?? "");
         card.cast(cast.action, cast.id, segment => {
             if (segment === 1 && this.group === cast && !this.released) {
@@ -404,6 +437,10 @@ export class ComicBattleStage extends Component {
             this.paint(true);
         }
         const target = this.units.get(step.targetId);
+        if (target && this.dragon?.cast === this.group && this.dragon?.cast.source === step.sourceId
+            && ["damage", "recovery", "revival", "buff.upsert"].includes(step.kind)) {
+            this.dragon.impact(target.root, this.time);
+        }
         if (target && step.reportedHpChange !== null) {
             if (step.kind === "damage") {
                 target.hit();
@@ -482,6 +519,8 @@ export class ComicBattleStage extends Component {
             return;
         }
         this.done = true;
+        this.dragon?.dispose();
+        this.dragon = undefined;
         this.sound?.stop();
         this.audio?.stop();
         if (skip && this.options.playback?.onSkip) {
@@ -511,6 +550,8 @@ export class ComicBattleStage extends Component {
         this.released = this.done = true;
         this.unbind?.();
         this.releaseMap();
+        this.dragon?.dispose();
+        this.dragon = undefined;
         this.sound?.stop();
         this.audio?.stop();
         this.cards.forEach(card => card.dispose());

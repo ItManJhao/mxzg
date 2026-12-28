@@ -2,6 +2,7 @@
  * 背包、页面缓存与独立详情的行为回归，不启动Creator或访问玩家服务器。
  * 读取真实Prefab及配置核对绑定；格子、页签和详情的生命周期用引擎替身验证，几何显示另由本机预览检查。
  */
+import { DragonEvent } from "../assets/scripts/features/dragon/utils/DragonEvent";
 import { UITabGroup } from "../assets/scripts/kernel/framework/ui/UITabGroup";
 import { CountdownLabel } from "../assets/scripts/kernel/framework/ui/CountdownLabel";
 import { UIStateSwitch } from "../assets/scripts/kernel/framework/ui/UIStateSwitch";
@@ -18,6 +19,7 @@ import { ResourceAssetsUtils } from "../assets/scripts/kernel/framework/assets/R
 import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { GlobalClock } from "../assets/scripts/kernel/core/GlobalClock";
 import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { ItemDetailUtils } from "../assets/scripts/features/bag/utils/ItemDetailUtils";
 import { BagItemCatalog } from "../assets/scripts/features/bag/utils/BagItemCatalog";
 import { ViewportLayoutUtils } from "../assets/scripts/kernel/framework/ui/ViewportLayoutUtils";
 import { CONFIG_SCHEMA, ConfigName, GlobalConfig, SpiritDisplayRow } from "../assets/scripts/game/config/GlobalConfig";
@@ -519,6 +521,7 @@ function makeView(): BagView {
     cell.shardProgressLabel.node.parent = cell.shardProgress;
     cell.selectMark = new Node("spr_select");
     cell.selectMark.parent = node;
+    cell.relicCount = labelOn(new Node("RelicCount"));
     cell.count = labelOn(new Node("lbl_count"));
     if (cell.count.node) cell.count.node.parent = node;
   });
@@ -788,6 +791,7 @@ function bindTables(): void {
   };
   const tables = new Map<string, ConfigTableFile<Record<string, unknown>>>();
   tables.set("language", language);
+  item.rows.push(...originalConfigLookup(GlobalConfig.Item).filter(row => row.place === 7 || row.idx === 902021));
   tables.set("item", item);
   item.rows.push({idx:902025,type:6,place:2,name:10020,rare_mark:1,sort:100});
   tables.set("timelimititem", {table:"timelimititem",rows:[{item_id:902025,type:1,valid_time:7,reward:"[]"}]});
@@ -1769,12 +1773,57 @@ async function checkGodEquipmentTab(): Promise<void> {
     const selected=cells(page)[0];
     assert(selected.shardStars.filter(star=>star.active).length===2&&!selected.count!.node.active,
       "神装格显示真实星级且无堆叠数量");
+    const relics = originalConfigLookup(GlobalConfig.Item).filter(row => row.place === 7 && row.mode === 15)
+      .map(row => ({ itemId: row.idx, quantity: 3 }));
+    assert(relics.length === 75, "旧表 75 个圣物模板");
+    noteBag([...relics.reverse(), {itemId: 902021, quantity: 2}]);
+    GlobalEvent.instance.emit(BagEvent.BagUpdate);
+    const six = tabs(page).filter(tab => tab.node.active);
+    assert(six.length === 6 && six[5].node.position.x <= 501, "圣物签在可见区域内");
+    six[5].node.emit(Button.EventType.CLICK);
+    const rows = page.visibleItems();
+    assert(rows.length === 75 && rows[0].itemId === 2015001 && rows[74].itemId === 2011015,
+      "全部圣物按星降序、同星编号升序");
+    const first = cells(page)[0];
+    assert(first.shardStars.filter(star => star.active).length === 5 && first.relicCount!.string === "3"
+      && !first.count!.node.active, "数量不覆盖星级");
+    let relicId = 0;
+    const release = GlobalEvent.instance.on(DragonEvent.DETAIL, e => {
+      assert(e.slot === 0, "背包圣物不绑定穿戴槽位");
+      relicId = e.relicId;
+    });
+    first.node.emit(Button.EventType.CLICK);
+    release();
+    assert(relicId === 2015001, "圣物详情意图指向已选物品");
+    six[1].node.emit(Button.EventType.CLICK);
+    assert(page.visibleItems().length === 1 && !cells(page)[0].relicCount!.node.active, "普通道具不混入圣物");
+    noteBag([]);
     roster.reset();
     GlobalEvent.instance.emit(HeroRosterEvent.Updated, { revision: roster.version });
     assert(tabs(page).filter(tab=>tab.node.active).length===4&&page.tabGroup!.selectedKey==="item"
       &&page.visibleItems().length===0,"换号名册复位撤销第五签与旧实例");
   } finally {
     page.runDispose();page.node.destroy();roster.reset();noteBag(null);
+  }
+}
+
+/** 破损遗物的来源按钮交给圣龙入口，不经过黑市，也不直接下单。 */
+function checkDragonShopSource(): void {
+  const item = ProjectConfigStore.instance.getConfig(GlobalConfig.Item, 902021)!;
+  const detail = ItemDetailUtils.read(item, { inventory: true });
+  assert(detail?.bottomAction === "source", "破损遗物沿用获取来源按钮");
+  assert(!ItemDetailUtils.hasSource('[{"buy":1,"shop":100800}]', "dragonShop"), "黑市不是圣龙商店");
+  const view = new Node("BagInfoView").addComponent(BagInfoView);
+  view.btnDetail = buttonOn("DetailButton").node;
+  let target = "";
+  const off = GlobalEvent.instance.on(DragonEvent.OPEN, e => { target = e.tab; });
+  try {
+    view.show(BagItemCatalog.face(item.idx, 1), () => {}, () => {}, detail);
+    view.btnDetail.emit(Button.EventType.CLICK);
+    assert(target === "shop", "物品来源直达鉴定室金币商店");
+  } finally {
+    off();
+    view.node.destroy();
   }
 }
 
@@ -1787,6 +1836,7 @@ async function main(): Promise<void> {
   checkSources();
   checkRegistry();
   checkInfoLifecycle();
+  checkDragonShopSource();
   await checkDirectConfigProjection();
   checkRealItemCategories();
   checkItemIconInventory();

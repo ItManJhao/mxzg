@@ -118,11 +118,24 @@ public final class HeroBattleChapterScenario {
             trace = List.copyOf(trace);
         }
     }
+    /** 圣龙保留独立身份与入场快照，不占英雄坑位。 */
+    public record DragonParticipation(int unitId, int faction, HeroBattleDragon dragon) {}
+
     /** 本场结果及单位最终生命；公会战额外输出可续战的生命上限、比例和独立女神记录。 */
     public record Result(String scenario, HeroBattleRoundUtils.Outcome outcome, int rounds, List<Unit> initial,
                          List<Turn> turns, List<HeroBattleHealingExecutor.Damage> damages, List<Frame> frames,
                          Map<Integer, Long> finalHp, List<HeroBattleHealingExecutor.Recovery> recoveries,
+                         Map<Integer, ContinuedHealth> continuedHealth, List<GoddessParticipation> goddesses,
+                         List<DragonParticipation> dragons) {
+        /** 旧战报未登记圣龙。 */
+        public Result(String scenario, HeroBattleRoundUtils.Outcome outcome, int rounds, List<Unit> initial,
+                         List<Turn> turns, List<HeroBattleHealingExecutor.Damage> damages, List<Frame> frames,
+                         Map<Integer, Long> finalHp, List<HeroBattleHealingExecutor.Recovery> recoveries,
                          Map<Integer, ContinuedHealth> continuedHealth, List<GoddessParticipation> goddesses) {
+            this(scenario, outcome, rounds, initial, turns, damages, frames, finalHp, recoveries,
+                    continuedHealth, goddesses, List.of());
+        }
+
         /** 普通来源和只读校验样本没有公会战跨场状态。 */
         public Result(String scenario, HeroBattleRoundUtils.Outcome outcome, int rounds, List<Unit> initial,
                       List<Turn> turns, List<HeroBattleHealingExecutor.Damage> damages, List<Frame> frames,
@@ -140,6 +153,7 @@ public final class HeroBattleChapterScenario {
             recoveries = List.copyOf(recoveries);
             continuedHealth = Map.copyOf(continuedHealth);
             goddesses = List.copyOf(goddesses);
+            dragons = dragons == null ? List.of() : List.copyOf(dragons);
         }
     }
 
@@ -414,7 +428,7 @@ public final class HeroBattleChapterScenario {
         var units = savedFormationUnits(input, 1);
         // 本场ID与持久英雄ID分离：攻方使用1至8，守方使用9至16，避免双方同站位碰撞。
         units.addAll(enemies(stageIndex));
-        return runBattle("audit:lineup:" + stageIndex, applyElementHalo(units), decision);
+        return runBattle("audit:lineup:" + stageIndex, applyElementHalo(units), decision, input.dragon(), null);
     }
 
     /** 日常副本按旧战斗类型2复用主阵容及15回合执行链，守军来自指定关卡原表。 */
@@ -438,7 +452,7 @@ public final class HeroBattleChapterScenario {
                 .map(unit -> unit.faction() == 2
                         ? withEntryHealth(unit, Map.of(defender.id(), remainingHealth), 0) : unit)
                 .toList();
-        return runBattle(scenario, prepared, decision);
+        return runBattle(scenario, prepared, decision, input.dragon(), null);
     }
 
     /** 单人锁队不带阵型。名册原始面板已包含全局属性和天赋，仅补入战斗防御系数和精确技能排期。 */
@@ -489,6 +503,14 @@ public final class HeroBattleChapterScenario {
     DreamlandResult runDreamlandFormation(int floor, List<Unit> attacker, List<ConfiguredEnemy> enemies,
                                            Map<Integer, Long> remainingHp, Map<Integer, Map<Integer, Integer>> used,
                                            int buffAttribute, long buffValue, DoublePredicate decision) {
+        return runDreamlandFormation(floor, attacker, enemies, remainingHp, used, buffAttribute, buffValue, decision, null);
+    }
+
+    /** 本轮开始时冻结的圣龙不受层内增益和英雄剩余生命影响。 */
+    DreamlandResult runDreamlandFormation(int floor, List<Unit> attacker, List<ConfiguredEnemy> enemies,
+                                           Map<Integer, Long> remainingHp, Map<Integer, Map<Integer, Integer>> used,
+                                           int buffAttribute, long buffValue, DoublePredicate decision,
+                             HeroBattleDragon attackerDragon) {
         var units = new ArrayList<Unit>();
         for (var unit : attacker) {
             var attributes = new HashMap<>(unit.attributes());
@@ -507,7 +529,8 @@ public final class HeroBattleChapterScenario {
                 .toList();
         var counts = new HashMap<>(used);
         var report = runBattle("dreamland:" + floor, ordered, decision, new Random(),
-                HeroBattleRoundUtils.DREAMLAND_MAX_ROUNDS, Map.of(), EntryHealth.DREAMLAND, counts);
+                HeroBattleRoundUtils.DREAMLAND_MAX_ROUNDS, Map.of(), EntryHealth.DREAMLAND, counts,
+                null, null, null, attackerDragon, null);
         return new DreamlandResult(report, Map.copyOf(counts));
     }
 
@@ -554,11 +577,18 @@ public final class HeroBattleChapterScenario {
     /** 使用试炼回合上限及双方已记录的生命，保留完整攻守阵容供战报校验。 */
     Result runTrialFormation(String scenario, HeroBattleInputService.Input attacker, List<Unit> defender,
                              Map<Integer, Long> health, int rounds, DoublePredicate decision) {
+        return runTrialFormation(scenario, attacker, defender, health, rounds, decision, null);
+    }
+
+    /** 试炼使用当前攻方与对手入池时冻结的圣龙。 */
+    Result runTrialFormation(String scenario, HeroBattleInputService.Input attacker, List<Unit> defender,
+                             Map<Integer, Long> health, int rounds, DoublePredicate decision,
+                             HeroBattleDragon defenderDragon) {
         var units = savedFormationUnits(attacker, 1);
         units.addAll(defender);
         var prepared = applyElementHalo(units).stream().map(unit -> withEntryHealth(unit, health, 0)).toList();
         return runBattle(scenario, prepared, decision, new Random(), rounds, Map.of(), EntryHealth.TRIAL,
-                new HashMap<>());
+                new HashMap<>(), null, null, null, attacker.dragon(), defenderDragon);
     }
 
     /** 冻结公会战普通阵容与第九格助战，入场时再根据攻守重新编号。 */
@@ -577,6 +607,15 @@ public final class HeroBattleChapterScenario {
     Result runGuildWarFormation(String scenario, List<Unit> attacker, List<Unit> defender,
                                  Map<Integer, ContinuedHealth> attackerHealth, Map<Integer, ContinuedHealth> defenderHealth,
                                  GoddessCombatant attackerGoddess, GoddessCombatant defenderGoddess, Random random) {
+        return runGuildWarFormation(scenario, attacker, defender, attackerHealth, defenderHealth,
+                attackerGoddess, defenderGoddess, random, null, null);
+    }
+
+    /** 公会战双方按报名锁定圣龙，续战仅重置技能轮次。 */
+    Result runGuildWarFormation(String scenario, List<Unit> attacker, List<Unit> defender,
+                                 Map<Integer, ContinuedHealth> attackerHealth, Map<Integer, ContinuedHealth> defenderHealth,
+                                 GoddessCombatant attackerGoddess, GoddessCombatant defenderGoddess, Random random,
+                             HeroBattleDragon attackerDragon, HeroBattleDragon defenderDragon) {
         var units = new ArrayList<Unit>();
         var remaining = new HashMap<Integer, ContinuedHealth>();
         addGuildWarTeam(units, remaining, attacker, attackerHealth, 1);
@@ -584,7 +623,7 @@ public final class HeroBattleChapterScenario {
         var prepared = applyElementHalo(units).stream().map(unit -> withGuildWarHealth(unit, remaining.get(unit.id()))).toList();
         return runBattle(scenario, prepared, probability -> random.nextDouble() < probability, random,
                 HeroBattleRoundUtils.MAX_ROUNDS, Map.of(), EntryHealth.GUILD_WAR, new HashMap<>(),
-                attackerGoddess, defenderGoddess);
+                attackerGoddess, defenderGoddess, null, attackerDragon, defenderDragon);
     }
 
     /** 将本场站位转换为阵营唯一的战报编号，再绑定该英雄上一场的生命状态。 */
@@ -624,9 +663,16 @@ public final class HeroBattleChapterScenario {
     /** 世界首领掠夺按普通十五回合开场。守方属性来自最近一次挑战时冻结的阵容。 */
     Result runWorldBossPlunder(String scenario, HeroBattleInputService.Input attacker, List<Unit> defender,
                                DoublePredicate decision) {
+        return runWorldBossPlunder(scenario, attacker, defender, decision, null);
+    }
+
+    /** 使用本次掠夺两侧的独立圣龙。 */
+    Result runWorldBossPlunder(String scenario, HeroBattleInputService.Input attacker, List<Unit> defender,
+                               DoublePredicate decision,
+                             HeroBattleDragon defenderDragon) {
         var units = savedFormationUnits(attacker, 1);
         units.addAll(defender);
-        return runBattle(scenario, applyElementHalo(units), decision);
+        return runBattle(scenario, applyElementHalo(units), decision, attacker.dragon(), defenderDragon);
     }
 
     /** 按旧战斗类型4使用主阵容挑战指定机器人，接入竞技场独立回合上限和每回合累计攻击倍率。 */
@@ -648,7 +694,8 @@ public final class HeroBattleChapterScenario {
         var units = savedFormationUnits(attacker, 1);
         units.addAll(savedFormationUnits(defender, 2));
         return runBattle(scenario, applyElementHalo(units), decision, random,
-                HeroBattleRoundUtils.ARENA_MAX_ROUNDS, attackRates);
+                HeroBattleRoundUtils.ARENA_MAX_ROUNDS, attackRates, EntryHealth.FRESH,
+                new HashMap<>(), null, null, null, attacker.dragon(), defender.dragon());
     }
 
     /** 原机器人战力先加队伍元素光环，再使用同源评分权重逐人取整。 */
@@ -669,12 +716,19 @@ public final class HeroBattleChapterScenario {
     /** 同一批英雄连续对战两队全新守军，重置的是波内回合与日志，首波失败即停。 */
     List<Result> runRuins(int missionId, HeroBattleInputService.Input input, List<List<ConfiguredEnemy>> waves,
                           Random random) {
-        return runRuinsWaves(missionId, savedFormationUnits(input, 1), waves, random);
+        return runRuinsWaves(missionId, savedFormationUnits(input, 1), waves, random, input.dragon());
     }
 
     /** 复用既有成长、光环与技能预检。预检夹具可注入已冻结的标准战斗单位。 */
     public List<Result> runRuinsWaves(int missionId, List<Unit> attackers, List<List<ConfiguredEnemy>> waves,
                                       Random random) {
+        return runRuinsWaves(missionId, attackers, waves, random, null);
+    }
+
+    /** 遗迹双波复用同一份圣龙快照，每波重新按回合排期。 */
+    private List<Result> runRuinsWaves(int missionId, List<Unit> attackers, List<List<ConfiguredEnemy>> waves,
+                                      Random random,
+                             HeroBattleDragon dragon) {
         if (missionId < 1 || missionId > 360 || waves.size() != (missionId % 10 == 0 ? 2 : 1)
                 || waves.stream().anyMatch(wave -> wave.size() != 6)) {
             throw new IllegalArgumentException("遗迹关卡或波次无效");
@@ -692,7 +746,7 @@ public final class HeroBattleChapterScenario {
             }
             var report = runBattle("ruins:" + missionId + ":" + (reports.size() + 1), prepared,
                     chance -> random.nextDouble() < chance, random, HeroBattleRoundUtils.MAX_ROUNDS, Map.of(),
-                    EntryHealth.RUINS, Map.of(), null, null, chain);
+                    EntryHealth.RUINS, Map.of(), null, null, chain, dragon, null);
             reports.add(report);
             if (report.outcome() != HeroBattleRoundUtils.Outcome.ATTACKER_WIN) {
                 break;
@@ -709,7 +763,8 @@ public final class HeroBattleChapterScenario {
         for (var enemy : enemyRows) {
             units.add(configuredEnemy(enemy));
         }
-        return runBattle(scenario, applyElementHalo(units), decision, new Random(), maxRounds, attackRates);
+        return runBattle(scenario, applyElementHalo(units), decision, new Random(), maxRounds, attackRates,
+                EntryHealth.FRESH, new HashMap<>(), null, null, null, input.dragon(), null);
     }
 
     /** 将已核验的普通阵容转为开场单位，守方使用 9 至 16 的本场编号。 */
@@ -885,23 +940,23 @@ public final class HeroBattleChapterScenario {
     private Result runBattle(String scenario, List<Unit> input, DoublePredicate decision, Random random,
                              int maxRounds, Map<Integer, Long> attackRates, EntryHealth mode,
                              Map<Integer, Map<Integer, Integer>> effectUses) {
-        return runBattle(scenario, input, decision, random, maxRounds, attackRates, mode, effectUses, null, null);
+        return runBattle(scenario, input, decision, random, maxRounds, attackRates, mode, effectUses,
+                null, null, null, null, null);
     }
 
-    /** 恢复开场生命、助战和女神，按实际结算顺序记录每个编号回合。 */
-    private Result runBattle(String scenario, List<Unit> input, DoublePredicate decision, Random random,
-                             int maxRounds, Map<Integer, Long> attackRates, EntryHealth mode,
-                             Map<Integer, Map<Integer, Integer>> effectUses,
-                             GoddessCombatant attackerGoddess, GoddessCombatant defenderGoddess) {
-        return runBattle(scenario, input, decision, random, maxRounds, attackRates, mode, effectUses,
-                attackerGoddess, defenderGoddess, null);
+    /** 满血入场、默认回合数的阵容战斗。 */
+    private Result runBattle(String scenario, List<Unit> input, DoublePredicate decision,
+                             HeroBattleDragon attacker, HeroBattleDragon defender) {
+        return runBattle(scenario, input, decision, new Random(), HeroBattleRoundUtils.MAX_ROUNDS, Map.of(),
+                EntryHealth.FRESH, new HashMap<>(), null, null, null, attacker, defender);
     }
 
     /** 上一波状态只在遗迹场景注入，不影响其余战斗的起始属性和监听。 */
     private Result runBattle(String scenario, List<Unit> input, DoublePredicate decision, Random random,
                              int maxRounds, Map<Integer, Long> attackRates, EntryHealth mode,
                              Map<Integer, Map<Integer, Integer>> effectUses,
-                             GoddessCombatant attackerGoddess, GoddessCombatant defenderGoddess, RuinsChain chain) {
+                             GoddessCombatant attackerGoddess, GoddessCombatant defenderGoddess, RuinsChain chain,
+                             HeroBattleDragon attackerDragon, HeroBattleDragon defenderDragon) {
         boolean guildWar = mode == EntryHealth.GUILD_WAR;
         // 在战斗开始前冻结资源身份；之后的名册/配置变化不重算已持久战报。
         var initial = roster(input, mode).stream().map(unit -> new Unit(unit.id(), unit.faction(), unit.template(),
@@ -921,6 +976,8 @@ public final class HeroBattleChapterScenario {
         initial.forEach(unit -> engine.bindCombatData(unit.id(), unit.template(), unit.attributes()));
         engine.bindGuildWarGoddess(1, attackerGoddess);
         engine.bindGuildWarGoddess(2, defenderGoddess);
+        engine.bindDragon(1, attackerDragon);
+        engine.bindDragon(2, defenderDragon);
         boolean continuing = chain != null && chain.previous != null;
         if (continuing) {
             engine.inheritRuinsAttackers(chain.previous);
@@ -1015,7 +1072,7 @@ public final class HeroBattleChapterScenario {
             initial.forEach(unit -> continuation.put(unit.id(), engine.continuedHealth(unit.id())));
         }
         return new Result(scenario, outcome, completed, initial, turns, engine.damages(), frames,
-            snapshot(engine, initial), engine.recoveries(), continuation, engine.goddessResults());
+            snapshot(engine, initial), engine.recoveries(), continuation, engine.goddessResults(), engine.dragonResults());
     }
 
     /** 保留名册的同速顺序，按该时点的战斗属性池计算完整候选。 */

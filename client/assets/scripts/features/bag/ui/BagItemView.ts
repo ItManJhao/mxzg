@@ -59,6 +59,10 @@ export class BagItemView extends Component {
     @property(Label)
     count: Label | null = null;
 
+    /** 圣物星级占用底边，堆叠数量改用右上角标签。 */
+    @property(Label)
+    relicCount: Label | null = null;
+
     /** 格子选中标记，由页面传入选中态。 */
     @property(Node)
     selectMark: Node | null = null;
@@ -123,7 +127,12 @@ export class BagItemView extends Component {
         if (this.enabled && this.node.activeInHierarchy) {
             this.refreshShardReminder();
         }
-        const stars = shard?.star ?? (item ? equipmentStars : 0);
+        const stackedStars = item && face?.relicStars;
+        const stars = shard?.star ?? stackedStars ?? (item ? equipmentStars : 0);
+        if (this.relicCount) {
+            this.relicCount.node.active = !!stackedStars;
+            this.relicCount.string = stackedStars ? String(item.quantity) : "";
+        }
         for (const [index, star] of this.shardStars.entries()) {
             star.active = index < stars;
         }
@@ -147,7 +156,8 @@ export class BagItemView extends Component {
             target.getComponent(Sprite)!.spriteFrame = readyIcon ?? null;
             GlobalRes.setSprite(target, [face!.icon, face!.fallback], current);
             const instance = item as BagListItem;
-            const text = instance.spirit || instance.godEquipment || progress || item.quantity <= 0 ? "" : String(item.quantity);
+            const text = instance.spirit || instance.godEquipment || stackedStars || progress || item.quantity <= 0
+                ? "" : String(item.quantity);
             this.count!.string = text;
             this.count!.node.active = text.length > 0;
         }

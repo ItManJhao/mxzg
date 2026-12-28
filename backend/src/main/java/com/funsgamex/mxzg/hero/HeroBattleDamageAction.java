@@ -90,6 +90,11 @@ public final class HeroBattleDamageAction {
 
     /** 由战场根事务传入受击方魔法易伤万分比；抗暴移除回调必须与属性、Buff和血量共同回滚。 */
     Result calculate(Request r, long magicVulnerability, Runnable removeCounterCrit) {
+        return calculate(r, magicVulnerability, removeCounterCrit, false);
+    }
+
+    /** 独立圣龙没有英雄元素或伤害职业，沿旧空元素规则跳过元素、精准、格挡及职业加减伤。 */
+    Result calculate(Request r, long magicVulnerability, Runnable removeCounterCrit, boolean dragon) {
         var a = r.attacker();
         var d = r.defender();
         long attack = a.get(220);
@@ -97,15 +102,15 @@ public final class HeroBattleDamageAction {
         double armor = a.rate(203);
         double damageAdd = a.rate(270);
         double skill = r.skillDamage() / 10000D;
-        double element = elements.damageMultiplier(r.attackerElement(), r.defenderElement(), a);
+        double element = dragon ? 1D : elements.damageMultiplier(r.attackerElement(), r.defenderElement(), a);
         double defense = HeroBattleAttributeUtils.defenseRate(d.get(224), d.get(150));
         double reduce = Math.min(d.rate(291), 0.75D);
         double skillAdd = r.activeSkill() ? a.rate(200) : 0D;
-        double elementHit = elements.pair(r.attackerElement(), r.defenderElement()).hit() / 10000D;
-        double precision = Math.min((a.rate(211) + elementHit - 1D) * 0.3D, 0.45D);
+        double elementHit = dragon ? 0D : elements.pair(r.attackerElement(), r.defenderElement()).hit() / 10000D;
+        double precision = dragon ? 0D : Math.min((a.rate(211) + elementHit - 1D) * 0.3D, 0.45D);
         double weak = d.rate(230);
-        double resistance = d.rate(r.damageType() == 1 ? 241 : 240);
-        double typeAdd = a.rate(r.damageType() == 1 ? 271 : 272);
+        double resistance = dragon ? 0D : d.rate(r.damageType() == 1 ? 241 : 240);
+        double typeAdd = dragon ? 0D : a.rate(r.damageType() == 1 ? 271 : 272);
         if (!random.test(HeroBattleHitUtils.hitChance(a.rate(226), d.rate(227)))) {
             return new Result(-1, true, false, false, false);
         }
@@ -120,12 +125,12 @@ public final class HeroBattleDamageAction {
         double criticalDamage = critical.readCriticalDamage()
             ? HeroBattleHitUtils.criticalMultiplier(a.rate(222)) : 1D;
         double criticalRate = critical.critical() ? criticalDamage : 1D;
-        boolean blocked = !r.fixedAttack() && random.test(
+        boolean blocked = !dragon && !r.fixedAttack() && random.test(
             HeroBattleHitUtils.blockChance(a.rate(211), elementHit, d.rate(210)));
         double block = HeroBattleHitUtils.blockReduction(blocked, rolledCritical);
         double energy = r.fixedAttack() ? 1D : r.activeSkill() ? Math.max(0D, (r.energy() - 100D) / 100D) : 0D;
         int spellType = r.damageType() == 1 ? 340 : 341;
-        double spellDefense = spell(d.get(spellType));
+        double spellDefense = dragon ? 0D : spell(d.get(spellType));
         double damage = attack * (1D - (defense + spellDefense) * (1D - Math.min(armor, 1D)));
         double sacred = a.get(220) * a.rate(225) * 0.7D;
         double statusAdd = 0D;
@@ -137,7 +142,7 @@ public final class HeroBattleDamageAction {
         }
         double job = a.rate(r.jobBonus());
         double effect = a.rate(10);
-        double spellDamage = spell(a.get(spellType));
+        double spellDamage = dragon ? 0D : spell(a.get(spellType));
         double total = (damage + sacred) * (1D - reduce) * (1D - block)
             * (1D + damageAdd + precision) * criticalRate * element * (skill + skillAdd + energy)
             * (1D + weak) * (1D + statusAdd) * (1D + job) * (1D - resistance)

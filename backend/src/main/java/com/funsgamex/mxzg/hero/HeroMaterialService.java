@@ -6,11 +6,24 @@ package com.funsgamex.mxzg.hero;
 
 import com.funsgamex.mxzg.inventory.InventoryService;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class HeroMaterialService {
+    /** 按旧物品编号区分金币钱包、英雄经验和进阶石。 */
+    private static final int GOLD_ITEM_ID = 900001;
+    /** 普通升级投入的英雄经验物品。 */
+    private static final int EXPERIENCE_ITEM_ID = 900101;
+    /** 强化投入的进阶石物品。 */
+    private static final int STONE_ITEM_ID = 900102;
+    private final HeroGrowthRules growth;
     /** 普通装备返还到原角色普通库存。 */
     private final InventoryService inventory;
     private final HeroOccupancy occupancy;
@@ -28,7 +41,8 @@ public class HeroMaterialService {
     /** 使用现有装备、背包及角色数据库，不管理外层事务。 */
     public HeroMaterialService(InventoryService inventory, HeroEquipmentRepository equipment, HeroJewelService jewels,
                                GodEquipmentRepository godEquipment, HeroArtifactRepository artifacts, JdbcTemplate jdbc,
-                               HeroOccupancy occupancy) {
+                               HeroOccupancy occupancy, HeroGrowthRules growth) {
+        this.growth = growth;
         this.inventory = inventory;
         this.occupancy = occupancy;
         this.equipment = equipment;
@@ -36,6 +50,44 @@ public class HeroMaterialService {
         this.godEquipment = godEquipment;
         this.artifacts = artifacts;
         this.jdbc = jdbc;
+    }
+
+    /** 调用方已在角色锁内复核占用。穿戴物直接返包，成长资源交由外层统一发放。 */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Map<Integer, Long> consumeWithRefund(String roleId, List<HeroProfile> materials) {
+        var refunds = growthRefund(materials);
+        if (!remove(roleId, materials)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "DRAGON_HERO_UNAVAILABLE");
+        }
+        return refunds;
+    }
+
+    /** 升星和鉴定室保持相同的实际投入返还及物品排序。 */
+    Map<Integer, Long> growthRefund(List<HeroProfile> materials) {
+        Map<Integer, Long> refunds = new TreeMap<>();
+        for (var material : materials) {
+            collectRefund(material, refunds);
+        }
+        return refunds;
+    }
+
+    /** 从素材实际等级和进阶进度汇总成长返还，卸装与删除统一按批执行。 */
+    private void collectRefund(HeroProfile material, Map<Integer, Long> refunds) {
+        var levels = growth.costBetween(1, material.level());
+        addRefund(refunds, GOLD_ITEM_ID, levels.gold());
+        addRefund(refunds, EXPERIENCE_ITEM_ID, levels.experience());
+        for (int stage = 0; stage < material.stage(); stage++) {
+            var cost = growth.stageRequirement(stage);
+            addRefund(refunds, GOLD_ITEM_ID, cost.gold());
+            addRefund(refunds, STONE_ITEM_ID, cost.stone());
+        }
+    }
+
+    /** 合并正数的实际成长投入，一级零阶素材不会产生零到账项。 */
+    private static void addRefund(Map<Integer, Long> refunds, int itemId, long quantity) {
+        if (quantity > 0) {
+            refunds.merge(itemId, quantity, Math::addExact);
+        }
     }
 
     /**

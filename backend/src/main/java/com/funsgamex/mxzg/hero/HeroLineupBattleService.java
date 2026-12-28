@@ -102,8 +102,16 @@ public class HeroLineupBattleService {
             List<HeroBattleChapterScenario.Unit> attacker, List<HeroBattleChapterScenario.ConfiguredEnemy> enemies,
             Map<Integer, Long> remainingHp, Map<Integer, Map<Integer, Integer>> effectUses,
             int buffAttribute, long buffValue, DoublePredicate decision) {
+        return dreamland(floor, attacker, enemies, remainingHp, effectUses, buffAttribute, buffValue, decision, null);
+    }
+
+    /** 每层按进入梦境时冻结的圣龙重置技能轮次。 */
+    public HeroBattleChapterScenario.DreamlandResult dreamland(int floor,
+            List<HeroBattleChapterScenario.Unit> attacker, List<HeroBattleChapterScenario.ConfiguredEnemy> enemies,
+            Map<Integer, Long> remainingHp, Map<Integer, Map<Integer, Integer>> effectUses,
+            int buffAttribute, long buffValue, DoublePredicate decision, HeroBattleDragon dragon) {
         var result = battles.runDreamlandFormation(floor, attacker, enemies, remainingHp, effectUses,
-                buffAttribute, buffValue, decision);
+                buffAttribute, buffValue, decision, dragon);
         HeroBattleReplayUtils.validate(result.report());
         return result;
     }
@@ -134,15 +142,23 @@ public class HeroLineupBattleService {
     public HeroBattleChapterScenario.Result trial(String scenario, HeroBattleInputService.Input attacker,
             List<HeroBattleChapterScenario.Unit> defender, Map<Integer, Long> health,
             int rounds, DoublePredicate decision) {
-        var result = battles.runTrialFormation(scenario, attacker, defender, health, rounds, decision);
+        return trial(scenario, attacker, defender, health, rounds, decision, null);
+    }
+
+    /** 真人守军使用匹配当时的圣龙，机器人和旧记录传空。 */
+    public HeroBattleChapterScenario.Result trial(String scenario, HeroBattleInputService.Input attacker,
+            List<HeroBattleChapterScenario.Unit> defender, Map<Integer, Long> health,
+            int rounds, DoublePredicate decision, HeroBattleDragon defenderDragon) {
+        var result = battles.runTrialFormation(scenario, attacker, defender, health, rounds, decision, defenderDragon);
         HeroBattleReplayUtils.validate(result);
         return result;
     }
 
     /** 使用当前攻方与对手挑战时冻结的防守阵容执行独立掠夺，校验完整战报。 */
     public Preview worldBossPlunder(String scenario, HeroBattleInputService.Input attacker,
-                                   List<HeroBattleChapterScenario.Unit> defender, DoublePredicate decision) {
-        return validate(attacker, battles.runWorldBossPlunder(scenario, attacker, defender, decision));
+                                   List<HeroBattleChapterScenario.Unit> defender, DoublePredicate decision,
+                                   HeroBattleDragon defenderDragon) {
+        return validate(attacker, battles.runWorldBossPlunder(scenario, attacker, defender, decision, defenderDragon));
     }
 
     /** 执行已冻结的公会战，按当前站位传递两队余血与上限，重试仍用同一随机种子。 */
@@ -153,15 +169,16 @@ public class HeroLineupBattleService {
         return battles.runGuildWarFormation(scenario, attacker, defender, attackerHealth, defenderHealth, new Random(seed));
     }
 
-    /** 将两侧报名时冻结的女神和战队状态交给公会战引擎，保留同一重试随机种子。 */
+    /** 将两侧报名时冻结的女神、圣龙和战队状态交给公会战引擎，保留同一重试随机种子。 */
     public HeroBattleChapterScenario.Result guildWar(String scenario,
             List<HeroBattleChapterScenario.Unit> attacker, List<HeroBattleChapterScenario.Unit> defender,
             Map<Integer, HeroBattleChapterScenario.ContinuedHealth> attackerHealth,
             Map<Integer, HeroBattleChapterScenario.ContinuedHealth> defenderHealth,
             HeroBattleChapterScenario.GoddessCombatant attackerGoddess,
-            HeroBattleChapterScenario.GoddessCombatant defenderGoddess, long seed) {
+            HeroBattleChapterScenario.GoddessCombatant defenderGoddess, long seed,
+            HeroBattleDragon attackerDragon, HeroBattleDragon defenderDragon) {
         return battles.runGuildWarFormation(scenario, attacker, defender, attackerHealth, defenderHealth,
-                attackerGoddess, defenderGoddess, new Random(seed));
+                attackerGoddess, defenderGoddess, new Random(seed), attackerDragon, defenderDragon);
     }
 
     /** 竞技场沿用持久主阵容，并根据旧配置给存活双方追加每回合攻击倍率。 */

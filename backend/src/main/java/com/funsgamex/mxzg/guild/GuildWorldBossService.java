@@ -4,6 +4,8 @@
  */
 package com.funsgamex.mxzg.guild;
 
+import com.funsgamex.mxzg.hero.HeroBattleDragon;
+
 import com.funsgamex.mxzg.guild.GuildWorldBossRepository.Battle;
 import com.funsgamex.mxzg.hero.HeroOccupancy;
 import com.funsgamex.mxzg.guild.GuildWorldBossRepository.BoardEntry;
@@ -132,7 +134,10 @@ public class GuildWorldBossService {
     private record Access(RoleProfile role, GuildRepository.Guild guild, String groupId, long eligibleAt) {}
 
     /** 允许战斗属性中的负数，明文 JSON 仍受持久摘要保护。 */
-    private record DefensePayload(String units) {}
+    private record DefensePayload(String units, HeroBattleDragon dragon) {}
+
+    /** 掠夺预览与开战共享同一份已校验的守方，旧记录不补读圣龙。 */
+    private record DefenseTeam(List<Unit> units, HeroBattleDragon dragon) {}
 
     /** 公会等级、角色等级和成员资格沿用大厅既有入口。 */
     private final GuildService guildAccess;
@@ -605,7 +610,7 @@ public class GuildWorldBossService {
     /** 转换同一份已冻结守军输入为可公开展示的阵容和参战者资料。 */
     private Opponent opponent(int rank, Member member) {
         var profile = member.profile();
-        var lineup = defense(member).stream().map(unit -> new OpponentHero(unit.position(), unit.template(),
+        var lineup = defense(member).units().stream().map(unit -> new OpponentHero(unit.position(), unit.template(),
                 unit.level(), unit.star())).toList();
         return new Opponent(profile.roleId(), profile.name(), profile.serverId(), member.guildName(), rank,
                 member.points(), profile.power(), profile.level(), profile.avatarId(), profile.frameId(), lineup);
@@ -619,8 +624,9 @@ public class GuildWorldBossService {
                 return battles.configured("world-boss:" + bossId, input, rules.boss(bossId).enemies(),
                         probability -> random.nextDouble() < probability).battle();
             }
-            return battles.worldBossPlunder("world-boss-plunder:" + bossId, input, defense(target),
-                    probability -> random.nextDouble() < probability).battle();
+            var team = defense(target);
+            return battles.worldBossPlunder("world-boss-plunder:" + bossId, input, team.units(),
+                    probability -> random.nextDouble() < probability, team.dragon()).battle();
         } catch (IllegalArgumentException | UnsupportedOperationException failure) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "GUILD_WORLD_BOSS_BATTLE_UNAVAILABLE", failure);
         }
@@ -631,7 +637,8 @@ public class GuildWorldBossService {
                                  boolean existed, Member target, HeroBattleInputService.Input input, Result result, long now) {
         boolean plunder = target != null;
         boolean won = result.outcome() == HeroBattleRoundUtils.Outcome.ATTACKER_WIN;
-        int power = powers.scoreFormation(input.units().stream().map(HeroBattleInputService.Unit::hero).toList());
+        int power = powers.scoreFormation(input.units().stream().map(HeroBattleInputService.Unit::hero).toList(),
+                input.dragon());
         var actor = profile(access.role(), power);
         var replay = HeroBattleReplayProtocolUtils.encode(result).toBuilder().setAttackerName(actor.name())
                 .setDefenderName(plunder ? target.profile().name() : "世界首领").build();
@@ -670,15 +677,15 @@ public class GuildWorldBossService {
     /** 冻结完整守方属性和技能，之后修改或消费英雄不改变这份对手阵容。 */
     private Defense freezeDefense(HeroBattleInputService.Input input) {
         var frozen = mapper.writeValueAsString(battles.freezeTrialDefense(input, List.of()));
-        var wrapped = payloads.freeze(new DefensePayload(frozen));
+        var wrapped = payloads.freeze(new DefensePayload(frozen, input.dragon()));
         return new Defense(wrapped.json(), wrapped.hash());
     }
 
     /** 从摘要校验后的同一存档读取当时实际战斗输入，不查询目标当前名册。 */
-    private List<Unit> defense(Member member) {
+    private DefenseTeam defense(Member member) {
         var frozen = member.defense();
         var wrapped = payloads.read(frozen.json(), frozen.hash(), DefensePayload.class);
-        return List.of(mapper.readValue(wrapped.units(), Unit[].class));
+        return new DefenseTeam(List.of(mapper.readValue(wrapped.units(), Unit[].class)), wrapped.dragon());
     }
 
     /** 原回执带当前状态，积分和战报均沿用原事务提交值。 */
