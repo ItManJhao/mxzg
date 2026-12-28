@@ -11,7 +11,11 @@ STALL = 100800
 ARENA = 100500
 
 # 单服差异：保留原 15 件商品和编号。只在每日道具摊追加，原来源 78、99 未开放。
-AWAKEN_STALL = ((16, 901903, 200, 10), (17, 902054, 500, 5))
+SINGLE_SERVER_STALL = (
+    (16, 100, 901903, 200, 10),
+    (17, 100, 902054, 500, 5),
+    (18, 32, 901807, 200, 2),
+)
 
 # 有些旧工作簿沿用复制模板页名。竞技货架由现有竞技场规则提供。
 CATALOGS = {
@@ -91,11 +95,11 @@ def project_catalog(source, source_file, item_ids, shop_type):
     if shop_type == STALL:
         if [p["id"] for p in products] != list(range(1, 16)):
             raise ValueError("道具摊原表编号变化，请复核单服扩展")
-        for index, item_id, price, limit in AWAKEN_STALL:
+        for index, level, item_id, price, limit in SINGLE_SERVER_STALL:
             if item_id not in item_ids or any(p["itemId"] == item_id for p in products):
-                raise ValueError(f"单服觉醒材料缺失或重复：{item_id}")
+                raise ValueError(f"单服材料缺失或重复：{item_id}")
             products.append({
-                "id": index, "minimumLevel": 100, "requiredClergy": 0, "itemId": item_id, "quantity": 1,
+                "id": index, "minimumLevel": level, "requiredClergy": 0, "itemId": item_id, "quantity": 1,
                 "costItemId": 900002, "costQuantity": price, "purchaseLimit": limit, "discount": 100,
             })
     return products

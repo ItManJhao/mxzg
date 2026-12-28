@@ -290,6 +290,10 @@
       {
         "__uuid__": "68e398b3-6804-408f-96d0-9b739381460d@f9941",
         "__expectedType__": "cc.SpriteFrame"
+      },
+      {
+        "__uuid__": "3cfc99a0-d02e-4a86-a461-074525801295@f9941",
+        "__expectedType__": "cc.SpriteFrame"
       }
     ]
   },

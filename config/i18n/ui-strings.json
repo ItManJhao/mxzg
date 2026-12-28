@@ -18152,5 +18152,201 @@
   "dragon.relic.star5": {
     "zh-Hans": "5★",
     "ja": "5★"
+  },
+  "timeTemple.title": {
+    "zh-Hans": "时光神殿",
+    "ja": "刻の神殿"
+  },
+  "timeTemple.locked": {
+    "zh-Hans": "角色达到32级且世界等级达到1级后开启",
+    "ja": "プレイヤーLv.32・世界Lv.1で解放"
+  },
+  "timeTemple.switch": {
+    "zh-Hans": "英雄置换",
+    "ja": "置換"
+  },
+  "timeTemple.rollback": {
+    "zh-Hans": "英雄回退",
+    "ja": "返還"
+  },
+  "timeTemple.source": {
+    "zh-Hans": "选择原英雄",
+    "ja": "元のヒーローを選択"
+  },
+  "timeTemple.target": {
+    "zh-Hans": "选择目标",
+    "ja": "置換先を選択"
+  },
+  "timeTemple.heroes": {
+    "zh-Hans": "选择英雄",
+    "ja": "ヒーロー選択"
+  },
+  "timeTemple.pickSource": {
+    "zh-Hans": "请选择原英雄",
+    "ja": "元のヒーローを選んでください"
+  },
+  "timeTemple.pickTarget": {
+    "zh-Hans": "选择目标后可确认消耗的英雄",
+    "ja": "置換先を選ぶと素材を確認できます"
+  },
+  "timeTemple.switchHint": {
+    "zh-Hans": "可置换未进化的 10–13★ 英雄",
+    "ja": "未進化の★10～13が置換対象です"
+  },
+  "timeTemple.rollbackHint": {
+    "zh-Hans": "可将 10–12★ 英雄回退至 9★",
+    "ja": "★10～12を★9に戻せます"
+  },
+  "timeTemple.targetHint": {
+    "zh-Hans": "需要目标英雄的 5★ 本体 [1] 名\n仅显示 1 级 0 阶、未培养、未锁定且未占用的材料",
+    "ja": "置換先と同じ★5が[1]体必要です\nLv.1・0段階で未育成、未ロック、未使用の素材のみ"
+  },
+  "timeTemple.materialHint": {
+    "zh-Hans": "选择消耗的 [1] 名 5★ 英雄\n已排除培养、锁定和占用中的英雄",
+    "ja": "消費する★5を[1]体選択\n育成済み、ロック中、使用中のヒーローは対象外"
+  },
+  "timeTemple.materials": {
+    "zh-Hans": "置换材料",
+    "ja": "置換素材"
+  },
+  "timeTemple.required": {
+    "zh-Hans": "需要 5★ 目标英雄 × [1]",
+    "ja": "置換先と同じ★5が[1]体必要です"
+  },
+  "timeTemple.groups": {
+    "zh-Hans": "火·水·木组内互换，光·暗组内互换",
+    "ja": "火・水・木の間、または光・闇の間で置換可能"
+  },
+  "timeTemple.retain": {
+    "zh-Hans": "保留星级、等级、阶级、天赋和全部穿戴",
+    "ja": "星・レベル・段階・天賦・装備品は引き継がれます"
+  },
+  "timeTemple.back": {
+    "zh-Hans": "重选目标",
+    "ja": "置換先を変更"
+  },
+  "timeTemple.done": {
+    "zh-Hans": "确定材料",
+    "ja": "素材を確定"
+  },
+  "timeTemple.selected": {
+    "zh-Hans": "已选材料  [1] / [2]",
+    "ja": "選択済み  [1] / [2]"
+  },
+  "timeTemple.hero": {
+    "zh-Hans": "[1]  [2]★  Lv.[3]",
+    "ja": "[1]  ★[2]  Lv.[3]"
+  },
+  "timeTemple.instance": {
+    "zh-Hans": "编号末位  [1]",
+    "ja": "識別番号の末尾  [1]"
+  },
+  "timeTemple.available": {
+    "zh-Hans": "可用 5★ 本体  [1] / [2]",
+    "ja": "使用可能な★5  [1] / [2]"
+  },
+  "timeTemple.empty": {
+    "zh-Hans": "暂无符合星级的英雄",
+    "ja": "対象の星ランクのヒーローがいません"
+  },
+  "timeTemple.loading": {
+    "zh-Hans": "正在获取回退预览",
+    "ja": "リストアの内容を取得中"
+  },
+  "timeTemple.after": {
+    "zh-Hans": "回退后  9★  Lv.[1]  ·  清除进化",
+    "ja": "リストア後  ★9  Lv.[1]  ・  進化解除"
+  },
+  "timeTemple.refunds": {
+    "zh-Hans": "返还道具",
+    "ja": "返却アイテム"
+  },
+  "timeTemple.noPreview": {
+    "zh-Hans": "选择英雄后可预览返还道具",
+    "ja": "ヒーローを選ぶと返却アイテムを確認できます"
+  },
+  "timeTemple.keep": {
+    "zh-Hans": "等级最高保留至 200，保留阶级、天赋与全部穿戴",
+    "ja": "Lv.200まで維持し、段階・天賦・装備品を引き継ぎます"
+  },
+  "timeTemple.quantity": {
+    "zh-Hans": "×[1]",
+    "ja": "×[1]"
+  },
+  "timeTemple.stock": {
+    "zh-Hans": "时光怀表  [1]",
+    "ja": "刻の懐中時計  [1]"
+  },
+  "timeTemple.cost": {
+    "zh-Hans": "时光怀表  [1] / [2]",
+    "ja": "刻の懐中時計  [1] / [2]"
+  },
+  "timeTemple.short": {
+    "zh-Hans": "怀表不足  [1] / [2]",
+    "ja": "懐中時計が不足  [1] / [2]"
+  },
+  "timeTemple.shop": {
+    "zh-Hans": "前往黑市",
+    "ja": "闇市へ"
+  },
+  "timeTemple.confirmSwitch": {
+    "zh-Hans": "将[1]换成[2]，保留星级、等级、阶级、天赋和穿戴。\n消耗怀表×[3]及目标5★×[4]，不可撤销。",
+    "ja": "[1]を[2]に置換。星・Lv・段階・天賦・装備は維持。\n懐中時計×[3]と置換先の★5を[4]体消費。取消不可。"
+  },
+  "timeTemple.confirmRollback": {
+    "zh-Hans": "消耗怀表×[3]，将[1]降至9★ Lv.[2]，清除进化。保留阶级、天赋和穿戴，返还预览道具，不可撤销。",
+    "ja": "懐中時計×[3]で[1]を★9 Lv.[2]に戻し進化解除。段階・天賦・装備は維持。表示の品を返却。取消不可。"
+  },
+  "timeTemple.success": {
+    "zh-Hans": "置换成功",
+    "ja": "置換しました"
+  },
+  "socket.failure.TIME_TEMPLE_LOCKED": {
+    "zh-Hans": "角色达到32级且世界等级达到1级后开启",
+    "ja": "プレイヤーLv.32・世界Lv.1で解放"
+  },
+  "socket.failure.TIME_TEMPLE_STAR": {
+    "zh-Hans": "该星级不支持此操作",
+    "ja": "この星ランクは対象外です"
+  },
+  "socket.failure.TIME_TEMPLE_TEMPLATE": {
+    "zh-Hans": "英雄模板或阵营不符合要求",
+    "ja": "ヒーローまたは属性が対象外です"
+  },
+  "socket.failure.TIME_TEMPLE_OCCUPIED": {
+    "zh-Hans": "编队、派遣或其他玩法占用中",
+    "ja": "編成・派遣などで使用中です"
+  },
+  "socket.failure.TIME_TEMPLE_HERO_LOCKED": {
+    "zh-Hans": "英雄已锁定",
+    "ja": "ロック中のヒーローです"
+  },
+  "socket.failure.TIME_TEMPLE_AWAKEN": {
+    "zh-Hans": "已有觉醒属性，不可操作",
+    "ja": "覚醒済みのため対象外です"
+  },
+  "socket.failure.TIME_TEMPLE_EVOLVED": {
+    "zh-Hans": "已进化，不能置换",
+    "ja": "進化済みのため置換できません"
+  },
+  "socket.failure.TIME_TEMPLE_MATERIAL": {
+    "zh-Hans": "可用的同名 5★ 材料不足",
+    "ja": "使用可能な同名の★5が足りません"
+  },
+  "socket.failure.TIME_TEMPLE_INVALID": {
+    "zh-Hans": "请重新选择英雄和材料",
+    "ja": "ヒーローと素材を選び直してください"
+  },
+  "socket.failure.TIME_TEMPLE_CHANGED": {
+    "zh-Hans": "英雄或消耗已变化，请重新确认",
+    "ja": "ヒーローまたは消費量が変わりました。再度ご確認ください"
+  },
+  "socket.failure.TIME_TEMPLE_WATCH": {
+    "zh-Hans": "时光怀表不足，可点击怀表前往黑市",
+    "ja": "刻の懐中時計が不足しています。時計をタップして闇市へ"
+  },
+  "socket.failure.TIME_TEMPLE_EQUIPMENT": {
+    "zh-Hans": "穿戴与目标职业不兼容，请先卸下",
+    "ja": "置換先の職業に合わない装備を外してください"
   }
 }

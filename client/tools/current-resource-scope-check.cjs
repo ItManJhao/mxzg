@@ -277,7 +277,7 @@ function approvedEffectsChanges() {
 
 const actualBundles = bundleEntries().map(entry => entry.name).sort();
 assert.deepEqual(effectsMove.bundleInventory.added.map(row => row.name), ['effects'], '本次仅新增effects素材包');
-const enabledModules = ['market', 'dungeon', 'dreamland', 'trial', 'rainbow', 'shelter', 'ruins', 'dragon', 'video', 'guild', 'vip', 'arena', 'tower',
+const enabledModules = ['market', 'dungeon', 'dreamland', 'trial', 'rainbow', 'shelter', 'ruins', 'dragon', 'timetemple', 'video', 'guild', 'vip', 'arena', 'tower',
     'chat', 'friend', 'mail', 'quest', 'ranking', 'reward', 'role', 'blackmarket', 'smith', 'goddess', 'tavern', 'altar', 'advice', 'onlinereward', 'heropalace', 'astrolabe', 'talentshop',
     'blessingpool', 'commerce', 'prophet'];
 for (const name of enabledModules) {

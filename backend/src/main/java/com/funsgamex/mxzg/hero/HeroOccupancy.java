@@ -1,11 +1,13 @@
 /**
- * 祭坛、先知树、圣龙鉴定室共用的阵位和派遣占用查询。
+ * 祭坛、先知树、圣龙鉴定室和时光神殿共用的阵位和派遣占用查询。
  * 名册、穿戴、阵容和派遣写入方在角色锁内重放原回执后，统一检查待确认置换。
  */
 package com.funsgamex.mxzg.hero;
 
 import com.funsgamex.mxzg.lineup.Lineup;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -65,7 +67,7 @@ public class HeroOccupancy {
         return List.copyOf(ids);
     }
 
-    /** 鉴定室逐批审查有效占用，调用方先在角色锁内校验归属、星级、锁定和数量。 */
+    /** 鉴定室和时光神殿逐批审查有效占用，调用方先在角色锁内校验归属、星级、锁定和数量。 */
     public void requireConsumable(String roleId, List<String> heroIds, long nowSeconds) {
         requireMutable(roleId, heroIds);
         var ids = Set.copyOf(heroIds);
@@ -88,12 +90,44 @@ public class HeroOccupancy {
         if (sharedSlots(roleId, nowSeconds).stream().anyMatch(heroIds::contains)) {
             return true;
         }
+        return independentSlots(roleId).stream().anyMatch(heroIds::contains);
+    }
+
+    /** 神殿名册按候选集批查。共享、独立和先知阵位各读一次，冻结玩法沿用各自的有效期判定。 */
+    Set<String> consumptionBlocked(String roleId, Collection<String> candidates, long nowSeconds) {
+        var blocked = new HashSet<>(altarBlocked(roleId, nowSeconds));
+        blocked.addAll(independentSlots(roleId));
+        var remaining = new ArrayList<>(candidates);
+        for (var lineup : lineups.stream().toList()) {
+            remaining.removeAll(blocked);
+            collectBlocked(lineup, roleId, remaining, nowSeconds, blocked);
+        }
+        blocked.retainAll(Set.copyOf(candidates));
+        return blocked;
+    }
+
+    /** 玩法接口只暴露是否命中。整组无占用只查一次，只有实际命中的分组继续二分定位。 */
+    private static void collectBlocked(PersistentLineup lineup, String roleId, List<String> ids,
+                                       long now, Set<String> blocked) {
+        if (ids.isEmpty() || !lineup.usesAnyHero(roleId, Set.copyOf(ids), now)) {
+            return;
+        }
+        if (ids.size() == 1) {
+            blocked.add(ids.getFirst());
+            return;
+        }
+        int middle = ids.size() / 2;
+        collectBlocked(lineup, roleId, ids.subList(0, middle), now, blocked);
+        collectBlocked(lineup, roleId, ids.subList(middle, ids.size()), now, blocked);
+    }
+
+    private List<String> independentSlots(String roleId) {
         return jdbc.queryForList("""
                 SELECT hero_id FROM game_tower_formation_slot WHERE role_id=?
                 UNION ALL SELECT hero_id FROM game_rainbow_formation_slot WHERE role_id=?
                 UNION ALL SELECT hero_id FROM game_guild_dungeon_formation_slot WHERE role_id=?
                 UNION ALL SELECT hero_id FROM game_guild_world_boss_slot WHERE role_id=?
-                """, String.class, roleId, roleId, roleId, roleId).stream().anyMatch(heroIds::contains);
+                """, String.class, roleId, roleId, roleId, roleId);
     }
 
     /** 主线含助战位、竞技场防守和仍在途的酒馆派遣。派遣到期秒即释放。 */

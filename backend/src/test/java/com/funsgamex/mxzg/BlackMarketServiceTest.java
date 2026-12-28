@@ -359,6 +359,42 @@ class BlackMarketServiceTest {
         assertEquals(receipt, market.buy(restored, requestId, STALL, stall.shelfVersion(), 1, 2));
     }
 
+    /** 时光怀表沿用每日道具摊限购。低等级不能直接发单，跨日不能复用旧报价。 */
+    @Test
+    void watchSupplyUnlocksAt32AndResetsInShanghai() {
+        var player = player(31, 600);
+        var low = market.list(player.token(), STALL);
+        assertTrue(low.offers().stream().noneMatch(row -> row.productId() == 18));
+        assertFailure("BLACK_MARKET_PRODUCT_MISSING", () -> purchase(player, low, 18, 1));
+        jdbc.update("UPDATE game_role SET role_level=32 WHERE id=?", player.id());
+        try {
+            var today = market.list(player.token(), STALL);
+            var watch = offer(today, 18);
+            assertEquals(901807, watch.itemId());
+            assertEquals(1, watch.quantity());
+            assertEquals(900002, watch.costItemId());
+            assertEquals(200, watch.costQuantity());
+            assertEquals(2, watch.purchaseLimit());
+            assertEquals(100, watch.discount());
+            String request = id();
+            var paid = market.buy(player.token(), request, STALL, today.shelfVersion(), 18, 2);
+            assertEquals(2, offer(paid.state(), 18).purchased());
+            assertFailure("BLACK_MARKET_LIMIT", () -> purchase(player, today, 18, 1));
+            assertEquals(200, diamonds(player));
+            assertEquals(2, quantity(player, 901807));
+            clock.setEpochSeconds(today.nextRefreshAt());
+            var tomorrow = market.list(player.token(), STALL);
+            assertEquals(0, offer(tomorrow, 18).purchased());
+            assertFailure("BLACK_MARKET_SHELF_CHANGED", () -> purchase(player, today, 18, 1));
+            assertEquals(paid, market.buy(player.token(), request, STALL, today.shelfVersion(), 18, 2));
+            purchase(player, tomorrow, 18, 1);
+            assertEquals(0, diamonds(player));
+            assertEquals(3, quantity(player, 901807));
+        } finally {
+            clock.reset();
+        }
+    }
+
     /** 单服材料保留原表等级过滤；在上海跨日清空日购次数，原报价不得沿用。 */
     @Test
     void awakenMaterialsRequireLevel100AndResetAtMidnight() {

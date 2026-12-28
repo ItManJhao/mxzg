@@ -21,6 +21,7 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { BagTabKind } from "../data/BagTabKind";
 import { BagModel } from "../BagModel";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
+import { TimeTempleEvent } from "../../timetemple/utils/TimeTempleEvent";
 import { DragonEvent } from "../../dragon/utils/DragonEvent";
 import { RuinsEvent } from "../../ruins/utils/RuinsEvent";
 import { BagEvent } from "../utils/BagEvent";
@@ -406,13 +407,18 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         this.closeAction?.();
     };
 
-    /** 破损遗物直达鉴定室金币商店，等级检查统一交给圣龙入口。 */
+    /** 物品来源按实际道具和配置关联，等级检查统一交给各玩法入口。 */
     private readonly showSourceNotice = (): void => {
         const id = this.detail?.itemId;
         const row = id && ProjectConfigStore.instance.getConfig(GlobalConfig.Item, id);
         if (id === 902021 && row && ItemDetailUtils.hasSource(row.source, "dragonShop")) {
             this.closeInfo();
             GlobalEvent.instance.emit(DragonEvent.OPEN, { tab: "shop" });
+            return;
+        }
+        if (id === 901809 && row && ItemDetailUtils.hasSource(row.source, 36)) {
+            this.closeInfo();
+            GlobalEvent.instance.emit(TimeTempleEvent.OPEN, { tab: "rollback" });
             return;
         }
         if (row && ItemDetailUtils.fromItemStall(row)) {

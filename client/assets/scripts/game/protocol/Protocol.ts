@@ -126,6 +126,14 @@ export class Protocol {
     public static readonly HERO_COMMENT_POST = "hero.comment.post";
     /** 英雄评价，对单条评价点赞或点踩。 */
     public static readonly HERO_COMMENT_VOTE = "hero.comment.vote";
+    /** 时光神殿，查询高星英雄及可用材料。 */
+    public static readonly TIME_TEMPLE_OVERVIEW = "timeTemple.overview";
+    /** 时光神殿，预览降星消耗与返还。 */
+    public static readonly TIME_TEMPLE_ROLLBACK_PREVIEW = "timeTemple.rollback.preview";
+    /** 时光神殿，原位回退到九星。 */
+    public static readonly TIME_TEMPLE_ROLLBACK = "timeTemple.rollback";
+    /** 时光神殿，消耗同模板五星材料原位置换。 */
+    public static readonly TIME_TEMPLE_SWITCH = "timeTemple.switch";
     /** 圣龙，查询圣龙、鉴定室与金币日商。 */
     public static readonly DRAGON_STATUS = "dragon.status";
     /** 圣龙，按日限购破损遗物。 */
@@ -656,6 +664,8 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS | typeof Protocol.RETENTION_STATUS
     | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS
     | typeof Protocol.HERO_PRAYER_STATUS | typeof Protocol.HERO_PALACE_STATUS | typeof Protocol.ASTROLABE_STATUS
+    | typeof Protocol.TIME_TEMPLE_OVERVIEW
+    | typeof Protocol.TIME_TEMPLE_ROLLBACK_PREVIEW
     | typeof Protocol.DRAGON_STATUS
     | typeof Protocol.HERO_COMMENT_LIST
     | typeof Protocol.RUINS_STATE | typeof Protocol.RUINS_RANK
@@ -671,6 +681,8 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.TALENT_SHOP_REFRESH | typeof Protocol.TALENT_SHOP_BUY
     | typeof Protocol.VIDEO_KEEP | typeof Protocol.VIDEO_UNKEEP | typeof Protocol.VIDEO_SHARE | typeof Protocol.HERO_SHARE
     | typeof Protocol.HERO_COMMENT_LIKE_HERO | typeof Protocol.HERO_COMMENT_POST | typeof Protocol.HERO_COMMENT_VOTE
+    | typeof Protocol.TIME_TEMPLE_ROLLBACK
+    | typeof Protocol.TIME_TEMPLE_SWITCH
     | typeof Protocol.DRAGON_SHOP_BUY
     | typeof Protocol.DRAGON_LEVEL_UP
     | typeof Protocol.DRAGON_ROOM_UPGRADE
@@ -1875,6 +1887,10 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.HERO_COMMENT_LIST, module: "英雄评价", description: "查询本服模板评论与个人互动状态" },
     { name: Protocol.HERO_COMMENT_LIKE_HERO, module: "英雄评价", description: "给本服英雄模板点赞" },
     { name: Protocol.HERO_COMMENT_POST, module: "英雄评价", description: "发表评价并刷新本服列表" },
+    { name: Protocol.TIME_TEMPLE_OVERVIEW, module: "时光神殿", description: "查询高星英雄及可用材料" },
+    { name: Protocol.TIME_TEMPLE_ROLLBACK_PREVIEW, module: "时光神殿", description: "预览降星消耗与返还" },
+    { name: Protocol.TIME_TEMPLE_ROLLBACK, module: "时光神殿", description: "原位回退到九星" },
+    { name: Protocol.TIME_TEMPLE_SWITCH, module: "时光神殿", description: "消耗同模板五星材料原位置换" },
     { name: Protocol.DRAGON_STATUS, module: "圣龙", description: "查询圣龙、鉴定室与金币日商" },
     { name: Protocol.DRAGON_SHOP_BUY, module: "圣龙", description: "按日限购破损遗物" },
     { name: Protocol.DRAGON_LEVEL_UP, module: "圣龙", description: "升级或升阶圣龙" },

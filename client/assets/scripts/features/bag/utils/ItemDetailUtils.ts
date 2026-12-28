@@ -106,9 +106,10 @@ export class ItemDetailUtils {
         }
     }
 
-    /** 仅替换两件觉醒材料原来的跨服来源，其余相同来源的物品不受影响。 */
+    /** 仅将两件觉醒材料和怀表转到单服道具摊，其余相同来源的物品不受影响。 */
     public static fromItemStall(row: ItemRow): boolean {
-        return (row.idx === 901903 && ItemDetailUtils.hasSource(row.source, 78))
+        return (row.idx === 901807 && ItemDetailUtils.hasSource(row.source, 34))
+            || (row.idx === 901903 && ItemDetailUtils.hasSource(row.source, 78))
             || (row.idx === 902054 && ItemDetailUtils.hasSource(row.source, 99));
     }
 

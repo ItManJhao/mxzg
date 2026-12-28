@@ -422,6 +422,11 @@ message Frame {
     DragonRelicUpgradeRequest dragon_relic_upgrade_request = 412;
     DragonRelicDismantleRequest dragon_relic_dismantle_request = 413;
     DragonReceipt dragon_receipt = 414;
+    TimeTempleOverview time_temple_overview = 415;
+    TimeTemplePreviewRequest time_temple_preview_request = 416;
+    TimeTemplePreview time_temple_preview = 417;
+    TimeTempleRequest time_temple_request = 418;
+    TimeTempleReceipt time_temple_receipt = 419;
   }
 }
 
@@ -2877,6 +2882,60 @@ message DragonRelicDismantleRequest {
 }
 
 message HeroBaseStats { required uint32 hp = 1; required uint32 atk = 2; required uint32 def = 3; required uint32 spd = 4; }
+
+// 时光神殿。权威禁用原因空串表示该操作可选，实例信息沿用名册快照。
+message TimeTempleSource {
+  required string hero_id = 1;
+  required string switch_block = 2;
+  required string rollback_block = 3;
+}
+
+message TimeTempleOverview {
+  required string role_id = 1;
+  required int64 asset_revision = 2;
+  repeated TimeTempleSource sources = 3;
+  repeated string material_ids = 4;
+}
+
+message TimeTemplePreviewRequest {
+  required string hero_id = 1;
+}
+
+message TimeTemplePreview {
+  required string role_id = 1;
+  required int64 asset_revision = 2;
+  required string hero_id = 3;
+  required uint32 level = 4;
+  required uint32 watch_cost = 5;
+  repeated Item rewards = 6;
+}
+
+// 置换与回退各自按信封名路由。回退目标为零且不携带材料。
+message TimeTempleRequest {
+  required string request_id = 1;
+  required string hero_id = 2;
+  required uint32 expected_template_id = 3;
+  required uint32 expected_star = 4;
+  required uint32 expected_evolution_level = 5;
+  required uint32 expected_level = 6;
+  required uint32 target_template_id = 7;
+  repeated string material_ids = 8;
+  required uint32 expected_watch_cost = 9;
+}
+
+message TimeTempleReceipt {
+  required string role_id = 1;
+  required int64 asset_revision = 2;
+  required string request_id = 3;
+  required string operation = 4;
+  required string hero_id = 5;
+  required uint32 template_id = 6;
+  required uint32 star = 7;
+  required uint32 level = 8;
+  required uint32 watch_cost = 9;
+  repeated Item rewards = 10;
+}
+
 message Item {
   required uint32 item_id = 1;
   required int64 quantity = 2;

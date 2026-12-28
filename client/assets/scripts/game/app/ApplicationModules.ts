@@ -63,6 +63,7 @@ import { VideoController } from "../../features/video/VideoController";
 import { ShelterController } from "../../features/shelter/ShelterController";
 import { RuinsController } from "../../features/ruins/RuinsController";
 import { DragonController } from "../../features/dragon/DragonController";
+import { TimeTempleController } from "../../features/timetemple/TimeTempleController";
 import { BagEvent } from "../../features/bag/utils/BagEvent";
 import { FormationSaveModel } from "../../features/hero/FormationSaveModel";
 import { FormationEvent } from "../../features/hero/utils/FormationEvent";
@@ -168,6 +169,7 @@ export class ApplicationModules {
                 ShelterController.instance.pause();
                 RuinsController.instance.pause();
                 DragonController.instance.pause();
+                TimeTempleController.instance.pause();
                 VideoController.instance.pause();
                 HeroCommentController.instance.pause();
                 SecretShopController.instance.pause();
@@ -360,6 +362,7 @@ export class ApplicationModules {
         }
         this.rewards.controller.observeRevision(this.assets.acceptedRevision);
         DragonController.instance.observeAssets();
+        TimeTempleController.instance.observeAssets(this.assets.acceptedRevision);
         AltarController.instance.observeAssets(this.assets.acceptedRevision);
         ProphetController.instance.observeAssets(this.assets.acceptedRevision);
         HeroStarController.instance.observeAssets(this.assets.acceptedRevision);
@@ -386,6 +389,7 @@ export class ApplicationModules {
             ShelterController.instance.sync(this.homeReady, authenticated);
             RuinsController.instance.sync(this.homeReady, authenticated);
             DragonController.instance.sync(this.homeReady, authenticated);
+            TimeTempleController.instance.sync(this.homeReady, authenticated);
         }
         // 跨过分享门槛必须补读原有文本历史，仅增量读取会漏掉旧卡片。
         const level = this.accountModel.snapshot.role?.level;
@@ -458,6 +462,7 @@ export class ApplicationModules {
         ShelterController.instance.sync(ready);
         RuinsController.instance.sync(ready);
         DragonController.instance.sync(ready);
+        TimeTempleController.instance.sync(ready);
         FriendController.instance.setHomeReady(ready);
         MailController.instance.setHomeReady(ready);
         ChatController.instance.setHomeReady(ready);

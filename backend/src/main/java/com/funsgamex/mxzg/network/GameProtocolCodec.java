@@ -41,6 +41,8 @@ public final class GameProtocolCodec {
         "heroCommentListRequest", "heroCommentListState",
         "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt",
         "heroCommentPostRequest", "heroCommentPostReceipt",
+        "timeTempleOverview", "timeTemplePreviewRequest", "timeTemplePreview",
+        "timeTempleRequest", "timeTempleReceipt",
         "dragonState", "dragonReceipt",
         "dragonShopBuyRequest",
         "dragonLevelUpRequest",
@@ -234,6 +236,10 @@ public final class GameProtocolCodec {
                 case "hero.comment.likeHero" -> "heroCommentLikeHeroRequest";
                 case "hero.comment.post" -> "heroCommentPostRequest";
                 case "hero.comment.vote" -> "heroCommentVoteRequest";
+                case "timeTemple.overview" -> "empty";
+                case "timeTemple.rollback.preview" -> "timeTemplePreviewRequest";
+                case "timeTemple.rollback" -> "timeTempleRequest";
+                case "timeTemple.switch" -> "timeTempleRequest";
                 case "dragon.status" -> "empty";
                 case "dragon.shop.buy" -> "dragonShopBuyRequest";
                 case "dragon.level.up" -> "dragonLevelUpRequest";
@@ -506,6 +512,10 @@ public final class GameProtocolCodec {
             case "hero.comment.likeHero" -> "heroCommentLikeHeroReceipt";
             case "hero.comment.post" -> "heroCommentPostReceipt";
             case "hero.comment.vote" -> "heroCommentVoteReceipt";
+            case "timeTemple.overview" -> "timeTempleOverview";
+            case "timeTemple.rollback.preview" -> "timeTemplePreview";
+            case "timeTemple.rollback" -> "timeTempleReceipt";
+            case "timeTemple.switch" -> "timeTempleReceipt";
             case "dragon.status" -> "dragonState";
             case "dragon.shop.buy",
                     "dragon.level.up",

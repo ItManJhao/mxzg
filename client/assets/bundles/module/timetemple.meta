@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "d5fb1ecd-90de-5b64-a993-b9f0da429abe",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "timetemple",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

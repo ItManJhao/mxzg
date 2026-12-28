@@ -7,7 +7,9 @@ import { HeroAstrolabeEvent } from "../../features/astrolabe/utils/HeroAstrolabe
 import { HeroTalentEvent } from "../../features/hero/utils/HeroTalentEvent";
 import { BagEvent } from "../../features/bag/utils/BagEvent";
 import { DragonEvent } from "../../features/dragon/utils/DragonEvent";
+import { TimeTempleEvent } from "../../features/timetemple/utils/TimeTempleEvent";
 import type { DragonArgs } from "../../features/dragon/data/DragonData";
+import type { TimeTempleArgs } from "../../features/timetemple/data/TimeTempleData";
 import { RuinsEvent } from "../../features/ruins/utils/RuinsEvent";
 import { HeroGodEquipmentController } from "../../features/hero/HeroGodEquipmentController";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
@@ -58,6 +60,7 @@ interface FeatureHost {
     /** 从召唤页直达推荐窗口的布阵页签。 */
     openLineups?(owner: BaseView): void;
     openDragon?(args: DragonArgs): void;
+    openTimeTemple?(args: TimeTempleArgs): void;
     openAstrolabe?(owner: BaseView): void;
     openPrayer(owner: BaseView): void;
     openOnlineReward?(owner: BaseView): void;
@@ -148,6 +151,8 @@ export class HomeFeatureNavigation {
     private readonly stopTalentShop: () => void;
     private readonly stopItemStall: () => void;
     private readonly stopDragon: () => void;
+    private readonly stopWatch: () => void;
+    private readonly stopTimeTemple: () => void;
     private readonly stopRuins: () => void;
 
     /**
@@ -164,6 +169,12 @@ export class HomeFeatureNavigation {
         });
         this.stopTalentShop = GlobalEvent.instance.on(HeroTalentEvent.ShopRequested, this, () => this.open("main_talent_shop"));
         this.stopItemStall = GlobalEvent.instance.on(BagEvent.OpenItemStall, this, () => this.open("main_black_market"));
+        this.stopWatch = GlobalEvent.instance.on(TimeTempleEvent.WATCH, this, () => this.open("main_black_market"));
+        this.stopTimeTemple = GlobalEvent.instance.on(TimeTempleEvent.OPEN, this, args => {
+            if (this.host.authorized()) {
+                this.host.openTimeTemple?.(args);
+            }
+        });
         this.stopDragon = GlobalEvent.instance.on(DragonEvent.OPEN, this, args => {
             if (this.host.authorized()) {
                 this.host.openDragon?.(args);
@@ -195,6 +206,13 @@ export class HomeFeatureNavigation {
 
     /** 转交主城入口与任务跳转；满女神 VIP 后底栏进入培养，保留原返回路径。 */
     open(id: string, destination?: FeatureDestinationArgs): boolean {
+        if (id === "main_hero_pernute") {
+            if (this.disposed || !this.host.authorized()) {
+                return false;
+            }
+            this.host.openTimeTemple?.({ tab: "switch" });
+            return true;
+        }
         if (id === "main_talent_shop" || id === "video-hall") {
             if (this.disposed || !this.host.authorized()) {
                 return false;
@@ -606,6 +624,8 @@ export class HomeFeatureNavigation {
         this.stopTalentShop();
         this.stopItemStall();
         this.stopDragon();
+        this.stopWatch();
+        this.stopTimeTemple();
         this.stopRuins();
         this.reset();
     }

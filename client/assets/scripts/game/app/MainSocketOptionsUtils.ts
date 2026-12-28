@@ -121,6 +121,11 @@ export class MainSocketOptionsUtils {
         const talentWrite = frame.name === Protocol.HERO_TALENT_LEARN || frame.name === Protocol.HERO_TALENT_UPGRADE
             || frame.name === Protocol.HERO_TALENT_FORGET;
         const talentShopWrite = frame.name === Protocol.TALENT_SHOP_REFRESH || frame.name === Protocol.TALENT_SHOP_BUY;
+        const timeTemple = frame.name === Protocol.TIME_TEMPLE_OVERVIEW || frame.name === Protocol.TIME_TEMPLE_ROLLBACK_PREVIEW
+            || frame.name === Protocol.TIME_TEMPLE_ROLLBACK || frame.name === Protocol.TIME_TEMPLE_SWITCH;
+        if (timeTemple && (body.assetRevision === undefined || body.assetRevision < 0)) {
+            throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
+        }
         const dragonWrite = frame.name === Protocol.DRAGON_SHOP_BUY
             || frame.name === Protocol.DRAGON_LEVEL_UP
             || frame.name === Protocol.DRAGON_ROOM_UPGRADE
@@ -149,6 +154,7 @@ export class MainSocketOptionsUtils {
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_WASH_SAVE
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_RECYCLE
                 || frame.name === Protocol.HERO_COMMENT_LIST || frame.name === Protocol.HERO_COMMENT_LIKE_HERO
+                || timeTemple
                 || dragonWrite || frame.name === Protocol.DRAGON_STATUS
                 || frame.name === Protocol.HERO_AWAKEN_SELECT
                 || frame.name === Protocol.HERO_COMMENT_POST || frame.name === Protocol.HERO_COMMENT_VOTE

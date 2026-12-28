@@ -5,6 +5,8 @@ import { Button, Label, Node, Prefab, Sprite, SpriteFrame, UITransform } from "c
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import type { QuestViewArgs } from "../assets/scripts/features/quest/data/QuestViewData";
 import { GameRedDotKey } from "../assets/scripts/features/common/utils/GameRedDotKey";
+import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
+import { TimeTempleEvent } from "../assets/scripts/features/timetemple/utils/TimeTempleEvent";
 import { CITY_DIRECTORY, type CityDirectoryEntry } from "../assets/scripts/features/home/data/CityDirectoryData";
 import { CityDirectoryBinding } from "../assets/scripts/features/home/ui/CityDirectoryBinding";
 import { CityDirectoryCell } from "../assets/scripts/features/home/ui/CityDirectoryCell";
@@ -29,7 +31,7 @@ const pages = {
     main_hero_palace: "hero-palace", main_blessingpool: "blessing-pool", main_altar: "altar", smith: "smith",
     main_shop: "market", main_black_market: "black-market", main_pub_task: "tavern-dispatch",
     main_pvp: "arena", main_fantasy_tower: "tower", main_rank: "ranking", "video-hall": "video-hall",
-    "ancient-battlefield": "ancient-battlefield",
+    "ancient-battlefield": "ancient-battlefield", main_hero_pernute: "time-temple",
 };
 
 function checkPrefab(): void {
@@ -62,7 +64,7 @@ function checkPrefab(): void {
     assert(list.columns * cellSize.width + (list.columns - 1) * list.spacingX + list.paddingLeft + list.paddingRight <= size.width);
     const rows = Math.ceil(CITY_DIRECTORY.length / list.columns);
     assert(rows * cellSize.height + (rows - 1) * list.spacingY + list.paddingTop + list.paddingBottom <= size.height);
-    assert.equal(new Set(CITY_DIRECTORY.map(entry => component.icons[entry.icon].__uuid__)).size, 15);
+    assert.equal(new Set(CITY_DIRECTORY.map(entry => component.icons[entry.icon].__uuid__)).size, 16);
     assert(cell.some(row => row._name === "RedDotAnchor"));
 }
 
@@ -116,7 +118,9 @@ async function checkDirectory(): Promise<void> {
         },
     }, { account, authorized: () => true, current: () => "remake-home", notice: text => {
         if (text) { toast.push(text); }
-    }, openPrayer() {} });
+    }, openPrayer() {}, openTimeTemple(args) {
+        history.push(args.tab === "rollback" ? "time-temple-rollback" : "time-temple");
+    } });
     const ui = GlobalUI.instance;
     const original = { openChild: ui.openChild, toast: ui.toast };
     const dots = GlobalRedDot.instance;
@@ -221,6 +225,9 @@ async function checkDirectory(): Promise<void> {
             click();
             assert.deepEqual(history.splice(0), ["close", pages[entry.id]], "先关目录再导航，关窗后重复点击无效");
         }
+        GlobalEvent.instance.emit(TimeTempleEvent.WATCH, undefined);
+        GlobalEvent.instance.emit(TimeTempleEvent.OPEN, { tab: "rollback" });
+        assert.deepEqual(history.splice(0), ["black-market", "time-temple-rollback"]);
         setLevel(20);
         flow.openQuest("daily");
         assert.deepEqual(history.splice(0), ["quest"]);
@@ -260,13 +267,13 @@ async function main(): Promise<void> {
     checkAccess();
     await checkDirectory();
     assert.deepEqual(CITY_DIRECTORY.map(entry => GlobalI18n.instance.t(entry.titleKey)),
-        "召唤法阵 英雄制造 先知之树 英雄殿堂 祈福池 祭坛 铁匠铺 市场 黑市 酒馆派遣 竞技场 幻境之塔 排行榜 录像馆 远古战场".split(" "));
+        "召唤法阵 英雄制造 先知之树 英雄殿堂 祈福池 祭坛 铁匠铺 市场 黑市 酒馆派遣 竞技场 幻境之塔 排行榜 录像馆 远古战场 时光神殿".split(" "));
     await installUiLocale("ja");
     assert.equal(GlobalI18n.instance.t("city.directory"), "コンテンツ");
     assert.deepEqual(CITY_DIRECTORY.map(entry => GlobalI18n.instance.t(entry.titleKey)),
-        "召喚魔法陣 ヒーロー作成 先知大樹 ヒーロー殿堂 祈願の池 祭壇 鍛冶屋 市場 闇市 酒場派遣 競技場 幻境の塔 ランキング 映像館 古代戦場".split(" "));
+        "召喚魔法陣 ヒーロー作成 先知大樹 ヒーロー殿堂 祈願の池 祭壇 鍛冶屋 市場 闇市 酒場派遣 競技場 幻境の塔 ランキング 映像館 古代戦場 刻の神殿".split(" "));
     checkAccess();
-    console.log("city-directory-check passed: 15 routes, native panel, grid bounds, locks, red dots, close order and zh-Hans / ja");
+    console.log("city-directory-check passed: 16 routes, native panel, grid bounds, locks, red dots, close order and zh-Hans / ja");
 }
 
 void main().catch(error => {

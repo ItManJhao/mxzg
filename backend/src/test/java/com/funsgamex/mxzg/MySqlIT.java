@@ -45,6 +45,7 @@ import com.funsgamex.mxzg.hero.GodEquipmentRepository;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService;
 import com.funsgamex.mxzg.hero.HeroGodEquipmentService.AffixRef;
 import com.funsgamex.mxzg.hero.HeroRepository;
+import com.funsgamex.mxzg.hero.TimeTempleService;
 import com.funsgamex.mxzg.hero.HeroAwakenService;
 import com.funsgamex.mxzg.dragon.DragonCommand;
 import com.funsgamex.mxzg.dragon.DragonService;
@@ -449,7 +450,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V132，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V133，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -461,7 +462,12 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("132", appliedMigrations().getLast());
+        assertEquals("133", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_time_temple_request"));
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE()
+                AND TABLE_NAME='game_time_temple_request' AND REFERENCED_TABLE_NAME='game_role' AND DELETE_RULE='CASCADE'
+                """));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_pool"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_entry"));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hero_comment_role_like"));
@@ -2934,6 +2940,51 @@ class MySqlIT {
         assertEquals(300, number("SELECT diamonds FROM game_role WHERE id=?", player.id()));
         assertEquals(revision + 4, roles.revision(player.id()));
         assertEquals(4, number("SELECT COUNT(*) FROM game_god_equipment_improve_request WHERE role_id=?", player.id()));
+    }
+
+    /** V133 真实购表、置换再回退。重启后即使原模板与星级已失效，仍重放两份首单。 */
+    @Test @Order(65)
+    void timeTempleReplaysBothOperationsAcrossRestart() throws Exception {
+        var owner = player();
+        String role = owner.id();
+        jdbc.update("UPDATE game_role SET role_level=32,diamonds=400 WHERE id=?", role);
+        jdbc.update("INSERT INTO game_inventory(instance_id,role_id,item_id,quantity) VALUES (?,?,901807,18)",
+                UUID.randomUUID().toString(), role);
+        var market = app.getBean(BlackMarketService.class);
+        var stall = market.list(owner.token(), 100800);
+        market.buy(owner.token(), UUID.randomUUID().toString(), 100800, stall.shelfVersion(), 18, 2);
+        var temple = app.getBean(TimeTempleService.class);
+        String source = palaceHero(owner, 10105007, 10);
+        var ids = new java.util.ArrayList<String>();
+        for (int i = 0; i < 5; i++) {
+            ids.add(palaceHero(owner, 10105008, 5));
+        }
+        assertTrue(temple.overview(owner.token()).materialIds().containsAll(ids));
+        var swap = new TimeTempleService.Command(UUID.randomUUID().toString(), source, 10105007, 10, 0, 1,
+                10105008, ids, 10);
+        var switched = temple.switchHero(owner.token(), swap);
+        assertEquals(10105008, switched.templateId());
+        assertEquals(1, number("SELECT COUNT(*) FROM game_hero WHERE role_id=?", role));
+        var preview = temple.preview(owner.token(), source);
+        var back = new TimeTempleService.Command(UUID.randomUUID().toString(), source, 10105008, 10, 0, 1,
+                0, List.of(), 10);
+        var rolled = temple.rollback(owner.token(), back);
+        assertEquals(preview.rewards(), rolled.rewards());
+        assertEquals(switched.assetRevision() + 1, rolled.assetRevision());
+        assertEquals(9, rolled.star());
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        var resumed = app.getBean(TimeTempleService.class);
+        assertEquals(switched, resumed.switchHero(owner.token(), swap));
+        assertEquals(rolled, resumed.rollback(owner.token(), back));
+        assertEquals(rolled.assetRevision(), app.getBean(RoleRepository.class).revision(role));
+        assertEquals(9, number("SELECT star FROM game_hero WHERE id=? AND template_id=10105008", source));
+        assertEquals(2, number("SELECT COUNT(*) FROM game_time_temple_request WHERE role_id=?", role));
+        assertEquals(0, number("SELECT COALESCE(SUM(quantity),0) FROM game_inventory WHERE role_id=? AND item_id=901807", role));
+        assertEquals(100, number("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=20105008", role));
+        System.out.println("[MYSQL-IT] V133 watch, switch, rollback, FK and restart replay verified");
     }
 
     /** V132 日商、投料、补购、保底、穿戴及冻结重放经真实 InnoDB 事务验证。 */

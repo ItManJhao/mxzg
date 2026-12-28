@@ -568,6 +568,18 @@
       ]
     },
     {
+      "directory": "bundles/module/timetemple/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "时光神殿高星置换、回退与选将",
+      "names": [
+        "TimeTempleCell",
+        "TimeTemplePickerView",
+        "TimeTempleView"
+      ]
+    },
+    {
       "directory": "bundles/module/tower/prefabs",
       "phases": [
         "当前已实现"
