@@ -787,7 +787,7 @@ export class BattleReplayPreview {
                 const source = goddesses.get(step.sourceId);
                 if (step.kind === "goddess-energy" && step.goddessEnergy === 0 && source) {
                     goddessStems.add("jiban");
-                    goddessStems.add(String(source.goddess.type + Math.max(1, source.goddess.skin) - 1));
+                    goddessStems.add(GoddessPresentationUtils.frozenStem(source.goddess));
                 }
             }
             if (persistentChapter) {
@@ -978,7 +978,7 @@ export class BattleReplayPreview {
                 pattern.setScale(field.width / 640, field.width / 640, 1);
                 actor.setScale(1.1, 1.1, 1);
                 actor.setPosition(side * (field.width / 2 + 200), field.height * 0.05, 0);
-                const stem = String(unit.goddess.type + Math.max(1, unit.goddess.skin) - 1);
+                const stem = GoddessPresentationUtils.frozenStem(unit.goddess);
                 for (const [node, name] of [[pattern, "jiban"], [actor, stem]] as const) {
                     BattleSpineService.instance.mountNamedSpine(node, name, "stand", {
                         onReady: () => { node.getComponent(sp.Skeleton)!.timeScale = playbackScale; },

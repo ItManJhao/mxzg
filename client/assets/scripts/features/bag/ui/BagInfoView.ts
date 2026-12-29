@@ -21,6 +21,7 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { BagTabKind } from "../data/BagTabKind";
 import { BagModel } from "../BagModel";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
+import { GoddessFashionEvent } from "../../goddess/utils/GoddessFashionEvent";
 import { TimeTempleEvent } from "../../timetemple/utils/TimeTempleEvent";
 import { DragonEvent } from "../../dragon/utils/DragonEvent";
 import { RuinsEvent } from "../../ruins/utils/RuinsEvent";
@@ -419,6 +420,15 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
         if (id === 901809 && row && ItemDetailUtils.hasSource(row.source, 36)) {
             this.closeInfo();
             GlobalEvent.instance.emit(TimeTempleEvent.OPEN, { tab: "rollback" });
+            return;
+        }
+        if (id === 902036 || id === 902037) {
+            this.closeInfo();
+            if (id === 902036) {
+                GlobalEvent.instance.emit(GoddessFashionEvent.STALL, undefined);
+            } else {
+                GlobalEvent.instance.emit(GoddessFashionEvent.SMELT, undefined);
+            }
             return;
         }
         if (row && ItemDetailUtils.fromItemStall(row)) {

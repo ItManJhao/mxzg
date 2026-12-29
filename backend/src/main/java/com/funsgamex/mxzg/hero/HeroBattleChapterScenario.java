@@ -7,6 +7,7 @@ package com.funsgamex.mxzg.hero;
 import java.util.*;
 import java.util.function.DoublePredicate;
 import com.funsgamex.mxzg.campaign.MainChapterRules;
+import com.funsgamex.mxzg.goddess.GoddessFashionRules;
 import com.funsgamex.mxzg.goddess.GoddessService.BattleGoddess;
 import com.funsgamex.mxzg.lineup.MainFormationRules;
 import tools.jackson.databind.*;
@@ -95,8 +96,9 @@ public final class HeroBattleChapterScenario {
             if (energy != 0 || family < 1 || family > 5 || goddess.type() != 10001 + family * 100
                     || goddess.skillId() != 200000001 + family * 10000 || goddess.level() < 1
                     || goddess.skillLevel() < 1 || goddess.skillLevel() > 15 || goddess.breakLevel() < 0
-                    || goddess.skin() < 1 || goddess.skin() > 3 || goddess.attack() <= 0) {
-                throw new IllegalArgumentException("公会战女神冻结属性无效");
+                    || goddess.skin() < 1 || goddess.skin() > 3 || goddess.attack() <= 0
+                    || (goddess.fashionId() != null && !GoddessFashionRules.validAppearance(goddess.fashionId()))) {
+                throw new IllegalArgumentException("女神冻结属性无效");
             }
         }
     }
@@ -134,6 +136,22 @@ public final class HeroBattleChapterScenario {
                          Map<Integer, Long> finalHp, List<HeroBattleHealingExecutor.Recovery> recoveries,
                          Map<Integer, ContinuedHealth> continuedHealth, List<GoddessParticipation> goddesses,
                          List<DragonParticipation> dragons) {
+        /** 普通场只附加展示快照，严格隔离公会战的女神能量、技能和出手。 */
+        Result withAppearance(BattleGoddess attacker, BattleGoddess defender) {
+            if (attacker == null && defender == null) {
+                return this;
+            }
+            var entries = new ArrayList<GoddessParticipation>(2);
+            if (attacker != null) {
+                entries.add(new GoddessParticipation(19, 1, attacker, 0, 0));
+            }
+            if (defender != null) {
+                entries.add(new GoddessParticipation(20, 2, defender, 0, 0));
+            }
+            return new Result(scenario, outcome, rounds, initial, turns, damages, frames, finalHp, recoveries,
+                    continuedHealth, entries, dragons);
+        }
+
         /** 旧战报未登记圣龙。 */
         public Result(String scenario, HeroBattleRoundUtils.Outcome outcome, int rounds, List<Unit> initial,
                          List<Turn> turns, List<HeroBattleHealingExecutor.Damage> damages, List<Frame> frames,

@@ -4,6 +4,7 @@
  */
 package com.funsgamex.mxzg.trial;
 
+import com.funsgamex.mxzg.goddess.GoddessService.BattleGoddess;
 import com.funsgamex.mxzg.hero.HeroBattleDragon;
 
 import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.Unit;
@@ -50,10 +51,10 @@ class TrialCombat {
 
     /** 保存当日对手及当前血量。真人拥有角色 ID，机器人无角色 ID。 */
     record Defense(String roleId, String name, long power, int level, int avatarId, int formationId,
-                   List<Unit> units, Map<Integer, Long> health, HeroBattleDragon dragon) {
+                   List<Unit> units, Map<Integer, Long> health, HeroBattleDragon dragon, BattleGoddess goddess) {
         /** 保留已匹配对手的开战属性，下一次只覆盖剩余生命。 */
         Defense withHealth(Map<Integer, Long> next) {
-            return new Defense(roleId, name, power, level, avatarId, formationId, units, next, dragon);
+            return new Defense(roleId, name, power, level, avatarId, formationId, units, next, dragon, goddess);
         }
     }
 
@@ -110,7 +111,7 @@ class TrialCombat {
         var units = battles.freezeTrialDefense(null, robot.enemies());
         long power = battles.trialDefensePanel(units, Map.of()).stream().mapToLong(unit ->
                 powers.score(unit.attributes())).sum();
-        return new Defense(null, robotName(previous), power, robot.level(), robot.avatarId(), 1, units, Map.of(), null);
+        return new Defense(null, robotName(previous), power, robot.level(), robot.avatarId(), 1, units, Map.of(), null, null);
     }
 
     /** 匹配展示值使用旧整百分比战力上限，计算中间值使用长整数。 */
@@ -146,7 +147,7 @@ class TrialCombat {
         var team = battleInputs.forFormation(target, chosen.version(), chosen.formationId(), slots);
         var units = battles.freezeTrialDefense(team, List.of());
         return new Defense(target, role.nickname(), role.power() == null ? 0 : role.power(), role.level(),
-                role.basics().headId(), chosen.formationId(), units, Map.of(), team.dragon());
+                role.basics().headId(), chosen.formationId(), units, Map.of(), team.dragon(), team.goddess());
     }
 
     /** 将冻结守方与已保存的攻方匹配，使用双方上场时的生命生成一次真实战报。 */
@@ -169,7 +170,7 @@ class TrialCombat {
         var scenario = "trial:" + difficulty + ":" + node;
         try {
             var result = battles.trial(scenario, input, defense.units(), entryHealth, rules.config().battleRounds(),
-                    chance -> random.nextDouble() < chance, defense.dragon());
+                    chance -> random.nextDouble() < chance, defense.dragon(), defense.goddess());
             var attacker = new LinkedHashMap<String, TrialService.HeroHealth>();
             var defender = new LinkedHashMap<Integer, Long>();
             for (var unit : result.initial()) {

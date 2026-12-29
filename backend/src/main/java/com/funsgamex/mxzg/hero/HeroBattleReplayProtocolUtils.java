@@ -24,6 +24,9 @@ public final class HeroBattleReplayProtocolUtils {
             var appearance = GameProtocol.GuildWarGoddess.newBuilder().setType(goddess.type())
                     .setLevel(goddess.level()).setSkillId(goddess.skillId()).setSkillLevel(goddess.skillLevel())
                     .setBreakLevel(goddess.breakLevel()).setSkin(goddess.skin());
+            if (goddess.fashionId() != null) {
+                appearance.setFashionId(goddess.fashionId());
+            }
             result.addGoddesses(GameProtocol.BattleReplayGoddess.newBuilder().setUnitId(participation.unitId())
                     .setFaction(participation.faction()).setGoddess(appearance)
                     .setInitialEnergy(participation.initialEnergy()).setFinalEnergy(participation.finalEnergy()));

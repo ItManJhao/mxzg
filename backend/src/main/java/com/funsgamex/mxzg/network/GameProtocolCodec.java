@@ -45,6 +45,8 @@ public final class GameProtocolCodec {
         "heroFashionUpgradeRequest", "heroFashionDecomposeRequest", "heroFashionReceipt",
         "magicCubeState", "magicCubePlaceRequest", "magicCubeRemoveRequest",
         "magicCubeUnlockRequest", "magicCubeClearCooldownRequest", "magicCubeReceipt",
+        "goddessFashionState", "goddessFashionSmeltRequest", "goddessFashionActivateRequest",
+        "goddessFashionClaimTaskRequest", "goddessFashionEquipRequest", "goddessFashionReceipt",
         "timeTempleOverview", "timeTemplePreviewRequest", "timeTemplePreview",
         "timeTempleRequest", "timeTempleReceipt",
         "dragonState", "dragonReceipt",
@@ -250,6 +252,11 @@ public final class GameProtocolCodec {
                 case "magicCube.remove" -> "magicCubeRemoveRequest";
                 case "magicCube.unlock" -> "magicCubeUnlockRequest";
                 case "magicCube.clearCooldown" -> "magicCubeClearCooldownRequest";
+                case "goddessFashion.state" -> "empty";
+                case "goddessFashion.smelt" -> "goddessFashionSmeltRequest";
+                case "goddessFashion.activate" -> "goddessFashionActivateRequest";
+                case "goddessFashion.claimTask" -> "goddessFashionClaimTaskRequest";
+                case "goddessFashion.equip" -> "goddessFashionEquipRequest";
                 case "timeTemple.overview" -> "empty";
                 case "timeTemple.rollback.preview" -> "timeTemplePreviewRequest";
                 case "timeTemple.rollback" -> "timeTempleRequest";
@@ -529,6 +536,9 @@ public final class GameProtocolCodec {
             case "heroFashion.state" -> "heroFashionState";
             case "magicCube.state" -> "magicCubeState";
             case "magicCube.place", "magicCube.remove", "magicCube.unlock", "magicCube.clearCooldown" -> "magicCubeReceipt";
+            case "goddessFashion.state" -> "goddessFashionState";
+            case "goddessFashion.smelt", "goddessFashion.activate", "goddessFashion.claimTask",
+                    "goddessFashion.equip" -> "goddessFashionReceipt";
             case "heroFashion.activate", "heroFashion.equip", "heroFashion.upgrade",
                     "heroFashion.decompose" -> "heroFashionReceipt";
             case "timeTemple.overview" -> "timeTempleOverview";

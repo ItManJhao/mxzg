@@ -103,6 +103,11 @@ import { GuildWorldBossView } from "../../features/guild/ui/GuildWorldBossView";
 import { GuildWarView } from "../../features/guild/ui/GuildWarView";
 import "../../features/vip/ui/VipView";
 import "../../features/goddess/ui/GoddessView";
+import { RulesView } from "../../features/common/ui/RulesView";
+import { GoddessFashionController } from "../../features/goddess/GoddessFashionController";
+import { GoddessFashionEvent } from "../../features/goddess/utils/GoddessFashionEvent";
+import { GoddessFashionView } from "../../features/goddess/ui/GoddessFashionView";
+import { GoddessFashionSmeltView } from "../../features/goddess/ui/GoddessFashionSmeltView";
 import "../../features/quest/ui/QuestView";
 import "../../features/ranking/ui/RankingView";
 import "../../features/friend/ui/FriendView";
@@ -402,8 +407,31 @@ export class ApplicationPages {
                 close: () => home?.showPromotion(false),
             };
         };
+        // 女神殿堂与背包灵力来源共用门槛，未开放时不初始化窗口和协议。
+        const openGoddessFashion = (smelt: boolean) => {
+            if (!authorized()) {
+                return;
+            }
+            if (!GoddessFashionController.instance.open) {
+                // 中央浮层正好覆盖培养数值，锁定时用规则窗完整展示门槛和解锁收益。
+                const i18n = GlobalI18n.instance;
+                const message = [
+                    i18n.t("socket.failure.GODDESS_FASHION_LOCKED"),
+                    i18n.t("socket.failure.GODDESS_FASHION_NOT_READY"),
+                    i18n.t("goddess.fashion.guide"),
+                ].join("\n\n");
+                void ui.open(RulesView, { title: i18n.t("goddess.fashion.title"), message }).catch(() => {});
+                return;
+            }
+            const opening = smelt ? ui.open(GoddessFashionSmeltView) : ui.open(GoddessFashionView);
+            void opening.catch(() => { /* GlobalUI 统一反馈开窗失败。 */ });
+        };
         ui.install(this.navigation, {showToast: context.showToast});
         this.unregister = [
+            GlobalEvent.instance.on(GoddessFashionEvent.OPEN, this, () => openGoddessFashion(false)),
+            GlobalEvent.instance.on(GoddessFashionEvent.SMELT, this, () => openGoddessFashion(true)),
+            GlobalEvent.instance.on(GoddessFashionEvent.STALL, this,
+                () => this.features.open("main_black_market", { shopType: 100800, productId: 21 })),
             GlobalEvent.instance.on(DragonEvent.DETAIL, this, args => {
                 if (authorized()) {
                     void ui.open(DragonRelicDetailView, args).catch(() => {});

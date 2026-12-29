@@ -33,6 +33,7 @@ import { GrowthGiftController } from "../../features/commerce/GrowthGiftControll
 import { DreamlandController } from "../../features/dreamland/DreamlandController";
 import { DailyDungeonController } from "../../features/dungeon/DailyDungeonController";
 import { FriendController } from "../../features/friend/FriendController";
+import { GoddessFashionController } from "../../features/goddess/GoddessFashionController";
 import { GoddessController } from "../../features/goddess/GoddessController";
 import { GuildController } from "../../features/guild/GuildController";
 import { GuildDungeonController } from "../../features/guild/GuildDungeonController";
@@ -143,6 +144,7 @@ export class FeatureSessions {
             ...FeatureSessions.startGuildActivities(operations, model, restore),
             start(VipController.instance, operations, rewards),
             start(GoddessController.instance, operations),
+            start(GoddessFashionController.instance, operations, model),
             start(QuestController.instance, operations, restore),
             start(HeroPalaceController.instance, operations, model),
             start(RankingController.instance, operations, restore),

@@ -84,7 +84,7 @@
     "_name": "",
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 98,
+      "width": 83,
       "height": 98
     },
     "_objFlags": 0,
@@ -182,8 +182,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.79,
-      "y": 0.79,
+      "x": 0.66,
+      "y": 0.66,
       "z": 1
     },
     "_mobility": 0,

@@ -5,7 +5,6 @@
 import { LocalizedNumberUtils } from "../../common/utils/LocalizedNumberUtils";
 import type { GuildWarBattleInfoArgs } from "../data/GuildViewData";
 import { _decorator, Button, Label, Node, Sprite, UITransform, tween, Tween, Vec3 } from "cc";
-import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { SuperScroll } from "../../../kernel/framework/ui/SuperScroll";
@@ -72,8 +71,8 @@ export class GuildWarBattleInfoView extends BaseView<GuildWarBattleInfoArgs> {
             this.goddessPortraits[index].node.active = this.goddessLevels[index].node.active = !!goddess;
             if (goddess) {
                 this.goddessLevels[index].string = `Lv.${goddess.level}`;
-                const skin = GoddessPresentationUtils.skinType(goddess.type, goddess.skin);
-                GlobalRes.setSprite(this.goddessPortraits[index].node, GameAssetPathUtils.portrait(skin),
+                const face = GoddessPresentationUtils.portrait(goddess.type, goddess.skin, goddess.fashionId);
+                GlobalRes.setSprite(this.goddessPortraits[index].node, face,
                     () => this.opened && this.args?.duel === args.duel);
             }
             this.bindScroll(scroll, this.renderHero);

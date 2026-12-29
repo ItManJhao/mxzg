@@ -458,8 +458,7 @@ class BlackMarketServiceTest {
             jdbc.update("UPDATE game_role SET role_level=110 WHERE id=?", player.id());
             var today = market.list(player.token(), STALL);
             assertEquals(midnight, today.nextRefreshAt());
-            var crystals = today.offers().getLast();
-            assertEquals(20, crystals.productId());
+            var crystals = offer(today, 20);
             assertTrue(crystals.purchasable());
             assertEquals(902047, crystals.itemId());
             assertEquals(100, crystals.quantity());
@@ -484,6 +483,39 @@ class BlackMarketServiceTest {
             assertEquals(600, quantity(player, 902047));
             assertFailure("BLACK_MARKET_INSUFFICIENT", () -> purchase(player, tomorrow, 20, 1));
             assertEquals(1, offer(market.list(player.token(), STALL), 20).purchased());
+        } finally {
+            clock.reset();
+        }
+    }
+
+    /** 羁绊之心按份限购，每份两颗。上海零点重置份数，重放昨日回执不能消耗新限额。 */
+    @Test
+    void goddessHeartsUnlockAt60AndResetAtShanghaiMidnight() {
+        var player = player(59, 1200);
+        long midnight = Instant.parse("2026-12-28T16:00:00Z").getEpochSecond();
+        try {
+            clock.setEpochSeconds(midnight - 1);
+            var low = market.list(player.token(), STALL);
+            assertTrue(low.offers().stream().noneMatch(row -> row.productId() == 21));
+            assertFailure("BLACK_MARKET_PRODUCT_MISSING", () -> purchase(player, low, 21, 1));
+            jdbc.update("UPDATE game_role SET role_level=60 WHERE id=?", player.id());
+            var today = market.list(player.token(), STALL);
+            assertEquals(midnight, today.nextRefreshAt());
+            assertEquals(new MarketService.Offer(21, 902036, 2, 900002, 200, 5, 0, 100, true), offer(today, 21));
+            var receipt = purchase(player, today, 21, 5);
+            assertEquals(5, offer(receipt.state(), 21).purchased());
+            assertFailure("BLACK_MARKET_LIMIT", () -> purchase(player, today, 21, 1));
+            assertEquals(10, quantity(player, 902036));
+            assertEquals(200, diamonds(player));
+
+            clock.setEpochSeconds(midnight);
+            assertFailure("BLACK_MARKET_SHELF_CHANGED", () -> purchase(player, today, 21, 1));
+            assertEquals(receipt, market.buy(player.token(), receipt.requestId(), STALL, midnight, 21, 5));
+            var tomorrow = market.list(player.token(), STALL);
+            assertEquals(0, offer(tomorrow, 21).purchased());
+            assertEquals(1, offer(purchase(player, tomorrow, 21, 1).state(), 21).purchased());
+            assertEquals(12, quantity(player, 902036));
+            assertEquals(0, diamonds(player));
         } finally {
             clock.reset();
         }

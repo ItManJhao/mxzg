@@ -245,7 +245,7 @@ V135 在玩法目录第 17 个入口开放 R141 `main_magic_cube`，角色须达
 
 ## 黑市
 
-**单服差异（V131、V133、V134、V135）**　保留 `shopstall.xlsx` 的原 15 项。[黑市导出脚本](../tools/export_black_market_rules.py)在 R20 黑市的 R34 道具摊 `100800` 追加以下商品，均无神职要求，折扣值 100，消耗钻石 `900002`，上海零点重置。下表所列材料详情按原来源编号直达道具摊。
+**单服差异（V131、V133、V134、V135、V136）**　保留 `shopstall.xlsx` 的原 15 项。[黑市导出脚本](../tools/export_black_market_rules.py)在 R20 黑市的 R34 道具摊 `100800` 追加以下商品，均无神职要求，折扣值 100，消耗钻石 `900002`，上海零点重置。下表所列材料详情直达道具摊。羁绊之心原表未列来源，本服按物品编号补入口。
 
 | 商品 ID | 每份物品 | 出现等级 | 单价（钻） | 每日上限 | 原来源 |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -254,6 +254,7 @@ V135 在玩法目录第 17 个入口开放 R141 `main_magic_cube`，角色须达
 | 18 | `901807` 时光怀表 × 1 | 32 | 200 | 2 | 34 |
 | 19 | `906201` 皮肤碎片 × 1 | 1 | 100 | 2 | 86 |
 | 20 | `902047` 共鸣晶石 × 100 | 110 | 100 | 5 | 87 |
+| 21 | `902036` 羁绊之心 × 2 | 60 | 200 | 5 | 无 |
 
 共鸣晶石来源 87 在单服可直达道具摊第 20 项，不计入 R137 异界冒险的开放进度。
 
@@ -451,6 +452,32 @@ V59 以角色与请求编号保存实际发奖回执。扣费、掉落累计、�
 - `goddess.info` 返回当前角色的真实女神 VIP、五位女神的持有状态、共享培养状态及四项当前报价。VIP 1、6、8、10、13 按原表自动解锁。养成要求 VIP 13。升级、技能、突破和精炼使用原金币或物品，服务端同时核对生效属性、等级条件与资产余额。
 - `goddess.train` 携带 `requestId`、`expectedVersion`、已拥有的女神 `type` 和 `operation`。扣费、培养版本、持久回执及资产版本在同一角色锁事务提交。客户端只更新培养快照，资产由统一快照同步。公会战报名时按选择计算被动并冻结技能。未选择女神的队伍仍获得已解锁的首位女神被动。
 - 公会战 `BattleReplay.goddesses` 记录各方独立施法身份。`goddess-energy` 记录回合推进后的真实能量，达到 3 点时技能执行并归零。公会战每场从零开始，下一场沿用英雄生命及站位状态。女神施法在回合开始阶段单独执行。
+
+## 羁绊幻化
+
+V136 在女神殿堂内开放 R112 `main_fetter_Illusion`，角色须达 60 级且世界等级至少为 1。五项操作都检查开放条件，领奖和激活还要求女神 VIP 13、五位女神全部解锁。[规则导出脚本](../tools/export_goddess_fashion_rules.py)生成两端同源的任务、配方、外观及属性表。[协议](../protocol/game.proto)在 `Frame` 的 `oneof` 新增 432–437。
+
+| 操作 | 请求 | 成功响应 |
+| --- | --- | --- |
+| `goddessFashion.state` | `16 Empty` | `432 GoddessFashionState` |
+| `goddessFashion.smelt` | `433 GoddessFashionSmeltRequest` · `requestId`、`recipeId=1`、`quantity` | `437 GoddessFashionReceipt` |
+| `goddessFashion.activate` | `434 GoddessFashionActivateRequest` · `requestId`、`type` | 同上 |
+| `goddessFashion.claimTask` | `435 GoddessFashionClaimTaskRequest` · `requestId`、`taskId` | 同上，另含 `actual` |
+| `goddessFashion.equip` | `436 GoddessFashionEquipRequest` · `requestId`、`type`（0 卸下） | 同上 |
+
+查询走 `ReadProtocol`，不创建记录。状态含 `roleId`、`assetRevision`、已激活的 `activeTypes`、当前 `equippedType`、`tasks` 和 `allGoddessesUnlocked`。任务返回 `taskId`、`progress`、`target`、`claimed`。四项永久任务各领 50 钻，依次为角色 70 级（100100）、幻境之塔通关 100 层（100200，本服替代段位条件）、累计两次升至 10★（100300）、先知召唤累计 20 次（100400）。升星按历史成功回执计，英雄被消耗或回退不抹除进度，置换不计入。
+
+| 激活编号 `type` | 外观 `fashionId` | 独立激活条件 | 全队攻击率和生命率各加 |
+| --- | --- | --- | ---: |
+| 1 | 10601 | 四项奖励领齐 | 1% |
+| 2 | 10701 | 6,000 羁绊灵力 | 3% |
+| 3 | 10801 | 10,000 羁绊灵力，按服务表报价 | 5% |
+
+每份以 1 颗羁绊之心 `902036` 熔炼 100 点羁绊灵力 `902037`。一次最多提交持有量与 21,474,836 的较小值，最少一份。背包中的心直达[黑市道具摊](#黑市)，灵力来源 41 直达熔炼。五位女神全解后，未领的达标奖励、可激活首款或灵力足够的未激活款点亮红点。持有心、可购买或已激活未穿戴均不单独点亮。
+
+四写走 `RoleOperationProtocol`。服务端在角色锁内复核会话，先查持久回执再核验新操作条件。四写共用角色内的请求号，重试复用同一小写 UUID 和所有参数，异参或跨操作重号返回 `IDEMPOTENCY_CONFLICT`。扣发、幻化状态、资产版本和回执同事务提交。回执含 `requestId`、`operation`、`roleId`、`assetRevision` 及同角色同版本的 `state`。旧回执不覆盖新状态。资产走统一快照，领奖仅由提交后的通用 `POPUP` 弹奖一次。
+
+激活即永久叠加，三款合计各加 9%，不自动穿戴。穿脱不改战力、技能或培养版本，`GoddessState.equippedFashionId`（23）供在看页面使用。若培养读取在途，穿脱完成后串行补读。公会战成员、对局与技能演出只取报名时的 `GuildWarGoddess.fashionId`（7），缺省时沿用冻结的 `type + skin − 1`。普通场仅在穿戴时记录女神展示快照，攻守双方独立编号 19、20，首末能量均为 0。漫画台只画对应徽章，不追加技能。月神单挑和挂机不追加女神，旧战报仍按版本 1 读取。
 
 ## 公会成员与申请
 

@@ -102,7 +102,8 @@ public class GuildWarBattleService {
                              GoddessProfile goddess) {}
 
     /** 女神的冻结展示信息，实际战斗伤害仅使用服务端快照。 */
-    public record GoddessProfile(int type, int level, int skillId, int skillLevel, int breakLevel, int skin) {}
+    public record GoddessProfile(int type, int level, int skillId, int skillLevel, int breakLevel, int skin,
+                                 Integer fashionId) {}
 
     /** 战报中的 alive 表示进本场还有生命；冻结阵容详情展示报名时的英雄。 */
     public record BattleHero(int templateId, int level, int star, int position, boolean alive, int portraitIconId) {}
@@ -490,7 +491,7 @@ public class GuildWarBattleService {
     /** 从冻结输入投影公开女神外观；没有派上女神的队伍保持空。 */
     private static GoddessProfile goddessProfile(BattleGoddess value) {
         return value == null ? null : new GoddessProfile(value.type(), value.level(), value.skillId(), value.skillLevel(),
-                value.breakLevel(), value.skin());
+                value.breakLevel(), value.skin(), value.fashionId());
     }
 
     /** 占领道路较多者胜出，相同则双方失败；两家的报名者包含已被击败的队伍。 */

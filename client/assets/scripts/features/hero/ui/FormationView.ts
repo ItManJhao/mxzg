@@ -572,10 +572,13 @@ export class FormationView extends BaseView<FormationRequest> {
         button.interactable = this.editable();
         const selected = this.selectedGoddess;
         plus.active = selected === 0;
-        const appearance = GoddessModel.instance.snapshot?.goddesses.find(goddess => goddess.type === selected)?.skin ?? 1;
-        const skin = GoddessPresentationUtils.skinType(selected, appearance);
-        GlobalRes.setSprite(button.node, GameAssetPathUtils.portrait(skin) ?? GameAssetPathUtils.ui("hero", "hero-info_btn-add"),
-            () => !this.closed && this.selectedGoddess === selected);
+        const state = GoddessModel.instance.snapshot;
+        const fashionId = state?.equippedFashionId;
+        const skin = state?.goddesses.find(goddess => goddess.type === selected)?.skin ?? 1;
+        const face = selected ? GoddessPresentationUtils.portrait(selected, skin, fashionId)
+            : GameAssetPathUtils.ui("hero", "hero-info_btn-add");
+        GlobalRes.setSprite(button.node, face, () => !this.closed && this.selectedGoddess === selected
+            && GoddessModel.instance.snapshot?.equippedFashionId === fashionId);
     }
 
     /** 打开原布阵女神选择窗，选中结果本次只改草稿。 */

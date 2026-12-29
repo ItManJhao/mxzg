@@ -10,6 +10,7 @@ import com.funsgamex.mxzg.role.GameplayTriggerFact;
 import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftService;
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.blackmarket.BlackMarketService;
+import com.funsgamex.mxzg.goddess.GoddessFashionService;
 import com.funsgamex.mxzg.magiccube.MagicCubeService;
 import com.funsgamex.mxzg.campaign.CampaignService;
 import com.funsgamex.mxzg.campaign.CampaignBattle;
@@ -452,7 +453,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V135，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V136，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -464,7 +465,14 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("135", appliedMigrations().getLast());
+        assertEquals("136", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_goddess_fashion WHERE role_id=?", LEGACY_GOLD_ROLE));
+        assertEquals(4, number("""
+                SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE()
+                AND DELETE_RULE='CASCADE' AND REFERENCED_TABLE_NAME='game_role'
+                AND TABLE_NAME IN ('game_goddess_fashion','game_goddess_fashion_unlock',
+                                   'game_goddess_fashion_task','game_goddess_fashion_request')
+                """));
         assertEquals(0, number("SELECT COUNT(*) FROM game_magic_cube WHERE role_id=?", LEGACY_GOLD_ROLE));
         assertEquals(3, number("""
                 SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE()
@@ -2955,6 +2963,59 @@ class MySqlIT {
         assertEquals(300, number("SELECT diamonds FROM game_role WHERE id=?", player.id()));
         assertEquals(revision + 4, roles.revision(player.id()));
         assertEquals(4, number("SELECT COUNT(*) FROM game_god_equipment_improve_request WHERE role_id=?", player.id()));
+    }
+
+    /** V136 用商品 21 验证真实扣发、约束、事务回滚和数据库重启后的四类重放。 */
+    @Test @Order(68)
+    void goddessFashionSurvivesRollbackAndRestart() throws Exception {
+        var owner = player();
+        String role = owner.id();
+        String token = owner.token();
+        jdbc.update("UPDATE game_role SET role_level=70,goddess_vip=13,diamonds=200 WHERE id=?", role);
+        var market = app.getBean(BlackMarketService.class);
+        market.buy(token, UUID.randomUUID().toString(), 100800, market.list(token, 100800).shelfVersion(), 21, 1);
+        var service = app.getBean(GoddessFashionService.class);
+        var initial = service.state(token);
+        String heart = "SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=902036";
+        String spirit = "SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=902037";
+        assertEquals(2, number(heart, role));
+        var tx = new TransactionTemplate(app.getBean(PlatformTransactionManager.class));
+        String smeltId = UUID.randomUUID().toString();
+        tx.executeWithoutResult(status -> {
+            service.smelt(token, smeltId, 1, 2);
+            assertEquals(200, number(spirit, role));
+            status.setRollbackOnly();
+        });
+        assertEquals(initial, service.state(token));
+        assertEquals(2, number(heart, role));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_goddess_fashion_request WHERE role_id=?", role));
+        var smelt = service.smelt(token, smeltId, 1, 2);
+        var claim = service.claimTask(token, UUID.randomUUID().toString(), 100100);
+        jdbc.update("UPDATE game_inventory SET quantity=quantity+5800 WHERE role_id=? AND item_id=902037", role);
+        var active = service.activate(token, UUID.randomUUID().toString(), 2);
+        var equipped = service.equip(token, UUID.randomUUID().toString(), 2);
+        assertEquals(2, equipped.state().equippedType());
+        assertMysqlCheck("ck_goddess_fashion_equip", () -> jdbc.update(
+                "UPDATE game_goddess_fashion SET equipped_type=4 WHERE role_id=?", role));
+        assertMysqlCheck("ck_goddess_fashion_unlock", () -> jdbc.update(
+                "INSERT INTO game_goddess_fashion_unlock(role_id,fashion_type) VALUES (?,0)", role));
+        assertMysqlCheck("ck_goddess_fashion_task", () -> jdbc.update(
+                "INSERT INTO game_goddess_fashion_task(role_id,task_id) VALUES (?,1)", role));
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        var resumed = app.getBean(GoddessFashionService.class);
+        assertEquals(smelt, resumed.smelt(token, smeltId, 1, 2));
+        assertEquals(claim, resumed.claimTask(token, claim.requestId(), 100100));
+        assertEquals(active, resumed.activate(token, active.requestId(), 2));
+        assertEquals(equipped, resumed.equip(token, equipped.requestId(), 2));
+        assertEquals(equipped.state(), resumed.state(token));
+        assertEquals(0, number(heart, role));
+        assertEquals(0, number(spirit, role));
+        assertEquals(50, number("SELECT diamonds FROM game_role WHERE id=?", role));
+        assertEquals(4, number("SELECT COUNT(*) FROM game_goddess_fashion_request WHERE role_id=?", role));
+        System.out.println("[MYSQL-IT] V136 goddess fashion: shop, rollback, CHECK and four restart replays verified");
     }
 
     /** V135 用真实晶石流水验证扩槽回滚，并跨 MySQL 实例重启重放已冻结的扩槽与放入回执。 */

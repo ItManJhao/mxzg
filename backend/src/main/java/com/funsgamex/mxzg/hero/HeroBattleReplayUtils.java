@@ -74,11 +74,16 @@ public final class HeroBattleReplayUtils {
         }
         var hp = new LinkedHashMap<Integer, Long>();
         var maxHp = new LinkedHashMap<Integer, Long>();
+        boolean appearanceAllowed = indexed && !shelter && !report.scenario().startsWith("idle:");
+        boolean hasDefendingRole = trial || guildWar || worldBossPlunder || playerArena;
         var goddesses = new HashMap<Integer, HeroBattleChapterScenario.GoddessParticipation>();
         var goddessEnergy = new HashMap<Integer, Integer>();
         for (var goddess : report.goddesses()) {
             new HeroBattleChapterScenario.GoddessCombatant(goddess.goddess(), goddess.initialEnergy());
-            if (!guildWar || goddess.faction() < 1 || goddess.faction() > 2 || goddess.unitId() != 18 + goddess.faction()
+            if (!appearanceAllowed || (goddess.faction() == 2 && !hasDefendingRole)
+                    || (!guildWar && (goddess.goddess().fashionId() == null || goddess.goddess().type() != 10101
+                    || goddess.finalEnergy() != 0))
+                    || goddess.faction() < 1 || goddess.faction() > 2 || goddess.unitId() != 18 + goddess.faction()
                     || goddess.finalEnergy() < 0 || goddess.finalEnergy() >= 3
                     || goddesses.putIfAbsent(goddess.unitId(), goddess) != null) {
                 throw new IllegalArgumentException("战报女神来源无效");
@@ -87,9 +92,9 @@ public final class HeroBattleReplayUtils {
         }
         var dragons = new HashMap<Integer, HeroBattleDragon>();
         for (var entry : report.dragons()) {
-            if (!indexed || shelter || report.scenario().startsWith("idle:") || entry.dragon() == null
+            if (!appearanceAllowed || entry.dragon() == null
                     || entry.faction() < 1 || entry.faction() > 2 || entry.unitId() != 20 + entry.faction()
-                    || (entry.faction() == 2 && !(trial || guildWar || worldBossPlunder || playerArena))
+                    || (entry.faction() == 2 && !hasDefendingRole)
                     || dragons.putIfAbsent(entry.unitId(), entry.dragon()) != null) {
                 throw new IllegalArgumentException("圣龙来源与战场不符");
             }
@@ -140,7 +145,8 @@ public final class HeroBattleReplayUtils {
             for (var trace : frame.trace()) {
                 boolean energy = trace.kind().equals("goddess-energy");
                 boolean dragon = dragons.containsKey(trace.sourceId());
-                if ((!hp.containsKey(trace.sourceId()) && !goddesses.containsKey(trace.sourceId()) && !dragon)
+                if ((!guildWar && (energy || trace.goddessEnergy() != null || goddesses.containsKey(trace.sourceId())))
+                        || (!hp.containsKey(trace.sourceId()) && !goddesses.containsKey(trace.sourceId()) && !dragon)
                         || (trace.dragonNextRound() != null) != (dragon && trace.kind().equals("skill.begin"))
                         || dragon && (energy || trace.goddessEnergy() != null || trace.round() != frame.round())
                         || !dragon && trace.skill() != null && trace.skill().skillId() / 100000000 == 4

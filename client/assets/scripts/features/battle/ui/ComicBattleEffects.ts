@@ -1,6 +1,10 @@
 /** 漫画战场表现层。所有瞬时图形以单场逻辑时钟驱动，解绑时随根节点一起释放。 */
-import { Color, Graphics, Label, Node, UIOpacity, UITransform } from "cc";
+import { Color, Graphics, Label, Node, sp, Sprite, UIOpacity, UITransform } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
+import { GoddessPresentationUtils } from "../../goddess/utils/GoddessPresentationUtils";
+import type { BattleReplayGoddessData } from "../data/BattleUtilityData";
+import { BattleSpineService } from "./BattleSpineService";
 import type { ComicCast } from "../utils/ComicBattleTimelineUtils";
 
 /** 唯一黑幕的持有者按施法实例登记。交叠时后一招接管，不在两次更新之间清零。 */
@@ -9,7 +13,7 @@ export class ComicBattleDimmer {
     public opacity = 0;
 
     public acquire(cast: ComicCast): void {
-        if (cast.action === "skill1" || cast.action === "dragon") {
+        if (cast.action === "skill1" || cast.action === "dragon" || cast.action === "goddess") {
             this.owners.set(cast.id, cast);
         }
     }
@@ -83,6 +87,60 @@ export class ComicBattleEffects {
         }
     }
 
+    /** 名牌下方宽 136、高 51 的空白区，徽章与 HUD 使用同一缩放，不占用卡槽。 */
+    public goddessBadge(header: Node, faction: number, goddess: BattleReplayGoddessData["goddess"]): void {
+        const ally = faction === 1;
+        const side = ally ? -1 : 1;
+        const badge = this.drawing(header, ally ? "AllyGoddessBadge" : "EnemyGoddessBadge");
+        badge.node.setPosition(side * 185, -39);
+        this.band(badge, -57, -19, 114, 38, new Color(29, 19, 47, 235));
+        this.band(badge, -57, -21, 114, 3, ally ? new Color(98, 212, 255) : new Color(255, 117, 127));
+        const portrait = this.child(badge.node, "Portrait");
+        portrait.setPosition(side * 27, 0);
+        portrait.addComponent(Sprite).sizeMode = Sprite.SizeMode.CUSTOM;
+        portrait.getComponent(UITransform)!.setContentSize(40, 40);
+        GlobalRes.setSprite(portrait, GoddessPresentationUtils.portrait(goddess.type, goddess.skin, goddess.fashionId));
+        const caption = this.text(badge.node, GlobalI18n.instance.t("goddess.fashion.entry"), 20, new Color(255, 232, 170), 49);
+        caption.getComponent(UITransform)!.setContentSize(49, 29);
+        caption.setPosition(-side * 23, 0);
+    }
+
+    /** 公会战按冻结原技能挂载法阵和立绘，后台切回与倍速切换均按施法绝对时间采样。 */
+    public goddessCast(cast: ComicCast, unit: BattleReplayGoddessData, title: string): void {
+        const root = this.child(this.field.getChildByName("Active_Caster_Breakout")!, "GoddessCastEffect");
+        const pattern = this.child(root, "GoddessCastPattern");
+        const actor = this.child(root, "GoddessCastActor");
+        const side = unit.faction === 1 ? -1 : 1;
+        pattern.setPosition(0, 133);
+        pattern.setScale(750 / 640, 750 / 640, 1);
+        actor.setScale(1.1, 1.1, 1);
+        this.cast(cast, root, title);
+        const duration = cast.release - cast.start;
+        const samples: { view: sp.Skeleton; elapsed: number }[] = [];
+        const stem = GoddessPresentationUtils.frozenStem(unit.goddess);
+        for (const [host, name] of [[pattern, "jiban"], [actor, stem]] as const) {
+            BattleSpineService.instance.mountNamedSpine(host, name, "stand", {
+                onReady: () => {
+                    const view = host.getComponent(sp.Skeleton)!;
+                    view.paused = true;
+                    samples.push({ view, elapsed: 0 });
+                },
+            });
+        }
+        this.run(root, cast.start, duration, progress => {
+            const ms = progress * duration;
+            const enter = Math.max(0, (300 - ms) / 300);
+            const leave = Math.max(0, (ms - 1100) / 300);
+            actor.setPosition(side * (150 + 425 * enter ** 4 + 625 * leave ** 4), 0);
+            for (const sample of samples) {
+                sample.view.paused = false;
+                sample.view.updateAnimation((ms - sample.elapsed) / 1000);
+                sample.view.paused = true;
+                sample.elapsed = ms;
+            }
+        }, 0.88);
+    }
+
     /** 速度线置于施法卡背面，横幅固定在腰际。轻技能只扫过卡面。 */
     public cast(cast: ComicCast, actor: Node, title: string): void {
         const { action, start, release } = cast;
@@ -109,16 +167,16 @@ export class ComicBattleEffects {
         }
         if (title && action !== "attack") {
             const ribbon = this.drawing(this.field.getChildByName("Skill_Name_Banner")!, "SkillTitle");
-            const dragon = action === "dragon";
-            const width = dragon ? 320 : core ? 219 : 178;
-            const height = dragon ? 55 : core ? 43 : 32;
-            this.band(ribbon, -width / 2, -height / 2, width, height, new Color(33, 21, 44, core || dragon ? 245 : 184));
+            const companion = action === "dragon" || action === "goddess";
+            const width = companion ? 320 : core ? 219 : 178;
+            const height = companion ? 55 : core ? 43 : 32;
+            this.band(ribbon, -width / 2, -height / 2, width, height, new Color(33, 21, 44, core || companion ? 245 : 184));
             this.band(ribbon, -width / 2, -height / 2, width, 3, new Color(255, 200, 77));
-            this.text(ribbon.node, title, dragon ? 33 : core ? 29 : 22, new Color(255, 236, 166), width - 20);
+            this.text(ribbon.node, title, companion ? 33 : core ? 29 : 22, new Color(255, 236, 166), width - 20);
             ribbon.node.angle = core ? 4 : 0;
             this.run(ribbon.node, start + (core ? 250 : 0), Math.max(600, release - start), t => {
                 const slide = Math.max(0, 1 - t * 9) * 97;
-                ribbon.node.setPosition((dragon ? 0 : x) - slide, dragon ? -16 : y - 54);
+                ribbon.node.setPosition((companion ? 0 : x) - slide, companion ? -16 : y - 54);
             });
         }
     }
@@ -181,19 +239,21 @@ export class ComicBattleEffects {
         g.fill();
     }
 
-    private drawing(parent: Node, name: string): Graphics {
+    private child(parent: Node, name: string): Node {
         const node = new Node(name);
         node.layer = parent.layer;
         node.parent = parent;
         node.addComponent(UITransform);
-        return node.addComponent(Graphics);
+        return node;
+    }
+
+    private drawing(parent: Node, name: string): Graphics {
+        return this.child(parent, name).addComponent(Graphics);
     }
 
     private text(parent: Node, text: string, size: number, color: Color, width: number): Node {
-        const node = new Node("Caption");
-        node.layer = parent.layer;
-        node.parent = parent;
-        node.addComponent(UITransform).setContentSize(width, 58);
+        const node = this.child(parent, "Caption");
+        node.getComponent(UITransform)!.setContentSize(width, 58);
         const label = node.addComponent(Label);
         label.overflow = Label.Overflow.SHRINK;
         label.isBold = true;

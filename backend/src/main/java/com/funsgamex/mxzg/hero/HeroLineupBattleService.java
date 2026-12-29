@@ -4,6 +4,7 @@
  */
 package com.funsgamex.mxzg.hero;
 
+import com.funsgamex.mxzg.goddess.GoddessService.BattleGoddess;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -16,7 +17,8 @@ public class HeroLineupBattleService {
     /** 遗迹在一次挑战内部执行连续波，第一波落败时没有第二份战报。 */
     public List<HeroBattleChapterScenario.Result> ruins(int missionId, HeroBattleInputService.Input input,
             List<List<HeroBattleChapterScenario.ConfiguredEnemy>> waves, Random random) {
-        return battles.runRuins(missionId, input, waves, random);
+        return battles.runRuins(missionId, input, waves, random).stream()
+                .map(report -> report.withAppearance(input.goddess(), null)).toList();
     }
 
     /** 同一角色锁内读取的持久阵容与资产版本，服务端决定角色归属。 */
@@ -45,9 +47,7 @@ public class HeroLineupBattleService {
      */
     public Preview preview(String token, int stageIndex, DoublePredicate decision) {
         var input = inputs.current(token);
-        var report = battles.runSavedFormation(stageIndex, input, decision);
-        HeroBattleReplayUtils.validate(report);
-        return new Preview(input.assetRevision(), input.lineupVersion(), input.formationId(), input.pending(), report);
+        return validate(input, battles.runSavedFormation(stageIndex, input, decision));
     }
 
     /** 日常副本用同一持久主阵容与真实守军执行并检验完整战报。 */
@@ -102,18 +102,19 @@ public class HeroLineupBattleService {
             List<HeroBattleChapterScenario.Unit> attacker, List<HeroBattleChapterScenario.ConfiguredEnemy> enemies,
             Map<Integer, Long> remainingHp, Map<Integer, Map<Integer, Integer>> effectUses,
             int buffAttribute, long buffValue, DoublePredicate decision) {
-        return dreamland(floor, attacker, enemies, remainingHp, effectUses, buffAttribute, buffValue, decision, null);
+        return dreamland(floor, attacker, enemies, remainingHp, effectUses, buffAttribute, buffValue, decision, null, null);
     }
 
-    /** 每层按进入梦境时冻结的圣龙重置技能轮次。 */
+    /** 每层复用开局外观，按冻结圣龙重置技能轮次。 */
     public HeroBattleChapterScenario.DreamlandResult dreamland(int floor,
             List<HeroBattleChapterScenario.Unit> attacker, List<HeroBattleChapterScenario.ConfiguredEnemy> enemies,
             Map<Integer, Long> remainingHp, Map<Integer, Map<Integer, Integer>> effectUses,
-            int buffAttribute, long buffValue, DoublePredicate decision, HeroBattleDragon dragon) {
+            int buffAttribute, long buffValue, DoublePredicate decision, HeroBattleDragon dragon, BattleGoddess goddess) {
         var result = battles.runDreamlandFormation(floor, attacker, enemies, remainingHp, effectUses,
                 buffAttribute, buffValue, decision, dragon);
-        HeroBattleReplayUtils.validate(result.report());
-        return result;
+        var report = result.report().withAppearance(goddess, null);
+        HeroBattleReplayUtils.validate(report);
+        return new HeroBattleChapterScenario.DreamlandResult(report, result.effectUses());
     }
 
     /** 保存首次匹配到的试炼守方阵容，无论真人后来如何改阵都使用该快照。 */
@@ -149,7 +150,15 @@ public class HeroLineupBattleService {
     public HeroBattleChapterScenario.Result trial(String scenario, HeroBattleInputService.Input attacker,
             List<HeroBattleChapterScenario.Unit> defender, Map<Integer, Long> health,
             int rounds, DoublePredicate decision, HeroBattleDragon defenderDragon) {
-        var result = battles.runTrialFormation(scenario, attacker, defender, health, rounds, decision, defenderDragon);
+        return trial(scenario, attacker, defender, health, rounds, decision, defenderDragon, null);
+    }
+
+    /** 攻方按本次出战取值，守方复用匹配时的幻化，不反查对方当前角色。 */
+    public HeroBattleChapterScenario.Result trial(String scenario, HeroBattleInputService.Input attacker,
+            List<HeroBattleChapterScenario.Unit> defender, Map<Integer, Long> health,
+            int rounds, DoublePredicate decision, HeroBattleDragon defenderDragon, BattleGoddess defenderGoddess) {
+        var result = battles.runTrialFormation(scenario, attacker, defender, health, rounds, decision, defenderDragon)
+                .withAppearance(attacker.goddess(), defenderGoddess);
         HeroBattleReplayUtils.validate(result);
         return result;
     }
@@ -158,7 +167,15 @@ public class HeroLineupBattleService {
     public Preview worldBossPlunder(String scenario, HeroBattleInputService.Input attacker,
                                    List<HeroBattleChapterScenario.Unit> defender, DoublePredicate decision,
                                    HeroBattleDragon defenderDragon) {
-        return validate(attacker, battles.runWorldBossPlunder(scenario, attacker, defender, decision, defenderDragon));
+        return worldBossPlunder(scenario, attacker, defender, decision, defenderDragon, null);
+    }
+
+    /** 掠夺双方的女神只用于显示，守方外观来自其挑战首领时的冻结队。 */
+    public Preview worldBossPlunder(String scenario, HeroBattleInputService.Input attacker,
+                                   List<HeroBattleChapterScenario.Unit> defender, DoublePredicate decision,
+                                   HeroBattleDragon defenderDragon, BattleGoddess defenderGoddess) {
+        return validate(attacker, battles.runWorldBossPlunder(scenario, attacker, defender, decision, defenderDragon),
+                defenderGoddess);
     }
 
     /** 执行已冻结的公会战，按当前站位传递两队余血与上限，重试仍用同一随机种子。 */
@@ -193,7 +210,7 @@ public class HeroLineupBattleService {
     public Preview arena(String scenario, HeroBattleInputService.Input attacker, HeroBattleInputService.Input defender,
                          Map<Integer, Long> attackRates, DoublePredicate decision) {
         var report = battles.runArenaFormation(scenario, attacker, defender, attackRates, decision);
-        return validate(attacker, report);
+        return validate(attacker, report, defender.goddess());
     }
 
     /** 配置机器人列表使用真实守军的开战属性计算战力，禁止根据角色等级伪造战力。 */
@@ -203,6 +220,13 @@ public class HeroLineupBattleService {
 
     /** 确保不同玩法返回同样完整的战报与其阵容输入版本。 */
     private static Preview validate(HeroBattleInputService.Input input, HeroBattleChapterScenario.Result report) {
+        return validate(input, report, null);
+    }
+
+    /** 只把已冻结的外观写入普通场战报，技能和伤害仍完全由原战斗引擎生成。 */
+    private static Preview validate(HeroBattleInputService.Input input, HeroBattleChapterScenario.Result result,
+                                    BattleGoddess defender) {
+        var report = result.withAppearance(input.goddess(), defender);
         HeroBattleReplayUtils.validate(report);
         return new Preview(input.assetRevision(), input.lineupVersion(), input.formationId(), input.pending(), report);
     }

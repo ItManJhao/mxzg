@@ -38,6 +38,8 @@ interface BlackMarketOpenArgs {
     readonly account?: AccountModel;
     /** 指定黑市货架的配置 ID，省略时打开道具货架。 */
     readonly shopType?: number;
+    /** 来源跳转时在所选货架内定位商品，不假设过滤后的顺序。 */
+    readonly productId?: number;
     /** 主城导航负责恢复原场景、地图位置与激活页。 */
     readonly backToCity?: () => void;
 }
@@ -87,6 +89,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
     private element = 0;
     /** 当前已显示的货架 ID，跨页签切换时复位滚动与元素。 */
     private revealShop = 0;
+    private revealProduct?: number;
     private renderedShop: number | null = null;
     /** 已为哪个货架的哪个 Unix 秒边界触发查询，避免连接故障时每秒重发。 */
     private requestedReset = "";
@@ -97,6 +100,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
     public onOpen(args?: BlackMarketOpenArgs): void {
         super.onOpen(args);
         this.revealShop = args?.shopType ?? 0;
+        this.revealProduct = args?.productId;
         this.validateBindings();
         this.renderedShop = null;
         this.requestedReset = "";
@@ -155,6 +159,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
             GlobalUI.instance.toast(GlobalI18n.instance.t("city.levelGate", tab.minimumLevel));
             return;
         }
+        this.revealProduct = undefined;
         BlackMarketController.instance.selectShop(tab.shopType);
         this.render();
     }
@@ -212,6 +217,15 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         });
         if (shopChanged) {
             scroll.toStart();
+        }
+        if (this.revealProduct && state && state.shopType === this.args?.shopType) {
+            const index = offers.findIndex(offer => offer.productId === this.revealProduct);
+            if (index >= 0) {
+                scroll.centerItem(index);
+                this.revealProduct = undefined;
+            } else if (!controller.busy) {
+                this.revealProduct = undefined;
+            }
         }
         this._status!.string = this.shelfStatus(state, tab, controller.busy, offers.length);
         this._resetFooter!.active = !closed && !!state?.nextRefreshAt;

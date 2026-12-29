@@ -3,7 +3,7 @@
  * 滚动列表复用节点时重设回调，按钮仅把操作交回窗口，不保存阵容或培养状态。
  */
 import type { GoddessListEntry } from "../data/GoddessViewData";
-import { _decorator, Button, Component, Label } from "cc";
+import { _decorator, Button, Component, Label, Sprite } from "cc";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { I18nSprite } from "../../../kernel/framework/ui/I18nSprite";
@@ -18,6 +18,8 @@ const { ccclass, property } = _decorator;
 export class GoddessSelectCell extends Component {
     /** 不同女神的原版横幅，异步图片只交付给当前条目。 */
     @property(I18nSprite) private banner: I18nSprite | null = null;
+    /** 已出阵行单列穿戴头像，五张原横幅与技能身份仍可区分。 */
+    @property(Sprite) private equippedPortrait: Sprite | null = null;
     /** 已拥有时展示的女神培养等级。 */
     @property(Label) private level: Label | null = null;
     /** 未拥有时展示的女神 VIP 解锁门槛。 */
@@ -41,7 +43,7 @@ export class GoddessSelectCell extends Component {
 
     /** 注册静态按钮，复用列表项时按钮监听仍只有一份。 */
     protected onLoad(): void {
-        if (!this.banner || !this.level || !this.requirement || !this.skillButton
+        if (!this.banner || !this.equippedPortrait || !this.level || !this.requirement || !this.skillButton
             || !this.selectButton || !this.selectLabel || !this.ownership) {
             throw new Error("女神布阵列表缺少预制体绑定");
         }
@@ -51,6 +53,7 @@ export class GoddessSelectCell extends Component {
 
     /** 回收列表节点时释放持有窗口的回调。 */
     protected onDisable(): void {
+        this.type = 0;
         this.choose = null;
         this.inspect = null;
     }
@@ -65,7 +68,7 @@ export class GoddessSelectCell extends Component {
 
     /** 绑定一行女神信息，按钮只处理当前回调，不改写选中草稿。 */
     public render(entry: GoddessListEntry, level: number, selected: boolean,
-        choose: () => void, inspect: () => void): void {
+        choose: () => void, inspect: () => void, fashionId?: number): void {
         this.type = entry.type;
         this.choose = entry.unlocked && !selected ? choose : null;
         this.inspect = inspect;
@@ -75,6 +78,10 @@ export class GoddessSelectCell extends Component {
         this.requirement!.string = i18n.t("goddess.vipRequirement", entry.requiredVip);
         this.selectLabel!.string = i18n.t(selected ? "goddess.deployed" : "goddess.deploy");
         const current = () => this.isValid && this.type === entry.type;
+        const portrait = this.equippedPortrait!.node;
+        portrait.active = selected && !!fashionId;
+        GlobalRes.setSprite(portrait, portrait.active
+            ? GoddessPresentationUtils.portrait(entry.type, entry.skin, fashionId) : null, current);
         const banner = GoddessPresentationUtils.banner(entry.type);
         this.banner!.configure(banner + "-{locale}", banner);
         if (entry.unlocked) {

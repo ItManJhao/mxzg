@@ -127,8 +127,8 @@ export class GuildWarMemberDetailView extends BaseView<GuildWarMemberDetailArgs>
         this.goddessSlot!.active = !!goddess;
         if (goddess) {
             this.goddessCaption!.string = `${GoddessPresentationUtils.displayName(goddess.type)}\nLv.${goddess.level}`;
-            const skin = GoddessPresentationUtils.skinType(goddess.type, goddess.skin);
-            GlobalRes.setSprite(this.goddessPortrait!.node, GameAssetPathUtils.portrait(skin),
+            const face = GoddessPresentationUtils.portrait(goddess.type, goddess.skin, goddess.fashionId);
+            GlobalRes.setSprite(this.goddessPortrait!.node, face,
                 () => this.opened && this.painted === detail);
         }
         this.slots.forEach(slot => {

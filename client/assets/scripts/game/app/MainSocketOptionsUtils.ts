@@ -129,7 +129,12 @@ export class MainSocketOptionsUtils {
         const magicCubeWrite = frame.name === Protocol.MAGIC_CUBE_PLACE || frame.name === Protocol.MAGIC_CUBE_REMOVE
             || frame.name === Protocol.MAGIC_CUBE_UNLOCK || frame.name === Protocol.MAGIC_CUBE_CLEAR_COOLDOWN;
         const magicCube = frame.name === Protocol.MAGIC_CUBE_STATE || magicCubeWrite;
-        if ((timeTemple || heroFashion || magicCube) && (body.assetRevision === undefined || body.assetRevision < 0)) {
+        const goddessFashionWrite = frame.name === Protocol.GODDESS_FASHION_SMELT
+            || frame.name === Protocol.GODDESS_FASHION_ACTIVATE || frame.name === Protocol.GODDESS_FASHION_CLAIM_TASK
+            || frame.name === Protocol.GODDESS_FASHION_EQUIP;
+        const goddessFashion = frame.name === Protocol.GODDESS_FASHION_STATE || goddessFashionWrite;
+        if ((timeTemple || heroFashion || magicCube || goddessFashion)
+            && (body.assetRevision === undefined || body.assetRevision < 0)) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         const dragonWrite = frame.name === Protocol.DRAGON_SHOP_BUY
@@ -160,7 +165,7 @@ export class MainSocketOptionsUtils {
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_WASH_SAVE
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_RECYCLE
                 || frame.name === Protocol.HERO_COMMENT_LIST || frame.name === Protocol.HERO_COMMENT_LIKE_HERO
-                || timeTemple || heroFashion || magicCube
+                || timeTemple || heroFashion || magicCube || goddessFashion
                 || dragonWrite || frame.name === Protocol.DRAGON_STATUS
                 || frame.name === Protocol.HERO_AWAKEN_SELECT
                 || frame.name === Protocol.HERO_COMMENT_POST || frame.name === Protocol.HERO_COMMENT_VOTE
@@ -212,7 +217,7 @@ export class MainSocketOptionsUtils {
         if (frame.name === Protocol.HERO_COMMENT_POST && body.state?.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
-        if ((tavern || ruinsWrite || dragonWrite || magicCubeWrite)
+        if ((tavern || ruinsWrite || dragonWrite || magicCubeWrite || goddessFashionWrite)
             && (body.state?.roleId !== roleId || body.state.assetRevision !== body.assetRevision)) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameTavernState"));
         }

@@ -7,7 +7,7 @@ import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { GlobalLog } from "../../../kernel/core/GlobalLog";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
-import type { GoddessAttribute } from "../../../game/protocol/Protocol";
+import type { GoddessAttribute, GuildWarGoddess } from "../../../game/protocol/Protocol";
 import { HeroGodEquipmentUtils } from "../../hero/utils/HeroGodEquipmentUtils";
 
 export class GoddessPresentationUtils {
@@ -27,9 +27,20 @@ export class GoddessPresentationUtils {
         return ProjectConfigStore.instance.getConfig(GlobalConfig.Language, 3000000 + type)?.value ?? GlobalI18n.instance.t("goddess.unknown", type);
     }
 
-    /** 旧资源文件以女神类型加突破外观序号减一命名。 */
-    public static skinType(type: number, appearance: number): number {
-        return type + appearance - 1;
+    /** 只解析调用方交付的外观。没有穿戴时按原女神突破档寻址，绝不向当前角色借历史穿戴。 */
+    public static skinType(type: number, appearance: number, fashionId?: number): number {
+        return fashionId || type + appearance - 1;
+    }
+
+    /** 三张幻化方头像跟随女神包，未穿戴仍用同一突破档的原头像。 */
+    public static portrait(type: number, appearance: number, fashionId?: number): string | null {
+        return fashionId ? GameAssetPathUtils.ui("goddess", "fashion-" + fashionId)
+            : GameAssetPathUtils.portrait(this.skinType(type, appearance));
+    }
+
+    /** 公会战预取和施法共用报名时冻结的骨架编号。 */
+    public static frozenStem(goddess: GuildWarGoddess): string {
+        return String(this.skinType(goddess.type, goddess.skin, goddess.fashionId));
     }
 
     /** 读取当前技能等级的名称和说明；未拥有时预览实际第一级。 */

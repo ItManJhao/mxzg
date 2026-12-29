@@ -10,6 +10,8 @@ import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { PrefabLoader } from "../../../kernel/framework/assets/PrefabLoader";
 import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { ViewportLayoutUtils } from "../../../kernel/framework/ui/ViewportLayoutUtils";
+import { GoddessPresentationUtils } from "../../goddess/utils/GoddessPresentationUtils";
+import { BattleSpineService } from "./BattleSpineService";
 import { HeroPortraitDisplayUtils } from "../../hero/utils/HeroPortraitDisplayUtils";
 import { HeroCatalog } from "../../hero/utils/HeroCatalog";
 import type { BattleReplayPlaybackOptions } from "../data/BattleRuntimeData";
@@ -158,6 +160,7 @@ export class ComicBattleStage extends Component {
             card.setSpeed(this.speed);
         }
         this.hud();
+        this.warmGoddessCasts();
         this.paint(true);
         for (const cast of this.plan.casts.values()) {
             if (cast.id < this.stepIndex && cast.release > this.time) {
@@ -274,6 +277,7 @@ export class ComicBattleStage extends Component {
             const fashion = first?.fashionId ? first.portraitIconId || first.fashionId : undefined;
             GlobalRes.setSprite(head, HeroPortraitDisplayUtils.faces(fashion, icon));
         }
+        this.goddessBadges(header);
         const controls = hud.getChildByName("Bottom_Controls")!;
         const speed = controls.getChildByName("BtnSpeed")!;
         const skip = controls.getChildByName("BtnSkip")!;
@@ -282,6 +286,36 @@ export class ComicBattleStage extends Component {
         skip.getChildByName("Text")!.getComponent(Label)!.string = GlobalI18n.instance.t("battle.comicSkip");
         speed.on(Node.EventType.TOUCH_END, this.toggleSpeed, this);
         skip.on(Node.EventType.TOUCH_END, () => this.finish(true));
+    }
+
+    /** 普通场只画冻结徽章。无穿戴时连容器也不创建，公会战由实际技能驱动。 */
+    private goddessBadges(header: Node): void {
+        if (this.report.scenario.startsWith("guild-war:")) {
+            return;
+        }
+        for (const { faction, goddess } of this.report.goddesses ?? []) {
+            if (goddess.fashionId) {
+                this.effects.goddessBadge(header, faction, goddess);
+            }
+        }
+    }
+
+    /** 按实际剩余施法预热，资源随本次舞台解绑。 */
+    private warmGoddessCasts(): void {
+        if (!this.report.scenario.startsWith("guild-war:")) {
+            return;
+        }
+        const stems = new Set<string>();
+        for (const cast of this.plan.casts.values()) {
+            if (cast.action === "goddess" && cast.release > this.time) {
+                const unit = this.report.goddesses.find(row => row.unitId === cast.source)!;
+                stems.add("jiban");
+                stems.add(GoddessPresentationUtils.frozenStem(unit.goddess));
+            }
+        }
+        if (stems.size && BattleSpineService.instance.runtimeReady()) {
+            stems.forEach(stem => ResourceAssetsUtils.loadForNode(this.node, "spine/" + stem, "SkeletonData", () => {}));
+        }
     }
 
     /** 只重译配置敌方名。玩家昵称、掠夺与公会战冻结名称始终按原报展示。 */
@@ -386,6 +420,11 @@ export class ComicBattleStage extends Component {
     private cast(cast: ComicCast, restore: boolean): void {
         this.group = cast;
         const title = cast.nameKey ? ProjectConfigStore.instance.getConfig(GlobalConfig.Language, cast.nameKey)?.value : "";
+        if (cast.action === "goddess") {
+            const unit = this.report.goddesses.find(row => row.unitId === cast.source)!;
+            this.effects.goddessCast(cast, unit, title ?? "");
+            return;
+        }
         if (cast.action === "dragon") {
             const dragon = this.report.dragons!.find(row => row.unitId === cast.source)!;
             const step = this.report.steps[cast.id];

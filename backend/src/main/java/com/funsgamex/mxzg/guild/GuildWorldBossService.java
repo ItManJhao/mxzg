@@ -4,6 +4,7 @@
  */
 package com.funsgamex.mxzg.guild;
 
+import com.funsgamex.mxzg.goddess.GoddessService.BattleGoddess;
 import com.funsgamex.mxzg.hero.HeroBattleDragon;
 
 import com.funsgamex.mxzg.guild.GuildWorldBossRepository.Battle;
@@ -134,10 +135,10 @@ public class GuildWorldBossService {
     private record Access(RoleProfile role, GuildRepository.Guild guild, String groupId, long eligibleAt) {}
 
     /** 允许战斗属性中的负数，明文 JSON 仍受持久摘要保护。 */
-    private record DefensePayload(String units, HeroBattleDragon dragon) {}
+    private record DefensePayload(String units, HeroBattleDragon dragon, BattleGoddess goddess) {}
 
     /** 掠夺预览与开战共享同一份已校验的守方，旧记录不补读圣龙。 */
-    private record DefenseTeam(List<Unit> units, HeroBattleDragon dragon) {}
+    private record DefenseTeam(List<Unit> units, HeroBattleDragon dragon, BattleGoddess goddess) {}
 
     /** 公会等级、角色等级和成员资格沿用大厅既有入口。 */
     private final GuildService guildAccess;
@@ -626,7 +627,7 @@ public class GuildWorldBossService {
             }
             var team = defense(target);
             return battles.worldBossPlunder("world-boss-plunder:" + bossId, input, team.units(),
-                    probability -> random.nextDouble() < probability, team.dragon()).battle();
+                    probability -> random.nextDouble() < probability, team.dragon(), team.goddess()).battle();
         } catch (IllegalArgumentException | UnsupportedOperationException failure) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "GUILD_WORLD_BOSS_BATTLE_UNAVAILABLE", failure);
         }
@@ -677,7 +678,7 @@ public class GuildWorldBossService {
     /** 冻结完整守方属性和技能，之后修改或消费英雄不改变这份对手阵容。 */
     private Defense freezeDefense(HeroBattleInputService.Input input) {
         var frozen = mapper.writeValueAsString(battles.freezeTrialDefense(input, List.of()));
-        var wrapped = payloads.freeze(new DefensePayload(frozen, input.dragon()));
+        var wrapped = payloads.freeze(new DefensePayload(frozen, input.dragon(), input.goddess()));
         return new Defense(wrapped.json(), wrapped.hash());
     }
 
@@ -685,7 +686,7 @@ public class GuildWorldBossService {
     private DefenseTeam defense(Member member) {
         var frozen = member.defense();
         var wrapped = payloads.read(frozen.json(), frozen.hash(), DefensePayload.class);
-        return new DefenseTeam(List.of(mapper.readValue(wrapped.units(), Unit[].class)), wrapped.dragon());
+        return new DefenseTeam(List.of(mapper.readValue(wrapped.units(), Unit[].class)), wrapped.dragon(), wrapped.goddess());
     }
 
     /** 原回执带当前状态，积分和战报均沿用原事务提交值。 */

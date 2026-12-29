@@ -439,6 +439,12 @@ message Frame {
     MagicCubeUnlockRequest magic_cube_unlock_request = 429;
     MagicCubeClearCooldownRequest magic_cube_clear_cooldown_request = 430;
     MagicCubeReceipt magic_cube_receipt = 431;
+    GoddessFashionState goddess_fashion_state = 432;
+    GoddessFashionSmeltRequest goddess_fashion_smelt_request = 433;
+    GoddessFashionActivateRequest goddess_fashion_activate_request = 434;
+    GoddessFashionClaimTaskRequest goddess_fashion_claim_task_request = 435;
+    GoddessFashionEquipRequest goddess_fashion_equip_request = 436;
+    GoddessFashionReceipt goddess_fashion_receipt = 437;
   }
 }
 
@@ -526,6 +532,8 @@ message GoddessState {
   repeated GoddessAttribute wash_attributes = 20;
   repeated GoddessAttribute next_wash_add_attributes = 21;
   optional GoddessResetQuote reset = 22;
+  // 当前穿戴的羁绊幻化外观 ID，未穿戴时省略。
+  optional uint32 equipped_fashion_id = 23;
 }
 
 message GoddessUnlock {
@@ -1679,6 +1687,8 @@ message GuildWarGoddess {
   required int32 skill_level = 4;
   required int32 break_level = 5;
   required int32 skin = 6;
+  // 冻结时穿戴的羁绊幻化外观 ID，不改变女神原有的培养皮肤档位。
+  optional uint32 fashion_id = 7;
 }
 
 message GuildWarBattleHero {
@@ -3063,6 +3073,55 @@ message MagicCubeReceipt {
   required string request_id = 3;
   required string operation = 4;
   required MagicCubeState state = 5;
+}
+
+// 激活列表及穿戴值均使用幻化类型；未穿戴时 equipped_type 为 0。
+message GoddessFashionState {
+  required string role_id = 1;
+  required int64 asset_revision = 2;
+  repeated uint32 active_types = 3;
+  required uint32 equipped_type = 4;
+  repeated GoddessFashionTask tasks = 5;
+  required bool all_goddesses_unlocked = 6;
+}
+
+message GoddessFashionTask {
+  required uint32 task_id = 1;
+  required uint32 progress = 2;
+  required uint32 target = 3;
+  required bool claimed = 4;
+}
+
+message GoddessFashionSmeltRequest {
+  required string request_id = 1;
+  required uint32 recipe_id = 2;
+  required uint32 quantity = 3;
+}
+
+message GoddessFashionActivateRequest {
+  required string request_id = 1;
+  required uint32 type = 2;
+}
+
+message GoddessFashionClaimTaskRequest {
+  required string request_id = 1;
+  required uint32 task_id = 2;
+}
+
+message GoddessFashionEquipRequest {
+  required string request_id = 1;
+  // 0 表示卸下。
+  required uint32 type = 2;
+}
+
+// 四写共用请求号域及冻结回执，重放不重复发奖。
+message GoddessFashionReceipt {
+  required string role_id = 1;
+  required int64 asset_revision = 2;
+  required string request_id = 3;
+  required string operation = 4;
+  required GoddessFashionState state = 5;
+  optional RewardGrantResult actual = 6;
 }
 
 message Item {

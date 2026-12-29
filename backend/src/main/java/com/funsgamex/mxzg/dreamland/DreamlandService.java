@@ -4,6 +4,7 @@
  */
 package com.funsgamex.mxzg.dreamland;
 
+import com.funsgamex.mxzg.goddess.GoddessService.BattleGoddess;
 import com.funsgamex.mxzg.hero.HeroBattleDragon;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -169,11 +170,11 @@ public class DreamlandService implements HeroOccupancy.PersistentLineup {
     /** 序列化冻结攻方、圣龙、出战助战、续战生命及用量；期限为 Unix 秒。 */
     record Run(int currentFloor, Phase phase, long deadline, int activeBuffId, List<Integer> buffChoices,
                List<Unit> attacker, Map<Integer, Long> remainingHp, Map<Integer, Map<Integer, Integer>> effectUses,
-               String battleId, boolean won, AssistHero assistance, HeroBattleDragon dragon) {
+               String battleId, boolean won, AssistHero assistance, HeroBattleDragon dragon, BattleGoddess goddess) {
         /** 回放确认会替换阶段和期限，同时清除已确认战报的身份。 */
         Run advanced(int nextFloor, Phase nextPhase, long nextDeadline) {
             return new Run(nextFloor, nextPhase, nextDeadline, activeBuffId, buffChoices,
-                    attacker, remainingHp, effectUses, null, false, assistance, dragon);
+                    attacker, remainingHp, effectUses, null, false, assistance, dragon, goddess);
         }
     }
 
@@ -602,7 +603,7 @@ public class DreamlandService implements HeroOccupancy.PersistentLineup {
         var attacker = battles.freezeDreamlandFormation(input);
         var run = new Run(before.startFloor(), Phase.SELECT_BUFF, now + rules.config().buffAutoSeconds(),
                 0, rules.chooseBuffs(ThreadLocalRandom.current()), attacker, Map.of(), Map.of(), null, false,
-                hasBorrowed ? dispatch.view() : null, input.dragon());
+                hasBorrowed ? dispatch.view() : null, input.dragon(), input.goddess());
         var started = new Progress(before.version(), before.startFloor(), before.highestFloor(),
                 before.todayHighestFloor(), before.todayRewardFloor(), Math.incrementExact(before.challengeCount()),
                 before.resetAt(), lineup.formationId(), lineup.slots(), before.claimedMilestone(), run);
@@ -617,7 +618,7 @@ public class DreamlandService implements HeroOccupancy.PersistentLineup {
         }
         var selected = new Run(run.currentFloor(), Phase.NEXT_BATTLE, now, choice,
                 rules.chooseBuffs(ThreadLocalRandom.current()), run.attacker(), run.remainingHp(),
-                run.effectUses(), null, false, run.assistance(), run.dragon());
+                run.effectUses(), null, false, run.assistance(), run.dragon(), run.goddess());
         return fight(profile, progress.withRun(selected), now, true);
     }
 
@@ -663,7 +664,7 @@ public class DreamlandService implements HeroOccupancy.PersistentLineup {
         try {
             result = battles.dreamland(floor, run.attacker(), rules.stage(floor).enemies(), run.remainingHp(),
                     run.effectUses(), applyBuff ? buff.attributeId() : 0, applyBuff ? buff.value() : 0,
-                    chance -> random.nextDouble() < chance, run.dragon());
+                    chance -> random.nextDouble() < chance, run.dragon(), run.goddess());
         } catch (IllegalArgumentException | UnsupportedOperationException failure) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "DREAMLAND_BATTLE_UNAVAILABLE", failure);
         }
@@ -675,7 +676,7 @@ public class DreamlandService implements HeroOccupancy.PersistentLineup {
         long deadline = firstWithBuff ? now + rules.config().battleFrequencySeconds() : resultDeadline(run, now);
         var resolved = new Run(run.currentFloor(), Phase.RESULT, deadline,
                 run.activeBuffId(), run.buffChoices(), run.attacker(), remainingHp, result.effectUses(),
-                UUID.randomUUID().toString(), won, run.assistance(), run.dragon());
+                UUID.randomUUID().toString(), won, run.assistance(), run.dragon(), run.goddess());
         events.publishEvent(new QuestProgressEvent(profile.id(), QuestMetric.INFINITE_CHALLENGE, 0, 1, now));
         return new Step(progress.withRun(resolved), report, List.of());
     }

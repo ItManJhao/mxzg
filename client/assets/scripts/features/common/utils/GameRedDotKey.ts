@@ -95,6 +95,8 @@ export class GameRedDotKey {
     public static readonly VIP = "vip";
     /** 当前档位至少一项任务已达且未领。 */
     public static readonly VIP_TASKS = "vip.tasks";
+    /** 女神殿堂的可领奖任务与可激活幻化汇总到底栏契约入口。 */
+    public static readonly GODDESS_FASHION = "vip.goddessFashion";
 
     /** 键表通过静态字段读取。 */
     private constructor() {}

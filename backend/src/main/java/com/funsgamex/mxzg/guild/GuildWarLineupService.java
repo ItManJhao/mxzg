@@ -288,7 +288,7 @@ public class GuildWarLineupService implements HeroOccupancy.PersistentLineup {
                     HeroBattleAttributeUtils.opening(combined), unit.skillSchedule(), unit.element());
         }).toList();
         return new HeroBattleInputService.Input(input.assetRevision(), input.lineupVersion(), input.formationId(),
-                units, input.pending(), input.dragon());
+                units, input.pending(), input.dragon(), input.goddess());
     }
 
     /** 面板评分和战斗共用被动差额，恰好抵消时移除该项，扣减超过已有值时拒绝冻结。 */

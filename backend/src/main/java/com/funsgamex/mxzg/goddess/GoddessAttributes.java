@@ -16,8 +16,14 @@ public class GoddessAttributes {
     private final GoddessRepository repository;
     private final GoddessRules rules;
 
+    private final GoddessFashionRepository fashions;
+    private final GoddessFashionRules fashionRules;
+
     /** 只依赖进度读口和配置，英雄及战力服务可直接复用。 */
-    GoddessAttributes(GoddessRepository repository, GoddessRules rules) {
+    GoddessAttributes(GoddessRepository repository, GoddessRules rules,
+                      GoddessFashionRepository fashions, GoddessFashionRules fashionRules) {
+        this.fashions = fashions;
+        this.fashionRules = fashionRules;
         this.repository = repository;
         this.rules = rules;
     }
@@ -25,7 +31,7 @@ public class GoddessAttributes {
     /** 名册和详情按角色读取一次，未解锁首位女神时不提供属性来源。 */
     public Map<Integer, Long> defaultAttributes(String roleId) {
         var progress = repository.progress(roleId);
-        var shared = sharedAttributes(progress);
+        var shared = sharedAttributes(roleId, progress);
         if (shared.isEmpty()) {
             return Map.of();
         }
@@ -35,7 +41,7 @@ public class GoddessAttributes {
     }
 
     /** 突破只折算等级和经验贡献。每魂按数量累加，洗炼仅读当前档的累计值。 */
-    Map<Integer, Long> sharedAttributes(Progress progress) {
+    Map<Integer, Long> sharedAttributes(String roleId, Progress progress) {
         if (progress.vip() < rules.definition(DEFAULT_GODDESS).requiredVip()) {
             return Map.of();
         }
@@ -53,6 +59,10 @@ public class GoddessAttributes {
                     attributes.merge(id, amount, Math::addExact);
                 }
             });
+        }
+        // 每个激活类型只计一次。穿戴和公会战改选女神都不改变这份常驻加成。
+        for (int type : fashions.activeTypes(roleId)) {
+            fashionRules.fashion(type).attributes().forEach((id, value) -> attributes.merge(id, value, Math::addExact));
         }
         return Map.copyOf(attributes);
     }

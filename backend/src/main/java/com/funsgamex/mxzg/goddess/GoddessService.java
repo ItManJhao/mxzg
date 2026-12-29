@@ -52,6 +52,7 @@ public class GoddessService {
 
     private final ApplicationEventPublisher events;
     private final GoddessAttributes attributes;
+    private final GoddessBattleAppearance appearance;
     private final HeroMainPowerService power;
     private final RewardGrantService rewards;
     private final RewardFeedbackService feedback;
@@ -77,13 +78,19 @@ public class GoddessService {
                         List<Training> training, long maxHp, long attack, int soulCount, int soulLimit,
                         long soulHpPerPoint, long soulAttackPerPoint, int washLevel, int washMaxLevel,
                         int resetCount, List<Attribute> washAttributes, List<Attribute> nextWashAddAttributes,
-                        ResetQuote reset) {}
+                        ResetQuote reset, Integer equippedFashionId) {}
 
     /** 资产版本使用原成功请求版本，state 使用当前已经提交的女神进度。 */
     public record Receipt(String requestId, String roleId, long assetRevision, State state, RewardGrantResult actual) {}
 
     /** 已选女神经合法性检查后的冻结出战数据，attack 是主动技能而非英雄面板攻击。 */
-    public record BattleGoddess(int type, int level, int skillId, int skillLevel, int breakLevel, int skin, long attack) {}
+    public record BattleGoddess(int type, int level, int skillId, int skillLevel, int breakLevel, int skin,
+                                long attack, Integer fashionId) {
+        /** 未穿戴与历史无幻化输入都保留原突破皮肤。 */
+        public BattleGoddess(int type, int level, int skillId, int skillLevel, int breakLevel, int skin, long attack) {
+            this(type, level, skillId, skillLevel, breakLevel, skin, attack, null);
+        }
+    }
 
     /** 普通英雄面板已包含共享属性与默认被动，这里只交付被动净差额和主动女神。 */
     public record BattleEntry(BattleGoddess goddess, Map<Integer, Long> attributes) {}
@@ -92,7 +99,7 @@ public class GoddessService {
     GoddessService(GoddessRules rules, GoddessRepository repository, RoleRepository roles,
                    InventoryService inventory, AssetSyncService assets, ApplicationEventPublisher events,
                    GoddessAttributes attributes, HeroMainPowerService power, RewardGrantService rewards,
-                   RewardFeedbackService feedback, GameClock clock) {
+                   RewardFeedbackService feedback, GameClock clock, GoddessBattleAppearance appearance) {
         this.rules = rules;
         this.repository = repository;
         this.roles = roles;
@@ -100,6 +107,7 @@ public class GoddessService {
         this.assets = assets;
         this.events = events;
         this.attributes = attributes;
+        this.appearance = appearance;
         this.power = power;
         this.rewards = rewards;
         this.feedback = feedback;
@@ -116,7 +124,7 @@ public class GoddessService {
     /** 单次读取当前角色 VIP、真实持有和原表训练报价，不需要先执行同步写入。 */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public State current(String roleId) {
-        return state(repository.progress(roleId));
+        return state(roleId, repository.progress(roleId));
     }
 
     /** 未指定数量的旧版培养每次执行一次。 */
@@ -141,7 +149,7 @@ public class GoddessService {
                     || previous.previousVersion() != expectedVersion || previous.quantity() != quantity) {
                 throw reject("GODDESS_REQUEST_CONFLICT");
             }
-            return new Receipt(requestId, roleId, previous.assetRevision(), state(progress), previous.actual());
+            return new Receipt(requestId, roleId, previous.assetRevision(), state(roleId, progress), previous.actual());
         }
         if (progress.version() != expectedVersion) {
             throw reject("GODDESS_VERSION_CHANGED");
@@ -176,7 +184,7 @@ public class GoddessService {
         if (action == Action.LEVEL) {
             events.publishEvent(new HeroPassFact(roleId, Kind.GODDESS_LEVEL_UP, 1));
         }
-        return new Receipt(requestId, roleId, assetRevision, state(updated), actual);
+        return new Receipt(requestId, roleId, assetRevision, state(roleId, updated), actual);
     }
 
     /** 所有材料按同一报价在外层角色事务内扣除，任一不足则整体回滚。 */
@@ -213,9 +221,7 @@ public class GoddessService {
             return new BattleEntry(null, Map.of());
         }
         requireOwned(definition, progress);
-        BattleGoddess goddess = type == 0 ? null : new BattleGoddess(type, progress.level(), definition.skillId(),
-                progress.skillLevel(), progress.breakLevel(), rules.breakthrough(progress).skin(),
-                rules.attack(definition, progress));
+        BattleGoddess goddess = type == 0 ? null : appearance.selected(roleId, definition, progress);
         return new BattleEntry(goddess, attributes.passiveDelta(progress, type));
     }
 
@@ -230,7 +236,7 @@ public class GoddessService {
     }
 
     /** 持有标志随权威 VIP 当前值生成，个人培养只读一个角色版本。 */
-    private State state(Progress progress) {
+    private State state(String roleId, Progress progress) {
         int skin = rules.breakthrough(progress).skin();
         var goddesses = rules.definitions().stream().map(definition -> new Goddess(definition.type(),
                 definition.requiredVip(), progress.vip() >= definition.requiredVip(), definition.skillId(), skin)).toList();
@@ -245,7 +251,7 @@ public class GoddessService {
                 progress.experience(), progress.skillLevel(), progress.breakLevel(), progress.refineLevel(),
                 goddesses, training, bonus.maxHp(), bonus.attack(), progress.soulCount(), soul.limit(),
                 soul.attributes().get(223), soul.attributes().get(220), progress.washLevel(), rules.washMaxLevel(),
-                progress.resetCount(), ordered(wash.attributes()), nextWash, resetQuote(progress));
+                progress.resetCount(), ordered(wash.attributes()), nextWash, resetQuote(progress), appearance.equippedId(roleId));
     }
 
     private List<Attribute> ordered(Map<Integer, Long> values) {

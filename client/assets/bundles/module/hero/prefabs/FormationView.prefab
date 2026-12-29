@@ -13061,8 +13061,8 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "z": 0,
-      "y": 43,
-      "x": 419
+      "y": 32,
+      "x": 320
     },
     "_objFlags": 0,
     "_children": [],
@@ -13108,8 +13108,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 244,
-      "height": 38
+      "width": 178,
+      "height": 28
     },
     "_objFlags": 0,
     "__type__": "cc.UITransform",
@@ -13144,7 +13144,7 @@
   },
   {
     "_underlineHeight": 2,
-    "_actualFontSize": 23,
+    "_actualFontSize": 19,
     "_isItalic": false,
     "_spacingX": 0,
     "_string": "",
@@ -13180,7 +13180,7 @@
     "__editorExtras__": {},
     "_name": "",
     "_shadowBlur": 2,
-    "_lineHeight": 27,
+    "_lineHeight": 23,
     "_enableOutline": false,
     "_outlineColor": {
       "__type__": "cc.Color",
@@ -13194,7 +13194,7 @@
     "_dstBlendFactor": 4,
     "_enabled": true,
     "_isUnderline": false,
-    "_fontSize": 23,
+    "_fontSize": 19,
     "_fontFamily": "Arial",
     "_id": "",
     "_objFlags": 0,

@@ -130,8 +130,9 @@ async function main(): Promise<void> {
         { state: "locked", nodes: [requirement.node] },
         { state: "unlocked", nodes: [level.node, selection] },
     ]);
+    const equippedPortrait = new Node("EquippedPortrait").addComponent(Sprite);
     const cell = Object.assign(new CellFixture(), {
-        node: root, banner, level, requirement, selectLabel, skillButton, selectButton, ownership,
+        node: root, banner, equippedPortrait, level, requirement, selectLabel, skillButton, selectButton, ownership,
     });
 
     const originalSprite = GlobalRes.setSprite;
@@ -165,7 +166,8 @@ async function main(): Promise<void> {
             assert.equal(candidates.at(-1), path);
             assert(candidates.every(candidate => candidate.startsWith(path)));
 
-            cell.render(entry(id, true), 20, true, choose, inspect);
+            cell.render(entry(id, true), 20, true, choose, inspect, 10601);
+            assert.equal(equippedPortrait.node.active, true);
             assert.equal(level.string, levelText);
             assert.equal(selectLabel.string, deployed);
             assert.equal(requirement.node.active, false);
@@ -174,7 +176,8 @@ async function main(): Promise<void> {
         }
 
         const last = ids[4];
-        cell.render(entry(last, true), 20, false, choose, inspect);
+        cell.render(entry(last, true), 20, false, choose, inspect, 10601);
+        assert.equal(equippedPortrait.node.active, false);
         assert.equal((bannerRequests.at(-1) as string[]).at(-1), GoddessPresentationUtils.banner(last));
         selection.emit(Button.EventType.CLICK);
         skill.emit(Button.EventType.CLICK);

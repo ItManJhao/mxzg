@@ -146,6 +146,16 @@ export class Protocol {
     public static readonly MAGIC_CUBE_UNLOCK = "magicCube.unlock";
     /** 共鸣魔方，支付钻石清空仍在进行的冷却。 */
     public static readonly MAGIC_CUBE_CLEAR_COOLDOWN = "magicCube.clearCooldown";
+    /** 羁绊幻化，查询激活、穿戴与任务进度。 */
+    public static readonly GODDESS_FASHION_STATE = "goddessFashion.state";
+    /** 羁绊幻化，熔炼羁绊之心获得灵力。 */
+    public static readonly GODDESS_FASHION_SMELT = "goddessFashion.smelt";
+    /** 羁绊幻化，激活幻化权益。 */
+    public static readonly GODDESS_FASHION_ACTIVATE = "goddessFashion.activate";
+    /** 羁绊幻化，领取首款幻化任务奖励。 */
+    public static readonly GODDESS_FASHION_CLAIM_TASK = "goddessFashion.claimTask";
+    /** 羁绊幻化，穿戴或卸下幻化外观。 */
+    public static readonly GODDESS_FASHION_EQUIP = "goddessFashion.equip";
     /** 时光神殿，查询高星英雄及可用材料。 */
     public static readonly TIME_TEMPLE_OVERVIEW = "timeTemple.overview";
     /** 时光神殿，预览降星消耗与返还。 */
@@ -684,7 +694,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS | typeof Protocol.RETENTION_STATUS
     | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS
     | typeof Protocol.HERO_PRAYER_STATUS | typeof Protocol.HERO_PALACE_STATUS | typeof Protocol.ASTROLABE_STATUS
-    | typeof Protocol.HERO_FASHION_STATE | typeof Protocol.MAGIC_CUBE_STATE
+    | typeof Protocol.HERO_FASHION_STATE | typeof Protocol.MAGIC_CUBE_STATE | typeof Protocol.GODDESS_FASHION_STATE
     | typeof Protocol.TIME_TEMPLE_OVERVIEW
     | typeof Protocol.TIME_TEMPLE_ROLLBACK_PREVIEW
     | typeof Protocol.DRAGON_STATUS
@@ -706,6 +716,8 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.HERO_FASHION_UPGRADE | typeof Protocol.HERO_FASHION_DECOMPOSE
     | typeof Protocol.MAGIC_CUBE_PLACE | typeof Protocol.MAGIC_CUBE_REMOVE
     | typeof Protocol.MAGIC_CUBE_UNLOCK | typeof Protocol.MAGIC_CUBE_CLEAR_COOLDOWN
+    | typeof Protocol.GODDESS_FASHION_SMELT | typeof Protocol.GODDESS_FASHION_ACTIVATE
+    | typeof Protocol.GODDESS_FASHION_CLAIM_TASK | typeof Protocol.GODDESS_FASHION_EQUIP
     | typeof Protocol.TIME_TEMPLE_ROLLBACK
     | typeof Protocol.TIME_TEMPLE_SWITCH
     | typeof Protocol.DRAGON_SHOP_BUY
@@ -1211,6 +1223,7 @@ export interface GuildWarGoddess {
     readonly skillLevel: number;
     readonly breakLevel: number;
     readonly skin: number;
+    readonly fashionId?: number;
 }
 
 /** 与服务端同源培养表对应的动作。 */
@@ -1277,6 +1290,7 @@ export interface GoddessState {
     readonly washAttributes: readonly GoddessAttribute[];
     readonly nextWashAddAttributes: readonly GoddessAttribute[];
     readonly reset?: GoddessResetQuote;
+    readonly equippedFashionId?: number;
 }
 
 /** 经统一账号通道核实角色的正式培养回执。 */
@@ -1922,6 +1936,11 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.MAGIC_CUBE_REMOVE, module: "共鸣魔方", description: "取下共鸣英雄" },
     { name: Protocol.MAGIC_CUBE_UNLOCK, module: "共鸣魔方", description: "解锁下一槽" },
     { name: Protocol.MAGIC_CUBE_CLEAR_COOLDOWN, module: "共鸣魔方", description: "清除槽位冷却" },
+    { name: Protocol.GODDESS_FASHION_STATE, module: "羁绊幻化", description: "查询激活、穿戴与任务进度" },
+    { name: Protocol.GODDESS_FASHION_SMELT, module: "羁绊幻化", description: "熔炼羁绊之心获得灵力" },
+    { name: Protocol.GODDESS_FASHION_ACTIVATE, module: "羁绊幻化", description: "激活幻化权益" },
+    { name: Protocol.GODDESS_FASHION_CLAIM_TASK, module: "羁绊幻化", description: "领取首款幻化任务奖励" },
+    { name: Protocol.GODDESS_FASHION_EQUIP, module: "羁绊幻化", description: "穿戴或卸下幻化外观" },
     { name: Protocol.TIME_TEMPLE_OVERVIEW, module: "时光神殿", description: "查询高星英雄及可用材料" },
     { name: Protocol.TIME_TEMPLE_ROLLBACK_PREVIEW, module: "时光神殿", description: "预览降星消耗与返还" },
     { name: Protocol.TIME_TEMPLE_ROLLBACK, module: "时光神殿", description: "原位回退到九星" },

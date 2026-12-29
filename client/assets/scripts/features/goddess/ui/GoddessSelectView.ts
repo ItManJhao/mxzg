@@ -86,7 +86,7 @@ export class GoddessSelectView extends BaseView<GoddessSelectArgs> {
         this.list!.list.setData(state?.goddesses ?? [], (node, entry) => {
             const cell = node.getComponent(GoddessSelectCell)!;
             cell.render(entry, state!.level, this.args!.selected === entry.type,
-                () => this.choose(entry), () => this.inspect(entry));
+                () => this.choose(entry), () => this.inspect(entry), state!.equippedFashionId);
         });
         const skill = state?.goddesses.find(entry => entry.type === this.skillType);
         if (skill) {

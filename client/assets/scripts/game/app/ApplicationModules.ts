@@ -75,6 +75,11 @@ import { RewardBinding } from "../../features/reward/RewardBinding";
 import { SmithController } from "../../features/smith/SmithController";
 import { TowerController } from "../../features/tower/TowerController";
 import { VipController } from "../../features/vip/VipController";
+import { GoddessFashionController } from "../../features/goddess/GoddessFashionController";
+import { TowerEvent } from "../../features/tower/utils/TowerEvent";
+import { TowerModel } from "../../features/tower/TowerModel";
+import { ProphetEvent } from "../../features/prophet/utils/ProphetEvent";
+import { ProphetModel } from "../../features/prophet/ProphetModel";
 import { GoddessController } from "../../features/goddess/GoddessController";
 import { GlobalEvent } from "../../kernel/framework/GlobalEvent";
 import type { GameFrame } from "../protocol/GameProtocolCodecUtils";
@@ -174,6 +179,7 @@ export class ApplicationModules {
                 TimeTempleController.instance.pause();
                 MagicCubeController.instance.pause();
                 HeroFashionController.instance.pause();
+                GoddessFashionController.instance.pause();
                 VideoController.instance.pause();
                 HeroCommentController.instance.pause();
                 SecretShopController.instance.pause();
@@ -185,6 +191,21 @@ export class ApplicationModules {
         this.watchMonthCardExpiry();
         this.watchHeroPalace();
         this.watchAstrolabe();
+        this.watchGoddessFashion();
+    }
+
+    /** 任务进度由服务器累计，塔、先知与升星只提供相关事实变化的提示。 */
+    private watchGoddessFashion(): void {
+        const controller = GoddessFashionController.instance;
+        GlobalEvent.instance.on(TowerEvent.Updated, this, () =>
+            controller.observeTask(100200, TowerModel.instance.state?.highestCleared));
+        GlobalEvent.instance.on(ProphetEvent.Updated, this, () =>
+            controller.observeTask(100400, ProphetModel.instance.snapshot?.totalDraws));
+        GlobalEvent.instance.on(HeroEvent.StarUpdated, this, receipt => {
+            if (receipt?.toStar === 10) {
+                controller.invalidate();
+            }
+        });
     }
 
     /** 只在主阵保存成功、升星成功或星盘材料变化后合并补读。 */
@@ -369,6 +390,7 @@ export class ApplicationModules {
         TimeTempleController.instance.observeAssets(this.assets.acceptedRevision);
         MagicCubeController.instance.observeAssets(this.assets.acceptedRevision);
         HeroFashionController.instance.observeAssets(this.assets.acceptedRevision);
+        GoddessFashionController.instance.observeAssets(this.assets.acceptedRevision);
         AltarController.instance.observeAssets(this.assets.acceptedRevision);
         ProphetController.instance.observeAssets(this.assets.acceptedRevision);
         HeroStarController.instance.observeAssets(this.assets.acceptedRevision);
@@ -398,6 +420,7 @@ export class ApplicationModules {
             TimeTempleController.instance.sync(this.homeReady, authenticated);
             MagicCubeController.instance.sync(this.homeReady, authenticated);
             HeroFashionController.instance.sync(this.homeReady, authenticated);
+            GoddessFashionController.instance.sync(this.homeReady, authenticated);
         }
         // 跨过分享门槛必须补读原有文本历史，仅增量读取会漏掉旧卡片。
         const level = this.accountModel.snapshot.role?.level;
@@ -477,6 +500,7 @@ export class ApplicationModules {
         TimeTempleController.instance.sync(ready);
         MagicCubeController.instance.sync(ready);
         HeroFashionController.instance.sync(ready);
+        GoddessFashionController.instance.sync(ready);
         if (notifyEntry) {
             FriendController.instance.setHomeReady(ready);
             MailController.instance.setHomeReady(ready);

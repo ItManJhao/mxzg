@@ -18804,5 +18804,181 @@
   "socket.failure.MAGIC_CUBE_NO_COOLDOWN": {
     "zh-Hans": "该槽位没有冷却，无需消耗钻石",
     "ja": "待ち時間はありません。ダイヤは不要です"
+  },
+  "goddess.fashion.heartSource": {
+    "zh-Hans": "60 级起可在黑市道具摊购买。每颗可熔炼为 100 点羁绊灵力。",
+    "ja": "Lv.60から闇市のアイテム売場で購入できます。1個につき絆霊力を100獲得できます。"
+  },
+  "goddess.fashion.title": {
+    "zh-Hans": "羁绊幻化",
+    "ja": "絆幻化"
+  },
+  "goddess.fashion.entry": {
+    "zh-Hans": "幻化",
+    "ja": "幻化"
+  },
+  "goddess.fashion.smelt": {
+    "zh-Hans": "熔炼",
+    "ja": "精錬"
+  },
+  "goddess.fashion.smeltTitle": {
+    "zh-Hans": "羁绊熔炼",
+    "ja": "絆の精錬"
+  },
+  "goddess.fashion.equipped": {
+    "zh-Hans": "已穿戴",
+    "ja": "装着中"
+  },
+  "goddess.fashion.equip": {
+    "zh-Hans": "穿戴",
+    "ja": "装着する"
+  },
+  "goddess.fashion.remove": {
+    "zh-Hans": "卸下",
+    "ja": "外す"
+  },
+  "goddess.fashion.active": {
+    "zh-Hans": "已激活，常驻生效",
+    "ja": "解放済み・常時有効"
+  },
+  "goddess.fashion.activate": {
+    "zh-Hans": "激活",
+    "ja": "解放する"
+  },
+  "goddess.fashion.bonus": {
+    "zh-Hans": "本款　攻击 +[1]%　生命 +[2]%",
+    "ja": "この幻化　攻撃 +[1]%　HP +[2]%"
+  },
+  "goddess.fashion.total": {
+    "zh-Hans": "全队累计　攻击 +[1]%　生命 +[1]%",
+    "ja": "全員の合計　攻撃 +[1]%　HP +[1]%"
+  },
+  "goddess.fashion.guide": {
+    "zh-Hans": "激活后全队永久叠加，穿脱只换外观，不改主动技",
+    "ja": "解放で全員に永続加算。見た目だけが変わり、スキルはそのまま"
+  },
+  "goddess.fashion.tasks": {
+    "zh-Hans": "领取任务奖励　[1] / [2]",
+    "ja": "任務報酬の受取　[1] / [2]"
+  },
+  "goddess.fashion.task.100100": {
+    "zh-Hans": "冒险等级达到 70 级",
+    "ja": "冒険レベル70に到達"
+  },
+  "goddess.fashion.task.100200": {
+    "zh-Hans": "幻境之塔通关 100 层",
+    "ja": "幻境の塔を100階クリア"
+  },
+  "goddess.fashion.task.100300": {
+    "zh-Hans": "英雄升至 10★ 共 2 次",
+    "ja": "星10への昇格を2回達成"
+  },
+  "goddess.fashion.task.100400": {
+    "zh-Hans": "先知召唤累计 20 次",
+    "ja": "先知召喚を計20回行う"
+  },
+  "goddess.fashion.claim": {
+    "zh-Hans": "领取",
+    "ja": "受取"
+  },
+  "goddess.fashion.claimed": {
+    "zh-Hans": "已领取",
+    "ja": "受取済み"
+  },
+  "goddess.fashion.pending": {
+    "zh-Hans": "未达成",
+    "ja": "未達成"
+  },
+  "goddess.fashion.locked": {
+    "zh-Hans": "未解锁",
+    "ja": "未開放"
+  },
+  "goddess.fashion.spirit": {
+    "zh-Hans": "羁绊灵力",
+    "ja": "絆霊力"
+  },
+  "goddess.fashion.heart": {
+    "zh-Hans": "羁绊之心",
+    "ja": "絆の心"
+  },
+  "goddess.fashion.recipe": {
+    "zh-Hans": "每颗羁绊之心可熔炼为 [1] 点灵力",
+    "ja": "絆の心1個で絆霊力を[1]獲得"
+  },
+  "goddess.fashion.held": {
+    "zh-Hans": "持有 [1]",
+    "ja": "所持 [1]"
+  },
+  "goddess.fashion.preview": {
+    "zh-Hans": "消耗 [1] 颗羁绊之心，获得 [2] 点灵力",
+    "ja": "絆の心[1]個を消費して絆霊力を[2]獲得"
+  },
+  "goddess.fashion.max": {
+    "zh-Hans": "最大",
+    "ja": "最大"
+  },
+  "goddess.fashion.market": {
+    "zh-Hans": "前往黑市",
+    "ja": "闇市へ"
+  },
+  "goddess.fashion.confirm": {
+    "zh-Hans": "确认熔炼",
+    "ja": "精錬する"
+  },
+  "socket.failure.GODDESS_FASHION_LOCKED": {
+    "zh-Hans": "角色达到 60 级且世界等级达到 1 级后开放",
+    "ja": "プレイヤーLv.60・世界Lv.1で開放"
+  },
+  "socket.failure.GODDESS_FASHION_NOT_READY": {
+    "zh-Hans": "需解锁全部 5 位女神（女神 VIP 13）",
+    "ja": "女神5人全員の解放が必要です（女神VIP13）"
+  },
+  "socket.failure.GODDESS_FASHION_INVALID_RECIPE": {
+    "zh-Hans": "熔炼配方已失效，请重新打开",
+    "ja": "精錬レシピが無効です。開き直してください"
+  },
+  "socket.failure.GODDESS_FASHION_INVALID_QUANTITY": {
+    "zh-Hans": "请重新选择熔炼数量",
+    "ja": "精錬する個数を選び直してください"
+  },
+  "socket.failure.GODDESS_FASHION_HEART_LACK": {
+    "zh-Hans": "羁绊之心不足，可前往黑市购买",
+    "ja": "絆の心が不足しています。闇市で購入できます"
+  },
+  "socket.failure.GODDESS_FASHION_SPIRIT_LACK": {
+    "zh-Hans": "灵力不足，可熔炼羁绊之心获取",
+    "ja": "絆霊力が不足しています。絆の心を精錬しましょう"
+  },
+  "socket.failure.GODDESS_FASHION_INVALID_TASK": {
+    "zh-Hans": "幻化任务已失效，请刷新",
+    "ja": "幻化任務が無効です。更新してください"
+  },
+  "socket.failure.GODDESS_FASHION_TASK_INCOMPLETE": {
+    "zh-Hans": "请先完成全部任务并领取奖励",
+    "ja": "すべての任務を達成し、報酬を受け取ってください"
+  },
+  "socket.failure.GODDESS_FASHION_TASK_CLAIMED": {
+    "zh-Hans": "该任务奖励已领取",
+    "ja": "この任務の報酬は受取済みです"
+  },
+  "socket.failure.GODDESS_FASHION_INVALID_TYPE": {
+    "zh-Hans": "请选择有效的幻化外观",
+    "ja": "有効な幻化を選んでください"
+  },
+  "socket.failure.GODDESS_FASHION_ALREADY_ACTIVE": {
+    "zh-Hans": "该幻化已激活",
+    "ja": "この幻化は解放済みです"
+  },
+  "socket.failure.GODDESS_FASHION_NOT_ACTIVE": {
+    "zh-Hans": "请先激活该幻化",
+    "ja": "この幻化を先に解放してください"
+  },
+  "socket.failure.GODDESS_FASHION_NOT_EQUIPPED": {
+    "zh-Hans": "当前未穿戴幻化",
+    "ja": "幻化は装着されていません"
+  },
+  "socket.failure.GODDESS_FASHION_UNCHANGED": {
+    "zh-Hans": "已穿戴该幻化",
+    "ja": "この幻化は装着中です"
   }
 }

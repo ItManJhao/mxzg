@@ -1,7 +1,8 @@
-/** 在公会战同包内通过真实匹配、报名与验签读取冻结单位，供共鸣差分测试消费。 */
+/** 在公会战同包内通过真实匹配、报名与验签读取冻结单位，供共鸣与女神幻化差分测试消费。 */
 package com.funsgamex.mxzg.guild;
 
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
+import com.funsgamex.mxzg.goddess.GoddessService.BattleGoddess;
 import com.funsgamex.mxzg.hero.HeroBattleChapterScenario.Unit;
 import com.funsgamex.mxzg.lineup.Lineup.Slot;
 import java.util.List;
@@ -15,6 +16,15 @@ public final class MagicCubeWarFixture {
 
     /** 两服各五名活跃玩家进入本轮。返回延迟读入口，防止测试误用报名时保留的内存对象。 */
     public static Supplier<List<Unit>> register(ApplicationContext app, long round, String role, String hero) {
+        var team = register(app, round, role, hero, 0);
+        return () -> team.get().units();
+    }
+
+    /** 报名读取的验签阵容，英雄和女神须来自同一份存档。 */
+    public record Team(List<Unit> units, BattleGoddess goddess) {}
+
+    /** 指定出战女神，供切换外观后验证签名快照。 */
+    public static Supplier<Team> register(ApplicationContext app, long round, String role, String hero, int type) {
         var db = app.getBean(JdbcTemplate.class);
         var login = app.getBean(DevelopmentLoginService.class);
         db.update("UPDATE game_server SET opened_at_seconds=? WHERE id IN ('local-1','local-2')", round - 345600);
@@ -22,10 +32,13 @@ public final class MagicCubeWarFixture {
         guild(login, db, round, "local-2", player(login, "local-2"), "共鸣乙");
         app.getBean(GuildWarService.class).matchCurrentRound();
         var lineups = app.getBean(GuildWarLineupService.class);
-        lineups.saveFormation(role, id(), guild, round, 0, 1, 1, List.of(new Slot(2, hero)));
+        lineups.saveFormation(role, id(), guild, round, 0, 1, 1, List.of(new Slot(2, hero)), type);
         return () -> db.queryForObject("""
                 SELECT battle_json,battle_hash FROM game_guild_war_lineup WHERE role_id=? AND start_at=?
-                """, (row, index) -> lineups.battleUnits(row.getString(1), row.getString(2)), role, round);
+                """, (row, index) -> {
+            var formation = lineups.battleFormation(row.getString(1), row.getString(2));
+            return new Team(formation.units(), formation.goddess());
+        }, role, round);
     }
 
     /** 只备好会籍、时间与活跃度，参赛资格和冻结快照均由服务端生成。 */

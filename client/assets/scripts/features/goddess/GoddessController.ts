@@ -36,6 +36,8 @@ export class GoddessController extends BaseController {
     private opened = false;
     /** 前一笔操作在途时合并的刷新意图，操作结束后只执行一次。 */
     private refreshPending = false;
+    /** 同一培养版本内，穿脱后的外观优先于更早发出的旧查询。 */
+    private fashionOverride?: { equippedFashionId?: number };
 
     /** 配置当前应用的唯一账号通道。 */
     public configure(operations: AccountOperations): void {
@@ -45,6 +47,23 @@ export class GoddessController extends BaseController {
     /** 供页面禁用重复的查询和培养操作。 */
     public get busy(): boolean {
         return this.requests.inFlight;
+    }
+
+    /** 穿脱不推进培养版本。立即刷新当前立绘，并在旧报价返回后补读一次。 */
+    public syncFashion(equippedFashionId: number | undefined, changed: boolean): void {
+        const model = GoddessModel.instance;
+        const current = model.snapshot;
+        if (!changed && current?.equippedFashionId === equippedFashionId) {
+            return;
+        }
+        if (this.busy) {
+            this.fashionOverride = { equippedFashionId };
+            this.refreshPending = true;
+        }
+        if (current && current.equippedFashionId !== equippedFashionId) {
+            model.update({ ...current, equippedFashionId });
+            this.emit(GoddessEvent.Updated, undefined);
+        }
     }
 
     /** 从权威持久数据读取当前持有女神和报价。 */
@@ -82,8 +101,8 @@ export class GoddessController extends BaseController {
         switch (name) {
             case Protocol.GODDESS_INFO:
             case Protocol.GODDESS_TRAIN:
-                GoddessModel.instance.update(name === Protocol.GODDESS_INFO
-                    ? payload as GoddessState : (payload as GoddessTrainingReceipt).state);
+                const state = name === Protocol.GODDESS_INFO ? payload as GoddessState : (payload as GoddessTrainingReceipt).state;
+                GoddessModel.instance.update(this.fashionOverride ? { ...state, ...this.fashionOverride } : state);
                 if (name === Protocol.GODDESS_TRAIN) {
                     const action = this.requests.pending;
                     if (action === "RESET") {
@@ -117,6 +136,7 @@ export class GoddessController extends BaseController {
         this.requests.reset();
         this.opened = false;
         this.refreshPending = false;
+        this.fashionOverride = undefined;
         GoddessModel.instance.reset();
     }
 
@@ -143,6 +163,7 @@ export class GoddessController extends BaseController {
         this.requests.complete();
         const refresh = this.refreshPending;
         this.refreshPending = false;
+        this.fashionOverride = undefined;
         this.emit(GoddessEvent.Updated, undefined);
         if (refresh) {
             this.read();

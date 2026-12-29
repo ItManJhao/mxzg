@@ -7,6 +7,10 @@ import { _decorator, Button, Color, Label, Material, Node, Sprite, UITransform, 
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { GlobalEvent } from "../../../kernel/framework/GlobalEvent";
+import { RedDotBinding } from "../../../kernel/framework/ui/RedDotBinding";
+import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
+import { GoddessFashionEvent } from "../utils/GoddessFashionEvent";
 import { BaseView } from "../../../kernel/framework/ui/BaseView";
 import { GlobalUI } from "../../../kernel/framework/ui/GlobalUI";
 import { UIButton } from "../../../kernel/framework/ui/UIButton";
@@ -58,6 +62,11 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
     @property(UITransform) private panel: UITransform | null = null;
     /** 返回进入女神殿堂之前的页面。 */
     @property(Button) private closeButton: Button | null = null;
+    /** 幻化入口独立于培养解锁，VIP 预览页也可点击查看门槛。 */
+    @property(Button) private fashionButton!: Button;
+    @property(Node) private fashionDot!: Node;
+    @property(Node) private fashionBadge!: Node;
+    @property(Sprite) private fashionPortrait!: Sprite;
     /** 左箭头切换前一位契约。 */
     @property(Button) private previousButton: Button | null = null;
     /** 右箭头切换下一位契约。 */
@@ -133,6 +142,10 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
         this.portraitIndex = 0;
         this.tabIndex = 0;
         this.onClick(this.closeButton, () => this.close());
+        this.onClick(this.fashionButton, () => GlobalEvent.instance.emit(GoddessFashionEvent.OPEN, undefined));
+        this.onEvent(GoddessFashionEvent.STALL, this.close);
+        const dot = RedDotBinding.atAnchor(this.fashionDot, GameRedDotKey.GODDESS_FASHION);
+        this.ownListener(() => dot.dispose());
         this.onClick(this.previousButton, () => this.move(-1));
         this.onClick(this.nextButton, () => this.move(1));
         this.ownListener(this.soulButton.onClick(() => this.openTraining("SOUL")));
@@ -210,6 +223,13 @@ export class GoddessView extends BaseView<GoddessViewArgs> {
     private renderPortrait(state: GoddessState, entry: GoddessState["goddesses"][number]): void {
         this.previousButton!.node.active = this.portraitIndex > 0;
         this.nextButton!.node.active = this.portraitIndex < state.goddesses.length - 1;
+        // 独立穿戴标记保留五位女神原突破立绘与技能浏览，换装时拒绝旧头像回填。
+        const fashion = state.equippedFashionId;
+        this.fashionBadge.active = !!fashion;
+        if (fashion) {
+            GlobalRes.setSprite(this.fashionPortrait.node, GoddessPresentationUtils.portrait(entry.type, entry.skin, fashion),
+                () => this.opened && GoddessModel.instance.snapshot?.equippedFashionId === fashion);
+        }
         const portraitSlot = this.portraitIndex * GoddessPresentationUtils.appearanceCount + entry.skin - 1;
         const skinType = GoddessPresentationUtils.skinType(entry.type, entry.skin);
         this.portraitSlots.forEach((slot, index) => { slot.active = index === portraitSlot; });

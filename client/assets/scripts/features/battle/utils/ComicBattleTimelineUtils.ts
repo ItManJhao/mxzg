@@ -8,7 +8,7 @@ export type ComicAction = "skill1" | "skill3" | "attack" | "passive";
 export interface ComicCast {
     readonly id: number;
     readonly source: number;
-    readonly action: ComicAction | "dragon";
+    readonly action: ComicAction | "dragon" | "goddess";
     readonly start: number;
     readonly hit: number;
     readonly release: number;
@@ -54,6 +54,8 @@ export class ComicBattleTimelineUtils {
         switch (action) {
             // 旧演出在 1 秒吐息，2.4 秒交给下一位。无论是否加载到骨架，战报时钟一致。
             case "dragon": return { hit: 1000, release: 2400, end: 2400 };
+            // 公会战原施法为飞入 300ms、停留 800ms、飞出 300ms。
+            case "goddess": return { hit: 300, release: 1400, end: 1400 };
             case "skill1": return { hit: 950, release: group ? 1950 : 1650, end: group ? 2800 : 2400 };
             case "skill3": return { hit: 400, release: group ? 1300 : 1150, end: 1700 };
             case "attack": return { hit: 250, release: 500, end: 800 };
@@ -86,7 +88,9 @@ export class ComicBattleTimelineUtils {
             const hero = heroes && actor ? store.getConfig(GlobalConfig.HeroType, actor.templateId) : undefined;
             const skill = skills.find(row => row.type === step.configId && row.level === step.skillLevel);
             const dragon = report.dragons?.find(row => row.unitId === step.sourceId);
-            const action = dragon ? "dragon" : this.action(step, hero, skill?.active_type);
+            // 只有经过战报校验的真实女神技能才占用时间，普通场的展示快照不排演出。
+            const goddess = report.goddesses?.some(row => row.unitId === step.sourceId);
+            const action = dragon ? "dragon" : goddess ? "goddess" : this.action(step, hero, skill?.active_type);
             const damage = new Set<number>();
             const healing = new Set<number>();
             const statuses = new Set<number>();

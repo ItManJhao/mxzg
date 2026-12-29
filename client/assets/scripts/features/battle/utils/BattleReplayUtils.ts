@@ -8,6 +8,7 @@ import type {
     ParsedBattleReplayData,
 } from "../data/BattleUtilityData";
 import { DRAGON_RULES } from "../../../game/config/DragonRules.generated";
+import { GODDESS_FASHION_RULES } from "../../../game/config/GoddessFashionRules.generated";
 import { ARENA_REPLAY_ROSTERS } from "../../../game/config/ArenaReplayRoster.generated";
 import {
     REPLAY_DEATH_STATUS, REPLAY_PERIODIC, REPLAY_REFLECTION, REPLAY_REVIVAL, REPLAY_ROUND_HITS,
@@ -329,10 +330,10 @@ export class BattleReplayUtils {
         }
         const ruinsSecond = !!configuredRoster && report.scenario.startsWith("ruins:") && report.scenario.endsWith(":2");
         const roster = this.validateUnits(report.units, dreamland || trial || guildWar || ruinsSecond, trial || guildWar, guildWar);
-        const goddesses = this.validateGoddesses(report.goddesses ?? [], guildWar);
-        const dragons = this.validateDragons(report.dragons ?? [],
-            indexedRoster && !report.scenario.startsWith("shelter:") && !report.scenario.startsWith("idle:"),
-            playerArena || trial || guildWar || worldBossPlunder);
+        const companionsAllowed = indexedRoster && !report.scenario.startsWith("shelter:") && !report.scenario.startsWith("idle:");
+        const defenderAllowed = playerArena || trial || guildWar || worldBossPlunder;
+        const goddesses = this.validateGoddesses(report.goddesses ?? [], guildWar, companionsAllowed, defenderAllowed);
+        const dragons = this.validateDragons(report.dragons ?? [], companionsAllowed, defenderAllowed);
         const byDragonId = new Map(dragons.map(unit => [unit.unitId, unit]));
         const byGoddessId = new Map(goddesses.map(unit => [unit.unitId, unit]));
         const goddessEnergy = new Map(goddesses.map(unit => [unit.unitId, unit.initialEnergy]));
@@ -408,7 +409,8 @@ export class BattleReplayUtils {
             const helpers = new Set<number>();
             for (const [eventIndex, event] of phase.events.entries()) {
                 const goddessTick = event.kind === "goddess-energy";
-                const goddess = byGoddessId.get(event.sourceId);
+                // 只有公会战的出战女神可以成为事件来源，普通场仅保存外观。
+                const goddess = guildWar ? byGoddessId.get(event.sourceId) : undefined;
                 const dragon = byDragonId.get(event.sourceId);
                 const dragonBegin = dragon && event.kind === "skill.begin";
                 if (Object.prototype.hasOwnProperty.call(event, "dragonNextRound") !== !!dragonBegin
@@ -737,16 +739,20 @@ export class BattleReplayUtils {
         });
     }
 
-    /** 女神固定为双方独立 ID 19、20，校验冻结技能、皮肤和进出场能量。 */
-    private static validateGoddesses(goddesses: readonly BattleReplayGoddessData[], guildWar: boolean): readonly BattleReplayGoddessData[] {
-        if ((!guildWar && goddesses.length !== 0) || goddesses.length > 2) {
+    /** 普通场只允许默认女神的零能量幻化快照。旧公会战可没有幻化，仍校验出战女神和能量。 */
+    private static validateGoddesses(goddesses: readonly BattleReplayGoddessData[], guildWar: boolean,
+                                    allowed: boolean, defender: boolean): readonly BattleReplayGoddessData[] {
+        if ((!allowed && goddesses.length !== 0) || goddesses.length > 2) {
             throw new Error("战报女神场景无效");
         }
         const units = new Set<number>();
         return Object.freeze(goddesses.map(unit => {
             const value = unit.goddess;
-            if ((unit.faction !== 1 && unit.faction !== 2) || unit.unitId !== 18 + unit.faction || units.has(unit.unitId)
+            const hasFashion = value && Object.prototype.hasOwnProperty.call(value, "fashionId");
+            if ((unit.faction !== 1 && !(defender && unit.faction === 2)) || unit.unitId !== 18 + unit.faction || units.has(unit.unitId)
                 || !value || ![10101, 10201, 10301, 10401, 10501].includes(value.type)
+                || (hasFashion && !GODDESS_FASHION_RULES.fashions.some(entry => entry.fashionId === value.fashionId))
+                || (!guildWar && (!hasFashion || value.type !== 10101 || unit.initialEnergy !== 0 || unit.finalEnergy !== 0))
                 || value.skillId !== 200000001 + (value.type - 10001) * 100
                 || !Number.isInteger(value.level) || value.level < 1 || !Number.isInteger(value.skillLevel) || value.skillLevel < 1
                 || !Number.isInteger(value.breakLevel) || value.breakLevel < 0 || !Number.isInteger(value.skin)

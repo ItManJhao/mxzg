@@ -379,8 +379,11 @@
       "phases": [
         "当前已实现"
       ],
-      "reason": "羁绊女神培养、公会战选将及可复用列表格",
+      "reason": "羁绊女神培养、公会战选将及可复用列表格、羁绊幻化与熔炼窗口、幻化任务格",
       "names": [
+        "GoddessFashionSmeltView",
+        "GoddessFashionTaskCell",
+        "GoddessFashionView",
         "GoddessResetView",
         "GoddessSelectCell",
         "GoddessSelectView",

@@ -59,6 +59,42 @@ function form(panda = true, goddess = false) {
             goddess: { type: 10101, level: 10, skillId: 200010001, skillLevel: 1, breakLevel: 0, skin: 1 } }] : [] };
 }
 
+/** 非公会战的幻化仅展示，不能凭快照向回放注入额外女神技能。 */
+function checkGoddessFashion(): void {
+    const guild = form(false, true);
+    const legacy = guild.goddesses[0];
+    const snapshot = (fashionId: number) => ({ ...legacy, initialEnergy: 0, finalEnergy: 0,
+        goddess: { ...legacy.goddess, fashionId } });
+    const original = BattleReplayUtils.parse(BattleReplayUtils.encodeVerified(form()));
+    for (const fashionId of [10601, 10701, 10801]) {
+        const defender = snapshot(fashionId);
+        const attacker = { ...defender, faction: 1, unitId: 19 };
+        const battle = { ...form(), goddesses: [attacker, defender] };
+        const parsed = BattleReplayUtils.parse(BattleReplayUtils.encodeVerified(battle));
+        assert.deepEqual(parsed.steps, original.steps);
+        assert.deepEqual(parsed.goddesses.map(unit => unit.goddess.fashionId), [fashionId, fashionId]);
+        const frozen = { ...guild, goddesses: [{ ...legacy, goddess: defender.goddess }] };
+        assert.deepEqual(BattleReplayUtils.parse(BattleReplayUtils.encodeVerified(frozen)).goddesses[0].goddess,
+            defender.goddess);
+    }
+    const actor = snapshot(10701);
+    for (const invalid of [
+        { ...actor, goddess: legacy.goddess }, snapshot(0), snapshot(10501), snapshot(10901),
+        { ...actor, unitId: 19 }, { ...actor, initialEnergy: 1, finalEnergy: 1 },
+        { ...actor, goddess: { ...actor.goddess, type: 10201, skillId: 200020001 } },
+    ]) {
+        reject({ ...form(), goddesses: [invalid] }, /女神/);
+    }
+    reject({ ...form(), goddesses: [actor, actor] }, /女神/);
+    reject({ ...form(), scenario: "chapter:lineup:1", goddesses: [actor] }, /女神/);
+    reject({ ...form(), scenario: "shelter:1:1", goddesses: [{ ...actor, faction: 1, unitId: 19 }] }, /女神/);
+    reject({ ...guild, goddesses: [{ ...legacy, goddess: snapshot(99999).goddess }] }, /女神/);
+    const forged = { ...form(), goddesses: [actor] };
+    forged.phases[0].events.push({ kind: "goddess-energy", sourceId: 20, targetId: 20,
+        configId: actor.goddess.skillId, goddessEnergy: 1 });
+    reject(forged, /事件单位/);
+}
+
 function checkForms(): void {
     for (const report of [form(), form(false), form(false, true)]) {
         BattleReplayUtils.encodeVerified(report);
@@ -238,6 +274,7 @@ checkRestore();
 checkPeriodic();
 checkRevivalTurn();
 checkForms();
+checkGoddessFashion();
 checkReturnHits();
 checkCounters();
 console.log("PASS battle-order: configured transformations, goddess queue, betrayal and ordinary counters");

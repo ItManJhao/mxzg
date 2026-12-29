@@ -8733,6 +8733,150 @@
     "sha256": "bf924ad10a0b6e307b1c6f219c8fd4842746ff3b35d1b4458f7269df50529047"
   },
   {
+    "path": "client/assets/bundles/module/goddess/prefabs/GoddessFashionSmeltView.prefab",
+    "classes": [
+      "GoddessFashionSmeltView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 1
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "30ff9ea0aca926af7d5e94ad07e96b06f0c90c5ad5448929ab1b6f5adc89b30b"
+  },
+  {
+    "path": "client/assets/bundles/module/goddess/prefabs/GoddessFashionTaskCell.prefab",
+    "classes": [
+      "UIButton",
+      "GoddessFashionTaskCell"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 266,
+        "height": 144
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 0,
+      "Layout": 0,
+      "Mask": 0,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 0
+    },
+    "specialAnchors": [],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "依赖所属页面检查的组合资源",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "01e2778cfe0410b5337cd8154c43096b6c8fc21f425521644a5fcaa17db3126a"
+  },
+  {
+    "path": "client/assets/bundles/module/goddess/prefabs/GoddessFashionView.prefab",
+    "classes": [
+      "GoddessFashionView"
+    ],
+    "root": {
+      "position": {
+        "__type__": "cc.Vec3",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "__type__": "cc.Vec3",
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "size": {
+        "__type__": "cc.Size",
+        "width": 640,
+        "height": 1280
+      },
+      "anchor": {
+        "__type__": "cc.Vec2",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "components": {
+      "Widget": 1,
+      "Layout": 0,
+      "Mask": 2,
+      "ScrollView": 0,
+      "Animation": 0,
+      "PrefabInstance": 1
+    },
+    "specialAnchors": [
+      {
+        "node": "content",
+        "anchor": [
+          0,
+          1
+        ]
+      }
+    ],
+    "scrolls": [],
+    "warnings": [],
+    "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
+    "reviewStatus": "结构检查通过但视觉待验收",
+    "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
+    "sha256": "a234765de943be5a9459b6a94d765232ef94eb3e1c2baa70905fbde4c22e6a14"
+  },
+  {
     "path": "client/assets/bundles/module/goddess/prefabs/GoddessResetView.prefab",
     "classes": [
       "GoddessResetView"
@@ -8829,7 +8973,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "依赖所属页面检查的组合资源",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "9bfa62a006b69b5c1a36ea1049fd6e80bee6c7007a0d44f954dc8ae0e5ec0832"
+    "sha256": "44d8e99453e9359487e2b0dd734f6959166b7c93a8e748d8203e913cd57d0ce7"
   },
   {
     "path": "client/assets/bundles/module/goddess/prefabs/GoddessSelectView.prefab",
@@ -8975,7 +9119,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "a43dab3c55c772512eaaa5a36740d6fc2596b1c8dec1c7fc7c11876e6a119984"
+    "sha256": "73f291d052cd715fc6bb6a70d9ab74a1c2320a5f38f4c656a8631df046006718"
   },
   {
     "path": "client/assets/bundles/module/guild/prefabs/GuildApprovalCell.prefab",
@@ -10144,7 +10288,7 @@
       },
       "size": {
         "__type__": "cc.Size",
-        "width": 98,
+        "width": 83,
         "height": 98
       },
       "anchor": {
@@ -10175,7 +10319,7 @@
     "decision": "保留：组件/组合局部坐标与布局关系不机械转换",
     "reviewStatus": "依赖所属页面检查的组合资源",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "c14c7c7623b582c23bf6aa0f7ba9203b77c3111f81c9b2e71ffb4a776e61b2cd"
+    "sha256": "505e25f5d39bbc98dfb8238280eab6d7821509454f7e33aaf1a2c0353ca6c6fd"
   },
   {
     "path": "client/assets/bundles/module/guild/prefabs/GuildWarBattleInfoView.prefab",
@@ -11583,7 +11727,7 @@
     "decision": "已按 Bag 挂载约定修正根位置或静态遮罩；子节点锚点保留",
     "reviewStatus": "结构检查通过但视觉待验收",
     "visual": "未完成三尺寸全项视觉验收；局部实测与修复复验范围见 prefab-layout.md",
-    "sha256": "e696cae7a1834f5f5c4d953613cd2c69bb96535795decf38b532ee652f9f9395"
+    "sha256": "1e0d3b3de15cee4e8497d4b52619aabcee2c6d5ff3f6ec6bb9192bf447fdfb58"
   },
   {
     "path": "client/assets/bundles/module/hero/prefabs/HeroArtifactView.prefab",

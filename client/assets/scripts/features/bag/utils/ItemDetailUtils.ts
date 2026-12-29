@@ -72,10 +72,12 @@ export class ItemDetailUtils {
                 return null;
             }
             const typeKey = row.mode === 8 ? 47530 : row.mode === 9 ? 47723 : 47215;
-            const hasSource = ItemDetailUtils.hasSource(row.source);
+            const hasSource = row.idx === 902036 || row.idx === 902037 || ItemDetailUtils.hasSource(row.source);
             const showDetail = piece !== null && context.inventory && context.specificHero === true;
             const bottomAction = showDetail ? "detail" : hasSource ? "source" : null;
-            const description = ItemDetailUtils.findWord(config, row.content);
+            // 旧表的限时礼包与本服道具摊不同，说明和来源按钮应给出同一条获取路径。
+            const description = row.idx === 902036 ? GlobalI18n.instance.t("goddess.fashion.heartSource")
+                : ItemDetailUtils.findWord(config, row.content);
             const plain = description === null ? "" : ItemDetailUtils.plainText(description);
             const missingDescription = plain.trim().length === 0;
             if (missingDescription) {
@@ -97,6 +99,7 @@ export class ItemDetailUtils {
                 showDecompose: context.inventory && !context.timed && row.mode !== 17 && row.decomposition === 1,
                 useLabel: ItemDetailUtils.word(config, 5327),
                 detailLabel: ItemDetailUtils.fromItemStall(row) ? GlobalI18n.instance.t("bag.source.blackMarketItems")
+                    : row.idx === 902037 ? GlobalI18n.instance.t("goddess.fashion.smelt")
                     : ItemDetailUtils.word(config, showDetail ? 47610 : 47243),
                 decomposeLabel: ItemDetailUtils.word(config, 3921),
             };
@@ -106,9 +109,10 @@ export class ItemDetailUtils {
         }
     }
 
-    /** 仅将觉醒材料、怀表、共鸣晶石和皮肤碎片转到单服道具摊，其余相同来源的物品不受影响。 */
+    /** 羁绊之心原表没有来源，本服与觉醒材料、怀表、共鸣晶石和皮肤碎片共用道具摊。 */
     public static fromItemStall(row: ItemRow): boolean {
-        return (row.idx === 902047 && ItemDetailUtils.hasSource(row.source, 87))
+        return row.idx === 902036
+            || (row.idx === 902047 && ItemDetailUtils.hasSource(row.source, 87))
             || (row.idx === 906201 && ItemDetailUtils.hasSource(row.source, 86))
             || (row.idx === 901807 && ItemDetailUtils.hasSource(row.source, 34))
             || (row.idx === 901903 && ItemDetailUtils.hasSource(row.source, 78))

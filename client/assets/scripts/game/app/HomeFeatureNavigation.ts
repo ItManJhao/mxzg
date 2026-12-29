@@ -74,6 +74,7 @@ type FeatureTab = "hero" | "bag" | "battle" | "summon" | "market" | "dungeon" | 
 
 interface FeatureDestinationArgs {
     readonly shopType?: number;
+    readonly productId?: number;
     readonly fromAncient?: boolean;
     readonly initialDungeon?: DailyDungeonKind;
     readonly smithTab?: "spirit" | "god";
@@ -358,7 +359,8 @@ export class HomeFeatureNavigation {
         } else if (id === "main_shop") {
             args = this.host.account;
         } else if (id === "main_black_market") {
-            args = { shopType: destination?.shopType, account: this.host.account, backToCity: () => this.open("city") };
+            args = { shopType: destination?.shopType, productId: destination?.productId,
+                account: this.host.account, backToCity: () => this.open("city") };
         } else if (id === "smith") {
             args = { account: this.host.account, backToCity: () => this.open("city"),
                 openFeature: (featureId: string) => this.open(featureId), tab: destination?.smithTab };

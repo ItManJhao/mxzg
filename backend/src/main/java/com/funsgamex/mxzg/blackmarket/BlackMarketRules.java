@@ -73,11 +73,12 @@ final class BlackMarketRules {
             throw new IllegalStateException("黑市入口或基础摊位配置不合法");
         }
         var stall = catalog(STALL).products();
-        if (stall.size() != 20 || !stall.get(15).equals(new Product(16, 100, 0, 901903, 1, DIAMONDS, 200, 10, 100))
+        if (stall.size() != 21 || !stall.get(15).equals(new Product(16, 100, 0, 901903, 1, DIAMONDS, 200, 10, 100))
                 || !stall.get(16).equals(new Product(17, 100, 0, 902054, 1, DIAMONDS, 500, 5, 100))
                 || !stall.get(17).equals(new Product(18, 32, 0, 901807, 1, DIAMONDS, 200, 2, 100))
                 || !stall.get(18).equals(new Product(19, 1, 0, FRAGMENTS, 1, DIAMONDS, 100, 2, 100))
-                || !stall.get(19).equals(new Product(20, 110, 0, 902047, 100, DIAMONDS, 100, 5, 100))) {
+                || !stall.get(19).equals(new Product(20, 110, 0, 902047, 100, DIAMONDS, 100, 5, 100))
+                || !stall.get(20).equals(new Product(21, 60, 0, 902036, 2, DIAMONDS, 200, 5, 100))) {
             throw new IllegalStateException("单服材料货架与批准的日限购价格不一致");
         }
         var fashion = catalog(FASHION);
