@@ -1,5 +1,7 @@
-/** 远古战场入口。两张固定玩法卡共用主城的解锁、红点与导航，卡内产物只打开说明。 */
+/** 远古战场入口。三张固定玩法卡共用主城的解锁、红点与导航，卡内产物只打开说明。 */
 import { _decorator, Button, Node, Sprite } from "cc";
+import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
+import { GlobalRedDot } from "../../../kernel/framework/ui/GlobalRedDot";
 import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { UIRegistry } from "../../../kernel/framework/ui/UIRegistry";
@@ -8,8 +10,18 @@ import { RuinsSurface } from "./RuinsSurface";
 
 const { ccclass, property } = _decorator;
 
-/** gamerewardshow.game_type=3 的两个已开放条目，按 game_id 1、2 排列。 */
-const products = [20005000, 901401, 900202, 901812, 900002, 901814];
+/** gamerewardshow.game_type=3 已开放的 1、2、5，跳过未开放的占位条目。 */
+const products = [
+    [20005000, 901401, 900202],
+    [901812, 900002, 901814],
+    [901904, 950004, 901817, 906201],
+];
+
+interface AncientBattlefieldArgs {
+    backToHome(): void;
+    openHades(): void;
+    hadesGate(): string;
+}
 
 @UIRegistry.view({
     id: "ancient-battlefield",
@@ -19,7 +31,7 @@ const products = [20005000, 901401, 900202, 901812, 900002, 901814];
     allowMultiple: false,
 })
 @ccclass("AncientBattlefieldView")
-export class AncientBattlefieldView extends RuinsSurface<{ backToHome: () => void }> {
+export class AncientBattlefieldView extends RuinsSurface<AncientBattlefieldArgs> {
     @property([Button]) private cards: Button[] = [];
     @property([Node]) private dots: Node[] = [];
     @property([I18nText]) private gates: I18nText[] = [];
@@ -32,21 +44,30 @@ export class AncientBattlefieldView extends RuinsSurface<{ backToHome: () => voi
         this.showPage(this.args!.backToHome, () => this.render());
         this.onClick(this.cards[0], () => this.controller.openShelter());
         this.onClick(this.cards[1], () => this.controller.openRuins());
+        this.onClick(this.cards[2], this.args!.openHades);
+        this.ownListener(GlobalRedDot.instance.watch(GameRedDotKey.HADES, () => this.render()));
         this.prizes.forEach(slot => this.onClick(slot.node, () => slot.inspect(this)));
     }
 
     private render(): void {
         const { level, shelterDot, hasDot } = this.controller;
+        const hadesGate = this.args!.hadesGate();
+        const reminders = [shelterDot, hasDot, GlobalRedDot.instance.isVisible(GameRedDotKey.HADES)];
+        let slot = 0;
         this.gates.forEach((gate, index) => {
-            const required = index ? 70 : 50;
-            const locked = level < required;
-            gate.setKey(locked ? "ruins.locked" : "ruins.enter", required);
-            this.dots[index].active = !locked && (index ? hasDot : shelterDot);
+            const required = index === 0 ? 50 : 70;
+            const locked = index === 2 ? !!hadesGate : level < required;
+            if (index === 2 && hadesGate) {
+                gate.setKey("hades.failure." + hadesGate);
+            } else {
+                gate.setKey(locked ? "ruins.locked" : "ruins.enter", required);
+            }
+            this.dots[index].active = !locked && reminders[index];
             this.frames[index * 2].grayscale = locked;
             this.frames[index * 2 + 1].grayscale = locked;
-            this.marks[index].grayscale = locked;
-            for (let k = index * 3; k < index * 3 + 3; k++) {
-                this.prizes[k].show({ itemId: products[k], quantity: 0 }, locked);
+            this.marks[index === 2 ? 3 : index].grayscale = locked;
+            for (const itemId of products[index]) {
+                this.prizes[slot++].show({ itemId, quantity: 0 }, locked);
             }
         });
         this.marks[2].grayscale = level < 70;

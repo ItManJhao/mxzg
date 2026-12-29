@@ -21,6 +21,7 @@ import { UILayer } from "../../../kernel/framework/ui/UILayer";
 import { BagTabKind } from "../data/BagTabKind";
 import { BagModel } from "../BagModel";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
+import { HadesEvent } from "../../hades/utils/HadesEvent";
 import { GoddessFashionEvent } from "../../goddess/utils/GoddessFashionEvent";
 import { TimeTempleEvent } from "../../timetemple/utils/TimeTempleEvent";
 import { DragonEvent } from "../../dragon/utils/DragonEvent";
@@ -429,6 +430,12 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
             } else {
                 GlobalEvent.instance.emit(GoddessFashionEvent.SMELT, undefined);
             }
+            return;
+        }
+        const productId = row && ItemDetailUtils.hadesProduct(row);
+        if (productId) {
+            this.closeInfo();
+            GlobalEvent.instance.emit(HadesEvent.STALL, productId);
             return;
         }
         if (row && ItemDetailUtils.fromItemStall(row)) {

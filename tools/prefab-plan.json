@@ -272,6 +272,22 @@
       ]
     },
     {
+      "directory": "bundles/module/hades/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "冥域魔都双域、首领、技能与规则、扫荡确认、战果和本服分域榜",
+      "names": [
+        "HadesBossView",
+        "HadesInfoView",
+        "HadesRankCell",
+        "HadesRankView",
+        "HadesResultView",
+        "HadesSweepView",
+        "HadesView"
+      ]
+    },
+    {
       "directory": "bundles/module/ruins/prefabs",
       "phases": [
         "当前已实现"

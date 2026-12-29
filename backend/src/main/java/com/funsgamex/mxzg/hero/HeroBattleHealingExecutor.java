@@ -692,6 +692,14 @@ public final class HeroBattleHealingExecutor implements Executor {
         }
         switch (effect.type()) {
             case 120 -> { return true; }
+            case 163 -> {
+                installBuff(from, to, effect.spec(), 0);
+                updateMaximumHealth(from, to, id, effect.value(0));
+            }
+            case 1301 -> {
+                // AttackActionBuffHandler 忽略 value 中的数值，按原普攻并使用触发者作为目标。
+                queueGeneralAttack(source.actor(), to);
+            }
             case 134 -> {
                 if (!hasStatus(to, 1009)) {
                     long amount = Math.addExact(percent(source.maxHp(), effect.value(0)),
@@ -956,6 +964,16 @@ public final class HeroBattleHealingExecutor implements Executor {
             }
         }
         return count > 0 || effect.value(1) == 0;
+    }
+
+    /** 被动反击与普通反击走同一条行动队列，禁止反击再触发反击。 */
+    private void queueGeneralAttack(Actor source, int targetId) {
+        if (attackContext == null) {
+            throw new IllegalStateException("反击动作没有技能根事务");
+        }
+        var attack = source.generalAttack();
+        rules.damageSkillArts(attack);
+        attackContext.queue.addLast(new CounterAction(source.id(), targetId, attack));
     }
 
     /** 日服 1303 与 1451 均从 value 精确取档，前者保留受击来源，后者即使受控也强制播放。 */
@@ -1591,7 +1609,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         if (started) {
             throw new IllegalStateException("战斗动作已开始，不能重新安装入场被动");
         }
-        if (rules.requiresOpening(skillId, level, fixedHealth)) {
+        if (rules.requiresOpening(skillId, level)) {
             initializeOpeningPassive(unitId, skillId, level);
             return;
         }
@@ -1708,9 +1726,6 @@ public final class HeroBattleHealingExecutor implements Executor {
     private void updateMaximumHealth(int sourceId, int targetId, int buffId, long amount) {
         var attrs = requireCombat(targetId).attributes();
         attrs.addBase(HEALTH_RATE, amount);
-        if (!fixedHealth) {
-            return;
-        }
         long inherited = attrs.baseValue(INHERITED_HEALTH_RATE);
         long applied = amount;
         if (inherited > 0) {
@@ -1725,7 +1740,13 @@ public final class HeroBattleHealingExecutor implements Executor {
         long maximum = HeroBattleAttributeUtils.increasedMaximumHealth(target.maxHp(),
             Math.subtractExact(rate, applied), rate);
         if (maximum > target.maxHp()) {
-            units.put(targetId, target.withMaxHp(maximum));
+            var updated = target.withMaxHp(maximum);
+            if (!fixedHealth) {
+                // 普通战在战报冻结前同时增加当前与上限。公会战镜像保留当前血量并单记上限事件。
+                units.put(targetId, updated.withHp(Math.addExact(target.hp(), maximum - target.maxHp())));
+                return;
+            }
+            units.put(targetId, updated);
             trace.add(new Trace("max-hp", round, sourceId, targetId, buffId, null, null, null, "", null,
                 0, 0, maximum, null));
         }
@@ -1851,14 +1872,13 @@ public final class HeroBattleHealingExecutor implements Executor {
             return;
         }
         if (rules.isGeneralCounterattackArt(invocation.artId())) {
-            if (attackContext == null) throw new IllegalStateException("反击动作没有技能根事务");
             var source = require(invocation.sourceId());
             var living = fieldUnits().filter(u -> u.hp() > 0 && !u.actor().isDead()).map(this::target).toList();
             var selected = selectActionTargets(rules.battleTargets(invocation.artId()), source, living, List.of(),
                 List.of(target(require(invocation.targetContext()))), false, null);
-            var skill = source.actor().generalAttack();
-            rules.damageSkillArts(skill);
-            for (var target : selected) attackContext.queue.addLast(new CounterAction(source.actor().id(), target.id(), skill));
+            for (var target : selected) {
+                queueGeneralAttack(source.actor(), target.id());
+            }
             return;
         }
         State source = require(invocation.sourceId());
@@ -3962,7 +3982,7 @@ public final class HeroBattleHealingExecutor implements Executor {
         trace.add(new Trace("helper-enter", round, helper.actor().id(), fallen.actor().id(), 13_000_001,
                 null, null, null, ""));
         for (var skill : reserve.skills()) {
-            if (rules.requiresOpening(skill, true)) {
+            if (rules.requiresOpening(skill)) {
                 initializeOpeningPassive(helper.actor().id(), skill.skillId(), skill.level());
             }
         }

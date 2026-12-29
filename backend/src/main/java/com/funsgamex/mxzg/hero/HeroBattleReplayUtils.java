@@ -24,9 +24,11 @@ public final class HeroBattleReplayUtils {
         boolean playerArena = report.scenario().matches("arena:pvp:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
         boolean ruins = report.scenario().matches("ruins:(?:[1-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]|360):[12]")
                 && (report.scenario().endsWith(":1") || report.scenario().endsWith("0:2"));
-        boolean indexed = ruins || indexedScenario(report.scenario()) || dailyDungeon || tower || robotArena || playerArena
+        boolean hades = report.scenario().matches("hades:[12]:(?:[1-9]|1[0-2])");
+        boolean indexed = hades || ruins || indexedScenario(report.scenario()) || dailyDungeon || tower || robotArena || playerArena
                 || dreamland || shelter || trial || rainbow || guildDungeon || worldBoss || worldBossPlunder || guildWar;
         int maxRounds = robotArena || playerArena ? HeroBattleRoundUtils.ARENA_MAX_ROUNDS
+                : hades ? HeroBattleRoundUtils.HADES_MAX_ROUNDS
                 : dreamland ? HeroBattleRoundUtils.DREAMLAND_MAX_ROUNDS : HeroBattleRoundUtils.MAX_ROUNDS;
         if ((!indexed && !Set.of("main:1:1:1", "main:1:1:2", "main:1:1:3", "audit:duel", "audit:charm", "audit:charm-death", "audit:teams", "audit:control-teams", "audit:frozen", "audit:nanako", "audit:dark-cutter-bleed", "audit:round-limit").contains(report.scenario()))
             || report.rounds() < 1 || report.rounds() > maxRounds || report.frames().isEmpty()) {
@@ -42,6 +44,13 @@ public final class HeroBattleReplayUtils {
         if (ruins && units.stream().anyMatch(unit -> unit.opening().hp() != unit.opening().maxHp()
                 && (unit.faction() == 2 || report.scenario().endsWith(":1")))) {
             throw new IllegalArgumentException("遗迹仅第二波攻方可带伤续战");
+        }
+        if (hades) {
+            var bosses = units.stream().filter(unit -> unit.faction() == 2).toList();
+            if (bosses.size() != 1 || bosses.getFirst().position() != 2
+                    || units.stream().anyMatch(unit -> unit.opening().hp() != unit.opening().maxHp())) {
+                throw new IllegalArgumentException("冥域仅允许二号位单守军，双方须满血入场");
+            }
         }
         if (ruins || dailyDungeon || tower || robotArena || dreamland || rainbow || guildDungeon || worldBoss) {
             long defenders = units.stream().filter(unit -> unit.faction() == 2).count();

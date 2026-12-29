@@ -18980,5 +18980,329 @@
   "socket.failure.GODDESS_FASHION_UNCHANGED": {
     "zh-Hans": "已穿戴该幻化",
     "ja": "この幻化は装着中です"
+  },
+  "hades.title": {
+    "zh-Hans": "冥域魔都",
+    "ja": "冥域魔都"
+  },
+  "hades.domain1": {
+    "zh-Hans": "赫卡忒地狱",
+    "ja": "ヘカテー地獄"
+  },
+  "hades.domain2": {
+    "zh-Hans": "撒旦魔域",
+    "ja": "サタン魔域"
+  },
+  "hades.ticket1": {
+    "zh-Hans": "冥族入场券",
+    "ja": "冥族入場券"
+  },
+  "hades.ticket2": {
+    "zh-Hans": "魔族入场券",
+    "ja": "魔族入場券"
+  },
+  "hades.ticket.source": {
+    "zh-Hans": "挑战对应首领和扫荡时使用。达到140级可在黑市道具摊购买。",
+    "ja": "対応するボスの挑戦と掃討に使用。Lv.140から闇市の道具屋で購入できます。"
+  },
+  "hades.battle": {
+    "zh-Hans": "[1]　第 [2] 层",
+    "ja": "[1]　第[2]階"
+  },
+  "hades.value": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "hades.progress": {
+    "zh-Hans": "已通关 [1] / [2] 层",
+    "ja": "[1] / [2] 階クリア"
+  },
+  "hades.remaining": {
+    "zh-Hans": "共享扫荡剩余　[1] / [2]",
+    "ja": "共通の掃討回数　残り [1] / [2]"
+  },
+  "hades.loading": {
+    "zh-Hans": "读取中…",
+    "ja": "読込中…"
+  },
+  "hades.enter": {
+    "zh-Hans": "进入",
+    "ja": "入場"
+  },
+  "hades.source": {
+    "zh-Hans": "点击入场券可前往黑市购买",
+    "ja": "入場券をタップすると闇市で購入できます"
+  },
+  "hades.rules": {
+    "zh-Hans": "规则",
+    "ja": "ルール"
+  },
+  "hades.details": {
+    "zh-Hans": "首领挑战",
+    "ja": "ボス挑戦"
+  },
+  "hades.simple": {
+    "zh-Hans": "简单",
+    "ja": "簡単"
+  },
+  "hades.hard": {
+    "zh-Hans": "困难",
+    "ja": "困難"
+  },
+  "hades.rank": {
+    "zh-Hans": "排行榜",
+    "ja": "ランキング"
+  },
+  "hades.skills": {
+    "zh-Hans": "技能",
+    "ja": "スキル"
+  },
+  "hades.stats": {
+    "zh-Hans": "[1]★　Lv.[2]　生命 ×[3]　攻击 ×[4]",
+    "ja": "★[1]　Lv.[2]　HP ×[3]　攻撃 ×[4]"
+  },
+  "hades.passed": {
+    "zh-Hans": "第 [1] 层已击败",
+    "ja": "第[1]階クリア済み"
+  },
+  "hades.current": {
+    "zh-Hans": "第 [1] 层可挑战",
+    "ja": "第[1]階に挑戦可能"
+  },
+  "hades.locked": {
+    "zh-Hans": "第 [1] 层尚未解锁，请先通过前面的关卡",
+    "ja": "第[1]階は未開放です。手前の階から挑戦しましょう"
+  },
+  "hades.first": {
+    "zh-Hans": "首通奖励",
+    "ja": "初回クリア報酬"
+  },
+  "hades.drops": {
+    "zh-Hans": "本层扫荡奖励",
+    "ja": "この階の掃討報酬"
+  },
+  "hades.range": {
+    "zh-Hans": "扫荡第 1–[1] 层　今日剩余 [2] 次",
+    "ja": "第1～[1]階を掃討　本日残り[2]回"
+  },
+  "hades.noSweep": {
+    "zh-Hans": "通过首层后可扫荡",
+    "ja": "第1階クリアで掃討を開放"
+  },
+  "hades.fee": {
+    "zh-Hans": "挑战消耗 [1] 张　持有 [2] 张",
+    "ja": "挑戦に[1]枚消費　所持[2]枚"
+  },
+  "hades.held": {
+    "zh-Hans": "持有 [1] 张",
+    "ja": "所持[1]枚"
+  },
+  "hades.sweep": {
+    "zh-Hans": "扫荡",
+    "ja": "掃討"
+  },
+  "hades.challenge": {
+    "zh-Hans": "挑战",
+    "ja": "挑戦"
+  },
+  "hades.complete": {
+    "zh-Hans": "已全部通关",
+    "ja": "全階クリア"
+  },
+  "hades.info": {
+    "zh-Hans": "冥域指南",
+    "ja": "冥域ガイド"
+  },
+  "hades.okay": {
+    "zh-Hans": "知道了",
+    "ja": "閉じる"
+  },
+  "hades.rule1": {
+    "zh-Hans": "两域各有简单和困难两种难度。按顺序挑战，首次通关可领取奖励。",
+    "ja": "各エリアで簡単、困難の順に挑戦します。各階の初回クリアで報酬を獲得できます。"
+  },
+  "hades.rule2": {
+    "zh-Hans": "挑战消耗对应的入场券，失败也会扣除。须在 [1] 回合内击败首领。",
+    "ja": "勝敗を問わず、挑戦時に入場券を消費します。[1]ターン以内にボスを倒しましょう。"
+  },
+  "hades.rule3": {
+    "zh-Hans": "扫荡可一次获得该域所有已通关层的扫荡奖励，与当前预览层无关。",
+    "ja": "掃討では、選択中の階に関係なく、そのエリアでクリアした全階の掃討報酬を獲得できます。"
+  },
+  "hades.rule4": {
+    "zh-Hans": "两域共享每日 [1] 次扫荡，每次各消耗两种入场券 1 张。第 [2] 次起另需 [3] 钻石。",
+    "ja": "掃討は両エリア共通で1日[1]回。毎回入場券を各1枚消費し、[2]回目からはダイヤ[3]個も必要です。"
+  },
+  "hades.skill107010031": {
+    "zh-Hans": "对全体造成攻击力 150% 的伤害。燃烧结算 3 次，每次造成攻击力 30% 的伤害。",
+    "ja": "敵全体に攻撃力の150%のダメージ。さらに燃焼で攻撃力の30%のダメージを3回与える。"
+  },
+  "hades.skill107010032": {
+    "zh-Hans": "战斗开始时，生命上限提升 40%，护甲提升 20%，速度提升 10%。",
+    "ja": "戦闘開始時、最大HPが40%、アーマーが20%、速度が10%上昇する。"
+  },
+  "hades.skill107010033": {
+    "zh-Hans": "驱散敌方全体的增益效果，自身攻击力提升 30%，持续 2 回合。",
+    "ja": "敵全体の強化効果を解除し、自身の攻撃力が2ターンの間30%上昇する。"
+  },
+  "hades.skill107010034": {
+    "zh-Hans": "受到攻击时，使攻击者的技能伤害降低 30%，持续 3 回合。",
+    "ja": "攻撃を受けると、攻撃者のスキルダメージが3ターンの間30%低下する。"
+  },
+  "hades.skill107010041": {
+    "zh-Hans": "对全体造成攻击力 51% 的伤害，并有 30% 概率使目标沉默 2 回合。",
+    "ja": "敵全体に攻撃力の51%のダメージを与え、30%の確率で2ターン沈黙させる。"
+  },
+  "hades.skill107010042": {
+    "zh-Hans": "战斗开始时，攻击力提升 40%，暴击率和暴击伤害各提升 20%。",
+    "ja": "戦闘開始時、攻撃力が40%、会心率と会心ダメージがそれぞれ20%上昇する。"
+  },
+  "hades.skill107010043": {
+    "zh-Hans": "对随机单体造成攻击力 51% 的伤害，并使其护甲降低 30%，持续 3 回合。",
+    "ja": "ランダムな敵1体に攻撃力の51%のダメージを与え、3ターンの間アーマーを30%低下させる。"
+  },
+  "hades.skill107010044": {
+    "zh-Hans": "受到暴击时，对攻击者发动一次普通攻击作为反击。",
+    "ja": "会心攻撃を受けると、攻撃者に通常攻撃で1回反撃する。"
+  },
+  "hades.quote": {
+    "zh-Hans": "确认扫荡",
+    "ja": "掃討の確認"
+  },
+  "hades.quoteRange": {
+    "zh-Hans": "[1]　第 1–[2] 层",
+    "ja": "[1]　第1～[2]階"
+  },
+  "hades.loot": {
+    "zh-Hans": "累计扫荡奖励",
+    "ja": "掃討報酬の合計"
+  },
+  "hades.attempt": {
+    "zh-Hans": "今日第 [1] / [2] 次扫荡所需",
+    "ja": "本日[1] / [2]回目の掃討費用"
+  },
+  "hades.cost": {
+    "zh-Hans": "[1] ×[2]",
+    "ja": "[1] ×[2]"
+  },
+  "hades.diamonds": {
+    "zh-Hans": "另需 [1] 钻石",
+    "ja": "追加でダイヤ[1]個"
+  },
+  "hades.free": {
+    "zh-Hans": "本次不消耗钻石",
+    "ja": "今回はダイヤ不要"
+  },
+  "hades.quoteNote": {
+    "zh-Hans": "两域共享每日次数，确认后立即扣费",
+    "ja": "回数は両エリア共通です。確定後すぐに消費します"
+  },
+  "hades.cancel": {
+    "zh-Hans": "取消",
+    "ja": "キャンセル"
+  },
+  "hades.confirm": {
+    "zh-Hans": "确认扫荡",
+    "ja": "掃討する"
+  },
+  "hades.result": {
+    "zh-Hans": "挑战结果",
+    "ja": "挑戦結果"
+  },
+  "hades.win": {
+    "zh-Hans": "挑战成功",
+    "ja": "勝利"
+  },
+  "hades.lose": {
+    "zh-Hans": "挑战失败",
+    "ja": "敗北"
+  },
+  "hades.loss": {
+    "zh-Hans": "未能击败首领，通关进度不变。\n调整阵容后再来挑战吧。",
+    "ja": "ボスを倒せませんでした。進行状況は変わりません。\n編成を見直して再挑戦しましょう。"
+  },
+  "hades.charged": {
+    "zh-Hans": "已消耗 [1] ×[2]",
+    "ja": "[1] ×[2] 消費済み"
+  },
+  "hades.replay": {
+    "zh-Hans": "回放",
+    "ja": "リプレイ"
+  },
+  "hades.return": {
+    "zh-Hans": "返回",
+    "ja": "戻る"
+  },
+  "hades.rankTitle": {
+    "zh-Hans": "本服排行",
+    "ja": "サーバー順位"
+  },
+  "hades.top": {
+    "zh-Hans": "[1]　前 100 名",
+    "ja": "[1]　上位100名"
+  },
+  "hades.power": {
+    "zh-Hans": "战力 [1]",
+    "ja": "戦力 [1]"
+  },
+  "hades.floor": {
+    "zh-Hans": "[1] 层",
+    "ja": "[1]階"
+  },
+  "hades.unranked": {
+    "zh-Hans": "未上榜",
+    "ja": "ランク外"
+  },
+  "hades.empty": {
+    "zh-Hans": "暂无通关记录",
+    "ja": "クリア記録はありません"
+  },
+  "hades.failure.HADES_ROLE_LEVEL": {
+    "zh-Hans": "角色达到 140 级后开放",
+    "ja": "プレイヤーLv.140で開放"
+  },
+  "hades.failure.HADES_WORLD_LEVEL": {
+    "zh-Hans": "世界等级达到 1 级后开放",
+    "ja": "世界Lv.1で開放"
+  },
+  "hades.failure.HADES_EMPTY_TEAM": {
+    "zh-Hans": "请先安排出战阵容",
+    "ja": "先に出撃メンバーを編成してください"
+  },
+  "hades.failure.HADES_TICKET_INSUFFICIENT": {
+    "zh-Hans": "入场券不足，可在黑市道具摊购买",
+    "ja": "入場券が不足しています。闇市の道具屋で購入できます"
+  },
+  "hades.failure.NOT_ENOUGH_DIAMONDS": {
+    "zh-Hans": "钻石不足，请先补充钻石",
+    "ja": "ダイヤが不足しています。補充してください"
+  },
+  "hades.failure.HADES_MAX_FLOOR": {
+    "zh-Hans": "本域已通关全部楼层",
+    "ja": "このエリアは全階クリア済みです"
+  },
+  "hades.failure.HADES_FLOOR_MISMATCH": {
+    "zh-Hans": "通关进度已变化，请重新选择挑战层",
+    "ja": "進行状況が変わりました。挑戦する階を選び直してください"
+  },
+  "hades.failure.HADES_SWEEP_LOCKED": {
+    "zh-Hans": "通关首层后才可扫荡",
+    "ja": "第1階をクリアすると掃討できます"
+  },
+  "hades.failure.HADES_SWEEP_COUNT_MAX": {
+    "zh-Hans": "今日扫荡次数已用完",
+    "ja": "本日の掃討回数を使い切りました"
+  },
+  "hades.failure.HADES_SWEEP_COUNT_MISMATCH": {
+    "zh-Hans": "扫荡次数已更新，请重新确认费用",
+    "ja": "掃討回数が変わりました。費用を再確認してください"
+  },
+  "hades.failure.HADES_INVALID": {
+    "zh-Hans": "操作无效，请重新打开冥域魔都",
+    "ja": "無効な操作です。冥域魔都を開き直してください"
+  },
+  "hades.failure.IDEMPOTENCY_CONFLICT": {
+    "zh-Hans": "本次请求与原操作不符，请重新打开",
+    "ja": "操作内容が前回と異なります。画面を開き直してください"
   }
 }

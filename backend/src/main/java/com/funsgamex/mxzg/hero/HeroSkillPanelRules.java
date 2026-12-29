@@ -61,15 +61,14 @@ public class HeroSkillPanelRules {
     }
 
     /** 开场与公会战替补共用，纯面板属性不会重复安装。 */
-    boolean requiresOpening(HeroBattleSkillUtils.Skill skill, boolean guildWar) {
-        return requiresOpening(skill.skillId(), skill.level(), guildWar);
+    boolean requiresOpening(HeroBattleSkillUtils.Skill skill) {
+        return requiresOpening(skill.skillId(), skill.level());
     }
 
     /** 直接按已选技能编号和等级初始化时，同样以完整动作树判定。 */
-    boolean requiresOpening(int skillId, int level, boolean guildWar) {
+    boolean requiresOpening(int skillId, int level) {
         var plan = effectPlan(skillId, level);
-        return plan != null ? plan.opening()
-            : usesOpeningBattlePassive(skillId) || (guildWar && usesGuildWarMaximumHealthPassive(skillId));
+        return plan != null ? plan.opening() : usesOpeningBattlePassive(skillId);
     }
 
     /** 名册面板与战斗输入共用技能选择；普攻等级为0，其余受强化解锁和真实星级控制。 */
@@ -1228,11 +1227,6 @@ public class HeroSkillPanelRules {
             || progressionPassiveMaxLevel(skillId) > 0;
     }
 
-    /** 赫卡忒·幽魂的实际技能含非面板最大生命被动，用于公会战冻结属性。 */
-    static boolean usesGuildWarMaximumHealthPassive(int skillId) {
-        return skillId == 107010032;
-    }
-
     /** 实际被模板引用的正向 163 配置会产生公会战最大生命变化事件。 */
     static boolean isGuildWarMaximumHealthIncrease(int buffId) {
         return buffId == 7032301;
@@ -1481,9 +1475,6 @@ public class HeroSkillPanelRules {
         if (effects != null && effects.opening()) {
             return effects.rootArts();
         }
-        if (usesGuildWarMaximumHealthPassive(skillId)) {
-            return guildWarMaximumHealthPassiveArts(skillId, level);
-        }
         if (skillId == 105050104) {
             return soulBinderPassiveArts(level);
         }
@@ -1558,26 +1549,6 @@ public class HeroSkillPanelRules {
             result.add(new DamageArt(battleTargets(artId.asInt()), List.copyOf(ids)));
         }
         return List.copyOf(result);
-    }
-
-    /** 赫卡忒·幽魂按旧技能动作同时装配自身防御、速度和最大生命。 */
-    private List<DamageArt> guildWarMaximumHealthPassiveArts(int skillId, int level) {
-        int artId = 7032101;
-        var skill = skills.get(skillId + ":" + level);
-        var buffs = List.of(7032101, 7032201, 7032301);
-        if (level < 1 || level > 3 || skill == null || skill.path("active_type").asInt() != 0
-                || skill.path("count_stats").asInt() != 0
-                || !mapper.readTree(skill.path("art_list").asString()).equals(mapper.createArrayNode().add(artId))
-                || !openingSelfBuffs(artId).equals(buffs)) {
-            throw new IllegalArgumentException("公会战生命上限被动配置变化：" + skillId + "/" + level);
-        }
-        for (int buffId : buffs) {
-            var spec = battleBuff(buffId);
-            if (spec.duration() != 999 || openingBuffChance(buffId) != 1D) {
-                throw new IllegalArgumentException("公会战生命上限被动的时长或命中率变化：" + buffId);
-            }
-        }
-        return List.of(new DamageArt(battleTargets(artId), buffs));
     }
 
     /** 安装占星师和迦娜的回合首监听，按原配置执行血量和先手分支。 */

@@ -352,6 +352,10 @@ record BattleEffectPlan(boolean opening, List<Art> arts) {
                 arts.add(art);
             }
             if (passive) {
+                // 未计面板的永久属性没有后继，必须在触发类候选筛选之前识别。
+                if (count == 0 && arts.size() == 1 && BattleTalentEffects.permanentSelf(arts.getFirst())) {
+                    return new BattleEffectPlan(true, List.copyOf(arts));
+                }
                 var talent = BattleTalentEffects.parse(count, arts);
                 if (talent != null || count != 0 || roots.stream().noneMatch(this::candidate)) return talent;
             }

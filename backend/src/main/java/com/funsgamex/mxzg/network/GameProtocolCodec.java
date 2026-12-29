@@ -47,6 +47,8 @@ public final class GameProtocolCodec {
         "magicCubeUnlockRequest", "magicCubeClearCooldownRequest", "magicCubeReceipt",
         "goddessFashionState", "goddessFashionSmeltRequest", "goddessFashionActivateRequest",
         "goddessFashionClaimTaskRequest", "goddessFashionEquipRequest", "goddessFashionReceipt",
+        "hadesState", "hadesChallengeRequest", "hadesChallengeReceipt", "hadesSweepRequest",
+        "hadesSweepReceipt", "hadesRankRequest", "hadesRankState",
         "timeTempleOverview", "timeTemplePreviewRequest", "timeTemplePreview",
         "timeTempleRequest", "timeTempleReceipt",
         "dragonState", "dragonReceipt",
@@ -279,6 +281,10 @@ public final class GameProtocolCodec {
                 case "ruins.claimStarReward" -> "godRelicClaimStarRewardRequest";
                 case "ruins.sweep" -> "godRelicSweepRequest";
                 case "ruins.rank" -> "godRelicRankRequest";
+                case "hades.info" -> "empty";
+                case "hades.challenge" -> "hadesChallengeRequest";
+                case "hades.sweep" -> "hadesSweepRequest";
+                case "hades.rank" -> "hadesRankRequest";
                 case "shelter.state", "shelter.rank" -> "empty";
                 case "shelter.lockTeam" -> "shelterLockTeamRequest";
                 case "shelter.challenge" -> "shelterChallengeRequest";
@@ -563,6 +569,10 @@ public final class GameProtocolCodec {
             case "ruins.claimStarReward" -> "godRelicClaimStarRewardReceipt";
             case "ruins.sweep" -> "godRelicSweepReceipt";
             case "ruins.rank" -> "godRelicRankState";
+            case "hades.info" -> "hadesState";
+            case "hades.challenge" -> "hadesChallengeReceipt";
+            case "hades.sweep" -> "hadesSweepReceipt";
+            case "hades.rank" -> "hadesRankState";
             case "shelter.state" -> "shelterState";
             case "shelter.rank" -> "shelterRankState";
             case "shelter.lockTeam", "shelter.challenge", "shelter.flipGrid", "shelter.collectGrid",

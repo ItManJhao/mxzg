@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "7c5340d4-50e0-5f8b-afe9-c9ebb7ffa47b",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "hades",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

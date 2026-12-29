@@ -23,6 +23,7 @@ import com.funsgamex.mxzg.reward.RewardFeedbackService;
 import com.funsgamex.mxzg.role.RoleRepository;
 import com.funsgamex.mxzg.time.GameClock;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Executors;
@@ -515,6 +516,51 @@ class BlackMarketServiceTest {
             assertEquals(0, offer(tomorrow, 21).purchased());
             assertEquals(1, offer(purchase(player, tomorrow, 21, 1).state(), 21).purchased());
             assertEquals(12, quantity(player, 902036));
+            assertEquals(0, diamonds(player));
+        } finally {
+            clock.reset();
+        }
+    }
+
+    /** 两张冥域门票各自计次，低级不可见。跨日回放旧单不占用新额度。 */
+    @Test
+    void hadesTicketsUnlockAt140AndResetIndependentlyAtShanghaiMidnight() {
+        var player = player(139, 1400);
+        long midnight = Instant.parse("2026-12-29T16:00:00Z").getEpochSecond();
+        try {
+            clock.setEpochSeconds(midnight - 1);
+            var low = market.list(player.token(), STALL);
+            assertTrue(low.offers().stream().noneMatch(row -> row.productId() == 22 || row.productId() == 23));
+            for (int id : List.of(22, 23)) {
+                assertFailure("BLACK_MARKET_PRODUCT_MISSING", () -> purchase(player, low, id, 1));
+            }
+            assertEquals(1400, diamonds(player));
+            jdbc.update("UPDATE game_role SET role_level=140 WHERE id=?", player.id());
+            var today = market.list(player.token(), STALL);
+            assertEquals(midnight, today.nextRefreshAt());
+            assertFailure("BLACK_MARKET_LOCKED", () -> market.list(player.token(), 102500));
+            var receipts = new LinkedHashMap<Integer, BlackMarketService.Receipt>();
+            for (int id : List.of(22, 23)) {
+                int ticket = id == 22 ? 901826 : 901827;
+                assertEquals(new MarketService.Offer(id, ticket, 1, 900002, 100, 6, 0, 100, true), offer(today, id));
+                var receipt = purchase(player, today, id, 6);
+                assertEquals(6, offer(receipt.state(), id).purchased());
+                assertFailure("BLACK_MARKET_LIMIT", () -> purchase(player, today, id, 1));
+                assertEquals(6, quantity(player, ticket));
+                receipts.put(id, receipt);
+            }
+            assertEquals(200, diamonds(player));
+            clock.setEpochSeconds(midnight);
+            for (var order : receipts.entrySet()) {
+                int id = order.getKey();
+                var receipt = order.getValue();
+                assertFailure("BLACK_MARKET_SHELF_CHANGED", () -> purchase(player, today, id, 1));
+                assertEquals(receipt, market.buy(player.token(), receipt.requestId(), STALL, midnight, id, 6));
+                var tomorrow = market.list(player.token(), STALL);
+                assertEquals(0, offer(tomorrow, id).purchased());
+                assertEquals(1, offer(purchase(player, tomorrow, id, 1).state(), id).purchased());
+                assertEquals(7, quantity(player, id == 22 ? 901826 : 901827));
+            }
             assertEquals(0, diamonds(player));
         } finally {
             clock.reset();

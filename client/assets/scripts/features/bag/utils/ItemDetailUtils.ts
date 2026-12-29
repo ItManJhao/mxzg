@@ -72,11 +72,12 @@ export class ItemDetailUtils {
                 return null;
             }
             const typeKey = row.mode === 8 ? 47530 : row.mode === 9 ? 47723 : 47215;
-            const hasSource = row.idx === 902036 || row.idx === 902037 || ItemDetailUtils.hasSource(row.source);
+            const hasSource = ItemDetailUtils.hadesProduct(row) !== undefined || row.idx === 902036 || row.idx === 902037 || ItemDetailUtils.hasSource(row.source);
             const showDetail = piece !== null && context.inventory && context.specificHero === true;
             const bottomAction = showDetail ? "detail" : hasSource ? "source" : null;
             // 旧表的限时礼包与本服道具摊不同，说明和来源按钮应给出同一条获取路径。
             const description = row.idx === 902036 ? GlobalI18n.instance.t("goddess.fashion.heartSource")
+                : ItemDetailUtils.hadesProduct(row) ? GlobalI18n.instance.t("hades.ticket.source")
                 : ItemDetailUtils.findWord(config, row.content);
             const plain = description === null ? "" : ItemDetailUtils.plainText(description);
             const missingDescription = plain.trim().length === 0;
@@ -109,9 +110,21 @@ export class ItemDetailUtils {
         }
     }
 
-    /** 羁绊之心原表没有来源，本服与觉醒材料、怀表、共鸣晶石和皮肤碎片共用道具摊。 */
+    /** 双券当前原表未填来源，补入来源 99 后仍按券种定位商品，不能仅凭来源跳转。 */
+    public static hadesProduct(row: ItemRow): 22 | 23 | undefined {
+        if (row.idx !== 901826 && row.idx !== 901827) {
+            return undefined;
+        }
+        if (row.source && !ItemDetailUtils.hasSource(row.source, 99)) {
+            return undefined;
+        }
+        return row.idx === 901826 ? 22 : 23;
+    }
+
+    /** 单服道具摊可直接获取的材料与门票。 */
     public static fromItemStall(row: ItemRow): boolean {
-        return row.idx === 902036
+        return ItemDetailUtils.hadesProduct(row) !== undefined
+            || row.idx === 902036
             || (row.idx === 902047 && ItemDetailUtils.hasSource(row.source, 87))
             || (row.idx === 906201 && ItemDetailUtils.hasSource(row.source, 86))
             || (row.idx === 901807 && ItemDetailUtils.hasSource(row.source, 34))

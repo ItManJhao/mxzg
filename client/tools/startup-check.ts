@@ -151,7 +151,55 @@ async function checkHomePrefetch(): Promise<void> {
       body: { initial: { revision: 1, role: account.model.snapshot.role, inventory: [], heroes: [] } } });
     modules.setHomeReady(true);
     await new Promise<void>(resolve => setImmediate(resolve));
-    assert.deepEqual(sent, expected, "重连成功仍须独立补读一次");
+    assert.deepEqual(sent.splice(0), expected, "重连成功仍须独立补读一次");
+    // 真实 140 级重连帧的首批 5 条副本和 11 条商业同时占满长连接，四个入口必须等余量。
+    const authenticate = () => account.controller.onInitialized!({
+      version: 1, kind: "response", name: "session.authenticate", ok: true,
+      body: { initial: { revision: 1, role: account.model.snapshot.role, inventory: [], heroes: [] } },
+    });
+    const pending = (account.socket as any).pending;
+    const tick = () => (modules as any).resumeHomeReads();
+    const fill = (size: number) => {
+      pending.clear();
+      for (let i = 0; i < size; i++) pending.set(String(i), {});
+    };
+    try {
+      fill(16);
+      authenticate();
+      modules.setHomeReady(true);
+      assert.deepEqual(sent, [], "满载重连不能向连接继续提交四项预读");
+      tick();
+      fill(11);
+      tick();
+      assert.deepEqual(sent, [], "给排行详情和好友搜索保留两席");
+      fill(10);
+      tick();
+      await new Promise<void>(resolve => setImmediate(resolve));
+      tick();
+      assert.deepEqual(sent.splice(0), expected, "余量足够后四项各补查一次");
+      fill(16);
+      authenticate();
+      account.socket.onDisconnected?.("retry");
+      fill(0);
+      tick();
+      assert.deepEqual(sent, [], "已断开的会话不能继续预读");
+      fill(16);
+      authenticate();
+      modules.setHomeReady(false);
+      fill(0);
+      tick();
+      authenticate();
+      assert.deepEqual(sent, [], "退出主城或角色仍未入城不得抢先补读");
+      await enter();
+      fill(16);
+      authenticate();
+      account.model.replace({ busy: false, role: null, error: "" });
+      fill(0);
+      tick();
+      assert.deepEqual(sent, [], "旧角色预读不可跨会话");
+    } finally {
+      pending.clear();
+    }
   } finally {
     conditions.mock.restore();
     access.mock.restore();

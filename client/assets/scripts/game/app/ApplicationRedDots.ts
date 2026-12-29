@@ -41,6 +41,8 @@ import { GoddessFashionEvent } from "../../features/goddess/utils/GoddessFashion
 import { HeroAstrolabeController } from "../../features/astrolabe/HeroAstrolabeController";
 import { ShelterController } from "../../features/shelter/ShelterController";
 import { RuinsController } from "../../features/ruins/RuinsController";
+import { HadesController } from "../../features/hades/HadesController";
+import { HadesEvent } from "../../features/hades/utils/HadesEvent";
 import { DragonController } from "../../features/dragon/DragonController";
 import { HeroAstrolabeEvent } from "../../features/astrolabe/utils/HeroAstrolabeEvent";
 import { HeroPalaceController } from "../../features/heropalace/HeroPalaceController";
@@ -85,6 +87,7 @@ export class ApplicationRedDots {
     private readonly unbindHeroPalace: () => void;
     private readonly unbindAstrolabe: () => void;
     private readonly unbindGoddessFashion: () => void;
+    private readonly unbindHades: () => void;
     /** 祈福状态变化后重算许愿所建筑提示。 */
     private readonly unbindBlessing: () => void;
     /** 首充和月卡状态独立于资产整包，应用退出时解除订阅。 */
@@ -96,11 +99,12 @@ export class ApplicationRedDots {
      * 监听玩法及社交快照，等待场景装配完成后再读配置。
      * @param account 当前应用的角色快照，用于入口等级和升级金币。
      */
-    public constructor(private readonly account: AccountModel) {
+    public constructor(private readonly account: AccountModel, private readonly resumeReads?: () => void) {
         this.unbindChapter = GlobalEvent.instance.on(MainChapterEvent.Updated, this, this.refreshChapter);
         this.unbindQuest = GlobalEvent.instance.on(QuestEvent.Updated, this, this.refreshQuest);
         this.unbindRanking = GlobalEvent.instance.on(RankingEvent.Updated, this, this.refreshRanking);
         this.unbindHeroPalace = GlobalEvent.instance.on(HeroPalaceEvent.Updated, this, this.refreshHeroPalace);
+        this.unbindHades = GlobalEvent.instance.on(HadesEvent.Updated, this, this.refreshHades);
         this.unbindGoddessFashion = GlobalEvent.instance.on(GoddessFashionEvent.UPDATED, this, this.refreshGoddessFashion);
         this.unbindAstrolabe = GlobalEvent.instance.on(HeroAstrolabeEvent.Updated, this, this.refreshAstrolabe);
         this.unbindBlessing = GlobalEvent.instance.on(BlessingPoolEvent.Updated, this, this.refreshBlessing);
@@ -129,6 +133,7 @@ export class ApplicationRedDots {
             return;
         }
         this.ready = ready;
+        this.refreshHades();
         this.refreshGoddessFashion();
         this.refreshAstrolabe();
         this.refreshHeroPalace();
@@ -155,7 +160,9 @@ export class ApplicationRedDots {
                 HeroPalaceController.instance.tick();
                 ShelterController.instance.tick();
                 RuinsController.instance.tick();
+                HadesController.instance.tick();
                 DragonController.instance.tick();
+                this.resumeReads?.();
             }, 1_000);
         } else if (this.clockTask !== null) {
             clearInterval(this.clockTask);
@@ -240,6 +247,7 @@ export class ApplicationRedDots {
         this.unbindRanking();
         this.unbindHeroPalace();
         this.unbindAstrolabe();
+        this.unbindHades();
         this.unbindGoddessFashion();
         this.unbindBlessing();
         this.unbindCommerce.forEach(stop => stop());
@@ -340,6 +348,11 @@ export class ApplicationRedDots {
             || snapshot.achievements.some(row => !row.claimed && row.current >= row.target)
             || snapshot.milestones.some(row => !row.claimed && snapshot.activityPoints >= row.points));
         GlobalRedDot.instance.set(GameRedDotKey.QUEST, !!claimable);
+    }
+
+    /** 冥域提示归入远古战场，角色未入城时不挂红点。 */
+    private refreshHades(): void {
+        GlobalRedDot.instance.set(GameRedDotKey.HADES, this.ready && HadesController.instance.reminder);
     }
 
     /** 契约底栏由 VIP 任务与幻化的实际待办共同驱动。 */

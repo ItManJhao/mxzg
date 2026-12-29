@@ -17,6 +17,7 @@ import { DAILY_DUNGEON_REPLAY_ROSTERS } from "../../../game/config/DailyGoldRepl
 import { DREAMLAND_REPLAY_ROSTERS } from "../../../game/config/DreamlandReplayRoster.generated";
 import { GUILD_DUNGEON_REPLAY_ROSTERS } from "../../../game/config/GuildDungeonReplayRoster.generated";
 import { GUILD_WORLD_BOSS_REPLAY_ROSTERS } from "../../../game/config/GuildWorldBossReplayRoster.generated";
+import { HADES_RULES } from "../../../game/config/HadesRules.generated";
 import { RUINS_REPLAY_GUARDS } from "../data/RuinsReplayRoster.generated";
 import { SHELTER_REPLAY_GUARDS } from "../../../game/config/ShelterReplayRoster.generated";
 import { TOWER_REPLAY_ROSTERS } from "../../../game/config/TowerReplayRoster.generated";
@@ -323,7 +324,9 @@ export class BattleReplayUtils {
         const worldBossPlunder = /^world-boss-plunder:(?:[1-9]|1[0-5])$/.test(report.scenario);
         const guildWar = /^guild-war:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(report.scenario);
         const indexedRoster = !!chapter || !!configuredRoster || playerArena || trial || worldBossPlunder || guildWar;
-        const maxRounds = dreamland ? 10 : playerArena || (configuredRoster && report.scenario.startsWith("arena:")) ? 20 : 15;
+        const hades = !!configuredRoster && report.scenario.startsWith("hades:");
+        const maxRounds = hades ? HADES_RULES.roundLimit : dreamland ? 10
+            : playerArena || (configuredRoster && report.scenario.startsWith("arena:")) ? 20 : 15;
         if (report.schemaVersion !== 1 || (!indexedRoster && ["main:1:1:1", "main:1:1:2", "main:1:1:3", "audit:charm", "audit:charm-death", "audit:control-teams", "audit:frozen", "audit:nanako", "audit:dark-cutter-bleed"].indexOf(report.scenario) < 0)
             || (!indexedRoster && report.units.length !== ((["audit:control-teams", "audit:charm", "audit:charm-death"].includes(report.scenario)) ? 4 : (report.scenario === "main:1:1:3" || report.scenario === "audit:frozen") ? 3 : 2)) || report.rounds < 1 || report.rounds > maxRounds) {
             throw new Error("战报版本或场景不支持");
@@ -767,6 +770,10 @@ export class BattleReplayUtils {
 
     /** 按战报场景定位同源守军，世界首领使用每日轮换配置，圣殿按实际进化档定位。 */
     private static configuredRoster(scenario: string): readonly (readonly [number, number, number, number])[] | undefined {
+        if (scenario.startsWith("hades:")) {
+            const row = HADES_RULES.floors.find(entry => scenario === `hades:${entry.domain}:${entry.floor}`);
+            return row && [[row.position, row.templateId, row.level, row.star]];
+        }
         const ruins = /^ruins:([1-9][0-9]{0,2}):([12])$/.exec(scenario);
         if (ruins) {
             const guards = RUINS_REPLAY_GUARDS.filter(([mission, wave]) =>
@@ -820,6 +827,10 @@ export class BattleReplayUtils {
     /** 按同源配置核对冻结的守军；我方沿用出战阵容的通用身份校验。 */
     private static validateConfiguredRoster(scenario: string, roster: readonly BattleReplayUnitData[],
         expected: readonly (readonly [number, number, number, number])[]): void {
+        // 冥域每层均为独立战斗。守军入场上限已含永久被动，直接按冻结值核对。
+        if (scenario.startsWith("hades:") && roster.some(unit => unit.initialHp !== unit.maxHp)) {
+            throw new Error("冥域战报初始生命未满");
+        }
         // 只有遗迹第二波我方允许带伤或阵亡，守军每波独立。
         if (scenario.startsWith("ruins:") && (roster.some(unit =>
             (unit.faction === 2 || scenario.endsWith(":1")) && unit.initialHp !== unit.maxHp)

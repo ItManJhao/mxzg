@@ -199,6 +199,14 @@ export class Protocol {
     public static readonly RUINS_SWEEP = "ruins.sweep";
     /** 诸神遗迹，查询本服总星榜和本人名次。 */
     public static readonly RUINS_RANK = "ruins.rank";
+    /** 冥域魔都，查询两域进度与共享扫荡次数。 */
+    public static readonly HADES_INFO = "hades.info";
+    /** 冥域魔都，消耗门票挑战下一层。 */
+    public static readonly HADES_CHALLENGE = "hades.challenge";
+    /** 冥域魔都，扫荡指定域已通关的全部层。 */
+    public static readonly HADES_SWEEP = "hades.sweep";
+    /** 冥域魔都，查询指定域本服前百与本人名次。 */
+    public static readonly HADES_RANK = "hades.rank";
     /** 月神庇护所，查询轮次、锁队、地图及本轮收益。 */
     public static readonly SHELTER_STATE = "shelter.state";
     /** 月神庇护所，查询本服前五十名和本人名次。 */
@@ -700,6 +708,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.DRAGON_STATUS
     | typeof Protocol.HERO_COMMENT_LIST
     | typeof Protocol.RUINS_STATE | typeof Protocol.RUINS_RANK
+    | typeof Protocol.HADES_INFO | typeof Protocol.HADES_RANK
     | typeof Protocol.TALENT_SHOP_STATUS | typeof Protocol.SHELTER_STATE | typeof Protocol.SHELTER_RANK
     | typeof Protocol.VIDEO_HALL | typeof Protocol.VIDEO_PERSONAL | typeof Protocol.VIDEO_REPLAY | typeof Protocol.HERO_SHARE_DETAIL;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
@@ -733,6 +742,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.HERO_AWAKEN_SELECT
     | typeof Protocol.RUINS_CHALLENGE | typeof Protocol.RUINS_BUY_COUNT
     | typeof Protocol.RUINS_CLAIM_STAR_REWARD | typeof Protocol.RUINS_SWEEP
+    | typeof Protocol.HADES_CHALLENGE | typeof Protocol.HADES_SWEEP
     | typeof Protocol.SHELTER_LOCK_TEAM | typeof Protocol.SHELTER_CHALLENGE
     | typeof Protocol.SHELTER_FLIP_GRID | typeof Protocol.SHELTER_COLLECT_GRID
     | typeof Protocol.SHELTER_NEXT_FLOOR | typeof Protocol.SHELTER_USE_ITEM
@@ -1964,6 +1974,10 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.RUINS_CLAIM_STAR_REWARD, module: "诸神遗迹", description: "领取章节星箱" },
     { name: Protocol.RUINS_SWEEP, module: "诸神遗迹", description: "扫荡已满星关卡" },
     { name: Protocol.RUINS_RANK, module: "诸神遗迹", description: "查询本服总星榜和本人名次" },
+    { name: Protocol.HADES_INFO, module: "冥域魔都", description: "查询两域进度与共享扫荡次数" },
+    { name: Protocol.HADES_CHALLENGE, module: "冥域魔都", description: "消耗门票挑战下一层" },
+    { name: Protocol.HADES_SWEEP, module: "冥域魔都", description: "扫荡指定域已通关的全部层" },
+    { name: Protocol.HADES_RANK, module: "冥域魔都", description: "查询指定域本服前百与本人名次" },
     { name: Protocol.SHELTER_STATE, module: "月神庇护所", description: "查询轮次、锁队、地图及本轮收益" },
     { name: Protocol.SHELTER_RANK, module: "月神庇护所", description: "查询本服前五十名和本人名次" },
     { name: Protocol.SHELTER_LOCK_TEAM, module: "月神庇护所", description: "锁定本轮出战队伍" },

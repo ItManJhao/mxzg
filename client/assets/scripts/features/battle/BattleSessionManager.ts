@@ -5,6 +5,7 @@
 import type { DailyDungeonKind, DreamlandStateData, RainbowSettlement, TrialBattle } from "../../game/protocol/Protocol";
 import type { DailyDungeonBattleData } from "../dungeon/data/DungeonModelData";
 import type { GuildDungeonPlaybackData } from "../guild/data/GuildModelData";
+import type { HadesChallengeReceipt } from "../hades/data/HadesData";
 import type { RuinsChallengeReceipt } from "../ruins/data/RuinsData";
 import type { ShelterActionReceipt } from "../shelter/data/ShelterData";
 import type { MainChapterReplayData } from "./data/BattleModelData";
@@ -22,6 +23,7 @@ interface Payloads {
     rainbow: RainbowSettlement;
     shelter: ShelterActionReceipt;
     ruins: RuinsChallengeReceipt;
+    hades: HadesChallengeReceipt;
     arena: SettledBattleData;
     tower: SettledBattleData;
     "guild-dungeon": GuildDungeonPlaybackData;
@@ -83,6 +85,15 @@ export class BattleSessionManager {
         this.sessions.set(channel, session);
         this.syncTimer();
         return session;
+    }
+
+    /** 冥域两域共用一个独立通道，回执与战报必须指向同层、同一结果。 */
+    public startHades(receipt: HadesChallengeReceipt, title: string): BattleSession<"hades"> {
+        const { domain, floor, won, battleReport } = receipt;
+        if (battleReport.scenario !== `hades:${domain}:${floor}` || won !== (battleReport.outcome === "ATTACKER_WIN")) {
+            throw new Error("冥域战报与挑战层或胜负不符");
+        }
+        return this.start("hades", BattleReplayUtils.encodeVerified(battleReport), title, receipt);
     }
 
     /** 先验完整场战报再发布。两波共用一个播放通道、倍速和最终权威回执。 */

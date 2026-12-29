@@ -10,6 +10,8 @@ public final class HeroBattleRoundUtils {
     public static final int ARENA_MAX_ROUNDS = 20;
     /** 旧战斗类型 11 的单层回合上限，永恒梦境连续冒险每层单独计算。 */
     public static final int DREAMLAND_MAX_ROUNDS = 10;
+    /** 冥域魔都战斗类型 36 的战报回合上限。 */
+    public static final int HADES_MAX_ROUNDS = 30;
     /** 默认普通SkillDo没有能量写入路径；保留0，不根据未使用常量发明能量收支。 */
     public static final long NORMAL_SKILL_ENERGY = 0;
     /** 当前排序所需速度与单位编号；输入顺序为攻方在前、守方在后。 */

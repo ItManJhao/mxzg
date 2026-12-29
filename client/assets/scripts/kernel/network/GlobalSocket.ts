@@ -371,10 +371,15 @@ export class GlobalSocket {
     }
   }
 
+  /** 当前请求表的可用席位，仅供同帧调度参考。发送仍须通过连接状态和容量检查。 */
+  public get availableRequestSlots(): number {
+    return 16 - this.pending.size;
+  }
+
   /** 有界请求表保存一次网络往返；超时结束连接，所有未决读取由模块决定是否重新查询。 */
   private send(name: string, body: unknown): Promise<GameFrame> {
     if (!this.socket || this.socket.readyState !== 1) return Promise.reject(new SocketFailure("DISCONNECTED"));
-    if (this.pending.size >= 16) return Promise.reject(new SocketFailure("BUSY", "请求较多，请稍后重试"));
+    if (this.availableRequestSlots <= 0) return Promise.reject(new SocketFailure("BUSY", "请求较多，请稍后重试"));
     const id = this.identifier();
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => this.drop(new SocketFailure("TIMEOUT"), this.maintain), this.options.timeoutMs || 15000);

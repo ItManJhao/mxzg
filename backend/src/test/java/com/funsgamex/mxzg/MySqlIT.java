@@ -5,6 +5,9 @@
 package com.funsgamex.mxzg;
 
 import com.funsgamex.mxzg.comment.HeroCommentService;
+import com.funsgamex.mxzg.hades.HadesService;
+import com.funsgamex.mxzg.protocol.GameProtocol.HadesChallengeRequest;
+import com.funsgamex.mxzg.protocol.GameProtocol.HadesSweepRequest;
 import com.funsgamex.mxzg.ruins.GodRelicService;
 import com.funsgamex.mxzg.role.GameplayTriggerFact;
 import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftService;
@@ -453,7 +456,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V136，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V137，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -465,7 +468,16 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("136", appliedMigrations().getLast());
+        assertEquals("137", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hades_role WHERE role_id=?", LEGACY_GOLD_ROLE));
+        assertEquals(8, number("""
+                SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE()
+                AND TABLE_NAME='game_hades_role' AND INDEX_NAME IN ('idx_hades_rank1','idx_hades_rank2')
+                """));
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()
+                AND TABLE_NAME='game_hades_request' AND COLUMN_NAME='report_bytes' AND DATA_TYPE='mediumblob'
+                """));
         assertEquals(0, number("SELECT COUNT(*) FROM game_goddess_fashion WHERE role_id=?", LEGACY_GOLD_ROLE));
         assertEquals(4, number("""
                 SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE()
@@ -2963,6 +2975,64 @@ class MySqlIT {
         assertEquals(300, number("SELECT diamonds FROM game_role WHERE id=?", player.id()));
         assertEquals(revision + 4, roles.revision(player.id()));
         assertEquals(4, number("SELECT COUNT(*) FROM game_god_equipment_improve_request WHERE role_id=?", player.id()));
+    }
+
+    /** V137 从黑市购券，挑战扣费与战报同生共灭，两类回执在 MySQL 进程重启后仍只读重放。 */
+    @Test @Order(69)
+    void hadesTicketsAndBinaryReportSurviveRestart() throws Exception {
+        var p = player();
+        jdbc.update("UPDATE game_role SET role_level=140,diamonds=300 WHERE id=?", p.id());
+        var shop = app.getBean(BlackMarketService.class);
+        for (int goods : List.of(22, 23)) {
+            shop.buy(p.token(), UUID.randomUUID().toString(), 100800,
+                    shop.list(p.token(), 100800).shelfVersion(), goods, goods == 22 ? 2 : 1);
+        }
+        String hero = UUID.randomUUID().toString();
+        jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star,stage) VALUES (?,?,10104004,1,4,0)",
+                hero, p.id());
+        var formations = app.getBean(com.funsgamex.mxzg.lineup.MainFormationCommandService.class);
+        formations.save(p.token(), new com.funsgamex.mxzg.lineup.MainFormationCommandService.Save(
+                UUID.randomUUID().toString(), snapshots.snapshot(p.token()).mainFormation().version(), 1,
+                List.of(new Lineup.Slot(2, hero))));
+        var service = app.getBean(HadesService.class);
+        var initial = service.info(p.token());
+        assertMysqlCheck("ck_hades_domain1", () -> jdbc.update(
+                "UPDATE game_hades_role SET domain1_floor=13 WHERE role_id=?", p.id()));
+        assertMysqlCheck("ck_hades_domain2", () -> jdbc.update(
+                "UPDATE game_hades_role SET domain2_power=-1 WHERE role_id=?", p.id()));
+        assertMysqlCheck("ck_hades_sweeps", () -> jdbc.update(
+                "UPDATE game_hades_role SET sweep_count=7 WHERE role_id=?", p.id()));
+        var attack = HadesChallengeRequest.newBuilder().setRequestId(UUID.randomUUID().toString())
+                .setDomain(1).setExpectedFloor(1).build();
+        var tx = new TransactionTemplate(app.getBean(PlatformTransactionManager.class));
+        tx.executeWithoutResult(status -> {
+            service.challenge(p.token(), attack);
+            status.setRollbackOnly();
+        });
+        assertEquals(initial, service.info(p.token()));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_hades_request WHERE role_id=?", p.id()));
+        var loss = service.challenge(p.token(), attack);
+        assertFalse(loss.getWon());
+        assertEquals(loss.getBattleReport().getSerializedSize(), number(
+                "SELECT OCTET_LENGTH(report_bytes) FROM game_hades_request WHERE role_id=?", p.id()));
+        jdbc.update("UPDATE game_hades_role SET domain2_floor=1,domain2_reached_at=1,domain2_power=2 WHERE role_id=?",
+                p.id());
+        var sweep = HadesSweepRequest.newBuilder().setRequestId(UUID.randomUUID().toString())
+                .setDomain(2).setExpectedSweepCount(0).build();
+        var rewards = service.sweep(p.token(), sweep);
+        assertEquals(3, rewards.getRewardsCount());
+        assertEquals(initial.getAssetRevision() + 2, rewards.getState().getAssetRevision());
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        var resumed = app.getBean(HadesService.class);
+        assertEquals(loss, resumed.challenge(p.token(), attack));
+        assertEquals(rewards, resumed.sweep(p.token(), sweep));
+        assertEquals(0, number("SELECT COALESCE(SUM(quantity),0) FROM game_inventory WHERE role_id=? "
+                + "AND item_id IN (901826,901827)", p.id()));
+        assertEquals(2, number("SELECT COUNT(*) FROM game_hades_request WHERE role_id=?", p.id()));
+        System.out.println("[MYSQL-IT] V137 hades: tickets, constraints, rollback, binary report and sweep restart OK");
     }
 
     /** V136 用商品 21 验证真实扣发、约束、事务回滚和数据库重启后的四类重放。 */

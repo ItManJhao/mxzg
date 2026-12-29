@@ -62,6 +62,7 @@ import { HeroAstrolabeController } from "../../features/astrolabe/HeroAstrolabeC
 import { VideoController } from "../../features/video/VideoController";
 import { ShelterController } from "../../features/shelter/ShelterController";
 import { RuinsController } from "../../features/ruins/RuinsController";
+import { HadesController } from "../../features/hades/HadesController";
 import { DragonController } from "../../features/dragon/DragonController";
 import { MagicCubeController } from "../../features/magiccube/MagicCubeController";
 import { TimeTempleController } from "../../features/timetemple/TimeTempleController";
@@ -112,6 +113,8 @@ export class ApplicationModules {
     /** 模块卸载时先结束连接回调，再释放状态订阅。 */
     private readonly unbind: () => void;
     private homeReady = false;
+    private readonly socket: ApplicationAccount["socket"];
+    private resumePending = false;
     private commerceSyncPending = false;
 
     /**
@@ -130,7 +133,8 @@ export class ApplicationModules {
         this.accountModel = model;
         const operations = new AccountOperations(controller, socket);
         this.rewards = new RewardBinding(controller);
-        this.redDots = new ApplicationRedDots(model);
+        this.socket = socket;
+        this.redDots = new ApplicationRedDots(model, () => this.resumeHomeReads());
         this.questCompletion = new QuestCompletionBinding(openAchievements);
         this.role = new RoleController(model, operations, this.rewards);
         preview.configureRewards(notice => this.rewards.restore(notice));
@@ -151,6 +155,7 @@ export class ApplicationModules {
         this.assets = new AssetStateBinding(
             model, bag, this.role, heroes, formation,
             () => {
+                this.resumePending = false;
                 clearRolePages();
                 this.rewards.resetSession();
                 this.redDots.resetSession();
@@ -169,12 +174,14 @@ export class ApplicationModules {
             frame => this.acceptSocialChange(frame),
             frame => this.acceptCommerceChange(frame),
             () => {
+                this.resumePending = false;
                 OnlineRewardController.instance.pause();
                 HeroPrayerController.instance.pause();
                 this.heroPalace.pause();
                 HeroAstrolabeController.instance.pause();
                 ShelterController.instance.pause();
                 RuinsController.instance.pause();
+                HadesController.instance.pause();
                 DragonController.instance.pause();
                 TimeTempleController.instance.pause();
                 MagicCubeController.instance.pause();
@@ -386,6 +393,7 @@ export class ApplicationModules {
             this.syncCommerce();
         }
         this.rewards.controller.observeRevision(this.assets.acceptedRevision);
+        HadesController.instance.sync(this.homeReady, authenticated);
         DragonController.instance.observeAssets();
         TimeTempleController.instance.observeAssets(this.assets.acceptedRevision);
         MagicCubeController.instance.observeAssets(this.assets.acceptedRevision);
@@ -453,10 +461,8 @@ export class ApplicationModules {
             ProphetController.instance.reloadVisible();
             BlessingPoolController.instance.resume();
             SmithController.instance.resume();
-            QuestController.instance.refresh();
-            RankingController.instance.refreshVisible();
-            FriendController.instance.refreshVisible();
-            MailController.instance.refreshVisible();
+            this.resumePending = this.homeReady;
+            this.resumeHomeReads();
         } else if (previousLevel !== this.accountModel.snapshot.role?.level) {
             BlessingPoolController.instance.refreshAccess(previousLevel ?? 0);
             PrivilegeShopController.instance.refresh();
@@ -472,6 +478,18 @@ export class ApplicationModules {
         }
     }
 
+    /** 重连首批请求可能已满。四项预读加可见的排行详情、好友搜索共需六席，余量不足留到主城下一拍。 */
+    private resumeHomeReads(): void {
+        if (!this.resumePending || this.socket.availableRequestSlots < 6) {
+            return;
+        }
+        this.resumePending = false;
+        QuestController.instance.refresh();
+        RankingController.instance.refreshVisible();
+        FriendController.instance.refreshVisible();
+        MailController.instance.refreshVisible();
+    }
+
     /** 主城根页准备完成后，先按已提交的角色快照投影首屏提醒。 */
     public prepareHomeRedDots(): void {
         this.redDots.setReady(true);
@@ -482,6 +500,9 @@ export class ApplicationModules {
         // 同路由资产推送也会触发主城就绪通知。四项预读只在进入时启动，退出仍逐次清理。
         const notifyEntry = !ready || !this.homeReady;
         this.homeReady = ready;
+        if (!ready) {
+            this.resumePending = false;
+        }
         this.syncCommerce();
         this.rewards.setReady(ready);
         this.redDots.setReady(ready);
@@ -496,6 +517,7 @@ export class ApplicationModules {
         HeroAstrolabeController.instance.sync(ready);
         ShelterController.instance.sync(ready);
         RuinsController.instance.sync(ready);
+        HadesController.instance.sync(ready);
         DragonController.instance.sync(ready);
         TimeTempleController.instance.sync(ready);
         MagicCubeController.instance.sync(ready);

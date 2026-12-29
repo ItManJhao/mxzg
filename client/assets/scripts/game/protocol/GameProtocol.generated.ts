@@ -3180,9 +3180,16 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.goddessFashionClaimTaskRequest = null;
       Frame.prototype.goddessFashionEquipRequest = null;
       Frame.prototype.goddessFashionReceipt = null;
+      Frame.prototype.hadesState = null;
+      Frame.prototype.hadesChallengeRequest = null;
+      Frame.prototype.hadesChallengeReceipt = null;
+      Frame.prototype.hadesSweepRequest = null;
+      Frame.prototype.hadesSweepReceipt = null;
+      Frame.prototype.hadesRankRequest = null;
+      Frame.prototype.hadesRankState = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState", "heroCommentListRequest", "heroCommentListState", "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt", "heroCommentPostRequest", "heroCommentPostReceipt", "heroCommentVoteRequest", "heroCommentVoteReceipt", "heroAwakenSelectRequest", "heroAwakenSelectReceipt", "dragonState", "dragonShopBuyRequest", "dragonLevelUpRequest", "dragonRoomUpgradeRequest", "dragonIdentifyStartRequest", "dragonIdentifySpeedRequest", "dragonIdentifyFinishRequest", "dragonRelicEquipRequest", "dragonRelicSwapRequest", "dragonRelicUpgradeRequest", "dragonRelicDismantleRequest", "dragonReceipt", "timeTempleOverview", "timeTemplePreviewRequest", "timeTemplePreview", "timeTempleRequest", "timeTempleReceipt", "heroFashionState", "heroFashionActivateRequest", "heroFashionEquipRequest", "heroFashionUpgradeRequest", "heroFashionDecomposeRequest", "heroFashionReceipt", "magicCubeState", "magicCubePlaceRequest", "magicCubeRemoveRequest", "magicCubeUnlockRequest", "magicCubeClearCooldownRequest", "magicCubeReceipt", "goddessFashionState", "goddessFashionSmeltRequest", "goddessFashionActivateRequest", "goddessFashionClaimTaskRequest", "goddessFashionEquipRequest", "goddessFashionReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState", "heroCommentListRequest", "heroCommentListState", "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt", "heroCommentPostRequest", "heroCommentPostReceipt", "heroCommentVoteRequest", "heroCommentVoteReceipt", "heroAwakenSelectRequest", "heroAwakenSelectReceipt", "dragonState", "dragonShopBuyRequest", "dragonLevelUpRequest", "dragonRoomUpgradeRequest", "dragonIdentifyStartRequest", "dragonIdentifySpeedRequest", "dragonIdentifyFinishRequest", "dragonRelicEquipRequest", "dragonRelicSwapRequest", "dragonRelicUpgradeRequest", "dragonRelicDismantleRequest", "dragonReceipt", "timeTempleOverview", "timeTemplePreviewRequest", "timeTemplePreview", "timeTempleRequest", "timeTempleReceipt", "heroFashionState", "heroFashionActivateRequest", "heroFashionEquipRequest", "heroFashionUpgradeRequest", "heroFashionDecomposeRequest", "heroFashionReceipt", "magicCubeState", "magicCubePlaceRequest", "magicCubeRemoveRequest", "magicCubeUnlockRequest", "magicCubeClearCooldownRequest", "magicCubeReceipt", "goddessFashionState", "goddessFashionSmeltRequest", "goddessFashionActivateRequest", "goddessFashionClaimTaskRequest", "goddessFashionEquipRequest", "goddessFashionReceipt", "hadesState", "hadesChallengeRequest", "hadesChallengeReceipt", "hadesSweepRequest", "hadesSweepReceipt", "hadesRankRequest", "hadesRankState"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -5367,6 +5374,41 @@ var mxzg = $root.mxzg = (() => {
             /* id 437, wireType 2 =*/
             3498
           ).fork(), q + 1).ldelim();
+        if (message.hadesState != null && Object.hasOwnProperty.call(message, "hadesState"))
+          $root.mxzg.game.HadesState.encode(message.hadesState, writer.uint32(
+            /* id 438, wireType 2 =*/
+            3506
+          ).fork(), q + 1).ldelim();
+        if (message.hadesChallengeRequest != null && Object.hasOwnProperty.call(message, "hadesChallengeRequest"))
+          $root.mxzg.game.HadesChallengeRequest.encode(message.hadesChallengeRequest, writer.uint32(
+            /* id 439, wireType 2 =*/
+            3514
+          ).fork(), q + 1).ldelim();
+        if (message.hadesChallengeReceipt != null && Object.hasOwnProperty.call(message, "hadesChallengeReceipt"))
+          $root.mxzg.game.HadesChallengeReceipt.encode(message.hadesChallengeReceipt, writer.uint32(
+            /* id 440, wireType 2 =*/
+            3522
+          ).fork(), q + 1).ldelim();
+        if (message.hadesSweepRequest != null && Object.hasOwnProperty.call(message, "hadesSweepRequest"))
+          $root.mxzg.game.HadesSweepRequest.encode(message.hadesSweepRequest, writer.uint32(
+            /* id 441, wireType 2 =*/
+            3530
+          ).fork(), q + 1).ldelim();
+        if (message.hadesSweepReceipt != null && Object.hasOwnProperty.call(message, "hadesSweepReceipt"))
+          $root.mxzg.game.HadesSweepReceipt.encode(message.hadesSweepReceipt, writer.uint32(
+            /* id 442, wireType 2 =*/
+            3538
+          ).fork(), q + 1).ldelim();
+        if (message.hadesRankRequest != null && Object.hasOwnProperty.call(message, "hadesRankRequest"))
+          $root.mxzg.game.HadesRankRequest.encode(message.hadesRankRequest, writer.uint32(
+            /* id 443, wireType 2 =*/
+            3546
+          ).fork(), q + 1).ldelim();
+        if (message.hadesRankState != null && Object.hasOwnProperty.call(message, "hadesRankState"))
+          $root.mxzg.game.HadesRankState.encode(message.hadesRankState, writer.uint32(
+            /* id 444, wireType 2 =*/
+            3554
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -7130,6 +7172,34 @@ var mxzg = $root.mxzg = (() => {
             }
             case 437: {
               message.goddessFashionReceipt = $root.mxzg.game.GoddessFashionReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 438: {
+              message.hadesState = $root.mxzg.game.HadesState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 439: {
+              message.hadesChallengeRequest = $root.mxzg.game.HadesChallengeRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 440: {
+              message.hadesChallengeReceipt = $root.mxzg.game.HadesChallengeReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 441: {
+              message.hadesSweepRequest = $root.mxzg.game.HadesSweepRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 442: {
+              message.hadesSweepReceipt = $root.mxzg.game.HadesSweepReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 443: {
+              message.hadesRankRequest = $root.mxzg.game.HadesRankRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 444: {
+              message.hadesRankState = $root.mxzg.game.HadesRankState.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -11459,6 +11529,76 @@ var mxzg = $root.mxzg = (() => {
               return "goddessFashionReceipt." + error;
           }
         }
+        if (message.hadesState != null && Object.hasOwnProperty.call(message, "hadesState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HadesState.verify(message.hadesState, long + 1);
+            if (error)
+              return "hadesState." + error;
+          }
+        }
+        if (message.hadesChallengeRequest != null && Object.hasOwnProperty.call(message, "hadesChallengeRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HadesChallengeRequest.verify(message.hadesChallengeRequest, long + 1);
+            if (error)
+              return "hadesChallengeRequest." + error;
+          }
+        }
+        if (message.hadesChallengeReceipt != null && Object.hasOwnProperty.call(message, "hadesChallengeReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HadesChallengeReceipt.verify(message.hadesChallengeReceipt, long + 1);
+            if (error)
+              return "hadesChallengeReceipt." + error;
+          }
+        }
+        if (message.hadesSweepRequest != null && Object.hasOwnProperty.call(message, "hadesSweepRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HadesSweepRequest.verify(message.hadesSweepRequest, long + 1);
+            if (error)
+              return "hadesSweepRequest." + error;
+          }
+        }
+        if (message.hadesSweepReceipt != null && Object.hasOwnProperty.call(message, "hadesSweepReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HadesSweepReceipt.verify(message.hadesSweepReceipt, long + 1);
+            if (error)
+              return "hadesSweepReceipt." + error;
+          }
+        }
+        if (message.hadesRankRequest != null && Object.hasOwnProperty.call(message, "hadesRankRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HadesRankRequest.verify(message.hadesRankRequest, long + 1);
+            if (error)
+              return "hadesRankRequest." + error;
+          }
+        }
+        if (message.hadesRankState != null && Object.hasOwnProperty.call(message, "hadesRankState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.HadesRankState.verify(message.hadesRankState, long + 1);
+            if (error)
+              return "hadesRankState." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -13627,6 +13767,41 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.goddessFashionReceipt))
             throw TypeError(".mxzg.game.Frame.goddessFashionReceipt: object expected");
           message.goddessFashionReceipt = $root.mxzg.game.GoddessFashionReceipt.fromObject(object.goddessFashionReceipt, long + 1);
+        }
+        if (object.hadesState != null) {
+          if (!$util.isObject(object.hadesState))
+            throw TypeError(".mxzg.game.Frame.hadesState: object expected");
+          message.hadesState = $root.mxzg.game.HadesState.fromObject(object.hadesState, long + 1);
+        }
+        if (object.hadesChallengeRequest != null) {
+          if (!$util.isObject(object.hadesChallengeRequest))
+            throw TypeError(".mxzg.game.Frame.hadesChallengeRequest: object expected");
+          message.hadesChallengeRequest = $root.mxzg.game.HadesChallengeRequest.fromObject(object.hadesChallengeRequest, long + 1);
+        }
+        if (object.hadesChallengeReceipt != null) {
+          if (!$util.isObject(object.hadesChallengeReceipt))
+            throw TypeError(".mxzg.game.Frame.hadesChallengeReceipt: object expected");
+          message.hadesChallengeReceipt = $root.mxzg.game.HadesChallengeReceipt.fromObject(object.hadesChallengeReceipt, long + 1);
+        }
+        if (object.hadesSweepRequest != null) {
+          if (!$util.isObject(object.hadesSweepRequest))
+            throw TypeError(".mxzg.game.Frame.hadesSweepRequest: object expected");
+          message.hadesSweepRequest = $root.mxzg.game.HadesSweepRequest.fromObject(object.hadesSweepRequest, long + 1);
+        }
+        if (object.hadesSweepReceipt != null) {
+          if (!$util.isObject(object.hadesSweepReceipt))
+            throw TypeError(".mxzg.game.Frame.hadesSweepReceipt: object expected");
+          message.hadesSweepReceipt = $root.mxzg.game.HadesSweepReceipt.fromObject(object.hadesSweepReceipt, long + 1);
+        }
+        if (object.hadesRankRequest != null) {
+          if (!$util.isObject(object.hadesRankRequest))
+            throw TypeError(".mxzg.game.Frame.hadesRankRequest: object expected");
+          message.hadesRankRequest = $root.mxzg.game.HadesRankRequest.fromObject(object.hadesRankRequest, long + 1);
+        }
+        if (object.hadesRankState != null) {
+          if (!$util.isObject(object.hadesRankState))
+            throw TypeError(".mxzg.game.Frame.hadesRankState: object expected");
+          message.hadesRankState = $root.mxzg.game.HadesRankState.fromObject(object.hadesRankState, long + 1);
         }
         return message;
       };
@@ -15800,6 +15975,41 @@ var mxzg = $root.mxzg = (() => {
           object.goddessFashionReceipt = $root.mxzg.game.GoddessFashionReceipt.toObject(message.goddessFashionReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "goddessFashionReceipt";
+        }
+        if (message.hadesState != null && Object.hasOwnProperty.call(message, "hadesState")) {
+          object.hadesState = $root.mxzg.game.HadesState.toObject(message.hadesState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "hadesState";
+        }
+        if (message.hadesChallengeRequest != null && Object.hasOwnProperty.call(message, "hadesChallengeRequest")) {
+          object.hadesChallengeRequest = $root.mxzg.game.HadesChallengeRequest.toObject(message.hadesChallengeRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "hadesChallengeRequest";
+        }
+        if (message.hadesChallengeReceipt != null && Object.hasOwnProperty.call(message, "hadesChallengeReceipt")) {
+          object.hadesChallengeReceipt = $root.mxzg.game.HadesChallengeReceipt.toObject(message.hadesChallengeReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "hadesChallengeReceipt";
+        }
+        if (message.hadesSweepRequest != null && Object.hasOwnProperty.call(message, "hadesSweepRequest")) {
+          object.hadesSweepRequest = $root.mxzg.game.HadesSweepRequest.toObject(message.hadesSweepRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "hadesSweepRequest";
+        }
+        if (message.hadesSweepReceipt != null && Object.hasOwnProperty.call(message, "hadesSweepReceipt")) {
+          object.hadesSweepReceipt = $root.mxzg.game.HadesSweepReceipt.toObject(message.hadesSweepReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "hadesSweepReceipt";
+        }
+        if (message.hadesRankRequest != null && Object.hasOwnProperty.call(message, "hadesRankRequest")) {
+          object.hadesRankRequest = $root.mxzg.game.HadesRankRequest.toObject(message.hadesRankRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "hadesRankRequest";
+        }
+        if (message.hadesRankState != null && Object.hasOwnProperty.call(message, "hadesRankState")) {
+          object.hadesRankState = $root.mxzg.game.HadesRankState.toObject(message.hadesRankState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "hadesRankState";
         }
         return object;
       };
@@ -156671,6 +156881,1869 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.HeroCommentVoteReceipt";
       };
       return HeroCommentVoteReceipt;
+    })();
+    game.HadesState = (function() {
+      function HadesState(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HadesState.prototype.roleId = "";
+      HadesState.prototype.domain1Floor = 0;
+      HadesState.prototype.domain1ReachedAt = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HadesState.prototype.domain1Power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HadesState.prototype.domain2Floor = 0;
+      HadesState.prototype.domain2ReachedAt = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HadesState.prototype.domain2Power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HadesState.prototype.sweepCount = 0;
+      HadesState.prototype.maxSweepCount = 0;
+      HadesState.prototype.resetAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HadesState.prototype.requiredRoleLevel = 0;
+      HadesState.prototype.requiredWorldLevel = 0;
+      HadesState.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HadesState.create = function create(properties) {
+        return new HadesState(properties);
+      };
+      HadesState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.domain1Floor);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.domain1ReachedAt);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.domain1Power);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.domain2Floor);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.domain2ReachedAt);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int64(message.domain2Power);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).uint32(message.sweepCount);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).uint32(message.maxSweepCount);
+        writer.uint32(
+          /* id 10, wireType 0 =*/
+          80
+        ).int64(message.resetAtSeconds);
+        writer.uint32(
+          /* id 11, wireType 0 =*/
+          88
+        ).uint32(message.requiredRoleLevel);
+        writer.uint32(
+          /* id 12, wireType 0 =*/
+          96
+        ).uint32(message.requiredWorldLevel);
+        writer.uint32(
+          /* id 13, wireType 0 =*/
+          104
+        ).int64(message.assetRevision);
+        return writer;
+      };
+      HadesState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HadesState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.domain1Floor = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.domain1ReachedAt = reader.int64();
+              break;
+            }
+            case 4: {
+              message.domain1Power = reader.int64();
+              break;
+            }
+            case 5: {
+              message.domain2Floor = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.domain2ReachedAt = reader.int64();
+              break;
+            }
+            case 7: {
+              message.domain2Power = reader.int64();
+              break;
+            }
+            case 8: {
+              message.sweepCount = reader.uint32();
+              break;
+            }
+            case 9: {
+              message.maxSweepCount = reader.uint32();
+              break;
+            }
+            case 10: {
+              message.resetAtSeconds = reader.int64();
+              break;
+            }
+            case 11: {
+              message.requiredRoleLevel = reader.uint32();
+              break;
+            }
+            case 12: {
+              message.requiredWorldLevel = reader.uint32();
+              break;
+            }
+            case 13: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "domain1Floor"))
+          throw $util.ProtocolError("missing required 'domain1Floor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "domain1ReachedAt"))
+          throw $util.ProtocolError("missing required 'domain1ReachedAt'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "domain1Power"))
+          throw $util.ProtocolError("missing required 'domain1Power'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "domain2Floor"))
+          throw $util.ProtocolError("missing required 'domain2Floor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "domain2ReachedAt"))
+          throw $util.ProtocolError("missing required 'domain2ReachedAt'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "domain2Power"))
+          throw $util.ProtocolError("missing required 'domain2Power'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sweepCount"))
+          throw $util.ProtocolError("missing required 'sweepCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxSweepCount"))
+          throw $util.ProtocolError("missing required 'maxSweepCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "resetAtSeconds"))
+          throw $util.ProtocolError("missing required 'resetAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requiredRoleLevel"))
+          throw $util.ProtocolError("missing required 'requiredRoleLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requiredWorldLevel"))
+          throw $util.ProtocolError("missing required 'requiredWorldLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        return message;
+      };
+      HadesState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.domain1Floor))
+          return "domain1Floor: integer expected";
+        if (!$util.isInteger(message.domain1ReachedAt) && !(message.domain1ReachedAt && $util.isInteger(message.domain1ReachedAt.low) && $util.isInteger(message.domain1ReachedAt.high)))
+          return "domain1ReachedAt: integer|Long expected";
+        if (!$util.isInteger(message.domain1Power) && !(message.domain1Power && $util.isInteger(message.domain1Power.low) && $util.isInteger(message.domain1Power.high)))
+          return "domain1Power: integer|Long expected";
+        if (!$util.isInteger(message.domain2Floor))
+          return "domain2Floor: integer expected";
+        if (!$util.isInteger(message.domain2ReachedAt) && !(message.domain2ReachedAt && $util.isInteger(message.domain2ReachedAt.low) && $util.isInteger(message.domain2ReachedAt.high)))
+          return "domain2ReachedAt: integer|Long expected";
+        if (!$util.isInteger(message.domain2Power) && !(message.domain2Power && $util.isInteger(message.domain2Power.low) && $util.isInteger(message.domain2Power.high)))
+          return "domain2Power: integer|Long expected";
+        if (!$util.isInteger(message.sweepCount))
+          return "sweepCount: integer expected";
+        if (!$util.isInteger(message.maxSweepCount))
+          return "maxSweepCount: integer expected";
+        if (!$util.isInteger(message.resetAtSeconds) && !(message.resetAtSeconds && $util.isInteger(message.resetAtSeconds.low) && $util.isInteger(message.resetAtSeconds.high)))
+          return "resetAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.requiredRoleLevel))
+          return "requiredRoleLevel: integer expected";
+        if (!$util.isInteger(message.requiredWorldLevel))
+          return "requiredWorldLevel: integer expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        return null;
+      };
+      HadesState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HadesState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HadesState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HadesState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.domain1Floor != null)
+          message.domain1Floor = object.domain1Floor >>> 0;
+        if (object.domain1ReachedAt != null) {
+          if ($util.Long)
+            message.domain1ReachedAt = $util.Long.fromValue(object.domain1ReachedAt, false);
+          else if (typeof object.domain1ReachedAt === "string")
+            message.domain1ReachedAt = parseInt(object.domain1ReachedAt, 10);
+          else if (typeof object.domain1ReachedAt === "number")
+            message.domain1ReachedAt = object.domain1ReachedAt;
+          else if (typeof object.domain1ReachedAt === "object")
+            message.domain1ReachedAt = new $util.LongBits(object.domain1ReachedAt.low >>> 0, object.domain1ReachedAt.high >>> 0).toNumber();
+        }
+        if (object.domain1Power != null) {
+          if ($util.Long)
+            message.domain1Power = $util.Long.fromValue(object.domain1Power, false);
+          else if (typeof object.domain1Power === "string")
+            message.domain1Power = parseInt(object.domain1Power, 10);
+          else if (typeof object.domain1Power === "number")
+            message.domain1Power = object.domain1Power;
+          else if (typeof object.domain1Power === "object")
+            message.domain1Power = new $util.LongBits(object.domain1Power.low >>> 0, object.domain1Power.high >>> 0).toNumber();
+        }
+        if (object.domain2Floor != null)
+          message.domain2Floor = object.domain2Floor >>> 0;
+        if (object.domain2ReachedAt != null) {
+          if ($util.Long)
+            message.domain2ReachedAt = $util.Long.fromValue(object.domain2ReachedAt, false);
+          else if (typeof object.domain2ReachedAt === "string")
+            message.domain2ReachedAt = parseInt(object.domain2ReachedAt, 10);
+          else if (typeof object.domain2ReachedAt === "number")
+            message.domain2ReachedAt = object.domain2ReachedAt;
+          else if (typeof object.domain2ReachedAt === "object")
+            message.domain2ReachedAt = new $util.LongBits(object.domain2ReachedAt.low >>> 0, object.domain2ReachedAt.high >>> 0).toNumber();
+        }
+        if (object.domain2Power != null) {
+          if ($util.Long)
+            message.domain2Power = $util.Long.fromValue(object.domain2Power, false);
+          else if (typeof object.domain2Power === "string")
+            message.domain2Power = parseInt(object.domain2Power, 10);
+          else if (typeof object.domain2Power === "number")
+            message.domain2Power = object.domain2Power;
+          else if (typeof object.domain2Power === "object")
+            message.domain2Power = new $util.LongBits(object.domain2Power.low >>> 0, object.domain2Power.high >>> 0).toNumber();
+        }
+        if (object.sweepCount != null)
+          message.sweepCount = object.sweepCount >>> 0;
+        if (object.maxSweepCount != null)
+          message.maxSweepCount = object.maxSweepCount >>> 0;
+        if (object.resetAtSeconds != null) {
+          if ($util.Long)
+            message.resetAtSeconds = $util.Long.fromValue(object.resetAtSeconds, false);
+          else if (typeof object.resetAtSeconds === "string")
+            message.resetAtSeconds = parseInt(object.resetAtSeconds, 10);
+          else if (typeof object.resetAtSeconds === "number")
+            message.resetAtSeconds = object.resetAtSeconds;
+          else if (typeof object.resetAtSeconds === "object")
+            message.resetAtSeconds = new $util.LongBits(object.resetAtSeconds.low >>> 0, object.resetAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.requiredRoleLevel != null)
+          message.requiredRoleLevel = object.requiredRoleLevel >>> 0;
+        if (object.requiredWorldLevel != null)
+          message.requiredWorldLevel = object.requiredWorldLevel >>> 0;
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      HadesState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          object.domain1Floor = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.domain1ReachedAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.domain1ReachedAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.domain1Power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.domain1Power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.domain2Floor = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.domain2ReachedAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.domain2ReachedAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.domain2Power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.domain2Power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.sweepCount = 0;
+          object.maxSweepCount = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.resetAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.resetAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.requiredRoleLevel = 0;
+          object.requiredWorldLevel = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.domain1Floor != null && Object.hasOwnProperty.call(message, "domain1Floor"))
+          object.domain1Floor = message.domain1Floor;
+        if (message.domain1ReachedAt != null && Object.hasOwnProperty.call(message, "domain1ReachedAt"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.domain1ReachedAt = typeof message.domain1ReachedAt === "number" ? BigInt(message.domain1ReachedAt) : $util.Long.fromBits(message.domain1ReachedAt.low >>> 0, message.domain1ReachedAt.high >>> 0, false).toBigInt();
+          else if (typeof message.domain1ReachedAt === "number")
+            object.domain1ReachedAt = options.longs === String ? String(message.domain1ReachedAt) : message.domain1ReachedAt;
+          else
+            object.domain1ReachedAt = options.longs === String ? $util.Long.prototype.toString.call(message.domain1ReachedAt) : options.longs === Number ? new $util.LongBits(message.domain1ReachedAt.low >>> 0, message.domain1ReachedAt.high >>> 0).toNumber() : message.domain1ReachedAt;
+        if (message.domain1Power != null && Object.hasOwnProperty.call(message, "domain1Power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.domain1Power = typeof message.domain1Power === "number" ? BigInt(message.domain1Power) : $util.Long.fromBits(message.domain1Power.low >>> 0, message.domain1Power.high >>> 0, false).toBigInt();
+          else if (typeof message.domain1Power === "number")
+            object.domain1Power = options.longs === String ? String(message.domain1Power) : message.domain1Power;
+          else
+            object.domain1Power = options.longs === String ? $util.Long.prototype.toString.call(message.domain1Power) : options.longs === Number ? new $util.LongBits(message.domain1Power.low >>> 0, message.domain1Power.high >>> 0).toNumber() : message.domain1Power;
+        if (message.domain2Floor != null && Object.hasOwnProperty.call(message, "domain2Floor"))
+          object.domain2Floor = message.domain2Floor;
+        if (message.domain2ReachedAt != null && Object.hasOwnProperty.call(message, "domain2ReachedAt"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.domain2ReachedAt = typeof message.domain2ReachedAt === "number" ? BigInt(message.domain2ReachedAt) : $util.Long.fromBits(message.domain2ReachedAt.low >>> 0, message.domain2ReachedAt.high >>> 0, false).toBigInt();
+          else if (typeof message.domain2ReachedAt === "number")
+            object.domain2ReachedAt = options.longs === String ? String(message.domain2ReachedAt) : message.domain2ReachedAt;
+          else
+            object.domain2ReachedAt = options.longs === String ? $util.Long.prototype.toString.call(message.domain2ReachedAt) : options.longs === Number ? new $util.LongBits(message.domain2ReachedAt.low >>> 0, message.domain2ReachedAt.high >>> 0).toNumber() : message.domain2ReachedAt;
+        if (message.domain2Power != null && Object.hasOwnProperty.call(message, "domain2Power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.domain2Power = typeof message.domain2Power === "number" ? BigInt(message.domain2Power) : $util.Long.fromBits(message.domain2Power.low >>> 0, message.domain2Power.high >>> 0, false).toBigInt();
+          else if (typeof message.domain2Power === "number")
+            object.domain2Power = options.longs === String ? String(message.domain2Power) : message.domain2Power;
+          else
+            object.domain2Power = options.longs === String ? $util.Long.prototype.toString.call(message.domain2Power) : options.longs === Number ? new $util.LongBits(message.domain2Power.low >>> 0, message.domain2Power.high >>> 0).toNumber() : message.domain2Power;
+        if (message.sweepCount != null && Object.hasOwnProperty.call(message, "sweepCount"))
+          object.sweepCount = message.sweepCount;
+        if (message.maxSweepCount != null && Object.hasOwnProperty.call(message, "maxSweepCount"))
+          object.maxSweepCount = message.maxSweepCount;
+        if (message.resetAtSeconds != null && Object.hasOwnProperty.call(message, "resetAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.resetAtSeconds = typeof message.resetAtSeconds === "number" ? BigInt(message.resetAtSeconds) : $util.Long.fromBits(message.resetAtSeconds.low >>> 0, message.resetAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.resetAtSeconds === "number")
+            object.resetAtSeconds = options.longs === String ? String(message.resetAtSeconds) : message.resetAtSeconds;
+          else
+            object.resetAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.resetAtSeconds) : options.longs === Number ? new $util.LongBits(message.resetAtSeconds.low >>> 0, message.resetAtSeconds.high >>> 0).toNumber() : message.resetAtSeconds;
+        if (message.requiredRoleLevel != null && Object.hasOwnProperty.call(message, "requiredRoleLevel"))
+          object.requiredRoleLevel = message.requiredRoleLevel;
+        if (message.requiredWorldLevel != null && Object.hasOwnProperty.call(message, "requiredWorldLevel"))
+          object.requiredWorldLevel = message.requiredWorldLevel;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        return object;
+      };
+      HadesState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HadesState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HadesState";
+      };
+      return HadesState;
+    })();
+    game.HadesChallengeRequest = (function() {
+      function HadesChallengeRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HadesChallengeRequest.prototype.requestId = "";
+      HadesChallengeRequest.prototype.domain = 0;
+      HadesChallengeRequest.prototype.expectedFloor = 0;
+      HadesChallengeRequest.create = function create(properties) {
+        return new HadesChallengeRequest(properties);
+      };
+      HadesChallengeRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.domain);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.expectedFloor);
+        return writer;
+      };
+      HadesChallengeRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HadesChallengeRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.domain = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.expectedFloor = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "domain"))
+          throw $util.ProtocolError("missing required 'domain'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedFloor"))
+          throw $util.ProtocolError("missing required 'expectedFloor'", { instance: message });
+        return message;
+      };
+      HadesChallengeRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.domain))
+          return "domain: integer expected";
+        if (!$util.isInteger(message.expectedFloor))
+          return "expectedFloor: integer expected";
+        return null;
+      };
+      HadesChallengeRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HadesChallengeRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HadesChallengeRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HadesChallengeRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.domain != null)
+          message.domain = object.domain >>> 0;
+        if (object.expectedFloor != null)
+          message.expectedFloor = object.expectedFloor >>> 0;
+        return message;
+      };
+      HadesChallengeRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.domain = 0;
+          object.expectedFloor = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.domain != null && Object.hasOwnProperty.call(message, "domain"))
+          object.domain = message.domain;
+        if (message.expectedFloor != null && Object.hasOwnProperty.call(message, "expectedFloor"))
+          object.expectedFloor = message.expectedFloor;
+        return object;
+      };
+      HadesChallengeRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HadesChallengeRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HadesChallengeRequest";
+      };
+      return HadesChallengeRequest;
+    })();
+    game.HadesChallengeReceipt = (function() {
+      function HadesChallengeReceipt(properties) {
+        this.rewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HadesChallengeReceipt.prototype.requestId = "";
+      HadesChallengeReceipt.prototype.domain = 0;
+      HadesChallengeReceipt.prototype.floor = 0;
+      HadesChallengeReceipt.prototype.won = false;
+      HadesChallengeReceipt.prototype.firstClear = false;
+      HadesChallengeReceipt.prototype.state = null;
+      HadesChallengeReceipt.prototype.rewards = $util.emptyArray;
+      HadesChallengeReceipt.prototype.battleReport = null;
+      HadesChallengeReceipt.create = function create(properties) {
+        return new HadesChallengeReceipt(properties);
+      };
+      HadesChallengeReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.domain);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.floor);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).bool(message.won);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).bool(message.firstClear);
+        $root.mxzg.game.HadesState.encode(message.state, writer.uint32(
+          /* id 6, wireType 2 =*/
+          50
+        ).fork(), q + 1).ldelim();
+        if (message.rewards != null && message.rewards.length)
+          for (let i = 0; i < message.rewards.length; ++i)
+            $root.mxzg.game.SmithItemAmount.encode(message.rewards[i], writer.uint32(
+              /* id 7, wireType 2 =*/
+              58
+            ).fork(), q + 1).ldelim();
+        $root.mxzg.game.BattleReplay.encode(message.battleReport, writer.uint32(
+          /* id 8, wireType 2 =*/
+          66
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      HadesChallengeReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HadesChallengeReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.domain = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.floor = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.won = reader.bool();
+              break;
+            }
+            case 5: {
+              message.firstClear = reader.bool();
+              break;
+            }
+            case 6: {
+              message.state = $root.mxzg.game.HadesState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 7: {
+              if (!(message.rewards && message.rewards.length))
+                message.rewards = [];
+              message.rewards.push($root.mxzg.game.SmithItemAmount.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 8: {
+              message.battleReport = $root.mxzg.game.BattleReplay.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "domain"))
+          throw $util.ProtocolError("missing required 'domain'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "floor"))
+          throw $util.ProtocolError("missing required 'floor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "won"))
+          throw $util.ProtocolError("missing required 'won'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "firstClear"))
+          throw $util.ProtocolError("missing required 'firstClear'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "battleReport"))
+          throw $util.ProtocolError("missing required 'battleReport'", { instance: message });
+        return message;
+      };
+      HadesChallengeReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.domain))
+          return "domain: integer expected";
+        if (!$util.isInteger(message.floor))
+          return "floor: integer expected";
+        if (typeof message.won !== "boolean")
+          return "won: boolean expected";
+        if (typeof message.firstClear !== "boolean")
+          return "firstClear: boolean expected";
+        {
+          let error = $root.mxzg.game.HadesState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        if (message.rewards != null && Object.hasOwnProperty.call(message, "rewards")) {
+          if (!Array.isArray(message.rewards))
+            return "rewards: array expected";
+          for (let i = 0; i < message.rewards.length; ++i) {
+            let error = $root.mxzg.game.SmithItemAmount.verify(message.rewards[i], long + 1);
+            if (error)
+              return "rewards." + error;
+          }
+        }
+        {
+          let error = $root.mxzg.game.BattleReplay.verify(message.battleReport, long + 1);
+          if (error)
+            return "battleReport." + error;
+        }
+        return null;
+      };
+      HadesChallengeReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HadesChallengeReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HadesChallengeReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HadesChallengeReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.domain != null)
+          message.domain = object.domain >>> 0;
+        if (object.floor != null)
+          message.floor = object.floor >>> 0;
+        if (object.won != null)
+          message.won = Boolean(object.won);
+        if (object.firstClear != null)
+          message.firstClear = Boolean(object.firstClear);
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.HadesChallengeReceipt.state: object expected");
+          message.state = $root.mxzg.game.HadesState.fromObject(object.state, long + 1);
+        }
+        if (object.rewards) {
+          if (!Array.isArray(object.rewards))
+            throw TypeError(".mxzg.game.HadesChallengeReceipt.rewards: array expected");
+          message.rewards = [];
+          for (let i = 0; i < object.rewards.length; ++i) {
+            if (!$util.isObject(object.rewards[i]))
+              throw TypeError(".mxzg.game.HadesChallengeReceipt.rewards: object expected");
+            message.rewards[i] = $root.mxzg.game.SmithItemAmount.fromObject(object.rewards[i], long + 1);
+          }
+        }
+        if (object.battleReport != null) {
+          if (!$util.isObject(object.battleReport))
+            throw TypeError(".mxzg.game.HadesChallengeReceipt.battleReport: object expected");
+          message.battleReport = $root.mxzg.game.BattleReplay.fromObject(object.battleReport, long + 1);
+        }
+        return message;
+      };
+      HadesChallengeReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.rewards = [];
+        if (options.defaults) {
+          object.requestId = "";
+          object.domain = 0;
+          object.floor = 0;
+          object.won = false;
+          object.firstClear = false;
+          object.state = null;
+          object.battleReport = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.domain != null && Object.hasOwnProperty.call(message, "domain"))
+          object.domain = message.domain;
+        if (message.floor != null && Object.hasOwnProperty.call(message, "floor"))
+          object.floor = message.floor;
+        if (message.won != null && Object.hasOwnProperty.call(message, "won"))
+          object.won = message.won;
+        if (message.firstClear != null && Object.hasOwnProperty.call(message, "firstClear"))
+          object.firstClear = message.firstClear;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.HadesState.toObject(message.state, options, q + 1);
+        if (message.rewards && message.rewards.length) {
+          object.rewards = [];
+          for (let j = 0; j < message.rewards.length; ++j)
+            object.rewards[j] = $root.mxzg.game.SmithItemAmount.toObject(message.rewards[j], options, q + 1);
+        }
+        if (message.battleReport != null && Object.hasOwnProperty.call(message, "battleReport"))
+          object.battleReport = $root.mxzg.game.BattleReplay.toObject(message.battleReport, options, q + 1);
+        return object;
+      };
+      HadesChallengeReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HadesChallengeReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HadesChallengeReceipt";
+      };
+      return HadesChallengeReceipt;
+    })();
+    game.HadesSweepRequest = (function() {
+      function HadesSweepRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HadesSweepRequest.prototype.requestId = "";
+      HadesSweepRequest.prototype.domain = 0;
+      HadesSweepRequest.prototype.expectedSweepCount = 0;
+      HadesSweepRequest.create = function create(properties) {
+        return new HadesSweepRequest(properties);
+      };
+      HadesSweepRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.domain);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.expectedSweepCount);
+        return writer;
+      };
+      HadesSweepRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HadesSweepRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.domain = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.expectedSweepCount = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "domain"))
+          throw $util.ProtocolError("missing required 'domain'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedSweepCount"))
+          throw $util.ProtocolError("missing required 'expectedSweepCount'", { instance: message });
+        return message;
+      };
+      HadesSweepRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.domain))
+          return "domain: integer expected";
+        if (!$util.isInteger(message.expectedSweepCount))
+          return "expectedSweepCount: integer expected";
+        return null;
+      };
+      HadesSweepRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HadesSweepRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HadesSweepRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HadesSweepRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.domain != null)
+          message.domain = object.domain >>> 0;
+        if (object.expectedSweepCount != null)
+          message.expectedSweepCount = object.expectedSweepCount >>> 0;
+        return message;
+      };
+      HadesSweepRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.domain = 0;
+          object.expectedSweepCount = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.domain != null && Object.hasOwnProperty.call(message, "domain"))
+          object.domain = message.domain;
+        if (message.expectedSweepCount != null && Object.hasOwnProperty.call(message, "expectedSweepCount"))
+          object.expectedSweepCount = message.expectedSweepCount;
+        return object;
+      };
+      HadesSweepRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HadesSweepRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HadesSweepRequest";
+      };
+      return HadesSweepRequest;
+    })();
+    game.HadesSweepReceipt = (function() {
+      function HadesSweepReceipt(properties) {
+        this.rewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HadesSweepReceipt.prototype.requestId = "";
+      HadesSweepReceipt.prototype.domain = 0;
+      HadesSweepReceipt.prototype.sweptFloor = 0;
+      HadesSweepReceipt.prototype.sweepCount = 0;
+      HadesSweepReceipt.prototype.state = null;
+      HadesSweepReceipt.prototype.rewards = $util.emptyArray;
+      HadesSweepReceipt.create = function create(properties) {
+        return new HadesSweepReceipt(properties);
+      };
+      HadesSweepReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.domain);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.sweptFloor);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.sweepCount);
+        $root.mxzg.game.HadesState.encode(message.state, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        if (message.rewards != null && message.rewards.length)
+          for (let i = 0; i < message.rewards.length; ++i)
+            $root.mxzg.game.SmithItemAmount.encode(message.rewards[i], writer.uint32(
+              /* id 6, wireType 2 =*/
+              50
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      HadesSweepReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HadesSweepReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.domain = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.sweptFloor = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.sweepCount = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.state = $root.mxzg.game.HadesState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 6: {
+              if (!(message.rewards && message.rewards.length))
+                message.rewards = [];
+              message.rewards.push($root.mxzg.game.SmithItemAmount.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "domain"))
+          throw $util.ProtocolError("missing required 'domain'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sweptFloor"))
+          throw $util.ProtocolError("missing required 'sweptFloor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sweepCount"))
+          throw $util.ProtocolError("missing required 'sweepCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      HadesSweepReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.domain))
+          return "domain: integer expected";
+        if (!$util.isInteger(message.sweptFloor))
+          return "sweptFloor: integer expected";
+        if (!$util.isInteger(message.sweepCount))
+          return "sweepCount: integer expected";
+        {
+          let error = $root.mxzg.game.HadesState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        if (message.rewards != null && Object.hasOwnProperty.call(message, "rewards")) {
+          if (!Array.isArray(message.rewards))
+            return "rewards: array expected";
+          for (let i = 0; i < message.rewards.length; ++i) {
+            let error = $root.mxzg.game.SmithItemAmount.verify(message.rewards[i], long + 1);
+            if (error)
+              return "rewards." + error;
+          }
+        }
+        return null;
+      };
+      HadesSweepReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HadesSweepReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HadesSweepReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HadesSweepReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.domain != null)
+          message.domain = object.domain >>> 0;
+        if (object.sweptFloor != null)
+          message.sweptFloor = object.sweptFloor >>> 0;
+        if (object.sweepCount != null)
+          message.sweepCount = object.sweepCount >>> 0;
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.HadesSweepReceipt.state: object expected");
+          message.state = $root.mxzg.game.HadesState.fromObject(object.state, long + 1);
+        }
+        if (object.rewards) {
+          if (!Array.isArray(object.rewards))
+            throw TypeError(".mxzg.game.HadesSweepReceipt.rewards: array expected");
+          message.rewards = [];
+          for (let i = 0; i < object.rewards.length; ++i) {
+            if (!$util.isObject(object.rewards[i]))
+              throw TypeError(".mxzg.game.HadesSweepReceipt.rewards: object expected");
+            message.rewards[i] = $root.mxzg.game.SmithItemAmount.fromObject(object.rewards[i], long + 1);
+          }
+        }
+        return message;
+      };
+      HadesSweepReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.rewards = [];
+        if (options.defaults) {
+          object.requestId = "";
+          object.domain = 0;
+          object.sweptFloor = 0;
+          object.sweepCount = 0;
+          object.state = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.domain != null && Object.hasOwnProperty.call(message, "domain"))
+          object.domain = message.domain;
+        if (message.sweptFloor != null && Object.hasOwnProperty.call(message, "sweptFloor"))
+          object.sweptFloor = message.sweptFloor;
+        if (message.sweepCount != null && Object.hasOwnProperty.call(message, "sweepCount"))
+          object.sweepCount = message.sweepCount;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.HadesState.toObject(message.state, options, q + 1);
+        if (message.rewards && message.rewards.length) {
+          object.rewards = [];
+          for (let j = 0; j < message.rewards.length; ++j)
+            object.rewards[j] = $root.mxzg.game.SmithItemAmount.toObject(message.rewards[j], options, q + 1);
+        }
+        return object;
+      };
+      HadesSweepReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HadesSweepReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HadesSweepReceipt";
+      };
+      return HadesSweepReceipt;
+    })();
+    game.HadesRankRequest = (function() {
+      function HadesRankRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HadesRankRequest.prototype.domain = 0;
+      HadesRankRequest.create = function create(properties) {
+        return new HadesRankRequest(properties);
+      };
+      HadesRankRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.domain);
+        return writer;
+      };
+      HadesRankRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HadesRankRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.domain = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "domain"))
+          throw $util.ProtocolError("missing required 'domain'", { instance: message });
+        return message;
+      };
+      HadesRankRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.domain))
+          return "domain: integer expected";
+        return null;
+      };
+      HadesRankRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HadesRankRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HadesRankRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HadesRankRequest();
+        if (object.domain != null)
+          message.domain = object.domain >>> 0;
+        return message;
+      };
+      HadesRankRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.domain = 0;
+        if (message.domain != null && Object.hasOwnProperty.call(message, "domain"))
+          object.domain = message.domain;
+        return object;
+      };
+      HadesRankRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HadesRankRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HadesRankRequest";
+      };
+      return HadesRankRequest;
+    })();
+    game.HadesRankEntry = (function() {
+      function HadesRankEntry(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HadesRankEntry.prototype.rank = 0;
+      HadesRankEntry.prototype.roleId = "";
+      HadesRankEntry.prototype.name = "";
+      HadesRankEntry.prototype.level = 0;
+      HadesRankEntry.prototype.headId = 0;
+      HadesRankEntry.prototype.borderId = 0;
+      HadesRankEntry.prototype.floor = 0;
+      HadesRankEntry.prototype.power = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HadesRankEntry.prototype.reachedAt = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      HadesRankEntry.create = function create(properties) {
+        return new HadesRankEntry(properties);
+      };
+      HadesRankEntry.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.rank);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.name);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.level);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.headId);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.borderId);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).uint32(message.floor);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).int64(message.power);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).int64(message.reachedAt);
+        return writer;
+      };
+      HadesRankEntry.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HadesRankEntry();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.rank = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.name = reader.string();
+              break;
+            }
+            case 4: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.headId = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.borderId = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.floor = reader.uint32();
+              break;
+            }
+            case 8: {
+              message.power = reader.int64();
+              break;
+            }
+            case 9: {
+              message.reachedAt = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "rank"))
+          throw $util.ProtocolError("missing required 'rank'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "name"))
+          throw $util.ProtocolError("missing required 'name'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "headId"))
+          throw $util.ProtocolError("missing required 'headId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "borderId"))
+          throw $util.ProtocolError("missing required 'borderId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "floor"))
+          throw $util.ProtocolError("missing required 'floor'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "power"))
+          throw $util.ProtocolError("missing required 'power'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "reachedAt"))
+          throw $util.ProtocolError("missing required 'reachedAt'", { instance: message });
+        return message;
+      };
+      HadesRankEntry.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.rank))
+          return "rank: integer expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.name))
+          return "name: string expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.headId))
+          return "headId: integer expected";
+        if (!$util.isInteger(message.borderId))
+          return "borderId: integer expected";
+        if (!$util.isInteger(message.floor))
+          return "floor: integer expected";
+        if (!$util.isInteger(message.power) && !(message.power && $util.isInteger(message.power.low) && $util.isInteger(message.power.high)))
+          return "power: integer|Long expected";
+        if (!$util.isInteger(message.reachedAt) && !(message.reachedAt && $util.isInteger(message.reachedAt.low) && $util.isInteger(message.reachedAt.high)))
+          return "reachedAt: integer|Long expected";
+        return null;
+      };
+      HadesRankEntry.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HadesRankEntry)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HadesRankEntry: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HadesRankEntry();
+        if (object.rank != null)
+          message.rank = object.rank >>> 0;
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.name != null)
+          message.name = String(object.name);
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.headId != null)
+          message.headId = object.headId >>> 0;
+        if (object.borderId != null)
+          message.borderId = object.borderId >>> 0;
+        if (object.floor != null)
+          message.floor = object.floor >>> 0;
+        if (object.power != null) {
+          if ($util.Long)
+            message.power = $util.Long.fromValue(object.power, false);
+          else if (typeof object.power === "string")
+            message.power = parseInt(object.power, 10);
+          else if (typeof object.power === "number")
+            message.power = object.power;
+          else if (typeof object.power === "object")
+            message.power = new $util.LongBits(object.power.low >>> 0, object.power.high >>> 0).toNumber();
+        }
+        if (object.reachedAt != null) {
+          if ($util.Long)
+            message.reachedAt = $util.Long.fromValue(object.reachedAt, false);
+          else if (typeof object.reachedAt === "string")
+            message.reachedAt = parseInt(object.reachedAt, 10);
+          else if (typeof object.reachedAt === "number")
+            message.reachedAt = object.reachedAt;
+          else if (typeof object.reachedAt === "object")
+            message.reachedAt = new $util.LongBits(object.reachedAt.low >>> 0, object.reachedAt.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      HadesRankEntry.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.rank = 0;
+          object.roleId = "";
+          object.name = "";
+          object.level = 0;
+          object.headId = 0;
+          object.borderId = 0;
+          object.floor = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.power = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.power = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.reachedAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.reachedAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.rank != null && Object.hasOwnProperty.call(message, "rank"))
+          object.rank = message.rank;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.name != null && Object.hasOwnProperty.call(message, "name"))
+          object.name = message.name;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.headId != null && Object.hasOwnProperty.call(message, "headId"))
+          object.headId = message.headId;
+        if (message.borderId != null && Object.hasOwnProperty.call(message, "borderId"))
+          object.borderId = message.borderId;
+        if (message.floor != null && Object.hasOwnProperty.call(message, "floor"))
+          object.floor = message.floor;
+        if (message.power != null && Object.hasOwnProperty.call(message, "power"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.power = typeof message.power === "number" ? BigInt(message.power) : $util.Long.fromBits(message.power.low >>> 0, message.power.high >>> 0, false).toBigInt();
+          else if (typeof message.power === "number")
+            object.power = options.longs === String ? String(message.power) : message.power;
+          else
+            object.power = options.longs === String ? $util.Long.prototype.toString.call(message.power) : options.longs === Number ? new $util.LongBits(message.power.low >>> 0, message.power.high >>> 0).toNumber() : message.power;
+        if (message.reachedAt != null && Object.hasOwnProperty.call(message, "reachedAt"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.reachedAt = typeof message.reachedAt === "number" ? BigInt(message.reachedAt) : $util.Long.fromBits(message.reachedAt.low >>> 0, message.reachedAt.high >>> 0, false).toBigInt();
+          else if (typeof message.reachedAt === "number")
+            object.reachedAt = options.longs === String ? String(message.reachedAt) : message.reachedAt;
+          else
+            object.reachedAt = options.longs === String ? $util.Long.prototype.toString.call(message.reachedAt) : options.longs === Number ? new $util.LongBits(message.reachedAt.low >>> 0, message.reachedAt.high >>> 0).toNumber() : message.reachedAt;
+        return object;
+      };
+      HadesRankEntry.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HadesRankEntry.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HadesRankEntry";
+      };
+      return HadesRankEntry;
+    })();
+    game.HadesRankState = (function() {
+      function HadesRankState(properties) {
+        this.entries = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HadesRankState.prototype.roleId = "";
+      HadesRankState.prototype.domain = 0;
+      HadesRankState.prototype.entries = $util.emptyArray;
+      HadesRankState.prototype.own = null;
+      HadesRankState.create = function create(properties) {
+        return new HadesRankState(properties);
+      };
+      HadesRankState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.domain);
+        if (message.entries != null && message.entries.length)
+          for (let i = 0; i < message.entries.length; ++i)
+            $root.mxzg.game.HadesRankEntry.encode(message.entries[i], writer.uint32(
+              /* id 3, wireType 2 =*/
+              26
+            ).fork(), q + 1).ldelim();
+        $root.mxzg.game.HadesRankEntry.encode(message.own, writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      HadesRankState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HadesRankState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.domain = reader.uint32();
+              break;
+            }
+            case 3: {
+              if (!(message.entries && message.entries.length))
+                message.entries = [];
+              message.entries.push($root.mxzg.game.HadesRankEntry.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 4: {
+              message.own = $root.mxzg.game.HadesRankEntry.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "domain"))
+          throw $util.ProtocolError("missing required 'domain'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "own"))
+          throw $util.ProtocolError("missing required 'own'", { instance: message });
+        return message;
+      };
+      HadesRankState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.domain))
+          return "domain: integer expected";
+        if (message.entries != null && Object.hasOwnProperty.call(message, "entries")) {
+          if (!Array.isArray(message.entries))
+            return "entries: array expected";
+          for (let i = 0; i < message.entries.length; ++i) {
+            let error = $root.mxzg.game.HadesRankEntry.verify(message.entries[i], long + 1);
+            if (error)
+              return "entries." + error;
+          }
+        }
+        {
+          let error = $root.mxzg.game.HadesRankEntry.verify(message.own, long + 1);
+          if (error)
+            return "own." + error;
+        }
+        return null;
+      };
+      HadesRankState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HadesRankState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HadesRankState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HadesRankState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.domain != null)
+          message.domain = object.domain >>> 0;
+        if (object.entries) {
+          if (!Array.isArray(object.entries))
+            throw TypeError(".mxzg.game.HadesRankState.entries: array expected");
+          message.entries = [];
+          for (let i = 0; i < object.entries.length; ++i) {
+            if (!$util.isObject(object.entries[i]))
+              throw TypeError(".mxzg.game.HadesRankState.entries: object expected");
+            message.entries[i] = $root.mxzg.game.HadesRankEntry.fromObject(object.entries[i], long + 1);
+          }
+        }
+        if (object.own != null) {
+          if (!$util.isObject(object.own))
+            throw TypeError(".mxzg.game.HadesRankState.own: object expected");
+          message.own = $root.mxzg.game.HadesRankEntry.fromObject(object.own, long + 1);
+        }
+        return message;
+      };
+      HadesRankState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.entries = [];
+        if (options.defaults) {
+          object.roleId = "";
+          object.domain = 0;
+          object.own = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.domain != null && Object.hasOwnProperty.call(message, "domain"))
+          object.domain = message.domain;
+        if (message.entries && message.entries.length) {
+          object.entries = [];
+          for (let j = 0; j < message.entries.length; ++j)
+            object.entries[j] = $root.mxzg.game.HadesRankEntry.toObject(message.entries[j], options, q + 1);
+        }
+        if (message.own != null && Object.hasOwnProperty.call(message, "own"))
+          object.own = $root.mxzg.game.HadesRankEntry.toObject(message.own, options, q + 1);
+        return object;
+      };
+      HadesRankState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HadesRankState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HadesRankState";
+      };
+      return HadesRankState;
     })();
     return game;
   })();

@@ -22,10 +22,16 @@ final class BattleOpeningEffects {
         }
         var first = arts.getFirst();
         return switch (arts.size()) {
-            case 1 -> listener(first) || onHit(first) || speed(first) || replacement(first);
+            case 1 -> listener(first) || onHit(first) || speed(first) || replacement(first) || retaliation(first);
             case 2 -> paired(first, arts.getLast());
             default -> false;
         };
+    }
+
+    /** 受击时向攻击者施加技伤减益，或被暴击后向该攻击者排队普攻。 */
+    private static boolean retaliation(Art art) {
+        return self(fixed(171, 0, 999, 0, COPY, GROUP).then(inherit(stat(-200, 3, 2, GROUP)))).matches(art)
+            || self(fixed(175, 0, 999, 0, COPY).then(inherit(rate(1301)))).matches(art);
     }
 
     /** 只有这一种普攻替换声明使用超过万分母的安装值，子动作概率独立校验。 */

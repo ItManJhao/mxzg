@@ -422,11 +422,6 @@ public final class HeroBattleChapterScenario {
 
     /** 普通战斗预检技能；先手与原排期一致，未知效果或演出明确拒绝。 */
     public void requireSupportedSkill(HeroBattleSkillUtils.Skill skill) {
-        requireSupportedSkill(skill, false);
-    }
-
-    /** 公会战镜像在普通技能范围上接入自身生命上限变化的被动。 */
-    private void requireSupportedSkill(HeroBattleSkillUtils.Skill skill, boolean guildWar) {
         var plan = skills.effectPlan(skill.skillId(), skill.level());
         if ((skill.first() || plan != null)
                 && !skills.battleSchedule(List.of(new HeroEvolutionRules.Skill(skill.skillId(), skill.level())))
@@ -438,7 +433,7 @@ public final class HeroBattleChapterScenario {
         }
         if (skill.activeType() == 1 || skill.activeType() == 2) {
             skills.damageSkillArts(skill);
-        } else if (skills.requiresOpening(skill, guildWar)) {
+        } else if (skills.requiresOpening(skill)) {
             skills.openingPassiveArts(skill.skillId(), skill.level());
         } else {
             skills.validateStaticPanelSkill(skill);
@@ -781,7 +776,7 @@ public final class HeroBattleChapterScenario {
     }
 
     /** 按调用方战斗类型组装已经鉴权的队伍、原守军和本场的回合规则。 */
-    private Result runConfiguredFormation(String scenario, HeroBattleInputService.Input input,
+    Result runConfiguredFormation(String scenario, HeroBattleInputService.Input input,
                                           List<ConfiguredEnemy> enemyRows, DoublePredicate decision, int maxRounds,
                                           Map<Integer, Long> attackRates) {
         var units = savedFormationUnits(input, 1);
@@ -983,21 +978,21 @@ public final class HeroBattleChapterScenario {
                              HeroBattleDragon attackerDragon, HeroBattleDragon defenderDragon) {
         boolean guildWar = mode == EntryHealth.GUILD_WAR;
         // 在战斗开始前冻结资源身份；之后的名册/配置变化不重算已持久战报。
-        var initial = roster(input, mode).stream().map(unit -> new Unit(unit.id(), unit.faction(), unit.template(),
+        var prepared = roster(input, mode).stream().map(unit -> new Unit(unit.id(), unit.faction(), unit.template(),
             unit.level(), unit.star(), unit.stage(), unit.position(), unit.attributes(), unit.opening(),
             unit.skills(), unit.portraitIconId() == null
                 ? appearance.icon(unit.template(), unit.star(), 0, 0) : unit.portraitIconId(), unit.fashionId())).toList();
-        for (var unit : initial) {
+        for (var unit : prepared) {
             for (var skill : unit.skills()) {
-                requireSupportedSkill(skill, guildWar);
+                requireSupportedSkill(skill);
                 BattleSkillLinks.requireSwitchSlots(skills.effectPlan(skill.skillId(), skill.level()), unit.skills());
             }
         }
-        var states = initial.stream().map(unit -> new HeroBattleHealingExecutor.State(
+        var states = prepared.stream().map(unit -> new HeroBattleHealingExecutor.State(
             new HeroBattleEventProcessor.Actor(unit.id(), unit.skills()), unit.faction(), unit.position(),
             unit.opening().hp(), unit.opening().maxHp(), unit.opening().attack(), 0, 0, 0)).toList();
         var engine = new HeroBattleHealingExecutor(skills, states, HeroBattleHealingExecutor.inferredRandom(random), guildWar);
-        initial.forEach(unit -> engine.bindCombatData(unit.id(), unit.template(), unit.attributes()));
+        prepared.forEach(unit -> engine.bindCombatData(unit.id(), unit.template(), unit.attributes()));
         engine.bindGuildWarGoddess(1, attackerGoddess);
         engine.bindGuildWarGoddess(2, defenderGoddess);
         engine.bindDragon(1, attackerDragon);
@@ -1010,7 +1005,7 @@ public final class HeroBattleChapterScenario {
             chain.previous = engine;
         }
         var reserves = new LinkedHashMap<Integer, Unit>();
-        for (var unit : initial) {
+        for (var unit : prepared) {
             var actor = engine.state(unit.id()).actor();
             if (mode != EntryHealth.FRESH && unit.opening().hp() == 0) {
                 actor.setDead(true);
@@ -1027,11 +1022,23 @@ public final class HeroBattleChapterScenario {
                 continue;
             }
             for (var skill : unit.skills()) {
-                if (skills.requiresOpening(skill, guildWar)) {
+                if (skills.requiresOpening(skill)) {
                     engine.initializePassive(unit.id(), skill.skillId(), skill.level());
                 }
             }
         }
+        // 普通战的正向生命被动在旧服 initReport 之前完成。速度等属性仍由开场 Buff 事件还原。
+        var initial = guildWar ? prepared : prepared.stream().map(unit -> {
+            var state = engine.state(unit.id());
+            var base = unit.opening();
+            if (state.maxHp() == base.maxHp()) {
+                return unit;
+            }
+            var opening = new HeroBattleAttributeUtils.Opening(state.hp(), state.maxHp(),
+                    base.attack(), base.defense(), base.speed());
+            return new Unit(unit.id(), unit.faction(), unit.template(), unit.level(), unit.star(), unit.stage(),
+                    unit.position(), unit.attributes(), opening, unit.skills(), unit.portraitIconId(), unit.fashionId());
+        }).toList();
         var turns = new ArrayList<Turn>();
         var frames = new ArrayList<Frame>();
         var outcome = HeroBattleRoundUtils.Outcome.ONGOING;

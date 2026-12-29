@@ -213,6 +213,10 @@ const suites = [
   ["magic-cube-protocol", "ts", "client/tools/magic-cube-protocol-check.ts"],
   ["goddess-fashion-rules-generated", "python", "tools/export_goddess_fashion_rules.py", "--check"],
   ["goddess-fashion-protocol", "ts", "client/tools/goddess-fashion-protocol-check.ts"],
+  ["hades-rules-generated", "python", "tools/export_underworld_pagoda_rules.py"],
+  ["hades-protocol", "ts", "client/tools/hades-protocol-check.ts"],
+  ["hades-controller", "ts", "client/tools/hades-controller-check.ts"],
+  ["hades-presentation", "ts", "client/tools/hades-presentation-check.ts"],
   ["goddess-fashion-controller", "ts", "client/tools/goddess-fashion-controller-check.ts"],
   ["goddess-fashion-presentation", "ts", "client/tools/goddess-fashion-presentation-check.ts"],
   ["dragon-controller", "ts", "client/tools/dragon-controller-check.ts"],
@@ -338,7 +342,7 @@ if (selected.some(([, kind]) => kind === "ts")) {
 await mkdir(output, { recursive: true });
 // 业务 UI 与导航按上线时的顺序读取真实中文语言包；语言装配专项自行构造启动状态。
 const localizedUiSuites = new Set(["god-equipment-improve", "video-controller", "video-display",
-  "goddess-fashion-controller", "goddess-fashion-presentation", "magic-cube-controller", "time-temple-controller", "hero-fashion-display", "hero-fashion-controller", "dragon-controller", "battle-dragon-show", "hero-comment", "ruins-controller", "shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
+  "hades-controller", "hades-presentation", "goddess-fashion-controller", "goddess-fashion-presentation", "magic-cube-controller", "time-temple-controller", "hero-fashion-display", "hero-fashion-controller", "dragon-controller", "battle-dragon-show", "hero-comment", "ruins-controller", "shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
   "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
   "chat-controller", "feature-navigation", "remake-navigation", "flat-navigation", "city", "blessing-pool", "account-operations",
   "hero-piece-compose", "item-detail", "reward-binding", "reward-controller", "formation-view", "formation-matrix", "hero-level-quote", "guild-client", "guild-technology-controller", "game-protocol", "game-socket",

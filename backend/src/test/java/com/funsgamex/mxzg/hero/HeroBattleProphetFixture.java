@@ -74,7 +74,7 @@ abstract class HeroBattleProphetFixture {
             }
             for (var u : units) {
                 for (var skill : u.skills()) {
-                    if (u.position() != HeroBattleChapterScenario.RESERVE_POSITION && RULES.requiresOpening(skill, false)) {
+                    if (u.position() != HeroBattleChapterScenario.RESERVE_POSITION && RULES.requiresOpening(skill)) {
                         battle.initializePassive(u.id(), skill.skillId(), skill.level());
                     }
                 }

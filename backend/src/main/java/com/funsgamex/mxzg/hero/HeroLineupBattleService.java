@@ -63,6 +63,13 @@ public class HeroLineupBattleService {
         return validate(input, report);
     }
 
+    /** 冥域使用独立回合上限、主阵容与单首领，女神仅写入冻结外观，不参与额外施法。 */
+    public HeroBattleChapterScenario.Result hades(String scenario, HeroBattleInputService.Input input,
+            HeroBattleChapterScenario.ConfiguredEnemy boss, int maxRounds, DoublePredicate decision) {
+        return battles.runConfiguredFormation(scenario, input, List.of(boss), decision, maxRounds, Map.of())
+                .withAppearance(input.goddess(), null);
+    }
+
     /** 公会面板和挑战开始共用单首领真实满血，接战关卡同时预检守军技能。 */
     public long guildBossMaximumHealth(HeroBattleChapterScenario.ConfiguredEnemy enemy, boolean checkSkills) {
         return battles.guildBossMaximumHealth(enemy, checkSkills);

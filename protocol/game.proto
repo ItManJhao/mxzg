@@ -445,6 +445,13 @@ message Frame {
     GoddessFashionClaimTaskRequest goddess_fashion_claim_task_request = 435;
     GoddessFashionEquipRequest goddess_fashion_equip_request = 436;
     GoddessFashionReceipt goddess_fashion_receipt = 437;
+    HadesState hades_state = 438;
+    HadesChallengeRequest hades_challenge_request = 439;
+    HadesChallengeReceipt hades_challenge_receipt = 440;
+    HadesSweepRequest hades_sweep_request = 441;
+    HadesSweepReceipt hades_sweep_receipt = 442;
+    HadesRankRequest hades_rank_request = 443;
+    HadesRankState hades_rank_state = 444;
   }
 }
 
@@ -5645,4 +5652,78 @@ message HeroCommentVoteReceipt {
   required int32 vote = 5;
   required int32 likes = 6;
   required int32 dislikes = 7;
+}
+
+// 冥域魔都两域进度独立，扫荡次数共享。达成时间及上海跨日节点均为 Unix 秒。
+message HadesState {
+  required string role_id = 1;
+  required uint32 domain1_floor = 2;
+  required int64 domain1_reached_at = 3;
+  required int64 domain1_power = 4;
+  required uint32 domain2_floor = 5;
+  required int64 domain2_reached_at = 6;
+  required int64 domain2_power = 7;
+  required uint32 sweep_count = 8;
+  required uint32 max_sweep_count = 9;
+  required int64 reset_at_seconds = 10;
+  required uint32 required_role_level = 11;
+  required uint32 required_world_level = 12;
+  required int64 asset_revision = 13;
+}
+
+message HadesChallengeRequest {
+  required string request_id = 1;
+  required uint32 domain = 2;
+  required uint32 expected_floor = 3;
+}
+
+// 胜败均扣券。冻结角色与资产版本取自 state，原战报随回执返回。
+message HadesChallengeReceipt {
+  required string request_id = 1;
+  required uint32 domain = 2;
+  required uint32 floor = 3;
+  required bool won = 4;
+  required bool first_clear = 5;
+  required HadesState state = 6;
+  repeated SmithItemAmount rewards = 7;
+  required BattleReplay battle_report = 8;
+}
+
+message HadesSweepRequest {
+  required string request_id = 1;
+  required uint32 domain = 2;
+  required uint32 expected_sweep_count = 3;
+}
+
+message HadesSweepReceipt {
+  required string request_id = 1;
+  required uint32 domain = 2;
+  required uint32 swept_floor = 3;
+  required uint32 sweep_count = 4;
+  required HadesState state = 5;
+  repeated SmithItemAmount rewards = 6;
+}
+
+message HadesRankRequest {
+  required uint32 domain = 1;
+}
+
+// 本服分域前百。榜外本人保留进度与达成时战力，名次为零。
+message HadesRankEntry {
+  required uint32 rank = 1;
+  required string role_id = 2;
+  required string name = 3;
+  required uint32 level = 4;
+  required uint32 head_id = 5;
+  required uint32 border_id = 6;
+  required uint32 floor = 7;
+  required int64 power = 8;
+  required int64 reached_at = 9;
+}
+
+message HadesRankState {
+  required string role_id = 1;
+  required uint32 domain = 2;
+  repeated HadesRankEntry entries = 3;
+  required HadesRankEntry own = 4;
 }

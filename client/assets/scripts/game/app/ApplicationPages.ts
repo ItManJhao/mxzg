@@ -95,6 +95,9 @@ import { HeroCommentEvent } from "../../features/hero/utils/HeroCommentEvent";
 import "../../features/shelter/ui/ShelterView";
 import "../../features/ruins/ui/AncientBattlefieldView";
 import "../../features/ruins/ui/RuinsView";
+import "../../features/hades/ui/HadesView";
+import { HadesEvent } from "../../features/hades/utils/HadesEvent";
+import { HadesController } from "../../features/hades/HadesController";
 import "../../features/dungeon/ui/GoldDungeonView";
 import "../../features/arena/ui/ArenaView";
 import "../../features/tower/ui/TowerView";
@@ -428,6 +431,38 @@ export class ApplicationPages {
         };
         ui.install(this.navigation, {showToast: context.showToast});
         this.unregister = [
+            GlobalEvent.instance.on(HadesEvent.STALL, this, productId => {
+                if (authorized()) {
+                    if (HadesController.instance.gateCode === "HADES_ROLE_LEVEL") {
+                        ui.toast(GlobalI18n.instance.t("hades.failure.HADES_ROLE_LEVEL"));
+                    } else {
+                        this.features.open("main_black_market", { shopType: 100800, productId });
+                    }
+                }
+            }),
+            GlobalEvent.instance.on(HadesEvent.Formation, this, ({ owner, complete }) => {
+                if (authorized() && ui.isOpen(owner)) {
+                    void ui.openChild(owner, FormationView, {
+                        closeAfterSave: true,
+                        complete: saved => complete(saved && authorized() && ui.isOpen(owner)),
+                    }).catch(() => { /* 统一提示开窗失败。 */ });
+                }
+            }),
+            GlobalEvent.instance.on(HadesEvent.Guide, this, target => {
+                // 请求期间玩家可能已切去其他页，失败引导不抢回焦点。
+                if (!authorized() || this.navigation.current !== "hades") {
+                    return;
+                }
+                if (target === "ancient") {
+                    this.features.open("ancient-battlefield");
+                } else if (target === "formation") {
+                    void ui.open(FormationView, { complete: () => {} }).catch(() => {});
+                } else if (target === "diamonds") {
+                    openRechargeShop();
+                } else {
+                    this.features.open("main_black_market", { shopType: 100800, productId: target });
+                }
+            }),
             GlobalEvent.instance.on(GoddessFashionEvent.OPEN, this, () => openGoddessFashion(false)),
             GlobalEvent.instance.on(GoddessFashionEvent.SMELT, this, () => openGoddessFashion(true)),
             GlobalEvent.instance.on(GoddessFashionEvent.STALL, this,

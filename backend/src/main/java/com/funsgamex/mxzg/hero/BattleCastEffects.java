@@ -141,7 +141,10 @@ final class BattleCastEffects {
             && e.value(2) > 0 && e.value(3) == 0);
         var storm = fixed(1401, 0, 2, 0, GROUP).then(new Action(List.of(2, 3, 4, 25), 12,
             List.of(5), List.of(stat(270, 2, 1, GROUP))));
-        return action(TEAM, 6, presentation(0), rate(130), mark).matches(first)
+        // 驱散是独立的第一段，即使目标没有增益，第二段仍要提升自身攻击。
+        return action(ENEMIES, 6, presentation(300), fixed(1103, 0, 0, 0)).matches(first)
+                && self(stat(201, 2, 0)).matches(second)
+            || action(TEAM, 6, presentation(0), rate(130), mark).matches(first)
                 && action(TEAM, 6, fixed(180, 0, 999, 0, COPY)
                     .then(inherit(fixed(219, 142, 0, 0).then(self(stat(205, 100, 1, GROUP)))))).matches(second)
             || action(STRONGEST, 1, presentation(0), strike(1), curse()).matches(first)

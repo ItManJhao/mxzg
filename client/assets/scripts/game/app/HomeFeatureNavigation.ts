@@ -12,6 +12,7 @@ import { MagicCubeEvent } from "../../features/magiccube/utils/MagicCubeEvent";
 import { TimeTempleEvent } from "../../features/timetemple/utils/TimeTempleEvent";
 import type { DragonArgs } from "../../features/dragon/data/DragonData";
 import type { TimeTempleArgs } from "../../features/timetemple/data/TimeTempleData";
+import { HadesController } from "../../features/hades/HadesController";
 import { RuinsEvent } from "../../features/ruins/utils/RuinsEvent";
 import { HeroGodEquipmentController } from "../../features/hero/HeroGodEquipmentController";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
@@ -104,6 +105,7 @@ const routes: Readonly<Record<string, { page: string; titleKey: string; tab: Fea
     shelter: {page: "shelter", titleKey: "shelter.title", tab: "dungeon"},
     "ancient-battlefield": {page: "ancient-battlefield", titleKey: "ruins.ancient", tab: "dungeon"},
     ruins: {page: "ruins", titleKey: "ruins.title", tab: "dungeon"},
+    hades: {page: "hades", titleKey: "hades.title", tab: "dungeon"},
     arena: {page: "arena", titleKey: "4313", tab: "arena"},
     tower: {page: "tower", titleKey: "4316", tab: "tower"},
     clan: {page: "guild", titleKey: "city.clan", tab: "clan"},
@@ -290,6 +292,10 @@ export class HomeFeatureNavigation {
         if (this.disposed || !this.host.authorized()) {
             return !destination;
         }
+        if (id === "hades" && HadesController.instance.gateCode) {
+            this.host.notice(GlobalI18n.instance.t("hades.failure." + HadesController.instance.gateCode));
+            return !destination;
+        }
         if (id === "ruins") {
             const gate = HeroGodEquipmentController.instance.gate();
             if (gate) {
@@ -348,7 +354,13 @@ export class HomeFeatureNavigation {
         } else if (id === "trial") {
             args = { backToHall: () => this.open("dungeon"), openShop: () => this.openTrialShop() };
         } else if (id === "ancient-battlefield") {
-            args = { backToHome: () => this.open("city") };
+            args = {
+                backToHome: () => this.open("city"),
+                openHades: () => this.open("hades"),
+                hadesGate: () => HadesController.instance.gateCode,
+            };
+        } else if (id === "hades") {
+            args = { backToHome: () => this.open("ancient-battlefield") };
         } else if (id === "shelter") {
             args = { account: this.host.account, backToHall: () => this.open(destination?.fromAncient ? "ancient-battlefield" : "dungeon") };
         } else if (id === "rainbow") {
