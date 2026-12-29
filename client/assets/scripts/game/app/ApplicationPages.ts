@@ -485,21 +485,25 @@ export class ApplicationPages {
                     void ui.open(HeroCommentView, args).catch(() => { /* GlobalUI 统一处理开窗失败。 */ });
                 }
             }),
-            GlobalEvent.instance.on(HeroEvent.ShareRequested, this, source => {
-                if (authorized() && this.features.canOpenVideo()) {
-                    void ui.openById("video-share-channel", source).catch(() => {});
+            GlobalEvent.instance.on(HeroEvent.ShareRequested, this, ({ heroId, accepted }) => {
+                if (authorized() && this.features.canShareHero()) {
+                    accepted();
+                    void ui.openById("video-share-channel", { heroId }).catch(() => {});
                 }
             }),
             GlobalEvent.instance.on(ChatEvent.ShareVerdict, this, ({ shareId, show, active }) => {
                 VideoController.instance.verdict(shareId, show, active);
             }),
-            GlobalEvent.instance.on(ChatEvent.ShareRequested, this, ({ shareId, shareType, senderName, owner }) => {
-                if (authorized() && this.features.canOpenVideo()) {
-                    if (shareType === "VIDEO") {
+            GlobalEvent.instance.on(ChatEvent.ShareRequested, this, ({ shareId, shareType, senderName, owner, channel }) => {
+                if (!authorized()) {
+                    return;
+                }
+                if (shareType === "VIDEO") {
+                    if (this.features.canOpenVideo()) {
                         VideoController.instance.playShared(shareId, owner);
-                    } else {
-                        VideoController.instance.heroDetail(shareId, senderName, owner);
                     }
+                } else if (this.features.canShareHero(channel)) {
+                    VideoController.instance.heroDetail(shareId, senderName, owner);
                 }
             }),
             GlobalEvent.instance.on(VideoEvent.SHARED, this, () => ChatController.instance.refresh()),

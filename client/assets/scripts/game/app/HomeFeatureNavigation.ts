@@ -16,12 +16,15 @@ import { HadesController } from "../../features/hades/HadesController";
 import { RuinsEvent } from "../../features/ruins/utils/RuinsEvent";
 import { HeroGodEquipmentController } from "../../features/hero/HeroGodEquipmentController";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
+import { ChatShareUtils } from "../../features/chat/utils/ChatShareUtils";
 import type { ChatWorldViewArgs } from "../../features/chat/data/ChatViewData";
 import "../../features/hero/ui/HeroCreationView";
 import type { BaseView } from "../../kernel/framework/ui/BaseView";
 import { GlobalUI } from "../../kernel/framework/ui/GlobalUI";
 import { GlobalLog } from "../../kernel/core/GlobalLog";
 import { CityNavigationUtils } from "../config/CityNavigationUtils";
+import { SmithJewelUtils } from "../../features/smith/utils/SmithJewelUtils";
+import { CityDirectoryUtils } from "../../features/home/utils/CityDirectoryUtils";
 import { EntryGateUtils } from "../config/EntryGateUtils";
 import { ProjectConfigStore } from "../config/ProjectConfigStore";
 import { GlobalConfig } from "../config/GlobalConfig";
@@ -78,7 +81,7 @@ interface FeatureDestinationArgs {
     readonly productId?: number;
     readonly fromAncient?: boolean;
     readonly initialDungeon?: DailyDungeonKind;
-    readonly smithTab?: "spirit" | "god";
+    readonly smithTab?: "spirit" | "god" | "jewel";
     readonly opened?: (view: unknown) => void;
 }
 
@@ -129,6 +132,7 @@ const questDestinations: Readonly<Record<string, string | undefined>> = {
     main_blessingpool: "main_blessingpool",
     main_pub_task: "main_pub_task",
     main_smith_shop: "smith",
+    main_smith_shop_gem: "main_smith_shop_gem",
     main_mission: "gold-dungeon",
     main_infinite: "dreamland",
     main_proving_lang: "trial",
@@ -276,6 +280,9 @@ export class HomeFeatureNavigation {
         if (id === "main_fantasy_tower") {
             id = "tower";
         }
+        if (id === "main_smith_shop_gem") {
+            return this.open("smith", { smithTab: "jewel" });
+        }
         if (id === "main_smith_shop") {
             id = "smith";
         }
@@ -312,6 +319,13 @@ export class HomeFeatureNavigation {
             && !this.canOpenPlay(id)) {
             return !destination;
         }
+        if (id === "smith" && destination?.smithTab === "jewel") {
+            const gate = SmithJewelUtils.combineGate(this.host.account?.snapshot.role?.level ?? 0);
+            if (gate) {
+                this.host.notice(gate);
+                return false;
+            }
+        }
         if (id === "gold-dungeon" && destination?.initialDungeon && !this.canOpenDailyKind(destination.initialDungeon)) {
             return false;
         }
@@ -327,7 +341,7 @@ export class HomeFeatureNavigation {
         }
         const {page, titleKey} = route;
         const title = GlobalI18n.instance.t(titleKey);
-        if (this.host.current() === page) {
+        if (this.host.current() === page && !(id === "smith" && destination?.smithTab)) {
             this.reset();
             this.ui.keepOnly(page);
             this.host.notice("");
@@ -586,6 +600,10 @@ export class HomeFeatureNavigation {
             this.host.notice(GlobalI18n.instance.t("city.pending", GlobalI18n.instance.t(routes[id].titleKey)));
             return false;
         }
+        if (id === "ancient-battlefield" && CityDirectoryUtils.worldLevel() < (gate.world_level ?? 0)) {
+            this.host.notice(GlobalI18n.instance.t("heroGrowth.god.worldGate", gate.world_level));
+            return false;
+        }
         if (!EntryGateUtils.isEntryOpen(gate, role.level, 0)) {
             this.host.notice(GlobalI18n.instance.t("city.levelGate", gate.level, GlobalI18n.instance.t(routes[id].titleKey)));
             return false;
@@ -593,7 +611,28 @@ export class HomeFeatureNavigation {
         return true;
     }
 
-    /** 录像馆与英雄分享共用配置表的开放条件，不切换主城底栏。 */
+    /** 设置入口取当前有资格选择的频道，聊天卡片按原频道复核，不能改走另一频道。 */
+    public canShareHero(channel?: 2 | 3): boolean {
+        const role = this.host.account?.snapshot.role;
+        const i18n = GlobalI18n.instance;
+        if (channel === 3 && !role?.guildName) {
+            this.host.notice(i18n.t("video.requireGuild"));
+            return false;
+        }
+        const channels: (2 | 3)[] = channel ? [channel] : role?.guildName ? [2, 3] : [2];
+        const world = ChatShareUtils.worldLevel;
+        if (channels.some(id => ChatShareUtils.heroOpen(id, role?.level ?? 0, world))) {
+            return true;
+        }
+        const gates = channels.map(id => ChatShareUtils.heroGate(id));
+        const available = gates.filter(gate => world >= (gate.world_level ?? 0));
+        this.host.notice(available.length
+            ? i18n.t("city.levelGate", Math.min(...available.map(gate => gate.level)), i18n.t("video.share"))
+            : i18n.t("heroGrowth.god.worldGate", Math.min(...gates.map(gate => gate.world_level ?? 0))));
+        return false;
+    }
+
+    /** 录像馆入口和战报分享只读录像馆的开放条件。 */
     public canOpenVideo(): boolean {
         const gate = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, "main_video_studio");
         if (!EntryGateUtils.isEntryOpen(gate, this.host.account?.snapshot.role?.level ?? 0, 0)) {

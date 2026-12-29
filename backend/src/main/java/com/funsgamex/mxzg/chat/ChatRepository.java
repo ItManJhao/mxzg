@@ -25,7 +25,8 @@ class ChatRepository {
                    m.content, m.sent_at_seconds, m.channel_type, m.server_id, m.notice_id, s.summary_json
             FROM game_chat_message m LEFT JOIN game_chat_share s
               ON s.chat_message_id=m.id AND s.server_id=m.server_id AND s.sender_role_id=m.sender_id
-             AND s.scope_id=m.room_key AND s.channel=m.channel_type AND ?=1
+             AND s.scope_id=m.room_key AND s.channel=m.channel_type
+             AND ((?=1 AND s.share_type='VIDEO') OR (?=1 AND s.share_type='HERO'))
             """;
 
     /** 读取当前房间，同时应用接收方屏蔽关系与频道可见时间。 */
@@ -129,7 +130,7 @@ class ChatRepository {
     Message message(ChatRoom room, long id, long since) {
         var messages = jdbc.query(MESSAGE_QUERY
                         + " WHERE m.channel_type=? AND m.room_key=? AND m.id=? AND m.sent_at_seconds>=?",
-                this::messageRow, 0, room.channel().wireId(), room.key(), id, since);
+                this::messageRow, 0, 0, room.channel().wireId(), room.key(), id, since);
         return withNoticeArgs(messages).stream().findFirst().orElse(null);
     }
 
@@ -246,20 +247,21 @@ class ChatRepository {
 
     /** 最近和往前分页倒序取一页；恢复补读从当前游标正序取。 */
     List<Message> page(ChatRoom room, String roleId, long since, long afterId, long beforeId, int pageSize,
-                       boolean includeShares) {
+                       boolean includeVideos, boolean includeHeroes) {
         String query = MESSAGE_QUERY + " WHERE " + VISIBLE;
-        int cards = includeShares ? 1 : 0;
+        int videos = includeVideos ? 1 : 0;
+        int heroes = includeHeroes ? 1 : 0;
         int channel = room.channel().wireId();
         if (afterId > 0) {
             return withNoticeArgs(jdbc.query(query + " AND m.id>? ORDER BY m.id ASC LIMIT ?",
-                    this::messageRow, cards, channel, room.key(), since, roleId, afterId, pageSize));
+                    this::messageRow, videos, heroes, channel, room.key(), since, roleId, afterId, pageSize));
         }
         if (beforeId > 0) {
             return withNoticeArgs(jdbc.query(query + " AND m.id<? ORDER BY m.id DESC LIMIT ?",
-                    this::messageRow, cards, channel, room.key(), since, roleId, beforeId, pageSize).reversed());
+                    this::messageRow, videos, heroes, channel, room.key(), since, roleId, beforeId, pageSize).reversed());
         }
         return withNoticeArgs(jdbc.query(query + " ORDER BY m.id DESC LIMIT ?",
-                this::messageRow, cards, channel, room.key(), since, roleId, pageSize).reversed());
+                this::messageRow, videos, heroes, channel, room.key(), since, roleId, pageSize).reversed());
     }
 
     /** 只为本页已授权的公告批量读取参数，历史公告没有参数行时正文保持原样。 */

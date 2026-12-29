@@ -39,6 +39,7 @@ public class ChatService {
     private final ChatRepository chat;
     /** 提供原策划发言条件和运营配置的房间分组。 */
     private final ChatRules rules;
+    private final ShareAccess shares;
     /** 服务端游戏时钟用于消息日期和发言间隔。 */
     private final GameClock clock;
     /** 发布事务完成后的空载荷刷新信号。 */
@@ -97,9 +98,17 @@ public class ChatService {
     /** 角色当前能进入的频道及有留存记录的好友会话。 */
     public record Overview(List<ChannelSummary> channels, List<Conversation> conversations) {}
 
+    /** 分享模块提供各类卡片的开放条件，房间可见性仍由聊天核定。 */
+    public interface ShareAccess {
+        boolean videoAllowed(RoleProfile role);
+
+        boolean heroAllowed(RoleProfile role, ChatChannel channel);
+    }
+
     /** 装配消息仓储、权威角色资料、时间和事务完成通知。 */
     ChatService(RoleRepository roles, ChatRepository chat, ChatRules rules, GameClock clock,
-                ApplicationEventPublisher events, HeroFashionRepository fashions) {
+                ApplicationEventPublisher events, HeroFashionRepository fashions, ShareAccess shares) {
+        this.shares = shares;
         this.fashions = fashions;
         this.roles = roles;
         this.chat = chat;
@@ -129,7 +138,8 @@ public class ChatService {
         long since = cutoff(channel);
         // 低等级仍可读旧聊天和分享回退文案，达到本服分享门槛后才交付可点击的卡片。
         boolean allowed = canSend(role, channel);
-        List<Message> page = chat.page(room, roleId, since, afterId, beforeId, PAGE_SIZE, allowed);
+        List<Message> page = chat.page(room, roleId, since, afterId, beforeId, PAGE_SIZE,
+                allowed && shares.videoAllowed(role), allowed && shares.heroAllowed(role, channel));
         long current = chat.readThroughId(room, roleId);
         var counters = chat.counters(room, roleId, since, current);
         boolean hasMore = page.isEmpty() ? afterId > 0 && counters.oldestId() > 0

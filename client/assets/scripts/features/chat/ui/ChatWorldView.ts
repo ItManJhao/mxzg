@@ -133,8 +133,6 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
     private dots: RedDotBinding[] = [];
     /** 本轮窗口的原策划发言最低等级，首次打开时从配置读取。 */
     private sendLevel = 0;
-    /** 同录像馆入口读取开放等级，普通聊天不依赖是否可打开分享。 */
-    private shareLevel = 0;
     /** 单行编辑允许的 UTF‑16 单元数，打开窗口时读取原策划长度。 */
     private draftLimit = 0;
 
@@ -192,14 +190,11 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
         const system = ProjectConfigStore.instance.getFileByPath("config/system") as {
             readonly rows: readonly { readonly key: string; readonly value: unknown }[];
         };
-        const level = system.rows.find(row => row.key === "chat_unlock_main_level")?.value;
         const limit = system.rows.find(row => row.key === "chat_num")?.value;
-        if (typeof level !== "number" || typeof limit !== "number" || !Number.isInteger(level) || !Number.isInteger(limit)
-            || level <= 0 || limit <= 0) {
+        if (typeof limit !== "number" || !Number.isInteger(limit) || limit <= 0) {
             throw new Error("聊天发言配置不完整");
         }
-        this.sendLevel = level;
-        this.shareLevel = ProjectConfigStore.instance.getConfig(GlobalConfig.OpenCondition, "main_video_studio")!.level;
+        this.sendLevel = ChatShareUtils.sendLevel;
         this.draftLimit = limit;
     }
 
@@ -397,7 +392,7 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
     /** 用透明的同字体 RichText 测实际宽高，短消息气泡贴合文字，长消息安全换行。 */
     private measureMessage(message: ChatMessage): ChatMessageLine {
         const own = this.args?.account.snapshot.role?.id === message.roleId;
-        const share = ChatShareUtils.card(message, this.roleLevel(), this.shareLevel);
+        const share = ChatShareUtils.card(message, this.roleLevel());
         if (share) {
             return { message, own, share, text: "", notice: false, width: BODY_WIDTH.public, height: 168 };
         }
@@ -438,7 +433,10 @@ export class ChatWorldView extends BaseView<ChatWorldViewArgs> {
     private openShare(line: ChatMessageLine): void {
         if (this.opened && line.share && this.rendered.includes(line)) {
             const { shareId, shareType } = line.share;
-            GlobalEvent.instance.emit(ChatEvent.ShareRequested, { owner: this, shareId, shareType, senderName: line.message.name });
+            GlobalEvent.instance.emit(ChatEvent.ShareRequested, {
+                owner: this, shareId, shareType, senderName: line.message.name,
+                channel: line.message.channel === "guild" ? 3 : 2,
+            });
         }
     }
 

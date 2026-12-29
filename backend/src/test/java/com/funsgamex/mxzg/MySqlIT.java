@@ -4,6 +4,11 @@
  */
 package com.funsgamex.mxzg;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.AppenderBase;
+import com.funsgamex.mxzg.arena.ArenaSeasonConcurrencyTest;
 import com.funsgamex.mxzg.comment.HeroCommentService;
 import com.funsgamex.mxzg.hades.HadesService;
 import com.funsgamex.mxzg.protocol.GameProtocol.HadesChallengeRequest;
@@ -327,6 +332,10 @@ class MySqlIT {
 
     /** 每次重启都先执行隔离检查；最高优先级进程内配置不允许环境中的业务库覆盖。 */
     private void boot() throws Exception {
+        // 直接重开应用的用例也必须先释放旧调度线程和连接池，避免它们跨越 MySQL 重启。
+        if (app != null && app.isActive()) {
+            app.close();
+        }
         mysql.guard();
         app = openApplication(mysql.url(), mysql.user, mysql.password, mysql.database, false);
         jdbc = app.getBean(JdbcTemplate.class);
@@ -353,6 +362,8 @@ class MySqlIT {
                 Map.entry("server.port", "0"),
                 // 仅此测试类创建并核验的独立实例开启 GM；不继承外部业务配置。
                 Map.entry("mxzg.gm.enabled", "true"),
+                // 共享用例会改开服锚点和时钟，竞技场结算只能由受控专测显式推进。
+                Map.entry("mxzg.arena-maintenance.enabled", "false"),
                 Map.entry("spring.datasource.url", url),
                 Map.entry("spring.datasource.username", user),
                 Map.entry("spring.datasource.password", password),
@@ -367,7 +378,49 @@ class MySqlIT {
                 Map.entry("spring.main.banner-mode", "off"),
                 Map.entry("logging.level.root", "WARN"))));
         spring.setEnvironment(environment);
-        return spring.run();
+        var context = spring.run();
+        watchBackgroundFailures();
+        return context;
+    }
+
+    /** 日志系统在应用重启时会重置，跨上下文保留调度异常，避免只看 JUnit 前台结果。 */
+    private static final Queue<String> BACKGROUND_FAILURES = new ConcurrentLinkedQueue<>();
+
+    private static void watchBackgroundFailures() {
+        var root = (Logger) org.slf4j.LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
+        if (root.getAppender("mysql-it-scheduler") != null) {
+            return;
+        }
+        var errors = new AppenderBase<ILoggingEvent>() {
+            @Override
+            protected void append(ILoggingEvent event) {
+                if (event.getLevel().isGreaterOrEqual(Level.ERROR)
+                        && (event.getThreadName().startsWith("scheduling-")
+                            || event.getLoggerName().endsWith("Maintenance")
+                            || event.getLoggerName().contains("TaskUtils$LoggingErrorHandler"))) {
+                    BACKGROUND_FAILURES.add(event.getLoggerName() + " " + event.getMessage());
+                }
+            }
+        };
+        errors.setName("mysql-it-scheduler");
+        errors.start();
+        root.addAppender(errors);
+    }
+
+    /** 独立 HTTP 子进程不共享父进程日志器，同步检查每代子进程的调度异常。 */
+    private void checkBackgroundFailures() throws Exception {
+        try (var files = Files.walk(mysql.root)) {
+            for (var path : files.filter(file -> file.getFileName().toString().matches("http-jvm-\\d+\\.log")).toList()) {
+                try (var log = Files.lines(path, java.nio.charset.StandardCharsets.ISO_8859_1)) {
+                    log.filter(line -> line.contains("ArenaSeasonRepository.savePrize")
+                            || (line.contains("ERROR") && (line.contains("scheduling-")
+                            || line.contains("Maintenance") || line.contains("Unexpected error occurred in scheduled task"))))
+                        .forEach(line -> BACKGROUND_FAILURES.add(path.getFileName().toString()));
+                }
+            }
+        }
+        assertTrue(BACKGROUND_FAILURES.isEmpty(), () -> "非预期后台错误 " + BACKGROUND_FAILURES);
+        System.out.println("[MYSQL-IT] V138 scheduler errors=0, arena auto-maintenance=false");
     }
 
     /** 关闭本批上下文和持有的原生进程句柄；不删除库或猜测其他进程的归属。 */
@@ -386,7 +439,15 @@ class MySqlIT {
             }
         } finally {
             try { if (app != null) { app.close(); app = null; } }
-            finally { if (mysql != null) mysql.close(); }
+            finally {
+                if (mysql != null) {
+                    try {
+                        checkBackgroundFailures();
+                    } finally {
+                        mysql.close();
+                    }
+                }
+            }
         }
     }
 
@@ -2975,6 +3036,27 @@ class MySqlIT {
         assertEquals(300, number("SELECT diamonds FROM game_role WHERE id=?", player.id()));
         assertEquals(revision + 4, roles.revision(player.id()));
         assertEquals(4, number("SELECT COUNT(*) FROM game_god_equipment_improve_request WHERE role_id=?", player.id()));
+    }
+
+    /** 在真实 MySQL 事务上核对世界和公会英雄分享的独立开启键。 */
+    @Test @Order(70)
+    void heroShareGatesByChannel() {
+        new VideoServiceTest.Scenario(app).heroShareGates();
+    }
+
+    /** 两个真实服务实例竞争同一份赛季快照，再重启原生数据库验证邮件补投。 */
+    @Test @Order(71)
+    void arenaSeasonExactlyOnceAcrossRestart() throws Exception {
+        ArenaSeasonConcurrencyTest.Checkpoint saved;
+        mysql.guard();
+        try (var peer = openApplication(mysql.url(), mysql.user, mysql.password, mysql.database, false)) {
+            saved = ArenaSeasonConcurrencyTest.race(app, peer, true);
+        }
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        ArenaSeasonConcurrencyTest.resume(app, saved);
     }
 
     /** V137 从黑市购券，挑战扣费与战报同生共灭，两类回执在 MySQL 进程重启后仍只读重放。 */

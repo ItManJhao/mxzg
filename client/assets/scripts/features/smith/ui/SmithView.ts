@@ -255,8 +255,12 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         if (args?.account) {
             this.ownListener(args.account.subscribe(state => {
                 if (this.roleId !== state.role?.id) {
-                    this.roleId = state.role?.id;
                     this.clearUpgradeDrafts();
+                    this.roleId = state.role?.id;
+                    if (this.tab === 2) {
+                        this.showTab(0);
+                        return;
+                    }
                 }
                 this.refreshFromAssets();
             }));
@@ -340,15 +344,27 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         return /^\d+$/.test(text) && Number.isSafeInteger(Number(text)) ? Number(text) : 1;
     }
 
-    /** 切换页签时校验神装等级，不清除其他页签的配方选择。 */
+    /** 切签与重连后的快照刷新使用相同门槛。 */
+    private tabGate(index: number): string | null {
+        if (index === 2) {
+            return SmithJewelUtils.combineGate(this.args?.account?.snapshot.role?.level ?? 0);
+        }
+        return index === 3 ? HeroGodEquipmentController.instance.gate() : null;
+    }
+
+    /** 被锁定时保持原页签和配方选择。 */
     private showTab(index: number): void {
-        const gate = index === 3 ? HeroGodEquipmentController.instance.gate() : null;
+        const gate = this.tabGate(index);
         if (gate) {
             this.workshopTabs.select(tabs[this.tab], false);
+            this.refresh();
             GlobalUI.instance.toast(gate);
             return;
         }
         if (this.tab !== index) {
+            if (this.tab === 2) {
+                GlobalUI.instance.closeChildren(this);
+            }
             this.previewSlot = 0;
         }
         this.tab = index;
@@ -359,7 +375,11 @@ export class SmithView extends BaseView<SmithOpenArgs> {
 
     /** 只重绘当前可见区域，资产事件和购买按钮共用同一状态投影。 */
     private refresh(): void {
-        if (this.tab === 3 && HeroGodEquipmentController.instance.gate()) {
+        const gate = this.tabGate(this.tab);
+        if (gate || (this.tab === 2 && this.roleId !== this.args?.account?.snapshot.role?.id)) {
+            if (this.tab === 2 && gate && this.roleId === this.args?.account?.snapshot.role?.id) {
+                GlobalUI.instance.toast(gate);
+            }
             this.showTab(0);
             return;
         }
@@ -545,8 +565,25 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         this.jewelBulk!.interactable = !HeroJewelController.instance.busy;
     }
 
+    /** 旧确认窗不能用新角色的材料提交。等级变化时提示并退回装备页。 */
+    private canCombine(roleId = this.roleId): boolean {
+        if (this.tab !== 2 || !roleId || roleId !== this.args?.account?.snapshot.role?.id) {
+            return false;
+        }
+        const gate = this.tabGate(2);
+        if (gate) {
+            GlobalUI.instance.toast(gate);
+            this.showTab(0);
+            return false;
+        }
+        return true;
+    }
+
     /** 合成宝石复用已具持久幂等和资产同步的模块。 */
     private forgeJewel(): void {
+        if (!this.canCombine()) {
+            return;
+        }
         this.setJewelCount(this.inputValue(this.jewelInput!));
         if (!this.jewel || this.jewelMaximum(this.jewel) < this.jewelCount) {
             GlobalUI.instance.toast(GlobalI18n.instance.t("smith.materialsInsufficient"));
@@ -557,6 +594,10 @@ export class SmithView extends BaseView<SmithOpenArgs> {
 
     /** 预览本属性的原版连锁净产物，确认时附带已同步的权威版本。 */
     private previewJewelBulk(): void {
+        if (!this.canCombine()) {
+            return;
+        }
+        const roleId = this.roleId;
         const slot = this.jewelSlot;
         const version = SmithController.instance.assetRevision;
         const rewards = SmithJewelUtils.preview(slot, BagModel.instance.items);
@@ -566,7 +607,11 @@ export class SmithView extends BaseView<SmithOpenArgs> {
         }
         void GlobalUI.instance.openChild(this, SmithComposeView, {
             rewards,
-            confirm: () => HeroJewelController.instance.combineAll(slot, version),
+            confirm: () => {
+                if (this.canCombine(roleId)) {
+                    HeroJewelController.instance.combineAll(slot, version);
+                }
+            },
         }).catch(() => {});
     }
 

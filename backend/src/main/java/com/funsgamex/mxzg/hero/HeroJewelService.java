@@ -9,6 +9,7 @@ import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.AssetSyncService;
 import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.role.RoleRepository;
+import com.funsgamex.mxzg.world.WorldLevelService;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -58,6 +59,7 @@ public class HeroJewelService {
     private final HeroJewelRepository equipped;
     /** 策划门槛、配方及配置槽。 */
     private final HeroJewelRules rules;
+    private final WorldLevelService worlds;
     /** 更新已出阵英雄的共享战力峰值。 */
     private final HeroMainPowerService powers;
     /** 确认外部回收调用处于角色资产事务。 */
@@ -71,7 +73,8 @@ public class HeroJewelService {
     public HeroJewelService(SessionService sessions, RoleRepository roles, HeroRepository heroes,
                            InventoryService inventory, HeroJewelRepository equipped, HeroJewelRules rules,
                            HeroMainPowerService powers, AssetSyncService sync, JdbcTemplate jdbc, ObjectMapper mapper,
-                           HeroOccupancy occupancy) {
+                           HeroOccupancy occupancy, WorldLevelService worlds) {
+        this.worlds = worlds;
         this.sessions = sessions;
         this.occupancy = occupancy;
         this.roles = roles;
@@ -85,7 +88,7 @@ public class HeroJewelService {
         this.mapper = mapper;
     }
 
-    /** 在角色锁内先重放原回执，再校验一键合成预览的持久版本；拒绝时无需回退客户端估算。 */
+    /** 在角色锁内先重放原回执，仅对合成新单核验开放条件及预览版本。 */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Receipt change(String token, Request request) {
         requireValid(request);
@@ -103,12 +106,19 @@ public class HeroJewelService {
             }
             return previous;
         }
-        if (request.expectedRevision() != null && request.expectedRevision() != roles.revision(roleId)) {
-            throw error(HttpStatus.CONFLICT, "HERO_JEWEL_PREVIEW_CHANGED");
-        }
         boolean changed;
         List<RewardGrantService.Reward> rewards = List.of();
         if (request.heroId() == null) {
+            var role = roles.findById(roleId).orElseThrow();
+            if (role.level() < rules.combineLevel) {
+                throw error(HttpStatus.CONFLICT, "HERO_JEWEL_COMBINE_LEVEL");
+            }
+            if (worlds.current(role.serverId()).level() < rules.combineWorldLevel) {
+                throw error(HttpStatus.CONFLICT, "HERO_JEWEL_COMBINE_WORLD");
+            }
+            if (request.expectedRevision() != null && request.expectedRevision() != roles.revision(roleId)) {
+                throw error(HttpStatus.CONFLICT, "HERO_JEWEL_PREVIEW_CHANGED");
+            }
             rewards = request.action() == Action.COMBINE
                 ? combine(roleId, request)
                 : combineAll(roleId, request.slot());

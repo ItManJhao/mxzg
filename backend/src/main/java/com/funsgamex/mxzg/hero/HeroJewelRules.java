@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Component
@@ -33,6 +34,10 @@ public class HeroJewelRules {
     /** 构建输出的原始表，仅在规则装配时读取一次。 */
     public record Config(List<SlotStar> slotStars, List<Jewel> jewels, List<SetTier> sets) {}
 
+    /** 仅用于铁匠铺合成，与英雄星级解锁的镶嵌槽独立。 */
+    final int combineLevel;
+    final int combineWorldLevel;
+
     /** 按槽位索引真实门槛，键为 1 至 3。 */
     private final Map<Integer, Integer> slotStars;
 
@@ -47,6 +52,12 @@ public class HeroJewelRules {
 
     /** 从构建产物装配完整规则；缺表或槽位错误拒绝启动。 */
     public HeroJewelRules(ObjectMapper mapper) {
+        var combine = combineGate(mapper);
+        combineLevel = integer(combine.path("condition_value"));
+        combineWorldLevel = integer(combine.path("world_level"));
+        if (integer(combine.path("condition_type")) != 1 || combineLevel != 20 || combineWorldLevel != 1) {
+            throw new IllegalStateException("main_smith_shop_gem 开放条件与生效规格不一致");
+        }
         var data = readConfig(mapper);
         var slots = new HashMap<Integer, Integer>();
         for (var gate : data.slotStars()) {
@@ -160,6 +171,27 @@ public class HeroJewelRules {
                 throw new IllegalStateException("宝石配方链不连续");
             }
         }
+    }
+
+    /** 从同源开放条件表读取唯一宝石合成行，不能回退到铁匠铺入口条件。 */
+    private static JsonNode combineGate(ObjectMapper mapper) {
+        try (var input = HeroJewelRules.class.getResourceAsStream("/gameplay/opencondition.json")) {
+            if (input == null) {
+                throw new IllegalStateException("宝石合成开放条件表缺失");
+            }
+            var matches = mapper.readTree(input).path("rows").valueStream()
+                .filter(row -> "main_smith_shop_gem".equals(row.path("atom").asString())).toList();
+            if (matches.size() != 1) {
+                throw new IllegalStateException("main_smith_shop_gem 配置缺失或重复");
+            }
+            return matches.getFirst();
+        } catch (IOException error) {
+            throw new IllegalStateException("宝石合成开放条件不可读取", error);
+        }
+    }
+
+    private static int integer(JsonNode node) {
+        return node.isIntegralNumber() && node.canConvertToInt() ? node.asInt() : -1;
     }
 
     /** 读取构建期导出的相同策划投影。 */

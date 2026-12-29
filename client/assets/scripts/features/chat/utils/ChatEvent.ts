@@ -13,8 +13,8 @@ export const ChatEvent = {
 declare module "../../../kernel/framework/GlobalEvent" {
     interface EventPayloads {
         [ChatEvent.Updated]: undefined;
-        /** 点击时只传分享凭据，应用装配负责重查权限并打开对应内容。 */
-        [ChatEvent.ShareRequested]: { owner: BaseView; shareId: string; shareType: string; senderName: string };
+        /** 点击时传原频道与分享凭据，应用装配负责重查权限并打开对应内容。 */
+        [ChatEvent.ShareRequested]: { owner: BaseView; shareId: string; shareType: string; senderName: string; channel: 2 | 3 };
         /** 只为列表可见的战报卡补齐胜负，回调由格子复核当前分享编号。 */
         [ChatEvent.ShareVerdict]: { shareId: string; show: (won: boolean) => void; active?: () => boolean };
         /** 连接恢复后仅重试当前可见卡片缺失的胜负。 */

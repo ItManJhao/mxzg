@@ -13,6 +13,10 @@ import { CITY_DIRECTORY, type CityDirectoryEntry } from "../assets/scripts/featu
 import { CityDirectoryBinding } from "../assets/scripts/features/home/ui/CityDirectoryBinding";
 import { CityDirectoryCell } from "../assets/scripts/features/home/ui/CityDirectoryCell";
 import { CityDirectoryView } from "../assets/scripts/features/home/ui/CityDirectoryView";
+import { HadesController } from "../assets/scripts/features/hades/HadesController";
+import { HeroGodEquipmentController } from "../assets/scripts/features/hero/HeroGodEquipmentController";
+import { RuinsController } from "../assets/scripts/features/ruins/RuinsController";
+import { AncientBattlefieldView } from "../assets/scripts/features/ruins/ui/AncientBattlefieldView";
 import { CityDirectoryUtils } from "../assets/scripts/features/home/utils/CityDirectoryUtils";
 import { HomeFeatureNavigation } from "../assets/scripts/game/app/HomeFeatureNavigation";
 import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
@@ -111,16 +115,23 @@ async function checkDirectory(): Promise<void> {
     } });
     const history: string[] = [];
     const toast: string[] = [];
+    const opened = new Map<string, any>();
+    let current = "remake-home";
+    let smithTab: string | undefined;
     let quest: QuestViewArgs | undefined;
     const flow = new HomeFeatureNavigation({
         keepOnly() {}, back: () => true,
         openById: async (id, args) => {
             history.push(id);
+            opened.set(id, args);
+            if (id === "smith") {
+                smithTab = (args as { tab?: string }).tab;
+            }
             if (id === "quest") {
                 quest = args as QuestViewArgs;
             }
         },
-    }, { account, authorized: () => true, current: () => "remake-home", notice: text => {
+    }, { account, authorized: () => true, current: () => current, notice: text => {
         if (text) { toast.push(text); }
     }, openPrayer() {}, openMagicCube() { history.push("magic-cube"); }, openTimeTemple(args) {
         history.push(args.tab === "rollback" ? "time-temple-rollback" : "time-temple");
@@ -242,6 +253,60 @@ async function checkDirectory(): Promise<void> {
         click();
         GlobalEvent.instance.emit(MagicCubeEvent.STALL, undefined);
         assert.deepEqual(history.splice(0), ["close", "magic-cube", "black-market"]);
+        focused = CITY_DIRECTORY.find(entry => entry.id === "ancient-battlefield")!;
+        setLevel(49);
+        open();
+        refresh();
+        click();
+        assert(icon.grayscale && history.length === 0);
+        assert.match(toast.at(-1)!, /50/);
+        HeroRosterModel.instance.replace({ status: "ready", heroes: [], godEquipment: { worldLevel: 0 } } as any);
+        setLevel(50);
+        binding.refresh();
+        assert(icon.grayscale);
+        flow.open(focused.id);
+        assert(!history.length, "世界等级未到不能直达");
+        HeroRosterModel.instance.replace({ status: "ready", heroes: [], godEquipment: { worldLevel: 1 } } as any);
+        binding.refresh();
+        assert(!icon.grayscale);
+        click();
+        assert.deepEqual(history.splice(0), ["close", "ancient-battlefield"]);
+        checkAncientCards();
+        HeroRosterModel.instance.replace({ status: "ready", heroes: [],
+            godEquipment: { worldLevel: 1, requiredWorldLevel: 1, requiredRoleLevel: 70 } } as any);
+        HeroGodEquipmentController.instance.configure({} as any, HeroRosterModel.instance, account, () => 1, () => {});
+        HadesController.instance.configure({} as any, account, {} as any);
+        const ruins = RuinsController.instance;
+        for (const level of [50, 69, 70, 139, 140]) {
+            setLevel(level);
+            ruins.openShelter();
+            opened.get("shelter").backToHall();
+            assert.deepEqual(history.splice(0), ["shelter", "ancient-battlefield"]);
+            ruins.openRuins();
+            if (level >= 70) {
+                ruins.openAncient();
+            }
+            assert.deepEqual(history.splice(0), level >= 70 ? ["ruins", "ancient-battlefield"] : []);
+            const parent = opened.get("ancient-battlefield");
+            assert.equal(!!parent.hadesGate(), level < 140);
+            parent.openHades();
+            if (level >= 140) {
+                opened.get("hades").backToHome();
+            }
+            assert.deepEqual(history.splice(0), level >= 140 ? ["hades", "ancient-battlefield"] : []);
+        }
+        for (const level of [4, 5, 19, 20]) {
+            setLevel(level);
+            assert.equal(flow.openConfiguredDestination("main_smith_shop_gem"), level === 20);
+            assert.deepEqual(history.splice(0), level === 20 ? ["smith"] : []);
+        }
+        assert.equal(smithTab, "jewel");
+        current = "smith";
+        assert(flow.open("smith"));
+        assert.equal(history.length, 0);
+        assert(flow.openConfiguredDestination("main_smith_shop_gem"));
+        assert.deepEqual(history.splice(0), ["smith"], "同页直达也要应用目标签");
+        current = "remake-home";
         GlobalEvent.instance.emit(TimeTempleEvent.WATCH, undefined);
         GlobalEvent.instance.emit(TimeTempleEvent.OPEN, { tab: "rollback" });
         assert.deepEqual(history.splice(0), ["black-market", "time-temple-rollback"]);
@@ -292,6 +357,46 @@ async function main(): Promise<void> {
         "召喚魔法陣 ヒーロー作成 先知大樹 ヒーロー殿堂 祈願の池 祭壇 鍛冶屋 市場 闇市 酒場派遣 競技場 幻境の塔 ランキング 映像館 古代戦場 刻の神殿 共鳴キューブ".split(" "));
     checkAccess();
     console.log("city-directory-check passed: 17 routes, native panel, grid bounds, locks, red dots, close order and zh-Hans / ja");
+}
+
+/** 核对三张卡的等级边界、锁态红点过滤与各自的原始跳转。 */
+function checkAncientCards(): void {
+    const view = new AncientBattlefieldView() as any;
+    const touches: Array<() => void> = [];
+    const route: string[] = [];
+    const controller = { level: 50, shelterDot: true, hasDot: true,
+        openShelter() { route.push("shelter"); }, openRuins() { route.push("ruins"); } };
+    const dots = GlobalRedDot.instance;
+    const states = (n: number) => Array.from({ length: n }, () => ({}));
+    const listeners: Array<() => void> = [];
+    Object.assign(view, {
+        controller, args: { hadesGate: () => controller.level < 140 ? "HADES_LOCKED" : "",
+            openHades: () => route.push("hades"), backToHome: () => route.push("home") },
+        cards: [0, 1, 2], frames: states(6), marks: states(4), dots: states(3),
+        gates: [0, 1, 2].map(() => ({ setKey() {} })),
+        prizes: Array.from({ length: 16 }, () => ({ show() {} })),
+        onClick: (index, fn) => { if (index != null) { touches[index] = fn; } },
+        showPage: (back, render) => { touches[3] = back; render(); },
+        ownListener: stop => listeners.push(stop),
+    });
+    dots.set(GameRedDotKey.HADES, true);
+    try {
+        view.onOpen();
+        for (const level of [50, 69, 70, 139, 140]) {
+            controller.level = level;
+            view.render();
+            const open = [true, level >= 70, level >= 140];
+            assert.deepEqual(view.dots.map(dot => dot.active), open);
+            assert.deepEqual(view.frames.map(frame => frame.grayscale), open.flatMap(on => [!on, !on]));
+        }
+        assert(dots.isVisible(GameRedDotKey.ANCIENT));
+        assert(CityDirectoryUtils.hasReminder(140));
+        touches.forEach(fn => fn());
+        assert.deepEqual(route, ["shelter", "ruins", "hades", "home"]);
+    } finally {
+        listeners.forEach(stop => stop());
+        dots.set(GameRedDotKey.HADES, false);
+    }
 }
 
 void main().catch(error => {

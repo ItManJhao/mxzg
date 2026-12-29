@@ -2,6 +2,9 @@
  * 铁匠铺宝石展示：将既有宝石配方和已提交背包快照转换成选项、素材槽及一键净产物。
  * 页面用这些数据展示确认窗，真实扣料与产物由英雄宝石服务结算。
  */
+import { GlobalConfig } from "../../../game/config/GlobalConfig";
+import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import type { HeroJewelDefinition } from "../../hero/data/HeroUtilityData";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import type { BagItemData } from "../../bag/data/BagItemData";
@@ -21,8 +24,17 @@ interface SmithJewelReward {
 }
 
 export class SmithJewelUtils {
-    /** 所有转换仅使用调用方给出的配置和快照。 */
     private constructor() {}
+
+    /** 合成入口与确认共用独立门槛，英雄身上的镶嵌和卸下不经过此处。 */
+    public static combineGate(level: number): string | null {
+        const gate = ProjectConfigStore.instance.requireConfig(GlobalConfig.OpenCondition, "main_smith_shop_gem");
+        if (level < gate.level) {
+            return GlobalI18n.instance.t("socket.failure.HERO_JEWEL_COMBINE_LEVEL");
+        }
+        const world = HeroRosterModel.instance.snapshot.godEquipment?.worldLevel ?? 0;
+        return world < (gate.world_level ?? 0) ? GlobalI18n.instance.t("socket.failure.HERO_JEWEL_COMBINE_WORLD") : null;
+    }
 
     /** 按原稀有度和配置编号排列可以通过合成获得的宝石。 */
     public static recipes(slot: number, config = ProjectConfigStore.instance): readonly HeroJewelDefinition[] {

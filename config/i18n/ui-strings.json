@@ -10173,6 +10173,14 @@
     "zh-Hans": "所需宝石材料不足",
     "ja": "必要な宝石素材が不足しています"
   },
+  "socket.failure.HERO_JEWEL_COMBINE_LEVEL": {
+    "zh-Hans": "角色达到 20 级开启宝石合成",
+    "ja": "宝石合成はLv.20で解放されます"
+  },
+  "socket.failure.HERO_JEWEL_COMBINE_WORLD": {
+    "zh-Hans": "世界等级达到 1 级开启宝石合成",
+    "ja": "宝石合成は世界Lv.1で解放されます"
+  },
   "socket.failure.HERO_JEWEL_PREVIEW_CHANGED": {
     "zh-Hans": "材料已变化，请重新确认一键合成",
     "ja": "素材が変わりました。一括合成を確認し直してください"
@@ -17126,8 +17134,8 @@
     "ja": "通信に失敗しました。しばらくしてから再試行してください"
   },
   "video.locked": {
-    "zh-Hans": "18 级开启录像馆与分享",
-    "ja": "映像館とシェアはLv.18で解放されます"
+    "zh-Hans": "未达到解锁等级",
+    "ja": "解放レベルに達していません"
   },
   "ruins.ancient": {
     "zh-Hans": "远古战场",

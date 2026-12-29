@@ -3,6 +3,8 @@ import { strict as assert } from "node:assert";
 import { webcrypto } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
+import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
 import { AccountModel } from "../assets/scripts/features/account/AccountModel";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
 import { BattleReplayUtils } from "../assets/scripts/features/battle/utils/BattleReplayUtils";
@@ -123,10 +125,19 @@ function lists(): void {
 /** 世界与公会分享分别验证成功、限频、会籍拒绝与同请求号断线续发。 */
 async function writes(): Promise<void> {
     assert.equal(controller.inGuild, false);
+    assert.equal(await controller.share({ heroId: "no-guild" }, 3), false);
+    toast("video.requireGuild");
+    account.replace({ busy: false, error: "", role: { ...role, level: 17, guildName: "Guild" } });
+    for (const channel of [2, 3] as const) {
+        assert.equal(await controller.share({ heroId: "locked" }, channel), false);
+        toast("video.locked");
+    }
+    assert.equal(requestQueue.length, 0);
     account.replace({ busy: false, error: "", role: { ...role, guildName: "Guild" } });
     assert.equal(controller.inGuild, true);
     for (const [name, source, channel, cooldown] of [
         [Protocol.VIDEO_SHARE, { entryId: row.entryId! }, 2, "video.coolBattle"],
+        [Protocol.HERO_SHARE, { heroId: "9007199254740995" }, 2, "video.coolHero"],
         [Protocol.HERO_SHARE, { heroId: "9007199254740995" }, 3, "video.coolHero"],
     ] as const) {
         const input = { ...source, channel };
@@ -260,10 +271,44 @@ async function reset(): Promise<void> {
     assert.equal(requestQueue.length, 0);
 }
 
+/** 区服认证只回传当前公会名；重连改会、退会、降级或发单后换会都不能转投新公会。 */
+async function changedMembership(): Promise<void> {
+    for (const [guildName, level, paused] of [
+        ["Another", 18, true], ["", 18, true], ["Guild", 17, true], ["Another", 18, false],
+    ] as const) {
+        account.replace({ busy: false, error: "", role: { ...role, guildName: "Guild" } });
+        let closed = 0;
+        const priorToasts = toasts.length;
+        const sent = controller.share({ heroId: "member" }, 3, () => { closed++; });
+        const prior = take(Protocol.HERO_SHARE, { heroId: "member", channel: 3 }, true);
+        if (paused) {
+            controller.pause();
+        }
+        account.replace({ busy: false, error: "", role: { ...role, guildName, level } });
+        if (paused) {
+            controller.resume();
+        } else {
+            controller.accessChanged();
+        }
+        assert.equal(requestQueue.length, 0, "失权原单不能续发");
+        assert.equal(controller.busy, false);
+        assert.equal(await sent, false);
+        assert.equal(closed, 1);
+        prior.reply(prior.body);
+        assert.equal(closed, 1);
+        assert.equal(toasts.length, priorToasts, "失权后迟到回执不应再提示成功");
+    }
+    account.replace({ busy: false, error: "", role });
+}
+
 async function main(): Promise<void> {
     if (!globalThis.crypto) {
         Object.defineProperty(globalThis, "crypto", { value: webcrypto });
     }
+    await ConfigFixtureUtils.installReal();
+    const roster = HeroRosterModel.instance;
+    roster.replace({ ...roster.snapshot, godEquipment: { requiredRoleLevel: 70, requiredWorldLevel: 1,
+        requiredHeroStar: 6, worldLevel: 1, items: [], drawCount: 0, freeDraw: false } });
     const original = GlobalUI.instance.toast;
     GlobalUI.instance.toast = message => { toasts.push(message); };
     account.replace({ busy: false, error: "", role });
@@ -273,10 +318,12 @@ async function main(): Promise<void> {
         lists();
         await writes();
         await previews();
+        await changedMembership();
         await saturated();
         await reset();
     } finally {
         controller.dispose();
+        roster.reset();
         GlobalUI.instance.toast = original;
     }
 }

@@ -71,8 +71,7 @@ export class HeroSettingsDialog extends BaseView<HeroSettingsArgs> {
             void GlobalUI.instance.open(HeroFashionView, { heroId }).catch(() => {});
         });
         this.onClick(this.shareButton, () => {
-            this.close();
-            GlobalEvent.instance.emit(HeroEvent.ShareRequested, { heroId });
+            GlobalEvent.instance.emit(HeroEvent.ShareRequested, { heroId, accepted: () => this.close() });
         });
         this.onClick(this.commentButton, () => {
             const hero = current();

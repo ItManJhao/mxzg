@@ -12,6 +12,9 @@ import { ConfigFixtureUtils } from "./ConfigFixtureUtils";
 import { GlobalEvent } from "../assets/scripts/kernel/framework/GlobalEvent";
 import { SocketFailure } from "../assets/scripts/kernel/network/GlobalSocket";
 import type { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
+import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
+import { SmithView } from "../assets/scripts/features/smith/ui/SmithView";
+import { GlobalUI } from "../assets/scripts/kernel/framework/ui/GlobalUI";
 import { SmithController } from "../assets/scripts/features/smith/SmithController";
 import { SmithEvent } from "../assets/scripts/features/smith/utils/SmithEvent";
 import { MainSocketOptionsUtils } from "../assets/scripts/game/app/MainSocketOptionsUtils";
@@ -126,9 +129,69 @@ function checkUpgradeRequests(): void {
     }
 }
 
+/** 页签与确认回调共用当前身份，旧页的预览不得借新号的资产发送。 */
+async function checkJewelAccess(): Promise<void> {
+    await ConfigFixtureUtils.installReal();
+    const ui = GlobalUI.instance;
+    const before = ui.toast;
+    const close = ui.closeChildren;
+    let closed = 0;
+    const notices: string[] = [];
+    const view = new SmithView() as any;
+    const role = { id: "smith", level: 4 };
+    const equipment = { worldLevel: 1 };
+    HeroRosterModel.instance.replace({ status: "ready", heroes: [], godEquipment: equipment } as any);
+    Object.assign(view, {
+        args: { account: { snapshot: { role } } }, roleId: role.id, tab: 0,
+        workshopTabs: { select() {} }, workshopState: { setState() {} },
+        paintEquipment() {}, paintJewels() {},
+    });
+    ui.toast = value => { notices.push(value); };
+    ui.closeChildren = owner => { assert.equal(owner, view); closed++; return true; };
+    try {
+        for (const level of [4, 5, 19]) {
+            role.level = level;
+            view.showTab(2);
+            assert.equal(view.tab, 0);
+            assert.match(notices.pop()!, /20/);
+        }
+        role.level = 20;
+        view.showTab(2);
+        assert.equal(view.tab, 2);
+        assert(view.canCombine(role.id));
+        assert(!view.canCombine("old"), "过期预览不能提交");
+        role.level = 19;
+        assert(!view.canCombine(role.id), "确认时降级需重新校验");
+        view.refresh();
+        assert.equal(view.tab, 0, "降级时退出宝石签");
+        role.level = 20;
+        view.showTab(2);
+        role.level = 19;
+        view.refresh();
+        assert.equal(closed, 2, "快照先到达时也关闭所属的旧一键预览");
+        assert.equal(view.tab, 0);
+        assert(!view.canCombine(role.id));
+        role.level = 20;
+        view.showTab(2);
+        role.id = "another";
+        view.refresh();
+        assert.equal(view.tab, 0, "换号回退");
+        view.roleId = role.id;
+        HeroRosterModel.instance.replace({ status: "ready", heroes: [], godEquipment: { worldLevel: 0 } } as any);
+        view.showTab(2);
+        assert.equal(view.tab, 0);
+        assert.equal(notices.pop(), MainSocketOptionsUtils.formatFailure("HERO_JEWEL_COMBINE_WORLD"));
+    } finally {
+        ui.toast = before;
+        ui.closeChildren = close;
+        HeroRosterModel.instance.replace({ status: "idle", heroes: [], error: "" });
+    }
+}
+
 /** 校验一键预览与 Java 的同槽递增顺序，并核对旧客户端仍能省略预览版本。 */
 async function main(): Promise<void> {
     await checkWorkshopPrefab();
+    await checkJewelAccess();
     assert.equal(MainSocketOptionsUtils.formatFailure("SMITH_SPIRIT_STALE_BASE"), "ベースのランクが変わりました。選び直してください。");
     assert.equal(MainSocketOptionsUtils.formatFailure("GOD_EQUIPMENT_UPGRADE_AFFIX_DUPLICATE"), "同じ種類の追加効果は継承できません。");
     assert.equal(MainSocketOptionsUtils.formatFailure("SMITH_REQUEST_CONFLICT"), "前回の操作と内容が一致しません。素材を選び直してください。");

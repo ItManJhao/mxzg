@@ -10,7 +10,7 @@ import { CITY_DIRECTORY, type CityDirectoryEntry } from "../data/CityDirectoryDa
 export class CityDirectoryUtils {
     private constructor() {}
 
-    /** 世界等级取已同步资产，同一份快照也用于魔方控制器开窗复核。 */
+    /** 世界等级取已同步资产，目录与远古战场、魔方开窗共用。 */
     public static worldLevel(): number {
         return HeroRosterModel.instance.snapshot.godEquipment?.worldLevel ?? 0;
     }
@@ -23,10 +23,12 @@ export class CityDirectoryUtils {
         if (!gate) {
             return { open: false, title, status: i18n.t("city.needCondition"), hint: i18n.t("city.pending", title) };
         }
-        if (entry.id === "main_magic_cube" && CityDirectoryUtils.worldLevel() < (gate.world_level ?? 0)) {
+        if ((entry.id === "main_magic_cube" || entry.id === "ancient-battlefield")
+            && CityDirectoryUtils.worldLevel() < (gate.world_level ?? 0)) {
             return {
                 open: false, title, status: i18n.t("city.needCondition"),
-                hint: i18n.t("socket.failure.MAGIC_CUBE_LOCKED"),
+                hint: entry.id === "main_magic_cube" ? i18n.t("socket.failure.MAGIC_CUBE_LOCKED")
+                    : i18n.t("heroGrowth.god.worldGate", gate.world_level),
             };
         }
         if (EntryGateUtils.isEntryOpen(gate, level, openDay)) {

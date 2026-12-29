@@ -14,6 +14,7 @@ import com.funsgamex.mxzg.inventory.InventoryService;
 import com.funsgamex.mxzg.network.SessionSnapshotService;
 import com.funsgamex.mxzg.reward.RewardGrantService;
 import com.funsgamex.mxzg.role.RoleRepository;
+import com.funsgamex.mxzg.world.WorldLevelService;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
@@ -24,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -33,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doReturn;
 
 @SpringBootTest(properties = {
     "spring.datasource.url=jdbc:h2:mem:hero_jewels;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
@@ -56,6 +59,7 @@ class HeroJewelServiceTest {
     @Autowired private InventoryService inventory;
     /** 同事务资产版本。 */
     @Autowired private RoleRepository roles;
+    @MockitoSpyBean private WorldLevelService worlds;
     /** 仅用于测试夹具和回执断言。 */
     @Autowired private JdbcTemplate jdbc;
     /** 供夹具发放和验证外层事务使用。 */
@@ -132,10 +136,51 @@ class HeroJewelServiceTest {
         assertEquals(1, quantity(player, 1031007));
     }
 
+    /** 铁匠铺开放不等于宝石开放。拒单不占编号，成功后即使重登降级也必须重放。 */
+    @Test
+    void gatesOnlyNewCombinesByRoleAndWorld() {
+        var player = player(9);
+        credit(player, 1021001, 9);
+        long revision = roles.revision(player.role());
+        String server = roles.findById(player.role()).orElseThrow().serverId();
+        var single = new HeroJewelService.Request(UUID.randomUUID().toString(), null, Action.COMBINE, 1021002, 0, 0, 1);
+        var all = new HeroJewelService.Request(UUID.randomUUID().toString(), null, Action.COMBINE_ALL, 0, 2, 0, 0);
+        for (int level : List.of(4, 5, 19)) {
+            jdbc.update("UPDATE game_role SET role_level=? WHERE id=?", level, player.role());
+            rejected("HERO_JEWEL_COMBINE_LEVEL", () -> service.change(player.token(), single));
+            rejected("HERO_JEWEL_COMBINE_LEVEL", () -> service.change(player.token(), all));
+        }
+        jdbc.update("UPDATE game_role SET role_level=20 WHERE id=?", player.role());
+        doReturn(new WorldLevelService.Snapshot(server, 0, 0, 0, 1)).when(worlds).current(server);
+        rejected("HERO_JEWEL_COMBINE_WORLD", () -> service.change(player.token(), single));
+        rejected("HERO_JEWEL_COMBINE_WORLD", () -> service.change(player.token(), all));
+        assertEquals(9, quantity(player, 1021001));
+        assertEquals(revision, roles.revision(player.role()));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_hero_jewel_request WHERE role_id=?",
+            Integer.class, player.role()));
+
+        doReturn(new WorldLevelService.Snapshot(server, 1, 1, 1, 2)).when(worlds).current(server);
+        var first = service.change(player.token(), single);
+        var second = service.change(player.token(), all);
+        assertEquals(List.of(new RewardGrantService.Reward(1021002, 1)), first.rewards());
+        assertEquals(List.of(new RewardGrantService.Reward(1021003, 1)), second.rewards());
+        jdbc.update("UPDATE game_role SET role_level=4 WHERE id=?", player.role());
+        String reconnected = "Bearer " + login.login(player.account()).session().accessToken();
+        doReturn(new WorldLevelService.Snapshot(server, 0, 0, 0, 3)).when(worlds).current(server);
+        assertEquals(first, service.change(reconnected, single));
+        assertEquals(second, service.change(reconnected, all));
+        assertEquals(0, quantity(player, 1021001));
+        assertEquals(1, quantity(player, 1021003));
+        assertEquals(revision + 2, roles.revision(player.role()));
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM game_hero_jewel_request WHERE role_id=?",
+            Integer.class, player.role()));
+    }
+
     /** 单合按实际目标配方；一键消耗中间产物后只回净新增，其他槽不参与。 */
     @Test
     void combinesWithinOneSlotAndKeepsOnlyNetRewards() {
         var player = player(9);
+        jdbc.update("UPDATE game_role SET role_level=20 WHERE id=?", player.role());
         credit(player, 1021001, 10);
         credit(player, 1011001, 30);
         long before = roles.revision(player.role());
@@ -159,6 +204,7 @@ class HeroJewelServiceTest {
     @Test
     void combineAllGuardsPreviewRevisionAndReplaysCommittedReceipt() {
         var player = player(9);
+        jdbc.update("UPDATE game_role SET role_level=20 WHERE id=?", player.role());
         credit(player, 1021001, 6);
         long stale = roles.revision(player.role());
         credit(player, 1021001, 3);

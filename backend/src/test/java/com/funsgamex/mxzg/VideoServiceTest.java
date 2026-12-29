@@ -29,6 +29,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
@@ -58,6 +59,12 @@ class VideoServiceTest {
     @Test
     void shareFreezesHeroAndFollowsCurrentGuild() {
         new Scenario(app).sharing();
+    }
+
+    /** 两个英雄频道和录像馆即使当前等级相同，也必须逐一独立判断。 */
+    @Test
+    void heroSharingFollowsTheChannelInsteadOfTheHall() {
+        new Scenario(app).heroShareGates();
     }
 
     /** 角色 ID 仅供核对数据，玩家入口仍使用登录令牌。 */
@@ -277,6 +284,65 @@ class VideoServiceTest {
             assertTrue(video.personal(a.token(), 2).entries().isEmpty());
             jdbc.update("UPDATE game_video_replay SET replay_hash=? WHERE replay_id=?", "0".repeat(64), row.replayId());
             rejects("VIDEO_REPORT_CORRUPT", () -> video.replay(b.token(), source, null));
+        }
+
+        /** 两库共用，临时抬高单项门槛，覆盖写入、指定分享读取以及聊天补读。 */
+        void heroShareGates() {
+            var rules = app.getBean(ChatService.ShareAccess.class);
+            var source = fight(b).entryId();
+            joinGuild();
+            var world = video.shareHero(a.token(), id(), a.hero(), 2);
+            var guild = video.shareHero(b.token(), id(), b.hero(), 3);
+            var battle = video.shareVideo(a.token(), id(), source, 2);
+            var low = player(server, 17);
+            rejects("VIDEO_LOCKED", () -> video.shareHero(low.token(), id(), low.hero(), 3));
+            rejects("VIDEO_LOCKED", () -> video.heroDetail(low.token(), guild.shareId()));
+            for (var key : List.of("worldShareLevel", "clanShareLevel", "level")) {
+                assertEquals(18, ReflectionTestUtils.getField(rules, key));
+            }
+            try {
+                clock.setEpochSeconds(Math.max(sentAt(world), sentAt(guild)) + 5);
+                ReflectionTestUtils.setField(rules, "worldShareLevel", 19);
+                rejects("VIDEO_LOCKED", () -> video.shareHero(a.token(), id(), a.hero(), 2));
+                rejects("VIDEO_LOCKED", () -> video.heroDetail(b.token(), world.shareId()));
+                assertCardVisibility(ChatChannel.WORLD, world, false);
+                assertCardVisibility(ChatChannel.WORLD, battle, true);
+                assertCardVisibility(ChatChannel.GUILD, guild, true);
+                assertEquals(b.id(), video.heroDetail(a.token(), guild.shareId()).path("senderRoleId").asString());
+                var allowedGuild = video.shareHero(a.token(), id(), a.hero(), 3);
+
+                ReflectionTestUtils.setField(rules, "worldShareLevel", 18);
+                ReflectionTestUtils.setField(rules, "clanShareLevel", 20);
+                rejects("VIDEO_LOCKED", () -> video.shareHero(b.token(), id(), b.hero(), 3));
+                rejects("VIDEO_LOCKED", () -> video.heroDetail(a.token(), guild.shareId()));
+                assertCardVisibility(ChatChannel.WORLD, world, true);
+                assertCardVisibility(ChatChannel.GUILD, guild, false);
+                assertEquals(a.id(), video.heroDetail(b.token(), world.shareId()).path("senderRoleId").asString());
+                video.shareHero(b.token(), id(), b.hero(), 2);
+
+                ReflectionTestUtils.setField(rules, "clanShareLevel", 18);
+                ReflectionTestUtils.setField(rules, "level", 21);
+                rejects("VIDEO_LOCKED", () -> video.hall(a.token(), 1));
+                assertCardVisibility(ChatChannel.WORLD, battle, false);
+                assertCardVisibility(ChatChannel.WORLD, world, true);
+                assertCardVisibility(ChatChannel.GUILD, guild, true);
+                assertEquals(a.id(), video.heroDetail(b.token(), allowedGuild.shareId()).path("senderRoleId").asString());
+                clock.setEpochSeconds(sentAt(allowedGuild) + 5);
+                video.shareHero(a.token(), id(), a.hero(), 2);
+            } finally {
+                ReflectionTestUtils.setField(rules, "worldShareLevel", 18);
+                ReflectionTestUtils.setField(rules, "clanShareLevel", 18);
+                ReflectionTestUtils.setField(rules, "level", 18);
+                clock.reset();
+            }
+        }
+
+        /** 无权时保留原消息的文字，不能投影可点摘要。 */
+        private void assertCardVisibility(ChatChannel channel, VideoService.Receipt receipt, boolean expected) {
+            var message = chat.history(b.id(), channel, null, 0, 0).messages().stream()
+                    .filter(item -> Long.toString(item.id()).equals(receipt.chatMessageId())).findFirst().orElseThrow();
+            assertFalse(message.text().isBlank());
+            assertEquals(expected, message.share() != null);
         }
 
         /** 真实单服聊天分别保留两张卡；同类分享跨频道也按角色共用冷却。 */

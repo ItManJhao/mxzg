@@ -22,8 +22,8 @@ declare module "../../../kernel/framework/GlobalEvent" {
         [HeroEvent.GodEquipmentUpdated]: undefined;
         /** 宝石操作开始或失败时为空，成功时携带本次回执。 */
         [HeroEvent.JewelUpdated]: JewelReceipt | undefined;
-        /** 点击英雄分享，由应用层检查开放等级并打开频道选择。 */
-        [HeroEvent.ShareRequested]: { readonly heroId: string };
+        /** 应用层判定可选频道，有权分享时才收起设置窗。 */
+        [HeroEvent.ShareRequested]: { readonly heroId: string; accepted(): void };
         [HeroEvent.StarUpdated]: HeroStarReceipt | undefined;
         [HeroEvent.AwakenUpdated]: undefined;
         [HeroEvent.StarResultClosed]: undefined;

@@ -4,6 +4,12 @@ import { readFileSync } from "node:fs";
 import type { ChatMessage, ChatShareCard } from "../assets/scripts/features/chat/data/ChatData";
 import { ChatShareUtils } from "../assets/scripts/features/chat/utils/ChatShareUtils";
 import { Node } from "cc";
+import { AccountModel } from "../assets/scripts/features/account/AccountModel";
+import { HeroRosterModel } from "../assets/scripts/features/hero/HeroRosterModel";
+import { VideoShareChannelView } from "../assets/scripts/features/video/ui/VideoShareChannelView";
+import { HomeFeatureNavigation } from "../assets/scripts/game/app/HomeFeatureNavigation";
+import { GlobalConfig } from "../assets/scripts/game/config/GlobalConfig";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
 import { GlobalRes } from "../assets/scripts/kernel/framework/assets/GlobalRes";
 import { HeroShareDetailView } from "../assets/scripts/features/video/ui/HeroShareDetailView";
 import { HeroCatalog } from "../assets/scripts/features/hero/utils/HeroCatalog";
@@ -19,8 +25,7 @@ import { installUiLocale } from "./LocalizedUiFixture";
 
 const read = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const messages = read("config/i18n/ui-strings.json");
-const condition = read("client/assets/bundles/resources/config/opencondition.json").rows
-    .find(row => row.id === "main_video_studio");
+
 const arena: ChatShareCard = { shareId: "1001", shareType: "VIDEO", videoType: 1,
     attacker: { name: "A" }, defender: { name: "B" } };
 const plunder = { ...arena, videoType: 2 };
@@ -29,12 +34,20 @@ const hero: ChatShareCard = { shareId: "1002", shareType: "HERO", templateId: 10
 
 /** 发卡人等级不替代查看者等级，普通文本即使长得像分享也不能点开。 */
 function chat(): void {
-    assert.equal(condition.level, 18);
+    const config = ProjectConfigStore.instance;
+    for (const key of ["main_video_studio", "main_chat_world_share", "main_chat_clan_share"]) {
+        const row = config.requireConfig(GlobalConfig.OpenCondition, key);
+        assert.equal(row.level, 18);
+        assert.equal(row.world_level, 1);
+    }
+    const roster = HeroRosterModel.instance;
+    roster.replace({ ...roster.snapshot, godEquipment: { requiredRoleLevel: 70, requiredWorldLevel: 1,
+        requiredHeroStar: 6, worldLevel: 1, items: [], drawCount: 0, freeDraw: false } });
     const message: ChatMessage = {
         id: "9007199254740993", roleId: "user", name: "测试", avatarId: 1, borderId: 1,
         level: 88, text: "分享了战报", channel: "world", sentAtSeconds: 1_800_028_800,
     };
-    const card = (row: ChatMessage, level = 18) => ChatShareUtils.card(row, level, condition.level);
+    const card = (row: ChatMessage, level = 18) => ChatShareUtils.card(row, level);
     assert.equal(card(message), undefined);
     for (const share of [arena, plunder, hero]) {
         for (const channel of ["world", "guild"] as const) {
@@ -44,6 +57,110 @@ function chat(): void {
         for (const channel of ["system", "cross", "global", "private", undefined] as const) {
             assert.equal(card({ ...message, share, channel }), undefined);
         }
+    }
+    const account = new AccountModel();
+    VideoController.instance.configure({ deliver: async () => { throw new Error("权限测试不发请求"); } }, account);
+    const role = { id: "viewer", serverId: "local-1", nickname: "玩家", level: 18, gold: 0, diamonds: 0 };
+    const update = (level: number, guildName = "Guild") => {
+        account.replace({ busy: false, error: "", role: { ...role, level, guildName } });
+        VideoController.instance.accessChanged();
+    };
+    const picker = new VideoShareChannelView();
+    const disabled = [false, false];
+    const button = (index: number) => ({ node: {}, setDisabled(value: boolean) { disabled[index] = value; } });
+    let closed = false;
+    Object.assign(picker, { world: button(0), guild: button(1), requireGuild: {},
+        bindPanelScale() {}, onClick() {}, close() { closed = true; } });
+    const original = config.requireConfig;
+    const file = config.getFileByPath;
+    const notices: string[] = [];
+    const navigation = new HomeFeatureNavigation({
+        keepOnly() {}, openById: async () => {}, back: () => true,
+    }, { account, current: () => "hero-info", authorized: () => true,
+        notice: message => notices.push(message), openPrayer() {} });
+    try {
+        // 只改本测试的读表结果。录像、世界英雄、公会英雄分别在 18、19、21 级开放。
+        const levels = { main_chat_world_share: 19, main_chat_clan_share: 21, main_video_studio: 18 };
+        Object.assign(config, { requireConfig(name: string, key: string) {
+            const row = original.call(config, name, key);
+            return name === GlobalConfig.OpenCondition && key in levels ? { ...row, level: levels[key] } : row;
+        } });
+        const guild = { ...message, channel: "guild" as const, share: hero };
+        const world = { ...message, share: hero };
+        assert.equal(card({ ...message, share: arena }, 18), arena);
+        assert.equal(card(world, 18), undefined);
+        assert.equal(card(world, 19), hero);
+        assert.equal(card(guild, 20), undefined);
+        assert.equal(card(guild, 21), hero);
+        assert.equal(ChatShareUtils.accessChanged(19, 1, 20, 1), false);
+        assert.equal(ChatShareUtils.accessChanged(18, 1, 19, 1), true);
+        assert.equal(ChatShareUtils.accessChanged(21, 1, 20, 1), true);
+        assert.equal(ChatShareUtils.accessChanged(21, 1, 21, 0), true);
+        update(18);
+        assert.equal(navigation.canOpenVideo(), true);
+        assert.equal(navigation.canShareHero(), false);
+        assert(notices.pop()?.includes("19"));
+        update(19);
+        assert.equal(navigation.canShareHero(), true);
+        assert.equal(navigation.canShareHero(2), true);
+        assert.equal(navigation.canShareHero(3), false);
+        assert(notices.pop()?.includes("21"));
+        picker.runOpen({ heroId: "frozen" });
+        assert.deepEqual(disabled, [false, true]);
+        update(21);
+        assert.deepEqual(disabled, [false, false]);
+        update(21, "");
+        assert.equal(navigation.canShareHero(3), false);
+        assert.equal(notices.pop(), GlobalI18n.instance.t("video.requireGuild"));
+        assert.deepEqual(disabled, [false, true]);
+        levels.main_chat_world_share = 23;
+        update(21);
+        assert.deepEqual(disabled, [true, false]);
+        assert.equal(card(world, 21), undefined);
+        assert.equal(card(guild, 21), hero);
+        assert.equal(closed, false);
+        // 频道可以独立调低；普通聊天门槛仍适用，录像馆调高不应压住英雄卡。
+        levels.main_chat_world_share = 17;
+        levels.main_video_studio = 24;
+        update(17);
+        assert.equal(navigation.canShareHero(), false);
+        assert(notices.pop()?.includes("18"));
+        assert.equal(card(world, 17), undefined);
+        update(18);
+        assert.equal(navigation.canShareHero(), true);
+        assert.equal(navigation.canOpenVideo(), false);
+        assert.equal(card(world, 18), hero);
+        assert.equal(card(guild, 18), undefined);
+        assert.equal(card({ ...message, share: arena }, 18), undefined);
+        Object.assign(config, { getFileByPath(path: string) {
+            if (path !== "config/system") {
+                return file.call(config, path);
+            }
+            const system = file.call(config, path);
+            return { ...system, rows: system.rows.map(row =>
+                row.key === "chat_unlock_main_level" ? { ...row, value: 22 } : row) };
+        } });
+        update(21);
+        assert.equal(navigation.canShareHero(), false);
+        assert(notices.pop()?.includes("22"));
+        assert.equal(card(guild, 21), undefined);
+        assert.equal(card(world, 21), undefined);
+        assert.equal(card(guild, 22), hero);
+        assert.equal(card(world, 22), hero);
+        assert.equal(ChatShareUtils.accessChanged(21, 1, 22, 1), true);
+        update(22);
+        closed = false;
+        roster.replace({ ...roster.snapshot, godEquipment: { ...roster.snapshot.godEquipment!, worldLevel: 0 } });
+        update(23);
+        assert.equal(card(guild, 23), undefined);
+        assert.equal(card(world, 23), undefined);
+        assert.equal(closed, true);
+    } finally {
+        config.requireConfig = original;
+        config.getFileByPath = file;
+        navigation.dispose();
+        picker.runDispose();
+        roster.reset();
     }
 }
 
@@ -143,6 +260,7 @@ async function localized(): Promise<void> {
     const i18n = GlobalI18n.instance;
     for (const locale of ["zh-Hans", "ja"]) {
         await installUiLocale(locale);
+        chat();
         frozenPortrait();
         const ja = locale === "ja";
         for (const [key, texts] of Object.entries(messages)) {
@@ -169,7 +287,6 @@ async function localized(): Promise<void> {
     }
 }
 
-chat();
 lists();
 void localized().then(() => console.log("录像馆显示通过双语列表、开放签、收藏、聊天分享、17/18 级及频道门禁"))
     .catch(error => { console.error(error); process.exitCode = 1; });

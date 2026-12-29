@@ -84,7 +84,7 @@ public class VideoService {
 
     /** 固定读取发送时的镜像，查看者身份仅用于授权和回包归属。 */
     public ObjectNode heroDetail(String token, String shareId) {
-        var role = access(sessions.requireRole(token));
+        var role = roles.findById(sessions.requireRole(token)).orElseThrow();
         var share = visible(role, shareId, "HERO");
         var detail = (ObjectNode) mapper.readTree(share.snapshot());
         return detail.put("roleId", role.id()).put("shareId", shareId).put("senderRoleId", share.sender());
@@ -92,6 +92,9 @@ public class VideoService {
 
     private VideoShareRepository.Share visible(RoleProfile viewer, String shareId, String type) {
         var share = shares.find(viewer.serverId(), shareId, type);
+        if ("HERO".equals(type)) {
+            requireHeroShare(viewer, share.channel());
+        }
         if (!chat.canViewShare(viewer, share.channel(), share.scope(), share.messageId())) {
             throw rejected("SHARE_NOT_VISIBLE");
         }
@@ -139,7 +142,7 @@ public class VideoService {
         if (previous != null) {
             return previous;
         }
-        var role = access(id);
+        var role = command.action().equals("hero.share") ? roles.findById(id).orElseThrow() : access(id);
         long now = clock.epochSeconds();
         var receipt = switch (command.action()) {
             case "video.keep", "video.unkeep" -> favorite(role, command, now);
@@ -165,8 +168,12 @@ public class VideoService {
     /** 同一角色按分享类别跨频道限频。先锁聊天房间，再在录像锁下核验入口，失败时整笔回滚。 */
     private Receipt publish(RoleProfile role, Command command, long now) {
         int channel = command.channel();
-        ChatService.shareChannel(channel);
         boolean video = command.action().equals("video.share");
+        if (video) {
+            ChatService.shareChannel(channel);
+        } else {
+            requireHeroShare(role, channel);
+        }
         shares.checkCooldown(role.id(), command.action(), now, video ? 10 : 5);
         String shareId = UUID.randomUUID().toString();
         var sent = chat.publishShare(role, channel, video ? "[战报分享]" : "[英雄分享]");
@@ -186,9 +193,16 @@ public class VideoService {
         return new Receipt(role.id(), command.requestId(), command.action(), null, shareId, Long.toString(sent.messageId()));
     }
 
+    /** 发送取请求频道，详情只认服务端留存的频道；会籍仍由聊天复查。 */
+    private void requireHeroShare(RoleProfile role, int channel) {
+        if (!rules.heroAllowed(role, ChatService.shareChannel(channel))) {
+            throw rejected("VIDEO_LOCKED");
+        }
+    }
+
     private RoleProfile access(String id) {
         var role = roles.findById(id).orElseThrow();
-        if (role.level() < rules.level) {
+        if (!rules.videoAllowed(role)) {
             throw rejected("VIDEO_LOCKED");
         }
         return role;

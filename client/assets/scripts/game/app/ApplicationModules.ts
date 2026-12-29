@@ -33,6 +33,7 @@ import { GuildDungeonController } from "../../features/guild/GuildDungeonControl
 import { GuildWorldBossController } from "../../features/guild/GuildWorldBossController";
 import { GuildWarController } from "../../features/guild/GuildWarController";
 import { FriendController } from "../../features/friend/FriendController";
+import { ChatShareUtils } from "../../features/chat/utils/ChatShareUtils";
 import { ChatController } from "../../features/chat/ChatController";
 import { CommerceController } from "../../features/commerce/CommerceController";
 import { CommercePacksController } from "../../features/commerce/CommercePacksController";
@@ -353,6 +354,7 @@ export class ApplicationModules {
         const authenticated = frame.name === Protocol.SESSION_AUTHENTICATE;
         const previousGuild = this.accountModel.snapshot.role?.guildName;
         const previousLevel = this.accountModel.snapshot.role?.level;
+        const previousWorld = ChatShareUtils.worldLevel;
         const accepted = GlobalEvent.batchNotifications(() => {
             if (!this.assets.apply(frame)) {
                 return false;
@@ -433,10 +435,9 @@ export class ApplicationModules {
         // 跨过分享门槛必须补读原有文本历史，仅增量读取会漏掉旧卡片。
         const level = this.accountModel.snapshot.role?.level;
         const store = ProjectConfigStore.instance;
-        const gate = previousLevel !== undefined && previousLevel !== level && store.getPackageVersion()
-            ? store.getConfig(GlobalConfig.OpenCondition, "main_video_studio") : undefined;
-        const accessChanged = gate && EntryGateUtils.isEntryOpen(gate, previousLevel!, 0)
-            !== EntryGateUtils.isEntryOpen(gate, level ?? 0, 0);
+        const world = ChatShareUtils.worldLevel;
+        const accessChanged = previousLevel !== undefined && (previousLevel !== level || previousWorld !== world)
+            && store.getPackageVersion() && ChatShareUtils.accessChanged(previousLevel, previousWorld, level ?? 0, world);
         if (guildChanged || accessChanged) {
             VideoController.instance.accessChanged();
         }

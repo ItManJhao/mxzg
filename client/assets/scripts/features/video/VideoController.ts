@@ -11,6 +11,7 @@ import { SocketFailure } from "../../kernel/network/GlobalSocket";
 import type { AccountModel } from "../account/AccountModel";
 import { BusyRetryUtils } from "../account/utils/BusyRetryUtils";
 import type { AccountOperations } from "../account/AccountOperations";
+import { ChatShareUtils } from "../chat/utils/ChatShareUtils";
 import { BattleReplayUtils } from "../battle/utils/BattleReplayUtils";
 import type { HeroShareDetailState } from "./data/HeroShareData";
 import type { VideoHallState, VideoPersonalState, VideoReplayState, VideoShareArgs, VideoShareReceipt, VideoSummary } from "./data/VideoData";
@@ -20,7 +21,8 @@ import { VideoEvent } from "./utils/VideoEvent";
 const writes = [Protocol.VIDEO_KEEP, Protocol.VIDEO_UNKEEP, Protocol.VIDEO_SHARE, Protocol.HERO_SHARE] as const;
 interface Command {
     readonly name: typeof writes[number];
-    readonly body: VideoShareArgs & { requestId: string; channel?: number };
+    readonly body: VideoShareArgs & { requestId: string; channel?: 2 | 3 };
+    readonly guildName?: string;
     readonly row?: VideoSummary;
     readonly invalid?: () => void;
     readonly finish?: (ok: boolean) => void;
@@ -84,10 +86,24 @@ export class VideoController extends BaseController {
         this.send({ name: Protocol.VIDEO_UNKEEP, body: { entryId, requestId: RequestIdUtils.create() } });
     }
 
+    /** 选择窗和发送前共用实时权限，断线续发仍用原单号向服务端确认。 */
+    public canShare(source: VideoShareArgs, channel: 2 | 3): boolean {
+        if (channel === 3 && !this.inGuild) {
+            return false;
+        }
+        const level = this.account?.snapshot.role?.level ?? 0;
+        return "heroId" in source ? ChatShareUtils.heroOpen(channel, level) : ChatShareUtils.videoOpen(level);
+    }
+
     /** 未收到确认前不关闭频道选择窗。 */
-    public share(source: VideoShareArgs, channel: number, invalid?: () => void): Promise<boolean> {
+    public share(source: VideoShareArgs, channel: 2 | 3, invalid?: () => void): Promise<boolean> {
+        if (!this.canShare(source, channel)) {
+            this.toast(channel === 3 && !this.inGuild ? "video.requireGuild" : "video.locked");
+            return Promise.resolve(false);
+        }
         return new Promise(finish => this.send({
             name: "heroId" in source ? Protocol.HERO_SHARE : Protocol.VIDEO_SHARE,
+            guildName: channel === 3 ? this.account?.snapshot.role?.guildName : undefined,
             body: { ...source, channel, requestId: RequestIdUtils.create() }, finish, invalid,
         }));
     }
@@ -131,6 +147,7 @@ export class VideoController extends BaseController {
 
     /** 换会、退会或等级门槛变化时立即回收冻结镜像及在途分享读取，避免旧权限延续。 */
     public accessChanged(): void {
+        this.discardUnauthorizedShare();
         this.clearShares();
         this.changed();
     }
@@ -148,6 +165,7 @@ export class VideoController extends BaseController {
     /** 登录恢复后优先重放原单，再由仍打开的列表各自补读。 */
     public resume(): void {
         this.paused = false;
+        this.discardUnauthorizedShare();
         if (this.gate.pending && !this.gate.inFlight) {
             this.send();
         }
@@ -323,6 +341,23 @@ export class VideoController extends BaseController {
             });
     }
 
+    /** 认证快照仅提供公会名。发单后换会或失权时作废重试和迟到回执，不能向新公会转发旧单。 */
+    private discardUnauthorizedShare(): void {
+        const pending = this.gate.pending;
+        const channel = pending?.body.channel;
+        if (!pending || !channel) {
+            return;
+        }
+        const changedGuild = channel === 3 && pending.guildName !== this.account?.snapshot.role?.guildName;
+        if (!changedGuild && this.canShare(pending.body, channel)) {
+            return;
+        }
+        this.attempt++;
+        this.gate.reset();
+        pending.finish?.(false);
+        pending.invalid?.();
+    }
+
     private clearShares(): void {
         this.cancelPreview();
         this.waiting.clear();
@@ -342,7 +377,8 @@ export class VideoController extends BaseController {
             SHARE_CHANNEL_UNAVAILABLE: "video.requireGuild", VIDEO_LOCKED: "video.locked",
             HERO_NOT_FOUND: "video.heroGone",
         };
-        if (["SHARE_NOT_VISIBLE", "VIDEO_ENTRY_NOT_FOUND", "VIDEO_REPORT_TOO_LARGE", "HERO_NOT_FOUND"].includes(code)) {
+        if (["SHARE_NOT_VISIBLE", "VIDEO_ENTRY_NOT_FOUND", "VIDEO_REPORT_TOO_LARGE", "HERO_NOT_FOUND",
+            "VIDEO_LOCKED", "SHARE_CHANNEL_UNAVAILABLE"].includes(code)) {
             if (command) {
                 command.invalid?.();
             } else {

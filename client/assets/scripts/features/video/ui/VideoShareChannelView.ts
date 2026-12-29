@@ -38,14 +38,20 @@ export class VideoShareChannelView extends BaseView<VideoShareArgs> {
     }
 
     private render(): void {
-        const { inGuild, busy } = VideoController.instance;
-        this.world.setDisabled(busy);
-        this.guild.setDisabled(busy || !inGuild);
-        this.requireGuild.active = !inGuild;
+        const controller = VideoController.instance;
+        const world = controller.canShare(this.args!, 2);
+        const guild = controller.canShare(this.args!, 3);
+        if (!world && !guild) {
+            this.close();
+            return;
+        }
+        this.world.setDisabled(controller.busy || !world);
+        this.guild.setDisabled(controller.busy || !guild);
+        this.requireGuild.active = !controller.inGuild;
     }
 
     /** 冷却失败保留窗体，迟到回执不得关闭其他来源的分享窗。 */
-    private async send(channel: number): Promise<void> {
+    private async send(channel: 2 | 3): Promise<void> {
         const source = this.args!;
         const closeSource = () => {
             if (this.node?.isValid && this.args === source) {
