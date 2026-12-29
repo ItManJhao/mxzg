@@ -136,6 +136,16 @@ export class Protocol {
     public static readonly HERO_FASHION_UPGRADE = "heroFashion.upgrade";
     /** 英雄皮肤，分解未用皮肤券。 */
     public static readonly HERO_FASHION_DECOMPOSE = "heroFashion.decompose";
+    /** 共鸣魔方，读取供奉榜和已开槽位。 */
+    public static readonly MAGIC_CUBE_STATE = "magicCube.state";
+    /** 共鸣魔方，将英雄放入指定槽。 */
+    public static readonly MAGIC_CUBE_PLACE = "magicCube.place";
+    /** 共鸣魔方，取下英雄并开始槽位冷却。 */
+    public static readonly MAGIC_CUBE_REMOVE = "magicCube.remove";
+    /** 共鸣魔方，按期望已开数量解锁下一槽。 */
+    public static readonly MAGIC_CUBE_UNLOCK = "magicCube.unlock";
+    /** 共鸣魔方，支付钻石清空仍在进行的冷却。 */
+    public static readonly MAGIC_CUBE_CLEAR_COOLDOWN = "magicCube.clearCooldown";
     /** 时光神殿，查询高星英雄及可用材料。 */
     public static readonly TIME_TEMPLE_OVERVIEW = "timeTemple.overview";
     /** 时光神殿，预览降星消耗与返还。 */
@@ -674,7 +684,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.COMMERCE_ADVENTURE_DIARY_STATUS | typeof Protocol.RETENTION_STATUS
     | typeof Protocol.SEVEN_DAY_TARGET_STATUS | typeof Protocol.ONLINE_REWARD_STATUS | typeof Protocol.HERO_ADVICE_STATUS
     | typeof Protocol.HERO_PRAYER_STATUS | typeof Protocol.HERO_PALACE_STATUS | typeof Protocol.ASTROLABE_STATUS
-    | typeof Protocol.HERO_FASHION_STATE
+    | typeof Protocol.HERO_FASHION_STATE | typeof Protocol.MAGIC_CUBE_STATE
     | typeof Protocol.TIME_TEMPLE_OVERVIEW
     | typeof Protocol.TIME_TEMPLE_ROLLBACK_PREVIEW
     | typeof Protocol.DRAGON_STATUS
@@ -694,6 +704,8 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.HERO_COMMENT_LIKE_HERO | typeof Protocol.HERO_COMMENT_POST | typeof Protocol.HERO_COMMENT_VOTE
     | typeof Protocol.HERO_FASHION_ACTIVATE | typeof Protocol.HERO_FASHION_EQUIP
     | typeof Protocol.HERO_FASHION_UPGRADE | typeof Protocol.HERO_FASHION_DECOMPOSE
+    | typeof Protocol.MAGIC_CUBE_PLACE | typeof Protocol.MAGIC_CUBE_REMOVE
+    | typeof Protocol.MAGIC_CUBE_UNLOCK | typeof Protocol.MAGIC_CUBE_CLEAR_COOLDOWN
     | typeof Protocol.TIME_TEMPLE_ROLLBACK
     | typeof Protocol.TIME_TEMPLE_SWITCH
     | typeof Protocol.DRAGON_SHOP_BUY
@@ -1905,6 +1917,11 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.HERO_FASHION_EQUIP, module: "英雄皮肤", description: "穿戴或卸下实例皮肤" },
     { name: Protocol.HERO_FASHION_UPGRADE, module: "英雄皮肤", description: "强化永久皮肤" },
     { name: Protocol.HERO_FASHION_DECOMPOSE, module: "英雄皮肤", description: "分解未用皮肤券" },
+    { name: Protocol.MAGIC_CUBE_STATE, module: "共鸣魔方", description: "查询供奉与共鸣槽" },
+    { name: Protocol.MAGIC_CUBE_PLACE, module: "共鸣魔方", description: "放入共鸣英雄" },
+    { name: Protocol.MAGIC_CUBE_REMOVE, module: "共鸣魔方", description: "取下共鸣英雄" },
+    { name: Protocol.MAGIC_CUBE_UNLOCK, module: "共鸣魔方", description: "解锁下一槽" },
+    { name: Protocol.MAGIC_CUBE_CLEAR_COOLDOWN, module: "共鸣魔方", description: "清除槽位冷却" },
     { name: Protocol.TIME_TEMPLE_OVERVIEW, module: "时光神殿", description: "查询高星英雄及可用材料" },
     { name: Protocol.TIME_TEMPLE_ROLLBACK_PREVIEW, module: "时光神殿", description: "预览降星消耗与返还" },
     { name: Protocol.TIME_TEMPLE_ROLLBACK, module: "时光神殿", description: "原位回退到九星" },

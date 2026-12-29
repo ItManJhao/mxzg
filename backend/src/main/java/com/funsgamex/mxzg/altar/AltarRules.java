@@ -128,10 +128,10 @@ class AltarRules {
     }
 
     private void addGrowth(Map<Integer, Long> refund, HeroProfile hero, boolean rebirth) {
-        var levels = growth.costBetween(1, hero.level());
+        var levels = growth.costBetween(1, hero.rawLevel());
         add(refund, GOLD, levels.gold());
         add(refund, HERO_EXPERIENCE, levels.experience());
-        for (int stage = 0; stage < hero.stage(); stage++) {
+        for (int stage = 0; stage < hero.rawStage(); stage++) {
             var requirement = growth.stageRequirement(stage);
             add(refund, GOLD, requirement.gold());
             add(refund, ADVANCE_STONE, requirement.stone());

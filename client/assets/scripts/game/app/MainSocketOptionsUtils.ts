@@ -126,7 +126,10 @@ export class MainSocketOptionsUtils {
         const heroFashion = frame.name === Protocol.HERO_FASHION_STATE || frame.name === Protocol.HERO_FASHION_ACTIVATE
             || frame.name === Protocol.HERO_FASHION_EQUIP || frame.name === Protocol.HERO_FASHION_UPGRADE
             || frame.name === Protocol.HERO_FASHION_DECOMPOSE;
-        if ((timeTemple || heroFashion) && (body.assetRevision === undefined || body.assetRevision < 0)) {
+        const magicCubeWrite = frame.name === Protocol.MAGIC_CUBE_PLACE || frame.name === Protocol.MAGIC_CUBE_REMOVE
+            || frame.name === Protocol.MAGIC_CUBE_UNLOCK || frame.name === Protocol.MAGIC_CUBE_CLEAR_COOLDOWN;
+        const magicCube = frame.name === Protocol.MAGIC_CUBE_STATE || magicCubeWrite;
+        if ((timeTemple || heroFashion || magicCube) && (body.assetRevision === undefined || body.assetRevision < 0)) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         const dragonWrite = frame.name === Protocol.DRAGON_SHOP_BUY
@@ -157,7 +160,7 @@ export class MainSocketOptionsUtils {
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_WASH_SAVE
                 || frame.name === Protocol.HERO_GOD_EQUIPMENT_RECYCLE
                 || frame.name === Protocol.HERO_COMMENT_LIST || frame.name === Protocol.HERO_COMMENT_LIKE_HERO
-                || timeTemple || heroFashion
+                || timeTemple || heroFashion || magicCube
                 || dragonWrite || frame.name === Protocol.DRAGON_STATUS
                 || frame.name === Protocol.HERO_AWAKEN_SELECT
                 || frame.name === Protocol.HERO_COMMENT_POST || frame.name === Protocol.HERO_COMMENT_VOTE
@@ -209,7 +212,8 @@ export class MainSocketOptionsUtils {
         if (frame.name === Protocol.HERO_COMMENT_POST && body.state?.roleId !== roleId) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
-        if ((tavern || ruinsWrite || dragonWrite) && (body.state?.roleId !== roleId || body.state.assetRevision !== body.assetRevision)) {
+        if ((tavern || ruinsWrite || dragonWrite || magicCubeWrite)
+            && (body.state?.roleId !== roleId || body.state.assetRevision !== body.assetRevision)) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameTavernState"));
         }
         const altarShop = frame.name === Protocol.ALTAR_SHOP_BUY || frame.name === Protocol.ALTAR_SHOP_REFRESH;

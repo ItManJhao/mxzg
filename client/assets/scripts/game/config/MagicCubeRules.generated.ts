@@ -1,0 +1,2 @@
+// 魔方展示常量，由 tools/export_magic_cube_rules.py 生成。第 n 槽报价取 unlockCosts[n-1]。
+export const MAGIC_CUBE_RULES = {"minimumLevel":110,"minimumWorldLevel":1,"guardianCount":6,"maxSlots":30,"cooldownSeconds":86400,"crystalItemId":902047,"unlockCosts":[0,50,100,150,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000,1050,1100,1150,1200,1250,1300,1350,1400,1450],"diamondItemId":900002,"clearCost":100} as const;

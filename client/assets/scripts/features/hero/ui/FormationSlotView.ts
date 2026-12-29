@@ -2,12 +2,13 @@
  * 出阵编辑的单个阵位，显示草稿英雄、开放状态和当前阵型的格位属性。
  * 头像外观复用名册绘制，整张卡归阵位的拖拽容器；服务器阵容由上层持有。
  */
-import type { FormationSlotHeroData } from "../data/HeroViewData";
+import type { FormationSlotHeroData, HeroCellModelData } from "../data/HeroViewData";
 import { _decorator, Button, Component, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { HeroPortraitDisplayUtils } from "../utils/HeroPortraitDisplayUtils";
 
 const { ccclass, property } = _decorator;
+type SlotPortrait = FormationSlotHeroData & Pick<HeroCellModelData, "resonance">;
 
 /** 格位的布局由预制体保存，出阵页传入本格的草稿状态。 */
 @ccclass("FormationSlotView")
@@ -77,7 +78,7 @@ export class FormationSlotView extends Component {
     }
 
     /** 开放格可绘制草稿英雄和格位加成，空位仅保留加成；bonus 为 null 保留助战文案。 */
-    public show(allowed: boolean, busy: boolean, hero: FormationSlotHeroData | null, bonus: string | null): void {
+    public show(allowed: boolean, busy: boolean, hero: SlotPortrait | null, bonus: string | null): void {
         this.button!.interactable = allowed && !busy;
         this.lock!.active = !allowed;
         this.paintHero(allowed ? hero : null);
@@ -88,13 +89,13 @@ export class FormationSlotView extends Component {
     }
 
     /** 显示整张英雄卡；交换或撤下时立即取消旧头像，避免读到上一格的英雄。 */
-    private paintHero(hero: FormationSlotHeroData | null): void {
+    private paintHero(hero: SlotPortrait | null): void {
         const face = this.face!;
         this.portrait!.active = hero !== null;
         face.getComponent(Sprite)!.spriteFrame = null;
         const source = HeroPortraitDisplayUtils.faces(hero?.fashionId, hero?.face);
         GlobalRes.setSprite(face, hero ? source : null);
         HeroPortraitDisplayUtils.paintRank(this, hero?.stars ?? 0);
-        HeroPortraitDisplayUtils.paintLevel(this.levelLabel!, hero?.level ?? null);
+        HeroPortraitDisplayUtils.paintLevel(this.levelLabel!, hero?.level ?? null, hero?.resonance !== undefined);
     }
 }

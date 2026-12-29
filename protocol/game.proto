@@ -433,6 +433,12 @@ message Frame {
     HeroFashionUpgradeRequest hero_fashion_upgrade_request = 423;
     HeroFashionDecomposeRequest hero_fashion_decompose_request = 424;
     HeroFashionReceipt hero_fashion_receipt = 425;
+    MagicCubeState magic_cube_state = 426;
+    MagicCubePlaceRequest magic_cube_place_request = 427;
+    MagicCubeRemoveRequest magic_cube_remove_request = 428;
+    MagicCubeUnlockRequest magic_cube_unlock_request = 429;
+    MagicCubeClearCooldownRequest magic_cube_clear_cooldown_request = 430;
+    MagicCubeReceipt magic_cube_receipt = 431;
   }
 }
 
@@ -2752,6 +2758,13 @@ message Hero {
   optional HeroAwakenState awaken = 14;
   // 本实例有效穿戴，含分享时的冻结值。缺失或零表示默认外观。
   optional uint32 fashion_id = 15;
+  // 仅共鸣槽英雄携带真实养成值，原 level、stage 对外仍是生效值。
+  optional HeroResonanceState resonance = 16;
+}
+
+message HeroResonanceState {
+  required uint32 raw_level = 1;
+  required uint32 raw_stage = 2;
 }
 
 // 已选方案才随英雄下发，特殊属性按原表下标升序保存。
@@ -3002,6 +3015,54 @@ message HeroFashionReceipt {
   required uint32 level = 6;
   required int64 end_time_seconds = 7;
   required uint32 fragments = 8;
+}
+
+// 供奉列表按真实等级、独立战力与实例 ID 确定顺序。未满六人时锚点为零。
+message MagicCubeState {
+  required string role_id = 1;
+  required int64 asset_revision = 2;
+  required uint32 open_slots = 3;
+  required uint32 anchor_level = 4;
+  required uint32 anchor_stage = 5;
+  repeated string guardians = 6;
+  repeated MagicCubeSlot slots = 7;
+}
+
+message MagicCubeSlot {
+  // 从 1 开始。空槽不传 hero_id，冷却为到期时刻的 Unix 秒。
+  required uint32 slot_index = 1;
+  optional string hero_id = 2;
+  required int64 cooldown_until_seconds = 3;
+}
+
+message MagicCubePlaceRequest {
+  required string request_id = 1;
+  required uint32 slot_index = 2;
+  required string hero_id = 3;
+}
+
+message MagicCubeRemoveRequest {
+  required string request_id = 1;
+  required uint32 slot_index = 2;
+}
+
+message MagicCubeUnlockRequest {
+  required string request_id = 1;
+  required uint32 expected_open_count = 2;
+}
+
+message MagicCubeClearCooldownRequest {
+  required string request_id = 1;
+  required uint32 slot_index = 2;
+}
+
+// 四写共用冻结回执，重放时 state 仍为原操作完成时的状态。
+message MagicCubeReceipt {
+  required string role_id = 1;
+  required int64 asset_revision = 2;
+  required string request_id = 3;
+  required string operation = 4;
+  required MagicCubeState state = 5;
 }
 
 message Item {

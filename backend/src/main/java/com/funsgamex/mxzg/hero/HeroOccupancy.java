@@ -52,6 +52,15 @@ public class HeroOccupancy {
         }
     }
 
+    /** 在槽可参战、升星和换装，但不能消耗、换模或直接训练。 */
+    public void requireOutsideCube(String roleId, Collection<String> ids) {
+        if (!ids.isEmpty() && jdbc.queryForList(
+                "SELECT hero_id FROM game_magic_cube_slot WHERE role_id=? AND hero_id IS NOT NULL",
+                String.class, roleId).stream().anyMatch(ids::contains)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "MAGIC_CUBE_IN_SLOT");
+        }
+    }
+
     /** 各独立阵容保存前一次检查全体站位，借入的好友英雄与本人实例 ID 不会重合。 */
     public void requireFormationAvailable(String roleId, List<Lineup.Slot> slots) {
         requireMutable(roleId, slots.stream().map(Lineup.Slot::heroId).toList());
@@ -135,7 +144,8 @@ public class HeroOccupancy {
         var ids = new TreeSet<>(jdbc.queryForList("""
                 SELECT hero_id FROM game_lineup_slot WHERE role_id=?
                 UNION ALL SELECT hero_id FROM game_arena_defense_slot WHERE role_id=?
-                """, String.class, roleId, roleId));
+                UNION ALL SELECT hero_id FROM game_magic_cube_slot WHERE role_id=? AND hero_id IS NOT NULL
+                """, String.class, roleId, roleId, roleId));
         for (String heroes : jdbc.queryForList("""
                 SELECT hero_ids FROM game_tavern_dispatch WHERE role_id=? AND ends_at>?
                 """, String.class, roleId, nowSeconds)) {

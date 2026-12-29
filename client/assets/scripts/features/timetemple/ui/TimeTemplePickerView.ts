@@ -64,7 +64,7 @@ export class TimeTemplePickerView extends TimeTempleDialog<TimeTemplePickerArgs>
         const source = heroes.find(hero => hero.id === sourceId);
         let rows: TimeTempleRow[];
         if (sourceId) {
-            if (!source || !state.sources.some(row => row.heroId === sourceId && !row.switchBlock)) {
+            if (!source || source.resonance !== undefined || !state.sources.some(row => row.heroId === sourceId && !row.switchBlock)) {
                 this.close();
                 return;
             }

@@ -104,7 +104,7 @@ export class HeroIconCellView extends Component {
             HeroPortraitDisplayUtils.paintStars(this.stars, star);
         }
         if (this.levelLabel) {
-            HeroPortraitDisplayUtils.paintLevel(this.levelLabel, empty ? null : cell.level);
+            HeroPortraitDisplayUtils.paintLevel(this.levelLabel, empty ? null : cell.level, !empty && cell.resonance !== undefined);
         }
         if (this.lock) this.lock.active = !empty && cell.locked;
         if (this.battle) this.battle.active = !empty && cell.deployed && cell.kind === "owned";

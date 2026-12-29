@@ -36,6 +36,7 @@ export class HeroRosterUtils {
                     kind: "owned",
                     instanceId: hero.id,
                     fashionId: hero.fashionId,
+                    resonance: hero.resonance,
                     name: template?.name || GlobalI18n.instance.t("hero.detail.unknownTemplate", hero.templateId),
                     showName: false,
                     face: template?.icon || null,

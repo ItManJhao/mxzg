@@ -16,6 +16,7 @@ export class CityDirectoryBinding {
     private readonly stops: Array<() => void> = [];
     private readonly dot: RedDotBinding;
     private level: number;
+    private worldLevel = CityDirectoryUtils.worldLevel();
 
     /** 由主城注入实时角色等级和原有功能导航，子窗随本次主城显示期关闭。 */
     public constructor(owner: BaseView, button: Node, private readonly args: CityDirectoryArgs) {
@@ -35,10 +36,12 @@ export class CityDirectoryBinding {
         }
     }
 
-    /** 同等级的资产刷新不引发列表重绘。升级或清空角色后同步窗口与主城图标。 */
+    /** 角色或世界等级改变时同步目录准入，余额等普通资产刷新不重绘。 */
     public refresh(): void {
         const level = this.args.level();
-        if (this.level !== level) {
+        const worldLevel = CityDirectoryUtils.worldLevel();
+        if (this.level !== level || this.worldLevel !== worldLevel) {
+            this.worldLevel = worldLevel;
             this.level = level;
             this.refreshDot();
             GlobalEvent.instance.emit(CityDirectoryEvent.LevelChanged, undefined);

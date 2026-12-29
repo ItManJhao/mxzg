@@ -42,6 +42,7 @@ export class HeroSnapshotUtils {
         const panelStats = HeroSnapshotUtils.readPanelStats(row.panelStats);
         return Object.freeze({
             evolution: HeroSnapshotUtils.readEvolution(row.evolution),
+            resonance: row.resonance as OwnedHeroData["resonance"],
             awaken: row.awaken as OwnedHeroData["awaken"],
             fashionId: row.fashionId as OwnedHeroData["fashionId"],
             talents: row.talents as OwnedHeroData["talents"],

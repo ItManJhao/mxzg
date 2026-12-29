@@ -43,6 +43,8 @@ public final class GameProtocolCodec {
         "heroCommentPostRequest", "heroCommentPostReceipt",
         "heroFashionState", "heroFashionActivateRequest", "heroFashionEquipRequest",
         "heroFashionUpgradeRequest", "heroFashionDecomposeRequest", "heroFashionReceipt",
+        "magicCubeState", "magicCubePlaceRequest", "magicCubeRemoveRequest",
+        "magicCubeUnlockRequest", "magicCubeClearCooldownRequest", "magicCubeReceipt",
         "timeTempleOverview", "timeTemplePreviewRequest", "timeTemplePreview",
         "timeTempleRequest", "timeTempleReceipt",
         "dragonState", "dragonReceipt",
@@ -243,6 +245,11 @@ public final class GameProtocolCodec {
                 case "heroFashion.equip" -> "heroFashionEquipRequest";
                 case "heroFashion.upgrade" -> "heroFashionUpgradeRequest";
                 case "heroFashion.decompose" -> "heroFashionDecomposeRequest";
+                case "magicCube.state" -> "empty";
+                case "magicCube.place" -> "magicCubePlaceRequest";
+                case "magicCube.remove" -> "magicCubeRemoveRequest";
+                case "magicCube.unlock" -> "magicCubeUnlockRequest";
+                case "magicCube.clearCooldown" -> "magicCubeClearCooldownRequest";
                 case "timeTemple.overview" -> "empty";
                 case "timeTemple.rollback.preview" -> "timeTemplePreviewRequest";
                 case "timeTemple.rollback" -> "timeTempleRequest";
@@ -520,6 +527,8 @@ public final class GameProtocolCodec {
             case "hero.comment.post" -> "heroCommentPostReceipt";
             case "hero.comment.vote" -> "heroCommentVoteReceipt";
             case "heroFashion.state" -> "heroFashionState";
+            case "magicCube.state" -> "magicCubeState";
+            case "magicCube.place", "magicCube.remove", "magicCube.unlock", "magicCube.clearCooldown" -> "magicCubeReceipt";
             case "heroFashion.activate", "heroFashion.equip", "heroFashion.upgrade",
                     "heroFashion.decompose" -> "heroFashionReceipt";
             case "timeTemple.overview" -> "timeTempleOverview";

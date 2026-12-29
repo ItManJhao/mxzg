@@ -35,7 +35,6 @@ public class HeroArtifactRules {
     /** 共用导出工具生成的服务端规则格式。 */
     private record Config(List<Slot> slots, List<Definition> items, List<SetEffect> sets) {}
 
-    /** 按部位（1 戒指，2 项链）读取激活条件。 */
     private final Map<Integer, Slot> slots;
     /** 圣器配置 ID 取基础属性及培养关系。 */
     private final Map<Integer, Definition> definitions;
@@ -73,6 +72,12 @@ public class HeroArtifactRules {
     /** 如果模板存在则读取部位和培养条件；未知配置返回 null。 */
     public Definition find(int id) {
         return definitions.get(id);
+    }
+
+    /** 激活后降级保留槽位，重新穿戴仍按当前生效等级与真实星级检查。 */
+    public boolean eligible(HeroProfile hero, int number) {
+        var gate = slot(number);
+        return hero.level() >= gate.level() && hero.star() >= gate.star();
     }
 
     /** 如果存在则读取圣器槽激活门槛。 */

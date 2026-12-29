@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "116e52e7-2bb9-5ea8-b1d7-6da92fe319d3",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "magiccube",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

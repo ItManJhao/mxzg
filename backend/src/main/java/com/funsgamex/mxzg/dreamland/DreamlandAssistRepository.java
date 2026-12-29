@@ -38,18 +38,19 @@ class DreamlandAssistRepository {
     record HeroSnapshot(String id, int templateId, int level, int star, int stage, int power,
                         HeroGrowthRules.Stats baseStats, HeroEquipmentRepository.State equipment,
                         HeroEvolutionRules.State evolution, Map<Integer, Long> growthAttributes,
-                        List<HeroEvolutionRules.Skill> loadoutSkills, Integer fashionId) {
+                        List<HeroEvolutionRules.Skill> loadoutSkills, Integer fashionId,
+                        HeroProfile.Resonance resonance) {
         /** 提取可序列化的完整战斗来源，包括名册网络快照有意省略的加成与套装技能。 */
         static HeroSnapshot capture(HeroProfile hero) {
             return new HeroSnapshot(hero.id(), hero.templateId(), hero.level(), hero.star(), hero.stage(),
                     hero.panelStats().power(), hero.baseStats(), hero.equipment(), hero.evolution(),
-                    hero.growthAttributes(), hero.loadoutSkills(), hero.fashionId());
+                    hero.growthAttributes(), hero.loadoutSkills(), hero.fashionId(), hero.resonance());
         }
 
         /** 仅供战斗组装和站位校验使用，组装时会应用借用人的当前阵型。 */
         HeroProfile battleHero() {
             return new HeroProfile(id, templateId, level, star, false, false, stage, baseStats, equipment,
-                    null, evolution, null, null, null, fashionId, growthAttributes, loadoutSkills);
+                    null, evolution, null, null, null, fashionId, resonance, growthAttributes, loadoutSkills);
         }
     }
 

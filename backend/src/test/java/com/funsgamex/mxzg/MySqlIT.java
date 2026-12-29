@@ -10,6 +10,7 @@ import com.funsgamex.mxzg.role.GameplayTriggerFact;
 import com.funsgamex.mxzg.commerce.triggergift.TriggerGiftService;
 import com.funsgamex.mxzg.auth.DevelopmentLoginService;
 import com.funsgamex.mxzg.blackmarket.BlackMarketService;
+import com.funsgamex.mxzg.magiccube.MagicCubeService;
 import com.funsgamex.mxzg.campaign.CampaignService;
 import com.funsgamex.mxzg.campaign.CampaignBattle;
 import com.funsgamex.mxzg.campaign.MainChapterFirstRewardService;
@@ -451,7 +452,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V134，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V135，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -463,7 +464,14 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("134", appliedMigrations().getLast());
+        assertEquals("135", appliedMigrations().getLast());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_magic_cube WHERE role_id=?", LEGACY_GOLD_ROLE));
+        assertEquals(3, number("""
+                SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE()
+                AND DELETE_RULE='CASCADE' AND (
+                    (TABLE_NAME IN ('game_magic_cube','game_magic_cube_request') AND REFERENCED_TABLE_NAME='game_role')
+                    OR (TABLE_NAME='game_magic_cube_slot' AND REFERENCED_TABLE_NAME='game_magic_cube'))
+                """));
         assertEquals(0, number("SELECT fashion_id FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(3, number("""
                 SELECT COUNT(*) FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE()
@@ -2947,6 +2955,68 @@ class MySqlIT {
         assertEquals(300, number("SELECT diamonds FROM game_role WHERE id=?", player.id()));
         assertEquals(revision + 4, roles.revision(player.id()));
         assertEquals(4, number("SELECT COUNT(*) FROM game_god_equipment_improve_request WHERE role_id=?", player.id()));
+    }
+
+    /** V135 用真实晶石流水验证扩槽回滚，并跨 MySQL 实例重启重放已冻结的扩槽与放入回执。 */
+    @Test @Order(67)
+    void magicCubeSurvivesRollbackAndRestart() throws Exception {
+        var owner = player();
+        String role = owner.id();
+        jdbc.update("UPDATE game_role SET role_level=110,diamonds=100 WHERE id=?", role);
+        for (int i = 0; i < 6; i++) {
+            String guardian = palaceHero(owner, 10105008, 5);
+            jdbc.update("UPDATE game_hero SET hero_level=2 WHERE id=?", guardian);
+        }
+        String hero = palaceHero(owner, 10105008, 5);
+        var market = app.getBean(BlackMarketService.class);
+        market.buy(owner.token(), UUID.randomUUID().toString(), 100800,
+                market.list(owner.token(), 100800).shelfVersion(), 20, 1);
+        var cube = app.getBean(MagicCubeService.class);
+        var initial = cube.state(owner.token());
+        assertEquals(1, initial.openSlots());
+        assertEquals(2, initial.anchorLevel());
+        assertEquals(0, number("SELECT COUNT(*) FROM game_magic_cube WHERE role_id=?", role));
+        String crystalSql = "SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=902047";
+        assertEquals(100, number(crystalSql, role));
+        String unlockId = UUID.randomUUID().toString();
+        String placeId = UUID.randomUUID().toString();
+        var tx = new TransactionTemplate(app.getBean(PlatformTransactionManager.class));
+        tx.executeWithoutResult(status -> {
+            cube.unlock(owner.token(), unlockId, 1);
+            assertEquals(50, number(crystalSql, role));
+            assertEquals(1, number("SELECT COUNT(*) FROM game_magic_cube_request WHERE role_id=?", role));
+            status.setRollbackOnly();
+        });
+        assertEquals(initial, cube.state(owner.token()));
+        assertEquals(100, number(crystalSql, role));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_magic_cube WHERE role_id=?", role));
+        assertEquals(0, number("SELECT COUNT(*) FROM game_magic_cube_request WHERE role_id=?", role));
+
+        var unlock = cube.unlock(owner.token(), unlockId, 1);
+        var placed = cube.place(owner.token(), placeId, 2, hero);
+        assertEquals(2, placed.state().openSlots());
+        assertEquals(hero, placed.state().slots().get(1).heroId());
+        assertMysqlCheck("ck_magic_cube_open_slots", () -> jdbc.update(
+                "UPDATE game_magic_cube SET open_slots=31 WHERE role_id=?", role));
+        assertMysqlCheck("ck_magic_cube_slot_index", () -> jdbc.update(
+                "INSERT INTO game_magic_cube_slot(role_id,slot_index) VALUES (?,31)", role));
+        assertThrows(DuplicateKeyException.class, () -> jdbc.update(
+                "INSERT INTO game_magic_cube_slot(role_id,slot_index,hero_id) VALUES (?,1,?)", role, hero));
+
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        var resumed = app.getBean(MagicCubeService.class);
+        assertEquals(unlock, resumed.unlock(owner.token(), unlockId, 1));
+        assertEquals(placed, resumed.place(owner.token(), placeId, 2, hero));
+        assertEquals(placed.state(), resumed.state(owner.token()));
+        assertEquals(2, app.getBean(HeroRepository.class).find(role, hero).orElseThrow().level());
+        assertEquals(1, number("SELECT hero_level FROM game_hero WHERE id=?", hero));
+        assertEquals(50, number(crystalSql, role));
+        assertEquals(0, number("SELECT diamonds FROM game_role WHERE id=?", role));
+        assertEquals(2, number("SELECT COUNT(*) FROM game_magic_cube_request WHERE role_id=?", role));
+        System.out.println("[MYSQL-IT] V135 magic cube: shop, rollback, CHECK, unique slot, projection and restart replay verified");
     }
 
     /** V134 验证两类皮肤商店、临时转正、属性强化、分解和重启后交易重放。 */

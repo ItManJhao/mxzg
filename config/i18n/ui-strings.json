@@ -18648,5 +18648,161 @@
   "fashion.profile": {
     "zh-Hans": "个人空间",
     "ja": "マイページ"
+  },
+  "magicCube.title": {
+    "zh-Hans": "共鸣魔方",
+    "ja": "共鳴キューブ"
+  },
+  "magicCube.select": {
+    "zh-Hans": "选择英雄",
+    "ja": "ヒーロー選択"
+  },
+  "magicCube.place": {
+    "zh-Hans": "放入",
+    "ja": "共鳴する"
+  },
+  "magicCube.cancel": {
+    "zh-Hans": "取消",
+    "ja": "キャンセル"
+  },
+  "magicCube.under": {
+    "zh-Hans": "拥有 6 名英雄后开启共鸣",
+    "ja": "ヒーローが6人揃うと共鳴できます"
+  },
+  "magicCube.guide": {
+    "zh-Hans": "真实等级最高的 6 人供奉，取第 6 名为基准",
+    "ja": "本来のレベル上位6人のうち、6位が基準です"
+  },
+  "magicCube.empty": {
+    "zh-Hans": "没有可放入的英雄",
+    "ja": "共鳴できるヒーローがいません"
+  },
+  "magicCube.anchor": {
+    "zh-Hans": "共鸣等级  Lv.[1]",
+    "ja": "キューブレベル  Lv.[1]"
+  },
+  "magicCube.inactive": {
+    "zh-Hans": "共鸣尚未开启",
+    "ja": "共鳴は未開放です"
+  },
+  "magicCube.sixth": {
+    "zh-Hans": "基准",
+    "ja": "基準"
+  },
+  "magicCube.slots": {
+    "zh-Hans": "共鸣槽位",
+    "ja": "共鳴スロット"
+  },
+  "magicCube.count": {
+    "zh-Hans": "[1] / [2]",
+    "ja": "[1] / [2]"
+  },
+  "magicCube.remove": {
+    "zh-Hans": "取下英雄",
+    "ja": "取り外す"
+  },
+  "magicCube.removeBody": {
+    "zh-Hans": "取下后，此槽位冷却 24 小时。若真实等级或星级不足，圣器将退回背包，已激活的圣器槽保留。",
+    "ja": "外すとこの枠は24時間使用できません。本来のレベル・星が不足すると聖器はバッグに戻ります。解放済みの聖器枠は残ります。"
+  },
+  "magicCube.clear": {
+    "zh-Hans": "清除冷却",
+    "ja": "待ち時間を解除"
+  },
+  "magicCube.clearBody": {
+    "zh-Hans": "消耗 [1] 钻石立即清除该槽位的冷却？",
+    "ja": "ダイヤ[1]個でこの枠の待ち時間を解除しますか？"
+  },
+  "magicCube.unlock": {
+    "zh-Hans": "解锁槽位",
+    "ja": "枠を解放"
+  },
+  "magicCube.unlockBody": {
+    "zh-Hans": "消耗 [1] 枚共鸣晶石解锁第 [2] 个槽位？\n当前持有  [3]",
+    "ja": "共鳴晶石[1]個で[2]枠目を解放しますか？\n所持数  [3]"
+  },
+  "magicCube.toMarket": {
+    "zh-Hans": "前往黑市",
+    "ja": "闇市へ"
+  },
+  "magicCube.lack": {
+    "zh-Hans": "需要 [1] 枚共鸣晶石，当前持有 [2] 枚。前往黑市道具摊购买？",
+    "ja": "共鳴晶石が[1]個必要です。所持数は[2]個です。闇市で購入しますか？"
+  },
+  "magicCube.inSlot": {
+    "zh-Hans": "魔方共鸣中，请先取下",
+    "ja": "共鳴中です。先にキューブから外してください"
+  },
+  "magicCube.training": {
+    "zh-Hans": "共鸣中无法升级或进阶，请先从魔方取下",
+    "ja": "共鳴中は強化・昇格不可。先にキューブから外してください"
+  },
+  "magicCube.rawLevel": {
+    "zh-Hans": "真实 Lv.[1]",
+    "ja": "本来のLv.[1]"
+  },
+  "magicCube.level": {
+    "zh-Hans": "共鸣 Lv.[1]",
+    "ja": "共鳴 Lv.[1]"
+  },
+  "magicCube.trialLevel": {
+    "zh-Hans": "真实Lv.40起",
+    "ja": "実Lv.40以上"
+  },
+  "magicCube.rules": {
+    "zh-Hans": "共鸣规则",
+    "ja": "共鳴ルール"
+  },
+  "magicCube.ruleBody": {
+    "zh-Hans": "真实等级最高的6人供奉。槽内英雄共享第6名等级，真实培养不变，可作升星主体。晋榜自动取下，无冷却。手动取下冷却24小时，可花100钻清除。失格圣器退回背包。",
+    "ja": "本来のレベル上位6人が供奉し、6位のレベルを共有します。育成値は変わらず、星上げ可能。上位入りで自動解除。手動で外すと24時間待機（100ダイヤで解除）。条件を満たさない聖器はバッグに戻ります。"
+  },
+  "socket.failure.MAGIC_CUBE_LOCKED": {
+    "zh-Hans": "角色达到 110 级且世界等级达到 1 时开启",
+    "ja": "プレイヤーLv.110・世界Lv.1で解放されます"
+  },
+  "socket.failure.MAGIC_CUBE_NOT_READY": {
+    "zh-Hans": "拥有 6 名英雄后开启共鸣",
+    "ja": "ヒーローが6人揃うと共鳴できます"
+  },
+  "socket.failure.MAGIC_CUBE_INVALID_SLOT": {
+    "zh-Hans": "该槽位尚未解锁",
+    "ja": "この枠は未解放です"
+  },
+  "socket.failure.MAGIC_CUBE_CHANGED": {
+    "zh-Hans": "已开槽位数发生变化，请重新确认",
+    "ja": "解放済みの枠数が変わりました。再度ご確認ください"
+  },
+  "socket.failure.MAGIC_CUBE_FULL": {
+    "zh-Hans": "已解锁全部槽位",
+    "ja": "すべての枠を解放済みです"
+  },
+  "socket.failure.MAGIC_CUBE_CRYSTAL_LACK": {
+    "zh-Hans": "共鸣晶石不足，可前往黑市购买",
+    "ja": "共鳴晶石が不足しています。闇市で購入できます"
+  },
+  "socket.failure.MAGIC_CUBE_GUARDIAN": {
+    "zh-Hans": "供奉英雄无法放入槽位",
+    "ja": "上位6人は共鳴枠に入れられません"
+  },
+  "socket.failure.MAGIC_CUBE_IN_SLOT": {
+    "zh-Hans": "魔方共鸣中，请先取下",
+    "ja": "共鳴中です。先にキューブから外してください"
+  },
+  "socket.failure.MAGIC_CUBE_SLOT_OCCUPIED": {
+    "zh-Hans": "该槽位已有英雄",
+    "ja": "この枠は使用中です"
+  },
+  "socket.failure.MAGIC_CUBE_EMPTY": {
+    "zh-Hans": "该英雄已取下",
+    "ja": "すでに取り外されています"
+  },
+  "socket.failure.MAGIC_CUBE_COOLDOWN": {
+    "zh-Hans": "该槽位冷却中",
+    "ja": "この枠は待機中です"
+  },
+  "socket.failure.MAGIC_CUBE_NO_COOLDOWN": {
+    "zh-Hans": "该槽位没有冷却，无需消耗钻石",
+    "ja": "待ち時間はありません。ダイヤは不要です"
   }
 }

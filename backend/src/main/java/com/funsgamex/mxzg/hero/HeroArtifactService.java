@@ -124,13 +124,13 @@ public class HeroArtifactService {
         boolean active = state.slots().stream().anyMatch(row -> row.heroId().equals(hero.id()) && row.slot() == slot.slot());
         HeroArtifactRepository.Item item;
         if (request.action() == Action.ACTIVATE) {
-            if (active || hero.level() < slot.level() || hero.star() < slot.star()) {
+            if (active || !rules.eligible(hero, slot.slot())) {
                 throw failure(HttpStatus.CONFLICT, "ARTIFACT_SLOT_NOT_ACTIVATABLE");
             }
             pay(roleId, costs(slot.costs()));
             item = artifacts.activate(roleId, hero.id(), slot);
         } else {
-            if (!active) {
+            if (!active || (request.action() == Action.EQUIP && !rules.eligible(hero, slot.slot()))) {
                 throw failure(HttpStatus.CONFLICT, "ARTIFACT_SLOT_NOT_ACTIVE");
             }
             item = changeEquipped(roleId, request, hero, state);

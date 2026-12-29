@@ -7,11 +7,16 @@ package com.funsgamex.mxzg.hero;
 import com.funsgamex.mxzg.astrolabe.HeroAstrolabeAttributes;
 import com.funsgamex.mxzg.goddess.GoddessAttributes;
 import com.funsgamex.mxzg.guild.GuildTechnologyAttributes;
+import com.funsgamex.mxzg.magiccube.MagicCubeRepository;
+import com.funsgamex.mxzg.magiccube.MagicCubeRules;
 import com.funsgamex.mxzg.rainbow.RainbowAttributes;
 import com.funsgamex.mxzg.talent.HeroTalentState;
 import com.funsgamex.mxzg.time.GameClock;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -53,7 +58,7 @@ public class HeroRepository {
         int stage = row.getInt("stage");
         return new HeroProfile(row.getString("id"), templateId, level, star, row.getBoolean("is_locked"),
                 row.getBoolean("deployed"), stage, rules.stats(templateId, star, level, stage),
-                null, null, readEvolution(row), null, talents, awaken, row.getInt("fashion_id"), Map.of(), List.of());
+                null, null, readEvolution(row), null, talents, awaken, row.getInt("fashion_id"), null, Map.of(), List.of());
     }
     /** 从持久字段解析精确进化配置；不推断、不默认吞掉非法状态。 */
     private HeroEvolutionRules.State readEvolution(java.sql.ResultSet row) throws java.sql.SQLException {
@@ -96,6 +101,8 @@ public class HeroRepository {
     private final HeroFashionRepository fashions;
     private final HeroFashionRules fashionRules;
     private final GameClock clock;
+    private final MagicCubeRepository cubes;
+    private final MagicCubeRules cubeRules;
 
     /** 注入持久名册和属性来源，列表与详情共用同一属性构造。 */
     public HeroRepository(JdbcTemplate jdbc, HeroGrowthRules rules, HeroEquipmentRepository equipment,
@@ -106,7 +113,10 @@ public class HeroRepository {
                           RainbowAttributes rainbowAttributes, GuildTechnologyAttributes guildTechnologyAttributes,
                           GoddessAttributes goddessAttributes, HeroAstrolabeAttributes astrolabeAttributes,
                           HeroBattleElementRules elements, HeroFashionRepository fashions,
-                          HeroFashionRules fashionRules, GameClock clock) {
+                          HeroFashionRules fashionRules, GameClock clock,
+                          MagicCubeRepository cubes, MagicCubeRules cubeRules) {
+        this.cubes = cubes;
+        this.cubeRules = cubeRules;
         this.jdbc = jdbc;
         this.rules = rules;
         this.equipment = equipment;
@@ -136,6 +146,19 @@ public class HeroRepository {
 
     /** 快照与到期处理共用锁内取到的同一秒，避免组装过程中跨秒而拆开头像与名册。 */
     public List<HeroProfile> list(String roleId, long now) {
+        return roster(roleId, now, Set.copyOf(cubes.members(roleId)), false).heroes();
+    }
+
+    /** 供奉顺序只取未共鸣的面板分。名册不足时仍展示已入榜者，参照等级与阶段均为零。 */
+    public record Roster(List<HeroProfile> heroes, List<String> guardians, int anchorLevel, int anchorStage) {}
+
+    /** 魔方状态和操作校验使用同一个名册视图。 */
+    public Roster roster(String roleId, long now) {
+        return roster(roleId, now, Set.copyOf(cubes.members(roleId)), true);
+    }
+
+    /** 批量装配真实面板后一次选榜，仅对有效槽员再装配共鸣面板。无槽的常规名册免排序。 */
+    private Roster roster(String roleId, long now, Set<String> members, boolean needRank) {
         var equipped = equipment.equipped(roleId);
         var gems = jewels.byRole(roleId);
         var divine = godEquipment.equipped(roleId);
@@ -145,15 +168,49 @@ public class HeroRepository {
         var goddess = goddessAttributes.defaultAttributes(roleId);
         var astrolabe = astrolabeAttributes.current(roleId);
         var active = fashions.active(roleId, now);
-        return jdbc.query("SELECT h.*, EXISTS (SELECT 1 FROM game_lineup_slot s WHERE s.role_id=h.role_id AND s.hero_id=h.id) AS deployed FROM game_hero h WHERE h.role_id = ? ORDER BY id", heroRows(roleId, null), roleId)
-            .stream().map(hero -> withLoadout(hero, equipped.get(hero.id()), gems.getOrDefault(hero.id(), List.of()),
-                    divine.getOrDefault(hero.id(), List.of()), reiki.getOrDefault(hero.id(), List.of()), shrine,
-                    technology, goddess, astrolabe, active)).toList();
+        var base = jdbc.query("""
+                SELECT h.*, EXISTS (SELECT 1 FROM game_lineup_slot s WHERE s.role_id=h.role_id AND s.hero_id=h.id) AS deployed
+                FROM game_hero h WHERE h.role_id=? ORDER BY id
+                """, heroRows(roleId, null), roleId);
+        Function<HeroProfile, HeroProfile> load = hero -> {
+            var worn = reiki.getOrDefault(hero.id(), List.of());
+            // 共鸣才达到穿戴条件的圣器不参与供奉榜。降级清退前读面板也不能计入失效加成。
+            if (members.contains(hero.id()) && !worn.isEmpty()) {
+                worn = worn.stream().filter(item -> artifactRules.eligible(hero, item.slot())).toList();
+            }
+            return withLoadout(hero, equipped.get(hero.id()), gems.getOrDefault(hero.id(), List.of()),
+                    divine.getOrDefault(hero.id(), List.of()), worn, shrine, technology, goddess, astrolabe, active);
+        };
+        var raw = base.stream().map(load).toList();
+        if (members.isEmpty() && !needRank) {
+            return new Roster(raw, List.of(), 0, 0);
+        }
+        var top = raw.stream().sorted(Comparator.comparingInt(HeroProfile::rawLevel).reversed()
+                .thenComparing(Comparator.comparingInt((HeroProfile hero) -> hero.panelStats().power()).reversed())
+                .thenComparing(HeroProfile::id)).limit(cubeRules.guardianCount()).toList();
+        var ids = top.stream().map(HeroProfile::id).toList();
+        if (top.size() < cubeRules.guardianCount()) {
+            return new Roster(raw, ids, 0, 0);
+        }
+        var anchor = top.getLast();
+        var result = new ArrayList<>(raw);
+        for (int i = 0; i < base.size(); i++) {
+            var hero = base.get(i);
+            if (members.contains(hero.id()) && !ids.contains(hero.id())) {
+                result.set(i, load.apply(hero.resonate(anchor.level(), anchor.stage(), rules)));
+            }
+        }
+        return new Roster(List.copyOf(result), ids, anchor.level(), anchor.stage());
     }
+
     /** 以角色和英雄实例限定详情查询，与名册共用相同的生效属性构造。 */
     public Optional<HeroProfile> find(String roleId, String heroId) {
+        if (cubes.members(roleId).contains(heroId)) {
+            return list(roleId).stream().filter(hero -> hero.id().equals(heroId)).findFirst();
+        }
         return jdbc.query("SELECT h.*, EXISTS (SELECT 1 FROM game_lineup_slot s WHERE s.role_id=h.role_id AND s.hero_id=h.id) AS deployed FROM game_hero h WHERE h.role_id = ? AND h.id = ?", heroRows(roleId, heroId), roleId, heroId)
-            .stream().findFirst().map(hero -> withLoadout(hero, equipment.equipped(roleId).get(heroId),
+            .stream().filter(hero -> hero.id().equals(heroId)).findFirst()
+            .map(hero -> withLoadout(hero, equipment.equipped(roleId).get(heroId),
                     List.copyOf(jewels.forHero(roleId, heroId)),
                     godEquipment.equipped(roleId).getOrDefault(heroId, List.of()),
                     artifacts.equipped(roleId).getOrDefault(heroId, List.of()), rainbowAttributes.current(roleId),

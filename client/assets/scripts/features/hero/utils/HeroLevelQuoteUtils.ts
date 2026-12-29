@@ -42,6 +42,9 @@ export class HeroLevelQuoteUtils {
             fromLevel: hero?.level ?? null,
             jumpLabel: false,
         };
+        if (hero?.resonance !== undefined) {
+            return { ...unavailable, status: "resonating" };
+        }
         if (!hero || hero.stage === undefined || !Number.isSafeInteger(gold) || gold < 0
             || !Number.isSafeInteger(heroExp) || heroExp < 0) {
             return unavailable;
@@ -133,6 +136,9 @@ export class HeroLevelQuoteUtils {
             goldEnough: false,
             stoneEnough: false,
         };
+        if (hero?.resonance !== undefined) {
+            return { ...unavailable, status: "resonating" };
+        }
         if (!hero || hero.stage === undefined || !Number.isSafeInteger(gold) || gold < 0
             || !Number.isSafeInteger(stone) || stone < 0) {
             return unavailable;

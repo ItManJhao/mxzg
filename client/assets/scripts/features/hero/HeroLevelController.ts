@@ -81,8 +81,8 @@ export class HeroLevelController extends BaseController {
         }
         const operations = this.operations;
         const quote = this.describe(heroId);
-        if (!operations || quote.status === "unavailable" || quote.fromLevel === null) {
-            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.leveling.pending"));
+        if (!operations || quote.status === "unavailable" || quote.status === "resonating" || quote.fromLevel === null) {
+            GlobalUI.instance.toast(GlobalI18n.instance.t(quote.status === "resonating" ? "magicCube.training" : "heroGrowth.leveling.pending"));
             return;
         }
         const request = {
@@ -108,8 +108,8 @@ export class HeroLevelController extends BaseController {
         }
         const quote = this.describeStage(heroId);
         const operations = this.operations;
-        if (!operations || quote.stage === null || quote.status === "unavailable") {
-            GlobalUI.instance.toast(GlobalI18n.instance.t("heroGrowth.stage.pending"));
+        if (!operations || quote.stage === null || quote.status === "unavailable" || quote.status === "resonating") {
+            GlobalUI.instance.toast(GlobalI18n.instance.t(quote.status === "resonating" ? "magicCube.training" : "heroGrowth.stage.pending"));
             return;
         }
         if (quote.status !== "ready") {

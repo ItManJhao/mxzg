@@ -83,6 +83,12 @@ export class HeroStarController extends BaseController {
         if (!operations || this.busy) {
             return;
         }
+        // 选择后名册可能已刷新。只检查将被消耗的实例，允许槽员本体升星。
+        const roster = HeroRosterModel.instance.snapshot.heroes;
+        if (roster.some(hero => hero.resonance !== undefined && rows.some(row => row.heroIds.includes(hero.id)))) {
+            GlobalUI.instance.toast(GlobalI18n.instance.t("magicCube.inSlot"));
+            return;
+        }
         this.waiting = true;
         this.emit(HeroEvent.StarUpdated, undefined);
         operations.send(this, Protocol.HERO_STAR_UPGRADE, { heroId, expectedStar, materials: rows },

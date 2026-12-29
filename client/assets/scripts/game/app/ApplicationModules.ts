@@ -63,6 +63,7 @@ import { VideoController } from "../../features/video/VideoController";
 import { ShelterController } from "../../features/shelter/ShelterController";
 import { RuinsController } from "../../features/ruins/RuinsController";
 import { DragonController } from "../../features/dragon/DragonController";
+import { MagicCubeController } from "../../features/magiccube/MagicCubeController";
 import { TimeTempleController } from "../../features/timetemple/TimeTempleController";
 import { HeroFashionController } from "../../features/fashion/HeroFashionController";
 import { BagEvent } from "../../features/bag/utils/BagEvent";
@@ -171,6 +172,7 @@ export class ApplicationModules {
                 RuinsController.instance.pause();
                 DragonController.instance.pause();
                 TimeTempleController.instance.pause();
+                MagicCubeController.instance.pause();
                 HeroFashionController.instance.pause();
                 VideoController.instance.pause();
                 HeroCommentController.instance.pause();
@@ -365,6 +367,7 @@ export class ApplicationModules {
         this.rewards.controller.observeRevision(this.assets.acceptedRevision);
         DragonController.instance.observeAssets();
         TimeTempleController.instance.observeAssets(this.assets.acceptedRevision);
+        MagicCubeController.instance.observeAssets(this.assets.acceptedRevision);
         HeroFashionController.instance.observeAssets(this.assets.acceptedRevision);
         AltarController.instance.observeAssets(this.assets.acceptedRevision);
         ProphetController.instance.observeAssets(this.assets.acceptedRevision);
@@ -393,6 +396,7 @@ export class ApplicationModules {
             RuinsController.instance.sync(this.homeReady, authenticated);
             DragonController.instance.sync(this.homeReady, authenticated);
             TimeTempleController.instance.sync(this.homeReady, authenticated);
+            MagicCubeController.instance.sync(this.homeReady, authenticated);
             HeroFashionController.instance.sync(this.homeReady, authenticated);
         }
         // 跨过分享门槛必须补读原有文本历史，仅增量读取会漏掉旧卡片。
@@ -452,24 +456,31 @@ export class ApplicationModules {
 
     /** 主城及游戏配置就绪后开放反馈、红点和聊天预读。 */
     public setHomeReady(ready: boolean): void {
+        // 同路由资产推送也会触发主城就绪通知。四项预读只在进入时启动，退出仍逐次清理。
+        const notifyEntry = !ready || !this.homeReady;
         this.homeReady = ready;
         this.syncCommerce();
         this.rewards.setReady(ready);
         this.redDots.setReady(ready);
         BlessingPoolController.instance.setHomeReady(ready);
         GuildController.instance.setHomeReady(ready);
-        QuestController.instance.setHomeReady(ready);
         this.refreshRankingAccess();
-        RankingController.instance.setHomeReady(ready);
+        if (notifyEntry) {
+            QuestController.instance.setHomeReady(ready);
+            RankingController.instance.setHomeReady(ready);
+        }
         this.heroPalace.sync(ready);
         HeroAstrolabeController.instance.sync(ready);
         ShelterController.instance.sync(ready);
         RuinsController.instance.sync(ready);
         DragonController.instance.sync(ready);
         TimeTempleController.instance.sync(ready);
+        MagicCubeController.instance.sync(ready);
         HeroFashionController.instance.sync(ready);
-        FriendController.instance.setHomeReady(ready);
-        MailController.instance.setHomeReady(ready);
+        if (notifyEntry) {
+            FriendController.instance.setHomeReady(ready);
+            MailController.instance.setHomeReady(ready);
+        }
         ChatController.instance.setHomeReady(ready);
         this.questCompletion.setReady(ready);
     }

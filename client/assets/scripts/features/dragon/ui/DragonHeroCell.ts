@@ -1,5 +1,5 @@
-/** 鉴定室五星消耗候选，只显示当前可选的实例。选择记录归属升级窗。 */
-import { _decorator, Component, Node } from "cc";
+/** 鉴定室五星消耗候选，共鸣占用置灰并保留点击说明。选择记录归属升级窗。 */
+import { _decorator, Component, Node, Sprite } from "cc";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
 import { I18nText } from "../../../kernel/framework/ui/I18nText";
 import type { OwnedHeroData } from "../../hero/data/HeroSnapshotData";
@@ -16,7 +16,12 @@ export class DragonHeroCell extends Component {
     public show(hero: OwnedHeroData, selected: boolean): void {
         const row = HeroCatalog.find(hero.templateId);
         GlobalRes.setSprite(this.face, row?.icon);
-        this.hero.setKey("dragon.hero", row?.name ?? "", hero.level);
+        this.face.getComponent(Sprite)!.grayscale = hero.resonance !== undefined;
+        if (hero.resonance !== undefined) {
+            this.hero.setKey("magicCube.level", hero.level);
+        } else {
+            this.hero.setKey("dragon.hero", row?.name ?? "", hero.level);
+        }
         this.marked.active = selected;
     }
 }

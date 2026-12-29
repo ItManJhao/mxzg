@@ -106,9 +106,10 @@ export class ItemDetailUtils {
         }
     }
 
-    /** 仅将觉醒材料、怀表和皮肤碎片转到单服道具摊，其余相同来源的物品不受影响。 */
+    /** 仅将觉醒材料、怀表、共鸣晶石和皮肤碎片转到单服道具摊，其余相同来源的物品不受影响。 */
     public static fromItemStall(row: ItemRow): boolean {
-        return (row.idx === 906201 && ItemDetailUtils.hasSource(row.source, 86))
+        return (row.idx === 902047 && ItemDetailUtils.hasSource(row.source, 87))
+            || (row.idx === 906201 && ItemDetailUtils.hasSource(row.source, 86))
             || (row.idx === 901807 && ItemDetailUtils.hasSource(row.source, 34))
             || (row.idx === 901903 && ItemDetailUtils.hasSource(row.source, 78))
             || (row.idx === 902054 && ItemDetailUtils.hasSource(row.source, 99));

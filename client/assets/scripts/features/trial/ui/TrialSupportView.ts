@@ -101,12 +101,13 @@ export class TrialSupportView extends BaseView {
     /** Lv.40 达标的名册按真实单体战力排序，已派遣时仍展示完整名单。 */
     private ownRows(data: TrialAssistance, ready: boolean): TrialSupportRow[] {
         return [...HeroRosterModel.instance.snapshot.heroes]
-            .filter(hero => hero.level >= 40)
+            .filter(TrialViewUtils.qualified)
             .sort((left, right) => (right.panelStats?.power ?? -1) - (left.panelStats?.power ?? -1))
             .map(hero => {
                 const dispatched = data.dispatched.find(row => row.heroId === hero.id);
                 const act = !dispatched && ready && data.dispatched.length < data.dispatchLimit;
-                return { templateId: hero.templateId, level: hero.level, star: hero.star,
+                return { templateId: hero.templateId, level: dispatched?.level ?? hero.level, star: dispatched?.star ?? hero.star,
+                    resonance: dispatched ? undefined : hero.resonance,
                     power: dispatched?.power ?? hero.panelStats?.power ?? null,
                     statusKey: dispatched ? "trial.support.dispatched" : undefined,
                     buttonKey: dispatched ? undefined : "trial.support.dispatch",

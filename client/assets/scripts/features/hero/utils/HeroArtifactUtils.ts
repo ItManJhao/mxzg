@@ -121,11 +121,11 @@ export class HeroArtifactUtils {
     public static reminder(hero: OwnedHeroData, slot: number, state: HeroArtifactState | undefined,
         balance: (itemId: number) => number = () => 0, roster: readonly OwnedHeroData[] = []): boolean {
         const rule = this.slot(slot);
-        if (!rule || !state || hero.star < rule.star) {
+        if (!rule || !state || hero.star < rule.star || hero.level < rule.level) {
             return false;
         }
         if (!this.active(state, hero.id, slot)) {
-            return hero.level >= rule.level && rule.costs.every(cost => balance(cost.itemId) >= cost.quantity);
+            return rule.costs.every(cost => balance(cost.itemId) >= cost.quantity);
         }
         const item = this.worn(state, hero.id, slot);
         if (!item) {
@@ -141,7 +141,8 @@ export class HeroArtifactUtils {
 
     /** 原配方只允许对应星级及符合模板、元素条件的空闲英雄。 */
     public static candidates(hero: OwnedHeroData, row: HeroArtifactMaterial, roster: readonly OwnedHeroData[]): readonly OwnedHeroData[] {
-        return roster.filter(candidate => candidate.id !== hero.id && candidate.locked === false && candidate.deployed === false
+        return roster.filter(candidate => candidate.id !== hero.id && candidate.resonance === undefined
+            && candidate.locked === false && candidate.deployed === false
             && candidate.star === row.star && (row.templateId === 0 || row.templateId === candidate.templateId)
             && (row.element === 0 || ProjectConfigStore.instance.getConfig(GlobalConfig.HeroType, candidate.templateId)?.elem === row.element));
     }

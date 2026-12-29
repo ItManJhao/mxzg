@@ -109,7 +109,8 @@ export class HeroStarUtils {
         const selected = new Set(selectedHeroIds);
         const type = row.templateId === -1 ? target.templateId : row.templateId;
         const element = row.element === -1 ? config.requireConfig(GlobalConfig.HeroType, target.templateId).elem : row.element;
-        return owned.filter(hero => hero.id !== target.id && hero.locked === false && hero.deployed === false
+        return owned.filter(hero => hero.id !== target.id && hero.resonance === undefined
+            && hero.locked === false && hero.deployed === false
             && !selected.has(hero.id) && hero.star === row.star
             && (type === 0 || hero.templateId === type)
             && (element === 0 || config.requireConfig(GlobalConfig.HeroType, hero.templateId).elem === element));

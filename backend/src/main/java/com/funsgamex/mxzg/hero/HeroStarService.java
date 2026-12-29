@@ -139,6 +139,7 @@ public class HeroStarService {
         participants.add(request.heroId());
         selections.values().forEach(row -> participants.addAll(row.heroIds()));
         occupancy.requireMutable(roleId, participants);
+        occupancy.requireOutsideCube(roleId, participants.subList(1, participants.size()));
         var owned = heroes.list(roleId).stream().collect(Collectors.toMap(HeroProfile::id, Function.identity()));
         var target = owned.get(request.heroId());
         if (target == null) {
@@ -153,7 +154,7 @@ public class HeroStarService {
         }
         verifyGate(roleId, recipe, owned);
         // 未上阵的目标也必须能生成下一星的完整快照，缺基础属性时整笔拒绝。
-        growth.stats(target.templateId(), recipe.toStar(), target.level(), target.stage());
+        growth.stats(target.templateId(), recipe.toStar(), target.rawLevel(), target.rawStage());
         var materials = new ArrayList<HeroProfile>();
         Map<Integer, Long> costs = new TreeMap<>();
         recipe.gate().costs().forEach(item -> costs.put(item.itemId(), item.quantity()));

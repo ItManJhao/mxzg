@@ -3168,9 +3168,15 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.heroFashionUpgradeRequest = null;
       Frame.prototype.heroFashionDecomposeRequest = null;
       Frame.prototype.heroFashionReceipt = null;
+      Frame.prototype.magicCubeState = null;
+      Frame.prototype.magicCubePlaceRequest = null;
+      Frame.prototype.magicCubeRemoveRequest = null;
+      Frame.prototype.magicCubeUnlockRequest = null;
+      Frame.prototype.magicCubeClearCooldownRequest = null;
+      Frame.prototype.magicCubeReceipt = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState", "heroCommentListRequest", "heroCommentListState", "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt", "heroCommentPostRequest", "heroCommentPostReceipt", "heroCommentVoteRequest", "heroCommentVoteReceipt", "heroAwakenSelectRequest", "heroAwakenSelectReceipt", "dragonState", "dragonShopBuyRequest", "dragonLevelUpRequest", "dragonRoomUpgradeRequest", "dragonIdentifyStartRequest", "dragonIdentifySpeedRequest", "dragonIdentifyFinishRequest", "dragonRelicEquipRequest", "dragonRelicSwapRequest", "dragonRelicUpgradeRequest", "dragonRelicDismantleRequest", "dragonReceipt", "timeTempleOverview", "timeTemplePreviewRequest", "timeTemplePreview", "timeTempleRequest", "timeTempleReceipt", "heroFashionState", "heroFashionActivateRequest", "heroFashionEquipRequest", "heroFashionUpgradeRequest", "heroFashionDecomposeRequest", "heroFashionReceipt"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState", "heroCommentListRequest", "heroCommentListState", "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt", "heroCommentPostRequest", "heroCommentPostReceipt", "heroCommentVoteRequest", "heroCommentVoteReceipt", "heroAwakenSelectRequest", "heroAwakenSelectReceipt", "dragonState", "dragonShopBuyRequest", "dragonLevelUpRequest", "dragonRoomUpgradeRequest", "dragonIdentifyStartRequest", "dragonIdentifySpeedRequest", "dragonIdentifyFinishRequest", "dragonRelicEquipRequest", "dragonRelicSwapRequest", "dragonRelicUpgradeRequest", "dragonRelicDismantleRequest", "dragonReceipt", "timeTempleOverview", "timeTemplePreviewRequest", "timeTemplePreview", "timeTempleRequest", "timeTempleReceipt", "heroFashionState", "heroFashionActivateRequest", "heroFashionEquipRequest", "heroFashionUpgradeRequest", "heroFashionDecomposeRequest", "heroFashionReceipt", "magicCubeState", "magicCubePlaceRequest", "magicCubeRemoveRequest", "magicCubeUnlockRequest", "magicCubeClearCooldownRequest", "magicCubeReceipt"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -5295,6 +5301,36 @@ var mxzg = $root.mxzg = (() => {
             /* id 425, wireType 2 =*/
             3402
           ).fork(), q + 1).ldelim();
+        if (message.magicCubeState != null && Object.hasOwnProperty.call(message, "magicCubeState"))
+          $root.mxzg.game.MagicCubeState.encode(message.magicCubeState, writer.uint32(
+            /* id 426, wireType 2 =*/
+            3410
+          ).fork(), q + 1).ldelim();
+        if (message.magicCubePlaceRequest != null && Object.hasOwnProperty.call(message, "magicCubePlaceRequest"))
+          $root.mxzg.game.MagicCubePlaceRequest.encode(message.magicCubePlaceRequest, writer.uint32(
+            /* id 427, wireType 2 =*/
+            3418
+          ).fork(), q + 1).ldelim();
+        if (message.magicCubeRemoveRequest != null && Object.hasOwnProperty.call(message, "magicCubeRemoveRequest"))
+          $root.mxzg.game.MagicCubeRemoveRequest.encode(message.magicCubeRemoveRequest, writer.uint32(
+            /* id 428, wireType 2 =*/
+            3426
+          ).fork(), q + 1).ldelim();
+        if (message.magicCubeUnlockRequest != null && Object.hasOwnProperty.call(message, "magicCubeUnlockRequest"))
+          $root.mxzg.game.MagicCubeUnlockRequest.encode(message.magicCubeUnlockRequest, writer.uint32(
+            /* id 429, wireType 2 =*/
+            3434
+          ).fork(), q + 1).ldelim();
+        if (message.magicCubeClearCooldownRequest != null && Object.hasOwnProperty.call(message, "magicCubeClearCooldownRequest"))
+          $root.mxzg.game.MagicCubeClearCooldownRequest.encode(message.magicCubeClearCooldownRequest, writer.uint32(
+            /* id 430, wireType 2 =*/
+            3442
+          ).fork(), q + 1).ldelim();
+        if (message.magicCubeReceipt != null && Object.hasOwnProperty.call(message, "magicCubeReceipt"))
+          $root.mxzg.game.MagicCubeReceipt.encode(message.magicCubeReceipt, writer.uint32(
+            /* id 431, wireType 2 =*/
+            3450
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -7010,6 +7046,30 @@ var mxzg = $root.mxzg = (() => {
             }
             case 425: {
               message.heroFashionReceipt = $root.mxzg.game.HeroFashionReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 426: {
+              message.magicCubeState = $root.mxzg.game.MagicCubeState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 427: {
+              message.magicCubePlaceRequest = $root.mxzg.game.MagicCubePlaceRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 428: {
+              message.magicCubeRemoveRequest = $root.mxzg.game.MagicCubeRemoveRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 429: {
+              message.magicCubeUnlockRequest = $root.mxzg.game.MagicCubeUnlockRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 430: {
+              message.magicCubeClearCooldownRequest = $root.mxzg.game.MagicCubeClearCooldownRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 431: {
+              message.magicCubeReceipt = $root.mxzg.game.MagicCubeReceipt.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -11219,6 +11279,66 @@ var mxzg = $root.mxzg = (() => {
               return "heroFashionReceipt." + error;
           }
         }
+        if (message.magicCubeState != null && Object.hasOwnProperty.call(message, "magicCubeState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.MagicCubeState.verify(message.magicCubeState, long + 1);
+            if (error)
+              return "magicCubeState." + error;
+          }
+        }
+        if (message.magicCubePlaceRequest != null && Object.hasOwnProperty.call(message, "magicCubePlaceRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.MagicCubePlaceRequest.verify(message.magicCubePlaceRequest, long + 1);
+            if (error)
+              return "magicCubePlaceRequest." + error;
+          }
+        }
+        if (message.magicCubeRemoveRequest != null && Object.hasOwnProperty.call(message, "magicCubeRemoveRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.MagicCubeRemoveRequest.verify(message.magicCubeRemoveRequest, long + 1);
+            if (error)
+              return "magicCubeRemoveRequest." + error;
+          }
+        }
+        if (message.magicCubeUnlockRequest != null && Object.hasOwnProperty.call(message, "magicCubeUnlockRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.MagicCubeUnlockRequest.verify(message.magicCubeUnlockRequest, long + 1);
+            if (error)
+              return "magicCubeUnlockRequest." + error;
+          }
+        }
+        if (message.magicCubeClearCooldownRequest != null && Object.hasOwnProperty.call(message, "magicCubeClearCooldownRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.MagicCubeClearCooldownRequest.verify(message.magicCubeClearCooldownRequest, long + 1);
+            if (error)
+              return "magicCubeClearCooldownRequest." + error;
+          }
+        }
+        if (message.magicCubeReceipt != null && Object.hasOwnProperty.call(message, "magicCubeReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.MagicCubeReceipt.verify(message.magicCubeReceipt, long + 1);
+            if (error)
+              return "magicCubeReceipt." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -13327,6 +13447,36 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.heroFashionReceipt))
             throw TypeError(".mxzg.game.Frame.heroFashionReceipt: object expected");
           message.heroFashionReceipt = $root.mxzg.game.HeroFashionReceipt.fromObject(object.heroFashionReceipt, long + 1);
+        }
+        if (object.magicCubeState != null) {
+          if (!$util.isObject(object.magicCubeState))
+            throw TypeError(".mxzg.game.Frame.magicCubeState: object expected");
+          message.magicCubeState = $root.mxzg.game.MagicCubeState.fromObject(object.magicCubeState, long + 1);
+        }
+        if (object.magicCubePlaceRequest != null) {
+          if (!$util.isObject(object.magicCubePlaceRequest))
+            throw TypeError(".mxzg.game.Frame.magicCubePlaceRequest: object expected");
+          message.magicCubePlaceRequest = $root.mxzg.game.MagicCubePlaceRequest.fromObject(object.magicCubePlaceRequest, long + 1);
+        }
+        if (object.magicCubeRemoveRequest != null) {
+          if (!$util.isObject(object.magicCubeRemoveRequest))
+            throw TypeError(".mxzg.game.Frame.magicCubeRemoveRequest: object expected");
+          message.magicCubeRemoveRequest = $root.mxzg.game.MagicCubeRemoveRequest.fromObject(object.magicCubeRemoveRequest, long + 1);
+        }
+        if (object.magicCubeUnlockRequest != null) {
+          if (!$util.isObject(object.magicCubeUnlockRequest))
+            throw TypeError(".mxzg.game.Frame.magicCubeUnlockRequest: object expected");
+          message.magicCubeUnlockRequest = $root.mxzg.game.MagicCubeUnlockRequest.fromObject(object.magicCubeUnlockRequest, long + 1);
+        }
+        if (object.magicCubeClearCooldownRequest != null) {
+          if (!$util.isObject(object.magicCubeClearCooldownRequest))
+            throw TypeError(".mxzg.game.Frame.magicCubeClearCooldownRequest: object expected");
+          message.magicCubeClearCooldownRequest = $root.mxzg.game.MagicCubeClearCooldownRequest.fromObject(object.magicCubeClearCooldownRequest, long + 1);
+        }
+        if (object.magicCubeReceipt != null) {
+          if (!$util.isObject(object.magicCubeReceipt))
+            throw TypeError(".mxzg.game.Frame.magicCubeReceipt: object expected");
+          message.magicCubeReceipt = $root.mxzg.game.MagicCubeReceipt.fromObject(object.magicCubeReceipt, long + 1);
         }
         return message;
       };
@@ -15440,6 +15590,36 @@ var mxzg = $root.mxzg = (() => {
           object.heroFashionReceipt = $root.mxzg.game.HeroFashionReceipt.toObject(message.heroFashionReceipt, options, q + 1);
           if (options.oneofs)
             object.payload = "heroFashionReceipt";
+        }
+        if (message.magicCubeState != null && Object.hasOwnProperty.call(message, "magicCubeState")) {
+          object.magicCubeState = $root.mxzg.game.MagicCubeState.toObject(message.magicCubeState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "magicCubeState";
+        }
+        if (message.magicCubePlaceRequest != null && Object.hasOwnProperty.call(message, "magicCubePlaceRequest")) {
+          object.magicCubePlaceRequest = $root.mxzg.game.MagicCubePlaceRequest.toObject(message.magicCubePlaceRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "magicCubePlaceRequest";
+        }
+        if (message.magicCubeRemoveRequest != null && Object.hasOwnProperty.call(message, "magicCubeRemoveRequest")) {
+          object.magicCubeRemoveRequest = $root.mxzg.game.MagicCubeRemoveRequest.toObject(message.magicCubeRemoveRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "magicCubeRemoveRequest";
+        }
+        if (message.magicCubeUnlockRequest != null && Object.hasOwnProperty.call(message, "magicCubeUnlockRequest")) {
+          object.magicCubeUnlockRequest = $root.mxzg.game.MagicCubeUnlockRequest.toObject(message.magicCubeUnlockRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "magicCubeUnlockRequest";
+        }
+        if (message.magicCubeClearCooldownRequest != null && Object.hasOwnProperty.call(message, "magicCubeClearCooldownRequest")) {
+          object.magicCubeClearCooldownRequest = $root.mxzg.game.MagicCubeClearCooldownRequest.toObject(message.magicCubeClearCooldownRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "magicCubeClearCooldownRequest";
+        }
+        if (message.magicCubeReceipt != null && Object.hasOwnProperty.call(message, "magicCubeReceipt")) {
+          object.magicCubeReceipt = $root.mxzg.game.MagicCubeReceipt.toObject(message.magicCubeReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "magicCubeReceipt";
         }
         return object;
       };
@@ -78419,6 +78599,7 @@ var mxzg = $root.mxzg = (() => {
       Hero.prototype.talents = null;
       Hero.prototype.awaken = null;
       Hero.prototype.fashionId = 0;
+      Hero.prototype.resonance = null;
       Hero.create = function create(properties) {
         return new Hero(properties);
       };
@@ -78500,6 +78681,11 @@ var mxzg = $root.mxzg = (() => {
             /* id 15, wireType 0 =*/
             120
           ).uint32(message.fashionId);
+        if (message.resonance != null && Object.hasOwnProperty.call(message, "resonance"))
+          $root.mxzg.game.HeroResonanceState.encode(message.resonance, writer.uint32(
+            /* id 16, wireType 2 =*/
+            130
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Hero.decode = function decode(reader, length, error, long) {
@@ -78583,6 +78769,10 @@ var mxzg = $root.mxzg = (() => {
             }
             case 15: {
               message.fashionId = reader.uint32();
+              break;
+            }
+            case 16: {
+              message.resonance = $root.mxzg.game.HeroResonanceState.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -78671,6 +78861,11 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isInteger(message.fashionId))
             return "fashionId: integer expected";
         }
+        if (message.resonance != null && Object.hasOwnProperty.call(message, "resonance")) {
+          let error = $root.mxzg.game.HeroResonanceState.verify(message.resonance, long + 1);
+          if (error)
+            return "resonance." + error;
+        }
         return null;
       };
       Hero.fromObject = function fromObject(object, long) {
@@ -78734,6 +78929,11 @@ var mxzg = $root.mxzg = (() => {
         }
         if (object.fashionId != null)
           message.fashionId = object.fashionId >>> 0;
+        if (object.resonance != null) {
+          if (!$util.isObject(object.resonance))
+            throw TypeError(".mxzg.game.Hero.resonance: object expected");
+          message.resonance = $root.mxzg.game.HeroResonanceState.fromObject(object.resonance, long + 1);
+        }
         return message;
       };
       Hero.toObject = function toObject(message, options, q) {
@@ -78760,6 +78960,7 @@ var mxzg = $root.mxzg = (() => {
           object.talents = null;
           object.awaken = null;
           object.fashionId = 0;
+          object.resonance = null;
         }
         if (message.id != null && Object.hasOwnProperty.call(message, "id"))
           object.id = message.id;
@@ -78791,6 +78992,8 @@ var mxzg = $root.mxzg = (() => {
           object.awaken = $root.mxzg.game.HeroAwakenState.toObject(message.awaken, options, q + 1);
         if (message.fashionId != null && Object.hasOwnProperty.call(message, "fashionId"))
           object.fashionId = message.fashionId;
+        if (message.resonance != null && Object.hasOwnProperty.call(message, "resonance"))
+          object.resonance = $root.mxzg.game.HeroResonanceState.toObject(message.resonance, options, q + 1);
         return object;
       };
       Hero.prototype.toJSON = function toJSON() {
@@ -78803,6 +79006,141 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.Hero";
       };
       return Hero;
+    })();
+    game.HeroResonanceState = (function() {
+      function HeroResonanceState(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      HeroResonanceState.prototype.rawLevel = 0;
+      HeroResonanceState.prototype.rawStage = 0;
+      HeroResonanceState.create = function create(properties) {
+        return new HeroResonanceState(properties);
+      };
+      HeroResonanceState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.rawLevel);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.rawStage);
+        return writer;
+      };
+      HeroResonanceState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.HeroResonanceState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.rawLevel = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.rawStage = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "rawLevel"))
+          throw $util.ProtocolError("missing required 'rawLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "rawStage"))
+          throw $util.ProtocolError("missing required 'rawStage'", { instance: message });
+        return message;
+      };
+      HeroResonanceState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.rawLevel))
+          return "rawLevel: integer expected";
+        if (!$util.isInteger(message.rawStage))
+          return "rawStage: integer expected";
+        return null;
+      };
+      HeroResonanceState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.HeroResonanceState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.HeroResonanceState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.HeroResonanceState();
+        if (object.rawLevel != null)
+          message.rawLevel = object.rawLevel >>> 0;
+        if (object.rawStage != null)
+          message.rawStage = object.rawStage >>> 0;
+        return message;
+      };
+      HeroResonanceState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.rawLevel = 0;
+          object.rawStage = 0;
+        }
+        if (message.rawLevel != null && Object.hasOwnProperty.call(message, "rawLevel"))
+          object.rawLevel = message.rawLevel;
+        if (message.rawStage != null && Object.hasOwnProperty.call(message, "rawStage"))
+          object.rawStage = message.rawStage;
+        return object;
+      };
+      HeroResonanceState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      HeroResonanceState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.HeroResonanceState";
+      };
+      return HeroResonanceState;
     })();
     game.HeroAwakenState = (function() {
       function HeroAwakenState(properties) {
@@ -85495,6 +85833,1228 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.HeroFashionReceipt";
       };
       return HeroFashionReceipt;
+    })();
+    game.MagicCubeState = (function() {
+      function MagicCubeState(properties) {
+        this.guardians = [];
+        this.slots = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      MagicCubeState.prototype.roleId = "";
+      MagicCubeState.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      MagicCubeState.prototype.openSlots = 0;
+      MagicCubeState.prototype.anchorLevel = 0;
+      MagicCubeState.prototype.anchorStage = 0;
+      MagicCubeState.prototype.guardians = $util.emptyArray;
+      MagicCubeState.prototype.slots = $util.emptyArray;
+      MagicCubeState.create = function create(properties) {
+        return new MagicCubeState(properties);
+      };
+      MagicCubeState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.assetRevision);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.openSlots);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.anchorLevel);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.anchorStage);
+        if (message.guardians != null && message.guardians.length)
+          for (let i = 0; i < message.guardians.length; ++i)
+            writer.uint32(
+              /* id 6, wireType 2 =*/
+              50
+            ).string(message.guardians[i]);
+        if (message.slots != null && message.slots.length)
+          for (let i = 0; i < message.slots.length; ++i)
+            $root.mxzg.game.MagicCubeSlot.encode(message.slots[i], writer.uint32(
+              /* id 7, wireType 2 =*/
+              58
+            ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      MagicCubeState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.MagicCubeState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 3: {
+              message.openSlots = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.anchorLevel = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.anchorStage = reader.uint32();
+              break;
+            }
+            case 6: {
+              if (!(message.guardians && message.guardians.length))
+                message.guardians = [];
+              message.guardians.push(reader.string());
+              break;
+            }
+            case 7: {
+              if (!(message.slots && message.slots.length))
+                message.slots = [];
+              message.slots.push($root.mxzg.game.MagicCubeSlot.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "openSlots"))
+          throw $util.ProtocolError("missing required 'openSlots'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "anchorLevel"))
+          throw $util.ProtocolError("missing required 'anchorLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "anchorStage"))
+          throw $util.ProtocolError("missing required 'anchorStage'", { instance: message });
+        return message;
+      };
+      MagicCubeState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        if (!$util.isInteger(message.openSlots))
+          return "openSlots: integer expected";
+        if (!$util.isInteger(message.anchorLevel))
+          return "anchorLevel: integer expected";
+        if (!$util.isInteger(message.anchorStage))
+          return "anchorStage: integer expected";
+        if (message.guardians != null && Object.hasOwnProperty.call(message, "guardians")) {
+          if (!Array.isArray(message.guardians))
+            return "guardians: array expected";
+          for (let i = 0; i < message.guardians.length; ++i)
+            if (!$util.isString(message.guardians[i]))
+              return "guardians: string[] expected";
+        }
+        if (message.slots != null && Object.hasOwnProperty.call(message, "slots")) {
+          if (!Array.isArray(message.slots))
+            return "slots: array expected";
+          for (let i = 0; i < message.slots.length; ++i) {
+            let error = $root.mxzg.game.MagicCubeSlot.verify(message.slots[i], long + 1);
+            if (error)
+              return "slots." + error;
+          }
+        }
+        return null;
+      };
+      MagicCubeState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.MagicCubeState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.MagicCubeState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.MagicCubeState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.openSlots != null)
+          message.openSlots = object.openSlots >>> 0;
+        if (object.anchorLevel != null)
+          message.anchorLevel = object.anchorLevel >>> 0;
+        if (object.anchorStage != null)
+          message.anchorStage = object.anchorStage >>> 0;
+        if (object.guardians) {
+          if (!Array.isArray(object.guardians))
+            throw TypeError(".mxzg.game.MagicCubeState.guardians: array expected");
+          message.guardians = [];
+          for (let i = 0; i < object.guardians.length; ++i)
+            message.guardians[i] = String(object.guardians[i]);
+        }
+        if (object.slots) {
+          if (!Array.isArray(object.slots))
+            throw TypeError(".mxzg.game.MagicCubeState.slots: array expected");
+          message.slots = [];
+          for (let i = 0; i < object.slots.length; ++i) {
+            if (!$util.isObject(object.slots[i]))
+              throw TypeError(".mxzg.game.MagicCubeState.slots: object expected");
+            message.slots[i] = $root.mxzg.game.MagicCubeSlot.fromObject(object.slots[i], long + 1);
+          }
+        }
+        return message;
+      };
+      MagicCubeState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults) {
+          object.guardians = [];
+          object.slots = [];
+        }
+        if (options.defaults) {
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.openSlots = 0;
+          object.anchorLevel = 0;
+          object.anchorStage = 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.openSlots != null && Object.hasOwnProperty.call(message, "openSlots"))
+          object.openSlots = message.openSlots;
+        if (message.anchorLevel != null && Object.hasOwnProperty.call(message, "anchorLevel"))
+          object.anchorLevel = message.anchorLevel;
+        if (message.anchorStage != null && Object.hasOwnProperty.call(message, "anchorStage"))
+          object.anchorStage = message.anchorStage;
+        if (message.guardians && message.guardians.length) {
+          object.guardians = [];
+          for (let j = 0; j < message.guardians.length; ++j)
+            object.guardians[j] = message.guardians[j];
+        }
+        if (message.slots && message.slots.length) {
+          object.slots = [];
+          for (let j = 0; j < message.slots.length; ++j)
+            object.slots[j] = $root.mxzg.game.MagicCubeSlot.toObject(message.slots[j], options, q + 1);
+        }
+        return object;
+      };
+      MagicCubeState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      MagicCubeState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.MagicCubeState";
+      };
+      return MagicCubeState;
+    })();
+    game.MagicCubeSlot = (function() {
+      function MagicCubeSlot(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      MagicCubeSlot.prototype.slotIndex = 0;
+      MagicCubeSlot.prototype.heroId = "";
+      MagicCubeSlot.prototype.cooldownUntilSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      MagicCubeSlot.create = function create(properties) {
+        return new MagicCubeSlot(properties);
+      };
+      MagicCubeSlot.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.slotIndex);
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          writer.uint32(
+            /* id 2, wireType 2 =*/
+            18
+          ).string(message.heroId);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.cooldownUntilSeconds);
+        return writer;
+      };
+      MagicCubeSlot.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.MagicCubeSlot();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.slotIndex = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.heroId = reader.string();
+              break;
+            }
+            case 3: {
+              message.cooldownUntilSeconds = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "slotIndex"))
+          throw $util.ProtocolError("missing required 'slotIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "cooldownUntilSeconds"))
+          throw $util.ProtocolError("missing required 'cooldownUntilSeconds'", { instance: message });
+        return message;
+      };
+      MagicCubeSlot.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.slotIndex))
+          return "slotIndex: integer expected";
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId")) {
+          if (!$util.isString(message.heroId))
+            return "heroId: string expected";
+        }
+        if (!$util.isInteger(message.cooldownUntilSeconds) && !(message.cooldownUntilSeconds && $util.isInteger(message.cooldownUntilSeconds.low) && $util.isInteger(message.cooldownUntilSeconds.high)))
+          return "cooldownUntilSeconds: integer|Long expected";
+        return null;
+      };
+      MagicCubeSlot.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.MagicCubeSlot)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.MagicCubeSlot: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.MagicCubeSlot();
+        if (object.slotIndex != null)
+          message.slotIndex = object.slotIndex >>> 0;
+        if (object.heroId != null)
+          message.heroId = String(object.heroId);
+        if (object.cooldownUntilSeconds != null) {
+          if ($util.Long)
+            message.cooldownUntilSeconds = $util.Long.fromValue(object.cooldownUntilSeconds, false);
+          else if (typeof object.cooldownUntilSeconds === "string")
+            message.cooldownUntilSeconds = parseInt(object.cooldownUntilSeconds, 10);
+          else if (typeof object.cooldownUntilSeconds === "number")
+            message.cooldownUntilSeconds = object.cooldownUntilSeconds;
+          else if (typeof object.cooldownUntilSeconds === "object")
+            message.cooldownUntilSeconds = new $util.LongBits(object.cooldownUntilSeconds.low >>> 0, object.cooldownUntilSeconds.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      MagicCubeSlot.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.slotIndex = 0;
+          object.heroId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.cooldownUntilSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.cooldownUntilSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.slotIndex != null && Object.hasOwnProperty.call(message, "slotIndex"))
+          object.slotIndex = message.slotIndex;
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          object.heroId = message.heroId;
+        if (message.cooldownUntilSeconds != null && Object.hasOwnProperty.call(message, "cooldownUntilSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.cooldownUntilSeconds = typeof message.cooldownUntilSeconds === "number" ? BigInt(message.cooldownUntilSeconds) : $util.Long.fromBits(message.cooldownUntilSeconds.low >>> 0, message.cooldownUntilSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.cooldownUntilSeconds === "number")
+            object.cooldownUntilSeconds = options.longs === String ? String(message.cooldownUntilSeconds) : message.cooldownUntilSeconds;
+          else
+            object.cooldownUntilSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.cooldownUntilSeconds) : options.longs === Number ? new $util.LongBits(message.cooldownUntilSeconds.low >>> 0, message.cooldownUntilSeconds.high >>> 0).toNumber() : message.cooldownUntilSeconds;
+        return object;
+      };
+      MagicCubeSlot.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      MagicCubeSlot.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.MagicCubeSlot";
+      };
+      return MagicCubeSlot;
+    })();
+    game.MagicCubePlaceRequest = (function() {
+      function MagicCubePlaceRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      MagicCubePlaceRequest.prototype.requestId = "";
+      MagicCubePlaceRequest.prototype.slotIndex = 0;
+      MagicCubePlaceRequest.prototype.heroId = "";
+      MagicCubePlaceRequest.create = function create(properties) {
+        return new MagicCubePlaceRequest(properties);
+      };
+      MagicCubePlaceRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.slotIndex);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.heroId);
+        return writer;
+      };
+      MagicCubePlaceRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.MagicCubePlaceRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.slotIndex = reader.uint32();
+              break;
+            }
+            case 3: {
+              message.heroId = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slotIndex"))
+          throw $util.ProtocolError("missing required 'slotIndex'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "heroId"))
+          throw $util.ProtocolError("missing required 'heroId'", { instance: message });
+        return message;
+      };
+      MagicCubePlaceRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.slotIndex))
+          return "slotIndex: integer expected";
+        if (!$util.isString(message.heroId))
+          return "heroId: string expected";
+        return null;
+      };
+      MagicCubePlaceRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.MagicCubePlaceRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.MagicCubePlaceRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.MagicCubePlaceRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.slotIndex != null)
+          message.slotIndex = object.slotIndex >>> 0;
+        if (object.heroId != null)
+          message.heroId = String(object.heroId);
+        return message;
+      };
+      MagicCubePlaceRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.slotIndex = 0;
+          object.heroId = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.slotIndex != null && Object.hasOwnProperty.call(message, "slotIndex"))
+          object.slotIndex = message.slotIndex;
+        if (message.heroId != null && Object.hasOwnProperty.call(message, "heroId"))
+          object.heroId = message.heroId;
+        return object;
+      };
+      MagicCubePlaceRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      MagicCubePlaceRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.MagicCubePlaceRequest";
+      };
+      return MagicCubePlaceRequest;
+    })();
+    game.MagicCubeRemoveRequest = (function() {
+      function MagicCubeRemoveRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      MagicCubeRemoveRequest.prototype.requestId = "";
+      MagicCubeRemoveRequest.prototype.slotIndex = 0;
+      MagicCubeRemoveRequest.create = function create(properties) {
+        return new MagicCubeRemoveRequest(properties);
+      };
+      MagicCubeRemoveRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.slotIndex);
+        return writer;
+      };
+      MagicCubeRemoveRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.MagicCubeRemoveRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.slotIndex = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slotIndex"))
+          throw $util.ProtocolError("missing required 'slotIndex'", { instance: message });
+        return message;
+      };
+      MagicCubeRemoveRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.slotIndex))
+          return "slotIndex: integer expected";
+        return null;
+      };
+      MagicCubeRemoveRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.MagicCubeRemoveRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.MagicCubeRemoveRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.MagicCubeRemoveRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.slotIndex != null)
+          message.slotIndex = object.slotIndex >>> 0;
+        return message;
+      };
+      MagicCubeRemoveRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.slotIndex = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.slotIndex != null && Object.hasOwnProperty.call(message, "slotIndex"))
+          object.slotIndex = message.slotIndex;
+        return object;
+      };
+      MagicCubeRemoveRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      MagicCubeRemoveRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.MagicCubeRemoveRequest";
+      };
+      return MagicCubeRemoveRequest;
+    })();
+    game.MagicCubeUnlockRequest = (function() {
+      function MagicCubeUnlockRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      MagicCubeUnlockRequest.prototype.requestId = "";
+      MagicCubeUnlockRequest.prototype.expectedOpenCount = 0;
+      MagicCubeUnlockRequest.create = function create(properties) {
+        return new MagicCubeUnlockRequest(properties);
+      };
+      MagicCubeUnlockRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.expectedOpenCount);
+        return writer;
+      };
+      MagicCubeUnlockRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.MagicCubeUnlockRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedOpenCount = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedOpenCount"))
+          throw $util.ProtocolError("missing required 'expectedOpenCount'", { instance: message });
+        return message;
+      };
+      MagicCubeUnlockRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.expectedOpenCount))
+          return "expectedOpenCount: integer expected";
+        return null;
+      };
+      MagicCubeUnlockRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.MagicCubeUnlockRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.MagicCubeUnlockRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.MagicCubeUnlockRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedOpenCount != null)
+          message.expectedOpenCount = object.expectedOpenCount >>> 0;
+        return message;
+      };
+      MagicCubeUnlockRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.expectedOpenCount = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedOpenCount != null && Object.hasOwnProperty.call(message, "expectedOpenCount"))
+          object.expectedOpenCount = message.expectedOpenCount;
+        return object;
+      };
+      MagicCubeUnlockRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      MagicCubeUnlockRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.MagicCubeUnlockRequest";
+      };
+      return MagicCubeUnlockRequest;
+    })();
+    game.MagicCubeClearCooldownRequest = (function() {
+      function MagicCubeClearCooldownRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      MagicCubeClearCooldownRequest.prototype.requestId = "";
+      MagicCubeClearCooldownRequest.prototype.slotIndex = 0;
+      MagicCubeClearCooldownRequest.create = function create(properties) {
+        return new MagicCubeClearCooldownRequest(properties);
+      };
+      MagicCubeClearCooldownRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).uint32(message.slotIndex);
+        return writer;
+      };
+      MagicCubeClearCooldownRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.MagicCubeClearCooldownRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.slotIndex = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "slotIndex"))
+          throw $util.ProtocolError("missing required 'slotIndex'", { instance: message });
+        return message;
+      };
+      MagicCubeClearCooldownRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isInteger(message.slotIndex))
+          return "slotIndex: integer expected";
+        return null;
+      };
+      MagicCubeClearCooldownRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.MagicCubeClearCooldownRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.MagicCubeClearCooldownRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.MagicCubeClearCooldownRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.slotIndex != null)
+          message.slotIndex = object.slotIndex >>> 0;
+        return message;
+      };
+      MagicCubeClearCooldownRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.slotIndex = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.slotIndex != null && Object.hasOwnProperty.call(message, "slotIndex"))
+          object.slotIndex = message.slotIndex;
+        return object;
+      };
+      MagicCubeClearCooldownRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      MagicCubeClearCooldownRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.MagicCubeClearCooldownRequest";
+      };
+      return MagicCubeClearCooldownRequest;
+    })();
+    game.MagicCubeReceipt = (function() {
+      function MagicCubeReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      MagicCubeReceipt.prototype.roleId = "";
+      MagicCubeReceipt.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      MagicCubeReceipt.prototype.requestId = "";
+      MagicCubeReceipt.prototype.operation = "";
+      MagicCubeReceipt.prototype.state = null;
+      MagicCubeReceipt.create = function create(properties) {
+        return new MagicCubeReceipt(properties);
+      };
+      MagicCubeReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 0 =*/
+          16
+        ).int64(message.assetRevision);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 4, wireType 2 =*/
+          34
+        ).string(message.operation);
+        $root.mxzg.game.MagicCubeState.encode(message.state, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      MagicCubeReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.MagicCubeReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            case 3: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 4: {
+              message.operation = reader.string();
+              break;
+            }
+            case 5: {
+              message.state = $root.mxzg.game.MagicCubeState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "operation"))
+          throw $util.ProtocolError("missing required 'operation'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      MagicCubeReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.operation))
+          return "operation: string expected";
+        {
+          let error = $root.mxzg.game.MagicCubeState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        return null;
+      };
+      MagicCubeReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.MagicCubeReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.MagicCubeReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.MagicCubeReceipt();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.operation != null)
+          message.operation = String(object.operation);
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.MagicCubeReceipt.state: object expected");
+          message.state = $root.mxzg.game.MagicCubeState.fromObject(object.state, long + 1);
+        }
+        return message;
+      };
+      MagicCubeReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.roleId = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.requestId = "";
+          object.operation = "";
+          object.state = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.operation != null && Object.hasOwnProperty.call(message, "operation"))
+          object.operation = message.operation;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.MagicCubeState.toObject(message.state, options, q + 1);
+        return object;
+      };
+      MagicCubeReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      MagicCubeReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.MagicCubeReceipt";
+      };
+      return MagicCubeReceipt;
     })();
     game.Item = (function() {
       function Item(properties) {

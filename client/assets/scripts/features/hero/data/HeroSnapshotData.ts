@@ -31,6 +31,8 @@ export interface HeroAwakenState {
 
 /** 服务端英雄实例 ID 保持字符串 UUID，templateId 为独立的英雄类型配置键。 */
 export interface OwnedHeroData {
+    /** 共鸣时保留真实养成等级与阶段，原 level、stage 为生效值。 */
+    readonly resonance?: { readonly rawLevel: number; readonly rawStage: number };
     /** 英雄实例或分享时的穿戴，旧快照缺失表示默认外观。 */
     readonly fashionId?: number;
     /** 仅已保存方案时存在，基础下标 0 是第一项。 */

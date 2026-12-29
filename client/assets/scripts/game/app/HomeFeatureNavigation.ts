@@ -8,6 +8,7 @@ import { HeroAstrolabeEvent } from "../../features/astrolabe/utils/HeroAstrolabe
 import { HeroTalentEvent } from "../../features/hero/utils/HeroTalentEvent";
 import { BagEvent } from "../../features/bag/utils/BagEvent";
 import { DragonEvent } from "../../features/dragon/utils/DragonEvent";
+import { MagicCubeEvent } from "../../features/magiccube/utils/MagicCubeEvent";
 import { TimeTempleEvent } from "../../features/timetemple/utils/TimeTempleEvent";
 import type { DragonArgs } from "../../features/dragon/data/DragonData";
 import type { TimeTempleArgs } from "../../features/timetemple/data/TimeTempleData";
@@ -61,6 +62,7 @@ interface FeatureHost {
     /** 从召唤页直达推荐窗口的布阵页签。 */
     openLineups?(owner: BaseView): void;
     openDragon?(args: DragonArgs): void;
+    openMagicCube?(): void;
     openTimeTemple?(args: TimeTempleArgs): void;
     openAstrolabe?(owner: BaseView): void;
     openPrayer(owner: BaseView): void;
@@ -155,6 +157,7 @@ export class HomeFeatureNavigation {
     private readonly stopDragon: () => void;
     private readonly stopFashion: () => void;
     private readonly stopWatch: () => void;
+    private readonly stopCubeStall: () => void;
     private readonly stopTimeTemple: () => void;
     private readonly stopRuins: () => void;
 
@@ -175,6 +178,8 @@ export class HomeFeatureNavigation {
         this.stopFashion = GlobalEvent.instance.on(HeroFashionEvent.STALL, this,
             shopType => this.open("main_black_market", { shopType }));
         this.stopWatch = GlobalEvent.instance.on(TimeTempleEvent.WATCH, this, () => this.open("main_black_market"));
+        this.stopCubeStall = GlobalEvent.instance.on(MagicCubeEvent.STALL, this,
+            () => this.open("main_black_market", { shopType: 100800 }));
         this.stopTimeTemple = GlobalEvent.instance.on(TimeTempleEvent.OPEN, this, args => {
             if (this.host.authorized()) {
                 this.host.openTimeTemple?.(args);
@@ -211,11 +216,15 @@ export class HomeFeatureNavigation {
 
     /** 转交主城入口与任务跳转；满女神 VIP 后底栏进入培养，保留原返回路径。 */
     open(id: string, destination?: FeatureDestinationArgs): boolean {
-        if (id === "main_hero_pernute") {
+        if (id === "main_hero_pernute" || id === "main_magic_cube") {
             if (this.disposed || !this.host.authorized()) {
                 return false;
             }
-            this.host.openTimeTemple?.({ tab: "switch" });
+            if (id === "main_magic_cube") {
+                this.host.openMagicCube?.();
+            } else {
+                this.host.openTimeTemple?.({ tab: "switch" });
+            }
             return true;
         }
         if (id === "main_talent_shop" || id === "video-hall") {
@@ -632,6 +641,7 @@ export class HomeFeatureNavigation {
         this.stopWatch();
         this.stopFashion();
         this.stopTimeTemple();
+        this.stopCubeStall();
         this.stopRuins();
         this.reset();
     }

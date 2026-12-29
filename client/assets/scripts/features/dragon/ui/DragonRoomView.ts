@@ -39,7 +39,7 @@ export class DragonRoomView extends DragonDialog<void> {
     /** 使用祭坛同一份占用保护清单，未同步前不开放选择。 */
     public onOpen(): void {
         this.bindScroll<OwnedHeroData>(this.board, (node, hero) =>
-            node.getComponent(DragonHeroCell)!.show(hero, this.ids.has(hero.id)), hero => this.select(hero.id));
+            node.getComponent(DragonHeroCell)!.show(hero, this.ids.has(hero.id)), hero => this.select(hero));
         this.onClick(this.submit, () => this.confirm());
         this.onEvent(AltarEvent.Updated, this.refresh);
         AltarController.instance.setVisible(true);
@@ -47,7 +47,12 @@ export class DragonRoomView extends DragonDialog<void> {
         this.show(() => this.refresh());
     }
 
-    private select(id: string): void {
+    private select(hero: OwnedHeroData): void {
+        if (hero.resonance !== undefined) {
+            GlobalUI.instance.toast(GlobalI18n.instance.t("magicCube.inSlot"));
+            return;
+        }
+        const id = hero.id;
         if (!this.ids.delete(id) && this.ids.size < rules.rooms[this.controller.state!.roomLevel].heroes) {
             this.ids.add(id);
         }
@@ -61,10 +66,10 @@ export class DragonRoomView extends DragonDialog<void> {
         }
         const room = rules.rooms[state.roomLevel];
         const altar = AltarController.instance;
-        const rows = altar.protectionReady ? altar.candidates().filter(row => !row.blocked
-            && row.hero.star === 5).map(row => row.hero) : [];
+        const rows = altar.protectionReady ? altar.candidates().filter(row => row.hero.star === 5
+            && (!row.blocked || row.hero.resonance !== undefined)).map(row => row.hero) : [];
         this.ids.forEach(id => {
-            if (!rows.some(row => row.id === id)) {
+            if (!rows.some(row => row.id === id && row.resonance === undefined)) {
                 this.ids.delete(id);
             }
         });

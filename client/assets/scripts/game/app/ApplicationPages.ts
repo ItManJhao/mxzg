@@ -83,9 +83,11 @@ import "../../features/video/ui/VideoShareChannelView";
 import "../../features/hero/ui/HeroSettingsDialog";
 import { HeroCommentView } from "../../features/hero/ui/HeroCommentView";
 import { DragonController } from "../../features/dragon/DragonController";
+import { MagicCubeController } from "../../features/magiccube/MagicCubeController";
 import { TimeTempleController } from "../../features/timetemple/TimeTempleController";
 import { DragonEvent } from "../../features/dragon/utils/DragonEvent";
 import { DragonView } from "../../features/dragon/ui/DragonView";
+import { MagicCubeView } from "../../features/magiccube/ui/MagicCubeView";
 import { TimeTempleView } from "../../features/timetemple/ui/TimeTempleView";
 import { DragonRelicDetailView } from "../../features/dragon/ui/DragonRelicDetailView";
 import { PrivilegeShopEvent } from "../../features/commerce/utils/PrivilegeShopEvent";
@@ -342,6 +344,13 @@ export class ApplicationPages {
             notice: text => this.showNotice(text),
             resumeMusic: () => this.home?.resumeVisibleMusic(),
             openLineups: owner => openAdvice(owner, 3),
+            openMagicCube: () => {
+                if (!MagicCubeController.instance.open) {
+                    ui.toast(GlobalI18n.instance.t("socket.failure.MAGIC_CUBE_LOCKED"));
+                    return;
+                }
+                void ui.open(MagicCubeView).catch(() => {});
+            },
             openTimeTemple: args => {
                 if (!TimeTempleController.instance.open) {
                     ui.toast(GlobalI18n.instance.t("timeTemple.locked"));

@@ -483,12 +483,12 @@ public class TrialService implements HeroOccupancy.PersistentLineup {
         }
     }
 
-    /** 据原派遣上限冻结已经达到参战等级的本人英雄，当日不能重复派出。 */
+    /** 派遣资格按真实培养等级判断，快照保留当时生效的共鸣属性。 */
     private void dispatchAssist(RoleProfile role, Progress p, String heroId) {
         occupancy.requireMutable(role.id(), heroId);
         var hero = heroes.find(role.id(), heroId).orElseThrow(() -> conflict("TRIAL_ASSIST_UNAVAILABLE"));
         var own = repository.ownDispatches(role.id(), p.resetAt);
-        if (hero.level() < rules.config().heroMinimumLevel() || own.size() >= rules.config().assistDispatchLimit()
+        if (hero.rawLevel() < rules.config().heroMinimumLevel() || own.size() >= rules.config().assistDispatchLimit()
                 || own.stream().anyMatch(dispatch -> hero.id().equals(dispatch.snapshot().id()))) {
             throw conflict("TRIAL_ASSIST_UNAVAILABLE");
         }
@@ -547,9 +547,9 @@ public class TrialService implements HeroOccupancy.PersistentLineup {
         }
     }
 
-    /** 只把符合试炼等级要求的本人英雄纳入独立阵容。 */
+    /** 默认位、保存与开战均按真实等级筛选，建战输入仍使用生效等级和阶段。 */
     private Map<String, HeroProfile> eligibleHeroes(String role) {
-        return heroes.list(role).stream().filter(hero -> hero.level() >= rules.config().heroMinimumLevel())
+        return heroes.list(role).stream().filter(hero -> hero.rawLevel() >= rules.config().heroMinimumLevel())
                 .collect(Collectors.toMap(HeroProfile::id, Function.identity()));
     }
 

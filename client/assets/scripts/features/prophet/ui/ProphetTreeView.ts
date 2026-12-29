@@ -260,7 +260,7 @@ export class ProphetTreeView extends BaseView {
     }
 
     private selectHero(row: AltarCandidateData): void {
-        if (!row.blocked && !this.pendingId && !controller.busy) {
+        if (!this.pendingId && !controller.busy && AltarHeroCell.canSelect(row)) {
             this.selected = row.hero.id;
             this.renderSwap();
         }

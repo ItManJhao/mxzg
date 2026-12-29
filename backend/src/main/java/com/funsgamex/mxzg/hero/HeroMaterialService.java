@@ -73,10 +73,10 @@ public class HeroMaterialService {
 
     /** 从素材实际等级和进阶进度汇总成长返还，卸装与删除统一按批执行。 */
     private void collectRefund(HeroProfile material, Map<Integer, Long> refunds) {
-        var levels = growth.costBetween(1, material.level());
+        var levels = growth.costBetween(1, material.rawLevel());
         addRefund(refunds, GOLD_ITEM_ID, levels.gold());
         addRefund(refunds, EXPERIENCE_ITEM_ID, levels.experience());
-        for (int stage = 0; stage < material.stage(); stage++) {
+        for (int stage = 0; stage < material.rawStage(); stage++) {
             var cost = growth.stageRequirement(stage);
             addRefund(refunds, GOLD_ITEM_ID, cost.gold());
             addRefund(refunds, STONE_ITEM_ID, cost.stone());
@@ -95,7 +95,9 @@ public class HeroMaterialService {
      * 英雄等级、强化费用如何返还由调用方的玩法规则处理。
      */
     public boolean remove(String roleId, List<HeroProfile> materials) {
-        occupancy.requireMutable(roleId, materials.stream().map(HeroProfile::id).toList());
+        var ids = materials.stream().map(HeroProfile::id).toList();
+        occupancy.requireMutable(roleId, ids);
+        occupancy.requireOutsideCube(roleId, ids);
         for (var material : materials) {
             if (!removeOne(roleId, material)) {
                 return false;

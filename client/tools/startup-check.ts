@@ -10,6 +10,9 @@ import { LoginEntry } from "../assets/scripts/game/app/LoginEntry";
 import { GlobalLog } from "../assets/scripts/kernel/core/GlobalLog";
 import { AccountComposition } from "../assets/scripts/game/app/AccountComposition";
 import { ApplicationModules } from "../assets/scripts/game/app/ApplicationModules";
+import { AccountOperations } from "../assets/scripts/features/account/AccountOperations";
+import { ProjectConfigStore } from "../assets/scripts/game/config/ProjectConfigStore";
+import { RankingController } from "../assets/scripts/features/ranking/RankingController";
 import { BaseController } from "../assets/scripts/kernel/framework/BaseController";
 import { MainChapterSession } from "../assets/scripts/features/battle/MainChapterSession";
 import { GuildDungeonController } from "../assets/scripts/features/guild/GuildDungeonController";
@@ -107,6 +110,58 @@ async function checkModuleLifecycle(): Promise<void> {
   }
 }
 
+/** 角色首次开圣龙会提交资产并再次通知主城就绪，不能重复消耗首秒请求额度。 */
+async function checkHomePrefetch(): Promise<void> {
+  const account = await AccountComposition.create("ws://127.0.0.1:18080/api/v1/game/socket");
+  const preview = new DevelopmentPreview(null, null, () => true);
+  const modules = new ApplicationModules(account, preview, () => false, () => {}, () => {}, () => false);
+  const expected = ["quest.list", "ranking.overview", "friend.state", "mail.list"];
+  const sent: string[] = [];
+  const requests = mock.method(AccountOperations.prototype, "deliver", async (name: string) => {
+    if (expected.includes(name)) sent.push(name);
+  });
+  const conditions = mock.method(ProjectConfigStore.instance, "getConfig", () => undefined);
+  const ranking = RankingController.instance;
+  const setUnlocked = ranking.setUnlocked.bind(ranking);
+  const access = mock.method(ranking, "setUnlocked", () => setUnlocked(!!account.model.snapshot.role));
+  const login = (id: string) => {
+    const role = { id, serverId: "local-1", nickname: id, level: 1, gold: 0, diamonds: 0 };
+    account.model.replace({ busy: false, role, error: "" });
+    account.controller.onInitialized!({ version: 1, kind: "response", name: "session.login", ok: true,
+      body: { initial: { revision: 1, role, inventory: [], heroes: [] } } });
+  };
+  const enter = async () => {
+    modules.setHomeReady(true);
+    modules.setHomeReady(true);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    modules.setHomeReady(true);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.deepEqual(sent.splice(0), expected, "在途与已回包两种时机均只预读一次");
+  };
+  try {
+    login("entry-a");
+    await enter();
+    modules.setHomeReady(false);
+    await enter();
+    account.model.replace({ busy: false, role: null, error: "" });
+    modules.setHomeReady(false);
+    login("entry-b");
+    await enter();
+    account.controller.onInitialized!({ version: 1, kind: "response", name: "session.authenticate", ok: true,
+      body: { initial: { revision: 1, role: account.model.snapshot.role, inventory: [], heroes: [] } } });
+    modules.setHomeReady(true);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.deepEqual(sent, expected, "重连成功仍须独立补读一次");
+  } finally {
+    conditions.mock.restore();
+    access.mock.restore();
+    requests.mock.restore();
+    preview.dispose();
+    modules.dispose();
+    account.controller.dispose();
+  }
+}
+
 /** 登录快照确认的召唤红点应跟随主城第一次绘制，过期路由不启动角色提醒。 */
 async function checkFirstHomeRedDot(): Promise<void> {
   const app: any = new MainApp();
@@ -182,6 +237,7 @@ async function checkHomeFailureContext(): Promise<void> {
 /** 顺序运行启动、路由、资源和生命周期的行为检查。 */
 async function main() {
   await checkModuleLifecycle();
+  await checkHomePrefetch();
   await checkFirstHomeRedDot();
   await checkHomeFailureContext();
   const restore = deferred();

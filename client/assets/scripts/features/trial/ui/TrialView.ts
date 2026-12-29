@@ -4,6 +4,7 @@
  */
 import { UIStateSwitch } from "../../../kernel/framework/ui/UIStateSwitch";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
+import { TrialViewUtils } from "../utils/TrialViewUtils";
 import type { TrialViewArgs } from "../data/TrialViewData";
 import { _decorator, AudioSource, Button, Label, Node, Sprite, SpriteFrame, UITransform } from "cc";
 import { AudioPreferences } from "../../../game/config/AudioPreferences";
@@ -276,8 +277,9 @@ export class TrialView extends BaseView<TrialViewArgs> {
     /** 显示继承的剩余生命，同时阻止 Lv.40 以下及已败阵英雄加入新阵位。 */
     private lineupHeroState(hero: OwnedHeroData): { canDeploy: boolean; caption: string } {
         const hp = TrialModel.instance.snapshot?.state.heroHealth.find(row => row.heroId === hero.id);
-        if (hero.level < 40) {
-            return { canDeploy: false, caption: GlobalI18n.instance.t("trial.formationLevel") };
+        if (!TrialViewUtils.qualified(hero)) {
+            const key = hero.resonance !== undefined ? "magicCube.trialLevel" : "trial.formationLevel";
+            return { canDeploy: false, caption: GlobalI18n.instance.t(key) };
         }
         if (!hp) {
             return { canDeploy: true, caption: "100%" };

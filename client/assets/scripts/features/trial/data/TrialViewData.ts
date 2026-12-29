@@ -1,5 +1,7 @@
 /** 界面参数与展示数据，供模块逻辑和装配入口共享。 */
 import { type I18nKey } from "../../../kernel/config/GlobalI18n";
+import type { OwnedHeroData } from "../../hero/data/HeroSnapshotData";
+
 export interface TrialDifficultyArgs {
     /** 还未选难度时关闭，返回副本大厅。 */
     readonly cancel: () => void;
@@ -16,6 +18,8 @@ export interface TrialStageArgs {
 export interface TrialSupportRow {
     readonly templateId: number;
     readonly level: number;
+    /** 未派遣的自有英雄使用实时名册，已冻结的助战行没有共鸣字段。 */
+    readonly resonance?: OwnedHeroData["resonance"];
     readonly star: number;
     readonly power: number | null;
     readonly roleName?: string;

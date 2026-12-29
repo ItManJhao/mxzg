@@ -62,7 +62,7 @@ export class AltarRebornPickerView extends BaseView<AltarRebornPickerArgs> {
 
     /** 切换到当前候选英雄，选择持久 ID 供主窗读最新配置。 */
     private select(row: AltarCandidateData): void {
-        if (!row.blocked) {
+        if (AltarHeroCell.canSelect(row)) {
             this.selected = row.hero.id;
             this._heroes.list.refreshVisible(true);
             this._confirm.interactable = true;

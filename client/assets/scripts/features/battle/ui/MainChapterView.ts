@@ -665,7 +665,8 @@ export class MainChapterView extends BaseView<MainChapterOpenArgs> {
             portrait.getComponent(Sprite)!.spriteFrame = null;
             GlobalRes.setSprite(portrait, hero ? source : null);
             cell.getComponent(Sprite)!.spriteFrame = this.idleQualityFrames[HeroPortraitDisplayUtils.qualityIndex(hero?.star ?? 0)];
-            HeroPortraitDisplayUtils.paintLevel(cell.getChildByName("Level")!.getComponent(Label)!, hero?.level ?? null);
+            HeroPortraitDisplayUtils.paintLevel(cell.getChildByName("Level")!.getComponent(Label)!, hero?.level ?? null,
+                hero?.resonance !== undefined);
         }
     };
 

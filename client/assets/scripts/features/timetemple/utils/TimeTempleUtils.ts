@@ -14,7 +14,8 @@ export class TimeTempleUtils {
             const hero = roster.get(source.heroId);
             if (hero) {
                 const { templateId, star, level, id } = hero;
-                const blocked = tab === "switch" ? source.switchBlock : source.rollbackBlock;
+                const blocked = hero.resonance !== undefined ? "MAGIC_CUBE_IN_SLOT"
+                    : tab === "switch" ? source.switchBlock : source.rollbackBlock;
                 rows.push({ id, templateId, star, level, blocked });
             }
         }
@@ -34,7 +35,7 @@ export class TimeTempleUtils {
             return [];
         }
         const eligible = new Set(state.materialIds);
-        const materials = heroes.filter(hero => eligible.has(hero.id));
+        const materials = heroes.filter(hero => hero.resonance === undefined && eligible.has(hero.id));
         const elements: readonly number[] = recipe.targets;
         return rules.templates.filter(row => elements.includes(row.element) && row.templateId !== source.templateId)
             .map(({ templateId }) => {

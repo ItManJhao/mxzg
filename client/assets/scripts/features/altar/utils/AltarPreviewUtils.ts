@@ -28,7 +28,7 @@ export class AltarPreviewUtils {
         return heroes.map(hero => ({
             hero,
             element: config.getConfig(GlobalConfig.HeroType, hero.templateId)?.elem ?? 0,
-            blocked: hero.locked !== false || hero.deployed === true || blocked.has(hero.id),
+            blocked: hero.resonance !== undefined || hero.locked !== false || hero.deployed === true || blocked.has(hero.id),
         })).filter(row => element === 0 || row.element === element)
             .sort((left, right) => left.hero.star - right.hero.star || left.hero.level - right.hero.level);
     }
@@ -108,14 +108,16 @@ export class AltarPreviewUtils {
 
     /** 累加当前等级以下、当前阶级以下和 6 星起的既有养成消耗。 */
     private static addGrowth(totals: Map<number, number>, hero: OwnedHeroData, config: ProjectConfigStore): void {
+        const level = hero.resonance?.rawLevel ?? hero.level;
+        const stage = hero.resonance?.rawStage ?? hero.stage ?? 0;
         for (const row of config.getConfig(GlobalConfig.HeroLevel)) {
-            if (row.level >= 1 && row.level < hero.level) {
+            if (row.level >= 1 && row.level < level) {
                 this.add(totals, GOLD_ITEM_ID, row.gold_need);
                 this.add(totals, HeroLevelQuoteUtils.EXPERIENCE_ITEM_ID, row.exp_need);
             }
         }
         for (const row of config.getConfig(GlobalConfig.HeroUpgrade)) {
-            if (row.grade >= 0 && row.grade < (hero.stage ?? 0)) {
+            if (row.grade >= 0 && row.grade < stage) {
                 this.add(totals, GOLD_ITEM_ID, row.gold);
                 this.add(totals, HeroLevelQuoteUtils.STAGE_STONE_ITEM_ID, row.soul);
             }

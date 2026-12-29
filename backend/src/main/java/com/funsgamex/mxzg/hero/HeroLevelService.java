@@ -262,7 +262,11 @@ public class HeroLevelService {
 
     /** 读取当前角色拥有的唯一英雄实例，其他角色的英雄与缺失实例等价。 */
     private HeroProfile requireHero(String role, String heroId) {
-        return heroes.find(role, heroId).orElseThrow(() -> error(HttpStatus.NOT_FOUND, "HERO_NOT_FOUND"));
+        var hero = heroes.find(role, heroId).orElseThrow(() -> error(HttpStatus.NOT_FOUND, "HERO_NOT_FOUND"));
+        if (hero.inMagicCubeSlot()) {
+            throw error(HttpStatus.CONFLICT, "MAGIC_CUBE_IN_SLOT");
+        }
+        return hero;
     }
 
     /** 按角色和原请求键读取原来等级与提交版本，同名请求在其他角色上看不到原收据。 */

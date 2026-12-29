@@ -4,10 +4,16 @@ import { GlobalConfig } from "../../../game/config/GlobalConfig";
 import { ProjectConfigStore } from "../../../game/config/ProjectConfigStore";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { GlobalRedDot } from "../../../kernel/framework/ui/GlobalRedDot";
+import { HeroRosterModel } from "../../hero/HeroRosterModel";
 import { CITY_DIRECTORY, type CityDirectoryEntry } from "../data/CityDirectoryData";
 
 export class CityDirectoryUtils {
     private constructor() {}
+
+    /** 世界等级取已同步资产，同一份快照也用于魔方控制器开窗复核。 */
+    public static worldLevel(): number {
+        return HeroRosterModel.instance.snapshot.godEquipment?.worldLevel ?? 0;
+    }
 
     /** 与主城导航一致，尚无可信开服日时按 0 处理，不按设备时间推算。 */
     public static access(entry: CityDirectoryEntry, level: number, openDay = 0) {
@@ -16,6 +22,12 @@ export class CityDirectoryUtils {
         const title = i18n.t(entry.titleKey);
         if (!gate) {
             return { open: false, title, status: i18n.t("city.needCondition"), hint: i18n.t("city.pending", title) };
+        }
+        if (entry.id === "main_magic_cube" && CityDirectoryUtils.worldLevel() < (gate.world_level ?? 0)) {
+            return {
+                open: false, title, status: i18n.t("city.needCondition"),
+                hint: i18n.t("socket.failure.MAGIC_CUBE_LOCKED"),
+            };
         }
         if (EntryGateUtils.isEntryOpen(gate, level, openDay)) {
             return { open: true, title, status: i18n.t("city.directory.open"), hint: "" };

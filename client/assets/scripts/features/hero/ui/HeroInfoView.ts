@@ -438,7 +438,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
                 return;
             }
             const item = HeroArtifactUtils.worn(state, hero.id, slot);
-            const locked = !HeroArtifactUtils.active(state, hero.id, slot) && hero.level < rule.level;
+            const locked = hero.level < rule.level;
             this.artifactLocks[index].active = locked;
             this.artifactRequirements[index].node.active = locked;
             this.artifactRequirements[index].string = GlobalI18n.instance.t("hero.detail.runeLevel", rule.level);
@@ -460,7 +460,7 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         if (this.closed || !hero || !rule || hero.star < rule.star) {
             return;
         }
-        if (hero.level < rule.level && !HeroArtifactUtils.active(HeroRosterModel.instance.snapshot.artifacts, hero.id, slot)) {
+        if (hero.level < rule.level) {
             GlobalUI.instance.toast(GlobalI18n.instance.t("hero.detail.artifactUnlock", rule.level));
             return;
         }
@@ -558,7 +558,12 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         const levelLimit = this.refreshUpgrade();
         if (this.summary) {
             const level = levelLimit === null ? String(hero.level) : `${hero.level}/${levelLimit}`;
-            this.summary.string = GlobalI18n.instance.t("hero.detail.level", level);
+            const resonance = hero.resonance;
+            const i18n = GlobalI18n.instance;
+            this.summary.color = resonance !== undefined ? new Color(0, 107, 90) : new Color(147, 76, 35);
+            this.summary.string = resonance !== undefined
+                ? `${i18n.t("magicCube.level", hero.level)}  |  ${i18n.t("magicCube.rawLevel", resonance.rawLevel)}`
+                : i18n.t("hero.detail.level", level);
         }
         this.refreshStageMarks(hero);
         this.refreshGrowthTabs(hero);
@@ -698,7 +703,8 @@ export class HeroInfoView extends BaseView<HeroInfoArgs> {
         this.upgradeExperience.color = (advancing ? stage.stoneEnough : quote.heroExpEnough) ? Color.WHITE : new Color(255, 0, 0);
         GlobalRes.setSprite(this.upgradeMaterialIcon, GameAssetPathUtils.item(advancing
             ? HeroLevelQuoteUtils.STAGE_STONE_ITEM_ID : HeroLevelQuoteUtils.EXPERIENCE_ITEM_ID));
-        this.upgradeStatus.string = stage?.status === "locked" && stage.requiredStar
+        this.upgradeStatus.string = quote.status === "resonating" ? GlobalI18n.instance.t("magicCube.training")
+            : stage?.status === "locked" && stage.requiredStar
             ? GlobalI18n.instance.t("hero.detail.enhanceAtStar", stage.requiredStar)
             : quote.status === "max" ? GlobalI18n.instance.t("hero.detail.stageLevelCap") : GlobalI18n.instance.t("hero.detail.growthSync");
         return quote.levelLimit;

@@ -3,7 +3,7 @@
  * 只绘制这一格的数据，无页面状态、阵容规则或协议依赖。
  */
 import type { HeroPortraitRankBindingsData } from "../data/HeroUtilityData";
-import { assetManager, Label, Node, Sprite, SpriteFrame } from "cc";
+import { assetManager, Color, Label, Node, Sprite, SpriteFrame } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
 import { ResourceAssetsUtils } from "../../../kernel/framework/assets/ResourceAssetsUtils";
 import { HERO_FACE_FALLBACK } from "../ui/HeroListPresentation";
@@ -68,8 +68,9 @@ export class HeroPortraitDisplayUtils {
         }
     }
 
-    /** 等级只显示实际数字；空阵位或无等级的卡隐藏文本。 */
-    public static paintLevel(label: Label, level: number | null): void {
+    /** 共鸣等级用青绿色，格子复用或清空时恢复正常白字。 */
+    public static paintLevel(label: Label, level: number | null, resonating = false): void {
+        label.color = resonating ? new Color(65, 255, 204) : Color.WHITE;
         label.node.active = level !== null;
         label.string = level === null ? "" : String(level);
     }

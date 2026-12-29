@@ -6,6 +6,9 @@
 package com.funsgamex.mxzg.network;
 
 import java.util.LinkedHashSet;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,13 +24,26 @@ public class AssetSyncService {
     private static final Logger LOG = LoggerFactory.getLogger(AssetSyncService.class);
     /** 已提交的角色标识；处理者重新读取完整权威状态，不传递未提交的资产。 */
     public record Changed(String roleId) {}
+    /** 派生权益在角色锁释放前同事务收敛。与提交后 Changed 的网络通知通道隔离。 */
+    public interface Projection {
+        void reconcile(String roleId);
+    }
+
+    private final List<Projection> projections;
     /** 持久版本唯一入口，与业务资产使用同一事务。 */
     private final JdbcTemplate jdbc;
     /** 仅通知本进程在线连接；重连从数据库读取，不依赖内存历史。 */
     private final ApplicationEventPublisher events;
 
-    /** 注入共享数据库与事件发布器，不持有玩家资产副本。 */
+    /** 独立事务环境没有派生模块，仍只发送提交后的角色通知。 */
     public AssetSyncService(JdbcTemplate jdbc, ApplicationEventPublisher events) {
+        this(jdbc, events, List.of());
+    }
+
+    /** 玩法本身会写入资产，延迟取得投影入口以避免构造期循环依赖。 */
+    @Autowired
+    public AssetSyncService(JdbcTemplate jdbc, ApplicationEventPublisher events, @Lazy List<Projection> projections) {
+        this.projections = projections;
         this.jdbc = jdbc;
         this.events = events;
     }
@@ -63,6 +79,15 @@ public class AssetSyncService {
                 @Override
                 public void resume() {
                     TransactionSynchronizationManager.bindResource(AssetSyncService.this, committed);
+                }
+
+                @Override
+                public void beforeCommit(boolean readOnly) {
+                    for (String roleId : Set.copyOf(committed)) {
+                        for (var projection : projections) {
+                            projection.reconcile(roleId);
+                        }
+                    }
                 }
 
                 /** 只交付已提交状态；单角色通知失败不阻断其他角色，也不伪装成资产回滚。 */

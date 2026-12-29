@@ -445,6 +445,50 @@ class BlackMarketServiceTest {
         }
     }
 
+    /** 共鸣晶石批量给付，限购计价单位为份。卡在上海零点的旧回执不能再扣钻或补发。 */
+    @Test
+    void resonanceCrystalsUnlockAt110AndResetAtShanghaiMidnight() {
+        var player = player(109, 600);
+        long midnight = Instant.parse("2026-11-25T16:00:00Z").getEpochSecond();
+        try {
+            clock.setEpochSeconds(midnight - 1);
+            var low = market.list(player.token(), STALL);
+            assertTrue(low.offers().stream().noneMatch(row -> row.productId() == 20));
+            assertFailure("BLACK_MARKET_PRODUCT_MISSING", () -> purchase(player, low, 20, 1));
+            jdbc.update("UPDATE game_role SET role_level=110 WHERE id=?", player.id());
+            var today = market.list(player.token(), STALL);
+            assertEquals(midnight, today.nextRefreshAt());
+            var crystals = today.offers().getLast();
+            assertEquals(20, crystals.productId());
+            assertTrue(crystals.purchasable());
+            assertEquals(902047, crystals.itemId());
+            assertEquals(100, crystals.quantity());
+            assertEquals(900002, crystals.costItemId());
+            assertEquals(100, crystals.costQuantity());
+            assertEquals(100, crystals.discount());
+            assertEquals(5, crystals.purchaseLimit());
+            var receipt = purchase(player, today, 20, 1);
+            assertEquals(100, quantity(player, 902047));
+            assertEquals(500, diamonds(player));
+            assertEquals(5, offer(purchase(player, today, 20, 4).state(), 20).purchased());
+            assertFailure("BLACK_MARKET_LIMIT", () -> purchase(player, today, 20, 1));
+            assertEquals(100, diamonds(player));
+            assertEquals(500, quantity(player, 902047));
+            clock.setEpochSeconds(midnight);
+            var tomorrow = market.list(player.token(), STALL);
+            assertEquals(0, offer(tomorrow, 20).purchased());
+            assertFailure("BLACK_MARKET_SHELF_CHANGED", () -> purchase(player, today, 20, 1));
+            assertEquals(receipt, market.buy(player.token(), receipt.requestId(), STALL, midnight, 20, 1));
+            assertEquals(1, offer(purchase(player, tomorrow, 20, 1).state(), 20).purchased());
+            assertEquals(0, diamonds(player));
+            assertEquals(600, quantity(player, 902047));
+            assertFailure("BLACK_MARKET_INSUFFICIENT", () -> purchase(player, tomorrow, 20, 1));
+            assertEquals(1, offer(market.list(player.token(), STALL), 20).purchased());
+        } finally {
+            clock.reset();
+        }
+    }
+
     /** 时光怀表沿用每日道具摊限购。低等级不能直接发单，跨日不能复用旧报价。 */
     @Test
     void watchSupplyUnlocksAt32AndResetsInShanghai() {

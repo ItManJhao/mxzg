@@ -87,6 +87,8 @@ export interface HeroCellModelData {
     readonly instanceId?: string;
     /** 名册实例的可选穿戴契约，模板图鉴和旧快照不携带。 */
     readonly fashionId?: OwnedHeroData["fashionId"];
+    /** 只有名册共鸣实例携带。 */
+    readonly resonance?: OwnedHeroData["resonance"];
     kind: HeroCellKind;
     name: string;
     showName: boolean;

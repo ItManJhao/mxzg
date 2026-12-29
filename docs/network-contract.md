@@ -220,9 +220,32 @@ R93 的两个入口共用 `heroFashion.state` 返回的 `shop`。角色达到 `m
 - 新单走 `commerce.order.create`，传字符串 `productId`、当前 `catalogVersion` 和 `requestId`。本机按区服、角色和商品保存业务号与目录版本，重登原参取回待付单。沙盒凭证仅存于会话，`commerce.sandbox.confirm` 成功后发 1 张永久券并赠 2,880 钻，失败或取消释放预占。
 - `commerce.order.fulfilled`、确认回包和 `commerce.order.sync` 按到账回执去重，仅由 `POPUP` 展示一次奖励。预占、释放和收货后重查皮肤状态。
 
+## 共鸣魔方
+
+V135 在玩法目录第 17 个入口开放 R141 `main_magic_cube`，角色须达 110 级且世界等级至少为 1。仅开放共鸣。[同源规则](../tools/export_magic_cube_rules.py)提供门槛、槽数、消耗和冷却。[协议](../protocol/game.proto)在 `Frame` 的 `oneof` 中新增字段 426–431，以下参数用客户端字段名。
+
+| 操作 | 请求 | 成功响应 |
+| --- | --- | --- |
+| `magicCube.state` | `16 Empty` | `426 MagicCubeState` |
+| `magicCube.place` | `427 MagicCubePlaceRequest` · `requestId`、`slotIndex`、字符串实例 `heroId` | `431 MagicCubeReceipt` |
+| `magicCube.remove` | `428 MagicCubeRemoveRequest` · `requestId`、`slotIndex` | 同上 |
+| `magicCube.unlock` | `429 MagicCubeUnlockRequest` · `requestId`、`expectedOpenCount` | 同上 |
+| `magicCube.clearCooldown` | `430 MagicCubeClearCooldownRequest` · `requestId`、`slotIndex` | 同上 |
+
+- 查询走 `ReadProtocol`，首读直接返回 1 个免费槽，不写库。状态含 `roleId`、`assetRevision`、`openSlots`、`anchorLevel`、`anchorStage`、`guardians` 和完整已开槽 `slots`。槽号从 1 起，空槽省略 `heroId`。手动取下后该槽冷却 86,400 秒，截止前可花 100 钻清除。服务器时间到达 `cooldownUntilSeconds` 当秒即可免费放入，不再受理付费清除。
+- 供奉按真实等级降序、独立面板战力降序、实例 ID 升序取前六，只有共鸣后才达标的圣器不计入排序。人数不足时参照归零，不能放入。满六人后取第六名的真实等级和阶段，阶段为 0 仍有效。候选排除供奉、已在槽和先知置换待决源，同模板的不同实例可以共鸣。晋榜或供奉不足时自动退槽，无新增冷却。
+- 已开 `n` 槽时，扩槽请求传 `expectedOpenCount=n`，报价取 `unlockCosts[n]`，消耗 `50 × n` 枚共鸣晶石。从 1 槽开至 30 槽共需 21,750 枚。旧报价返回 `MAGIC_CUBE_CHANGED`，客户端重新查状态。
+- 四写走 `RoleOperationProtocol`，同一角色共用业务 UUID 去重。相同请求号和原参数重放冻结回执，异参或异操作拒绝 `IDEMPOTENCY_CONFLICT`。角色锁内复核会话，扣发、槽位、资产版本和回执在同一事务提交。回执含 `requestId`、`operation`、`roleId`、`assetRevision` 和 `state`，内外归属及版本必须一致。提交后走统一资产快照，不另发魔方推送。页面可见时，重连或外部资产版本前进触发合并补读，过期读响应及重放回执不能覆盖较新的状态。
+
+### 共鸣等级与冻结边界
+
+`Hero.level`、`Hero.stage` 返回生效值。仅有效槽员携带可选字段 `Hero.resonance`（16），记录 `rawLevel`、`rawStage`。即使真实值与生效值相同也保留标记。生效等级取真实等级和参照等级中的较大值，不按星级等级上限截断。生效阶段取真实阶段与 `min(参照阶段, 自身星数)` 中的较大值。真实养成记录不覆盖。
+
+在槽英雄可作升星主体，不能升级、进阶、充当材料、重生、分解、置换或回退。圣器按生效等级与星级复核，戒指要求 190 级、项链要求 200 级，均需 8★。失去资格后原件退回背包，保留激活槽。勇者试炼自有与派遣英雄按真实 40 级准入，战斗使用生效属性。已生成的战报、分享和派遣镜像不随退槽或供奉变化回写。
+
 ## 黑市
 
-**单服差异（V131、V133、V134）**　保留 `shopstall.xlsx` 的原 15 项。[黑市导出脚本](../tools/export_black_market_rules.py)在 R20 黑市的 R34 道具摊 `100800` 追加以下商品，均无神职要求，折扣值 100，消耗钻石 `900002`，上海零点重置。下表所列材料详情按原来源编号直达道具摊。
+**单服差异（V131、V133、V134、V135）**　保留 `shopstall.xlsx` 的原 15 项。[黑市导出脚本](../tools/export_black_market_rules.py)在 R20 黑市的 R34 道具摊 `100800` 追加以下商品，均无神职要求，折扣值 100，消耗钻石 `900002`，上海零点重置。下表所列材料详情按原来源编号直达道具摊。
 
 | 商品 ID | 每份物品 | 出现等级 | 单价（钻） | 每日上限 | 原来源 |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -230,6 +253,9 @@ R93 的两个入口共用 `heroFashion.state` 返回的 `shop`。角色达到 `m
 | 17 | `902054` 觉醒之魂 × 1 | 100 | 500 | 5 | 99 |
 | 18 | `901807` 时光怀表 × 1 | 32 | 200 | 2 | 34 |
 | 19 | `906201` 皮肤碎片 × 1 | 1 | 100 | 2 | 86 |
+| 20 | `902047` 共鸣晶石 × 100 | 110 | 100 | 5 | 87 |
+
+共鸣晶石来源 87 在单服可直达道具摊第 20 项，不计入 R137 异界冒险的开放进度。
 
 R37 皮肤架 `101500` 从角色 1 级起可交易，独立于[永久皮肤店](#永久皮肤店)的双门槛。4 款体验券每张消耗 20 枚 `906201`，每款每日限购 1 张，上海零点重置，不支持手动刷新。已激活仍可买券，成交记录 `SHOP_BUY(101500)`。
 

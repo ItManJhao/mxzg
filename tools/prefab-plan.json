@@ -363,6 +363,18 @@
       ]
     },
     {
+      "directory": "bundles/module/magiccube/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "共鸣魔方、供奉及槽位选将",
+      "names": [
+        "MagicCubeCell",
+        "MagicCubeSelectView",
+        "MagicCubeView"
+      ]
+    },
+    {
       "directory": "bundles/module/goddess/prefabs",
       "phases": [
         "当前已实现"

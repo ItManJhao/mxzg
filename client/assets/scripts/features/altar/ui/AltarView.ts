@@ -204,7 +204,7 @@ export class AltarView extends BaseView<AltarViewArgs> {
         }
     }
 
-    /** 渲染器每次接受当前复用条目，锁定与占用直接禁用按钮。 */
+    /** 渲染器每次接受当前复用条目，共鸣占用保留原因提示。 */
     private renderHero(node: Node, row: AltarCandidateData): void {
         const controller = AltarController.instance;
         node.getComponent(AltarHeroCell)!.render(row, this.heroIds.includes(row.hero.id),
@@ -214,7 +214,7 @@ export class AltarView extends BaseView<AltarViewArgs> {
     /** 单击进入或退出本批选择，达到上限时保留当前列表。 */
     private selectHero(row: AltarCandidateData): void {
         const controller = AltarController.instance;
-        if (row.blocked || controller.busy || !controller.protectionReady) {
+        if (controller.busy || !controller.protectionReady || !AltarHeroCell.canSelect(row)) {
             return;
         }
         const next = AltarPreviewUtils.toggleSelection(this.heroIds, row.hero.id, controller.rosterCount);

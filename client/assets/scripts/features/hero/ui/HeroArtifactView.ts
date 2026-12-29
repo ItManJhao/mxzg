@@ -155,6 +155,10 @@ export class HeroArtifactView extends BaseView<HeroArtifactArgs> {
             return;
         }
         const slot = HeroArtifactUtils.slot(this.args!.slot)!;
+        if (data.hero.level < slot.level || data.hero.star < slot.star) {
+            this.close();
+            return;
+        }
         const templateId = data.item?.templateId ?? (data.activated ? undefined : slot.rewardTemplateId);
         const template = templateId ? HeroArtifactUtils.definition(templateId) : undefined;
         const face = templateId ? BagItemCatalog.face(templateId, 1) : null;
