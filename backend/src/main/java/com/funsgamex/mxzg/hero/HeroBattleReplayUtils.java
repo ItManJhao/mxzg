@@ -1,12 +1,26 @@
 /** 逐单位阶段回放校验：核对普通及先手行动顺序、生命连续性和整队胜负，不重算伤害。 */
 package com.funsgamex.mxzg.hero;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.function.ToLongFunction;
 
 public final class HeroBattleReplayUtils {
     /** 工具类不保存跨场状态。 */
     private HeroBattleReplayUtils() {}
+
+    /** 仅接受真实公历日期。旧战报不依赖当前时钟或排期。 */
+    private static boolean floatingScenario(String scenario) {
+        if (!scenario.matches("floating:[0-9]{4}-[0-9]{2}-[0-9]{2}")) {
+            return false;
+        }
+        try {
+            return LocalDate.parse(scenario.substring("floating:".length())).getYear() > 0;
+        } catch (DateTimeParseException invalidDate) {
+            return false;
+        }
+    }
 
     /** 按顺序核对阵容、回合、当前和最大生命，并验证公会战换位及结算后的续战生命。 */
     public static void validate(HeroBattleChapterScenario.Result report) {
@@ -25,7 +39,8 @@ public final class HeroBattleReplayUtils {
         boolean ruins = report.scenario().matches("ruins:(?:[1-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9]|360):[12]")
                 && (report.scenario().endsWith(":1") || report.scenario().endsWith("0:2"));
         boolean hades = report.scenario().matches("hades:[12]:(?:[1-9]|1[0-2])");
-        boolean indexed = hades || ruins || indexedScenario(report.scenario()) || dailyDungeon || tower || robotArena || playerArena
+        boolean floating = floatingScenario(report.scenario());
+        boolean indexed = floating || hades || ruins || indexedScenario(report.scenario()) || dailyDungeon || tower || robotArena || playerArena
                 || dreamland || shelter || trial || rainbow || guildDungeon || worldBoss || worldBossPlunder || guildWar;
         int maxRounds = robotArena || playerArena ? HeroBattleRoundUtils.ARENA_MAX_ROUNDS
                 : hades ? HeroBattleRoundUtils.HADES_MAX_ROUNDS
@@ -44,6 +59,15 @@ public final class HeroBattleReplayUtils {
         if (ruins && units.stream().anyMatch(unit -> unit.opening().hp() != unit.opening().maxHp()
                 && (unit.faction() == 2 || report.scenario().endsWith(":1")))) {
             throw new IllegalArgumentException("遗迹仅第二波攻方可带伤续战");
+        }
+        if (floating) {
+            var defenders = units.stream().filter(unit -> unit.faction() == 2).toList();
+            if (defenders.size() != 1 || defenders.getFirst().position() != 6
+                    || defenders.getFirst().template() != 10701001 || defenders.getFirst().level() != 250
+                    || defenders.getFirst().star() != 12 || defenders.getFirst().opening().maxHp() != 43_718_499_000_000L
+                    || units.stream().anyMatch(unit -> unit.opening().hp() != unit.opening().maxHp())) {
+                throw new IllegalArgumentException("浮空岛只接受六号位雷顿，双方须满血入场");
+            }
         }
         if (hades) {
             var bosses = units.stream().filter(unit -> unit.faction() == 2).toList();

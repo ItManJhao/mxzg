@@ -5,6 +5,7 @@
 package com.funsgamex.mxzg.hero;
 
 import com.funsgamex.mxzg.goddess.GoddessService.BattleGoddess;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -67,6 +68,13 @@ public class HeroLineupBattleService {
     public HeroBattleChapterScenario.Result hades(String scenario, HeroBattleInputService.Input input,
             HeroBattleChapterScenario.ConfiguredEnemy boss, int maxRounds, DoublePredicate decision) {
         return battles.runConfiguredFormation(scenario, input, List.of(boss), decision, maxRounds, Map.of())
+                .withAppearance(input.goddess(), null);
+    }
+
+    /** 浮空岛战斗类型 23 使用普通十五回合上限，每次满血开场并冻结女神外观。 */
+    public HeroBattleChapterScenario.Result floating(LocalDate sessionDay, HeroBattleInputService.Input input,
+            HeroBattleChapterScenario.ConfiguredEnemy boss, DoublePredicate decision) {
+        return battles.runDailyFormation("floating:" + sessionDay, input, List.of(boss), decision)
                 .withAppearance(input.goddess(), null);
     }
 

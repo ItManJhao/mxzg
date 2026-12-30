@@ -49,6 +49,9 @@ public final class GameProtocolCodec {
         "goddessFashionClaimTaskRequest", "goddessFashionEquipRequest", "goddessFashionReceipt",
         "hadesState", "hadesChallengeRequest", "hadesChallengeReceipt", "hadesSweepRequest",
         "hadesSweepReceipt", "hadesRankRequest", "hadesRankState",
+        "floatingIslandsState", "floatingIslandsChallengeRequest", "floatingIslandsChallengeReceipt",
+        "floatingIslandsBuyCountRequest", "floatingIslandsBuyCountReceipt",
+        "floatingIslandsRankRequest", "floatingIslandsRankState",
         "timeTempleOverview", "timeTemplePreviewRequest", "timeTemplePreview",
         "timeTempleRequest", "timeTempleReceipt",
         "dragonState", "dragonReceipt",
@@ -285,6 +288,10 @@ public final class GameProtocolCodec {
                 case "hades.challenge" -> "hadesChallengeRequest";
                 case "hades.sweep" -> "hadesSweepRequest";
                 case "hades.rank" -> "hadesRankRequest";
+                case "floating.info" -> "empty";
+                case "floating.challenge" -> "floatingIslandsChallengeRequest";
+                case "floating.buyCount" -> "floatingIslandsBuyCountRequest";
+                case "floating.rank" -> "floatingIslandsRankRequest";
                 case "shelter.state", "shelter.rank" -> "empty";
                 case "shelter.lockTeam" -> "shelterLockTeamRequest";
                 case "shelter.challenge" -> "shelterChallengeRequest";
@@ -573,6 +580,10 @@ public final class GameProtocolCodec {
             case "hades.challenge" -> "hadesChallengeReceipt";
             case "hades.sweep" -> "hadesSweepReceipt";
             case "hades.rank" -> "hadesRankState";
+            case "floating.info" -> "floatingIslandsState";
+            case "floating.challenge" -> "floatingIslandsChallengeReceipt";
+            case "floating.buyCount" -> "floatingIslandsBuyCountReceipt";
+            case "floating.rank" -> "floatingIslandsRankState";
             case "shelter.state" -> "shelterState";
             case "shelter.rank" -> "shelterRankState";
             case "shelter.lockTeam", "shelter.challenge", "shelter.flipGrid", "shelter.collectGrid",

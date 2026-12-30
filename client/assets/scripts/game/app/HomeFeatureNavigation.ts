@@ -13,6 +13,10 @@ import { TimeTempleEvent } from "../../features/timetemple/utils/TimeTempleEvent
 import type { DragonArgs } from "../../features/dragon/data/DragonData";
 import type { TimeTempleArgs } from "../../features/timetemple/data/TimeTempleData";
 import { HadesController } from "../../features/hades/HadesController";
+import { FloatingIslandsController } from "../../features/floating/FloatingIslandsController";
+import { FLOATING_ISLANDS_RULES } from "../config/FloatingIslandsRules.generated";
+import { BlackMarketController } from "../../features/blackmarket/BlackMarketController";
+import { BLACK_MARKET_FLOATING } from "../../features/blackmarket/data/BlackMarketData";
 import { RuinsEvent } from "../../features/ruins/utils/RuinsEvent";
 import { HeroGodEquipmentController } from "../../features/hero/HeroGodEquipmentController";
 import { GlobalI18n } from "../../kernel/config/GlobalI18n";
@@ -109,6 +113,7 @@ const routes: Readonly<Record<string, { page: string; titleKey: string; tab: Fea
     "ancient-battlefield": {page: "ancient-battlefield", titleKey: "ruins.ancient", tab: "dungeon"},
     ruins: {page: "ruins", titleKey: "ruins.title", tab: "dungeon"},
     hades: {page: "hades", titleKey: "hades.title", tab: "dungeon"},
+    floating: {page: "floating", titleKey: "floating.title", tab: "dungeon"},
     arena: {page: "arena", titleKey: "4313", tab: "arena"},
     tower: {page: "tower", titleKey: "4316", tab: "tower"},
     clan: {page: "guild", titleKey: "city.clan", tab: "clan"},
@@ -299,6 +304,15 @@ export class HomeFeatureNavigation {
         if (this.disposed || !this.host.authorized()) {
             return !destination;
         }
+        if (id === "main_black_market" && destination?.shopType === BLACK_MARKET_FLOATING
+                && (this.host.account?.snapshot.role?.level ?? 0) < FLOATING_ISLANDS_RULES.shopLevel) {
+            this.host.notice(GlobalI18n.instance.t("city.levelGate", FLOATING_ISLANDS_RULES.shopLevel));
+            return false;
+        }
+        if (id === "floating" && FloatingIslandsController.instance.gateCode) {
+            this.host.notice(GlobalI18n.instance.t("floating.failure." + FloatingIslandsController.instance.gateCode));
+            return !destination;
+        }
         if (id === "hades" && HadesController.instance.gateCode) {
             this.host.notice(GlobalI18n.instance.t("hades.failure." + HadesController.instance.gateCode));
             return !destination;
@@ -344,6 +358,10 @@ export class HomeFeatureNavigation {
         if (this.host.current() === page && !(id === "smith" && destination?.smithTab)) {
             this.reset();
             this.ui.keepOnly(page);
+            // 从其它货架的物品说明返回同一黑市页面时，不会再走页面 onOpen。
+            if (id === "main_black_market" && destination?.shopType === BLACK_MARKET_FLOATING) {
+                BlackMarketController.instance.selectShop(BLACK_MARKET_FLOATING);
+            }
             this.host.notice("");
             return true;
         }
@@ -372,8 +390,10 @@ export class HomeFeatureNavigation {
                 backToHome: () => this.open("city"),
                 openHades: () => this.open("hades"),
                 hadesGate: () => HadesController.instance.gateCode,
+                openFloating: () => this.open("floating"),
+                floatingGate: () => FloatingIslandsController.instance.gateCode,
             };
-        } else if (id === "hades") {
+        } else if (id === "hades" || id === "floating") {
             args = { backToHome: () => this.open("ancient-battlefield") };
         } else if (id === "shelter") {
             args = { account: this.host.account, backToHall: () => this.open(destination?.fromAncient ? "ancient-battlefield" : "dungeon") };

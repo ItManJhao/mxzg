@@ -159,6 +159,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
             GlobalUI.instance.toast(GlobalI18n.instance.t("city.levelGate", tab.minimumLevel));
             return;
         }
+        this.revealShop = 0;
         this.revealProduct = undefined;
         BlackMarketController.instance.selectShop(tab.shopType);
         this.render();
@@ -194,7 +195,7 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
             const caption = key ? i18n.text(key) ?? tab.name : tab.name;
             node.getComponent(BlackMarketTabCell)!.render(caption, tab.shopType === selected);
         });
-        if (this.revealShop && tabs.length) {
+        if (this.revealShop && state?.shopType === this.revealShop) {
             const index = tabs.findIndex(row => row.shopType === this.revealShop);
             if (index >= 0) {
                 this._tabs!.centerItem(index);

@@ -49,6 +49,8 @@ export class AccountComposition {
 
         const socket = new GlobalSocket(connection.socketUrl, {
             ...MAIN_SOCKET_OPTIONS,
+            // 与服务端单连接接收窗口一致，包含登录、鉴权和心跳。
+            requestsPerSecond: 32,
             create: url => new WebSocket(url, GAME_SOCKET_PROTOCOL),
             clock: GlobalClock.instance,
             onReceive: PREVIEW ? frame => {

@@ -215,6 +215,10 @@ const suites = [
   ["goddess-fashion-protocol", "ts", "client/tools/goddess-fashion-protocol-check.ts"],
   ["hades-rules-generated", "python", "tools/export_underworld_pagoda_rules.py"],
   ["hades-protocol", "ts", "client/tools/hades-protocol-check.ts"],
+  ["floating-islands-rules-generated", "python", "tools/export_floating_islands_rules.py"],
+  ["floating-islands-protocol", "ts", "client/tools/floating-islands-protocol-check.ts"],
+  ["floating-islands-controller", "ts", "client/tools/floating-islands-controller-check.ts"],
+  ["floating-islands-presentation", "ts", "client/tools/floating-islands-presentation-check.ts"],
   ["hades-controller", "ts", "client/tools/hades-controller-check.ts"],
   ["hades-presentation", "ts", "client/tools/hades-presentation-check.ts"],
   ["goddess-fashion-controller", "ts", "client/tools/goddess-fashion-controller-check.ts"],
@@ -342,6 +346,7 @@ if (selected.some(([, kind]) => kind === "ts")) {
 await mkdir(output, { recursive: true });
 // 业务 UI 与导航按上线时的顺序读取真实中文语言包；语言装配专项自行构造启动状态。
 const localizedUiSuites = new Set(["god-equipment-improve", "video-controller", "video-display",
+  "floating-islands-controller", "floating-islands-presentation",
   "hades-controller", "hades-presentation", "goddess-fashion-controller", "goddess-fashion-presentation", "magic-cube-controller", "time-temple-controller", "hero-fashion-display", "hero-fashion-controller", "dragon-controller", "battle-dragon-show", "hero-comment", "ruins-controller", "shelter-controller", "shelter-display", "gm", "login-presentation", "home-presentation", "item-info-view",
   "equipment-info-view", "backpack", "confirm-view", "reward-view", "role-upgrade-view", "hero-reward-view",
   "chat-controller", "feature-navigation", "remake-navigation", "flat-navigation", "city", "blessing-pool", "account-operations",

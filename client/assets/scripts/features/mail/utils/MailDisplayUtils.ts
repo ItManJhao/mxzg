@@ -20,6 +20,10 @@ export class MailDisplayUtils {
 
     /** 文案在显示时解析，打开旧回执也沿用切换后的语种。 */
     public static content(detail: MailDetail): string {
+        // 旧模板描述击退首领，实际按本服达标档和个人正伤投递。沿用服务端冻结的档位参数。
+        if (detail.contentLangId === 990000562) {
+            return GlobalI18n.instance.t("floating.damageMail", ...(detail.templateParams ?? []));
+        }
         return detail.contentLangId ? GlobalI18n.instance.t(detail.contentLangId, ...(detail.templateParams ?? [])) : detail.content;
     }
 

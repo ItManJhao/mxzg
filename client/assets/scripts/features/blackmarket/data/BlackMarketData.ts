@@ -5,6 +5,8 @@ import type { MarketOffer } from "../../market/data/MarketModelData";
 export const BLACK_MARKET_STALL = 100800;
 /** 体验券与道具摊均按区服自然日重置。 */
 export const BLACK_MARKET_FASHION = 101500;
+/** 本服浮空商店常驻，不受浮空岛活动日限制。 */
+export const BLACK_MARKET_FLOATING = 102200;
 /** 黑市第三签与树内弹窗共用的先知货架。 */
 export const BLACK_MARKET_PROPHET = 100300;
 
@@ -17,7 +19,7 @@ export const BLACK_MARKET_NAME_KEYS: Partial<Record<number, string>> = {
     100500: "41223",
     102300: "75609",
     101500: "41224",
-    102200: "41360",
+    [BLACK_MARKET_FLOATING]: "41360",
     102500: "76570",
     102800: "55520",
     101700: "71109",

@@ -72,6 +72,7 @@ export class ItemDetailUtils {
                 return null;
             }
             const typeKey = row.mode === 8 ? 47530 : row.mode === 9 ? 47723 : 47215;
+            const floating = ItemDetailUtils.floatingSource(row);
             const hasSource = ItemDetailUtils.hadesProduct(row) !== undefined || row.idx === 902036 || row.idx === 902037 || ItemDetailUtils.hasSource(row.source);
             const showDetail = piece !== null && context.inventory && context.specificHero === true;
             const bottomAction = showDetail ? "detail" : hasSource ? "source" : null;
@@ -99,7 +100,8 @@ export class ItemDetailUtils {
                 showUse: context.inventory && row.use_type! > 0,
                 showDecompose: context.inventory && !context.timed && row.mode !== 17 && row.decomposition === 1,
                 useLabel: ItemDetailUtils.word(config, 5327),
-                detailLabel: ItemDetailUtils.fromItemStall(row) ? GlobalI18n.instance.t("bag.source.blackMarketItems")
+                detailLabel: !showDetail && floating ? GlobalI18n.instance.t(floating === 76 ? "floating.title" : "floating.shop")
+                    : ItemDetailUtils.fromItemStall(row) ? GlobalI18n.instance.t("bag.source.blackMarketItems")
                     : row.idx === 902037 ? GlobalI18n.instance.t("goddess.fashion.smelt")
                     : ItemDetailUtils.word(config, showDetail ? 47610 : 47243),
                 decomposeLabel: ItemDetailUtils.word(config, 3921),
@@ -130,6 +132,14 @@ export class ItemDetailUtils {
             || (row.idx === 901807 && ItemDetailUtils.hasSource(row.source, 34))
             || (row.idx === 901903 && ItemDetailUtils.hasSource(row.source, 78))
             || (row.idx === 902054 && ItemDetailUtils.hasSource(row.source, 99));
+    }
+
+    /** 来源 76 指向挑战，79 指向独立常驻商店，不受货架排序影响。 */
+    public static floatingSource(row: ItemRow): 76 | 79 | undefined {
+        if (ItemDetailUtils.hasSource(row.source, 76)) {
+            return 76;
+        }
+        return ItemDetailUtils.hasSource(row.source, 79) ? 79 : undefined;
     }
 
     /** source为同源导出的JSON数组；未配置或空数组没有来源，损坏值不按字符串长度猜真。 */

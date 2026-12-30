@@ -134,14 +134,16 @@ export class MainSocketOptionsUtils {
             || frame.name === Protocol.GODDESS_FASHION_EQUIP;
         const goddessFashion = frame.name === Protocol.GODDESS_FASHION_STATE || goddessFashionWrite;
         // 冥域写回执仅在冻结状态携带角色和版本，榜单另核对本人条目。
-        const hadesWrite = frame.name === Protocol.HADES_CHALLENGE || frame.name === Protocol.HADES_SWEEP;
-        if (hadesWrite || frame.name === Protocol.HADES_INFO) {
-            const state = hadesWrite ? body.state : body;
+        const nestedState = frame.name === Protocol.HADES_CHALLENGE || frame.name === Protocol.HADES_SWEEP
+            || frame.name === Protocol.FLOATING_CHALLENGE || frame.name === Protocol.FLOATING_BUY_COUNT;
+        if (nestedState || frame.name === Protocol.HADES_INFO || frame.name === Protocol.FLOATING_INFO) {
+            const state = nestedState ? body.state : body;
             if (state?.roleId !== roleId || state.assetRevision === undefined || state.assetRevision < 0) {
                 throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
             }
         }
-        if (frame.name === Protocol.HADES_RANK && (body.roleId !== roleId || body.own?.roleId !== roleId)) {
+        if ((frame.name === Protocol.HADES_RANK || frame.name === Protocol.FLOATING_RANK)
+            && (body.roleId !== roleId || body.own?.roleId !== roleId)) {
             throw new SocketFailure("INVALID_MESSAGE", GlobalI18n.instance.t("socket.failure.frameReceiptOwner"));
         }
         if ((timeTemple || heroFashion || magicCube || goddessFashion)

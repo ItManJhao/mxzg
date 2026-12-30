@@ -96,7 +96,10 @@ import "../../features/shelter/ui/ShelterView";
 import "../../features/ruins/ui/AncientBattlefieldView";
 import "../../features/ruins/ui/RuinsView";
 import "../../features/hades/ui/HadesView";
+import "../../features/floating/ui/FloatingIslandsView";
+import { BLACK_MARKET_FLOATING } from "../../features/blackmarket/data/BlackMarketData";
 import { HadesEvent } from "../../features/hades/utils/HadesEvent";
+import { FloatingIslandsEvent } from "../../features/floating/utils/FloatingIslandsEvent";
 import { HadesController } from "../../features/hades/HadesController";
 import "../../features/dungeon/ui/GoldDungeonView";
 import "../../features/arena/ui/ArenaView";
@@ -429,6 +432,14 @@ export class ApplicationPages {
             const opening = smelt ? ui.open(GoddessFashionSmeltView) : ui.open(GoddessFashionView);
             void opening.catch(() => { /* GlobalUI 统一反馈开窗失败。 */ });
         };
+        const confirmFormation = ({ owner, complete }: { owner: BaseView; complete: (saved: boolean) => void }) => {
+            if (authorized() && ui.isOpen(owner)) {
+                void ui.openChild(owner, FormationView, {
+                    closeAfterSave: true,
+                    complete: saved => complete(saved && authorized() && ui.isOpen(owner)),
+                }).catch(() => { /* 统一提示开窗失败。 */ });
+            }
+        };
         ui.install(this.navigation, {showToast: context.showToast});
         this.unregister = [
             GlobalEvent.instance.on(HadesEvent.STALL, this, productId => {
@@ -440,14 +451,11 @@ export class ApplicationPages {
                     }
                 }
             }),
-            GlobalEvent.instance.on(HadesEvent.Formation, this, ({ owner, complete }) => {
-                if (authorized() && ui.isOpen(owner)) {
-                    void ui.openChild(owner, FormationView, {
-                        closeAfterSave: true,
-                        complete: saved => complete(saved && authorized() && ui.isOpen(owner)),
-                    }).catch(() => { /* 统一提示开窗失败。 */ });
-                }
-            }),
+            GlobalEvent.instance.on(HadesEvent.Formation, this, confirmFormation),
+            GlobalEvent.instance.on(FloatingIslandsEvent.Formation, this, confirmFormation),
+            GlobalEvent.instance.on(FloatingIslandsEvent.Open, this, () => this.features.open("floating")),
+            GlobalEvent.instance.on(FloatingIslandsEvent.Shop, this,
+                () => this.features.open("main_black_market", { shopType: BLACK_MARKET_FLOATING })),
             GlobalEvent.instance.on(HadesEvent.Guide, this, target => {
                 // 请求期间玩家可能已切去其他页，失败引导不抢回焦点。
                 if (!authorized() || this.navigation.current !== "hades") {

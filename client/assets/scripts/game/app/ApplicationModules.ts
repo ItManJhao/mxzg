@@ -64,6 +64,7 @@ import { VideoController } from "../../features/video/VideoController";
 import { ShelterController } from "../../features/shelter/ShelterController";
 import { RuinsController } from "../../features/ruins/RuinsController";
 import { HadesController } from "../../features/hades/HadesController";
+import { FloatingIslandsController } from "../../features/floating/FloatingIslandsController";
 import { DragonController } from "../../features/dragon/DragonController";
 import { MagicCubeController } from "../../features/magiccube/MagicCubeController";
 import { TimeTempleController } from "../../features/timetemple/TimeTempleController";
@@ -183,6 +184,7 @@ export class ApplicationModules {
                 ShelterController.instance.pause();
                 RuinsController.instance.pause();
                 HadesController.instance.pause();
+                FloatingIslandsController.instance.pause();
                 DragonController.instance.pause();
                 TimeTempleController.instance.pause();
                 MagicCubeController.instance.pause();
@@ -396,6 +398,7 @@ export class ApplicationModules {
         }
         this.rewards.controller.observeRevision(this.assets.acceptedRevision);
         HadesController.instance.sync(this.homeReady, authenticated);
+        FloatingIslandsController.instance.sync(this.homeReady, authenticated, this.assets.acceptedRevision);
         DragonController.instance.observeAssets();
         TimeTempleController.instance.observeAssets(this.assets.acceptedRevision);
         MagicCubeController.instance.observeAssets(this.assets.acceptedRevision);
@@ -519,6 +522,7 @@ export class ApplicationModules {
         ShelterController.instance.sync(ready);
         RuinsController.instance.sync(ready);
         HadesController.instance.sync(ready);
+        FloatingIslandsController.instance.sync(ready);
         DragonController.instance.sync(ready);
         TimeTempleController.instance.sync(ready);
         MagicCubeController.instance.sync(ready);

@@ -207,6 +207,14 @@ export class Protocol {
     public static readonly HADES_SWEEP = "hades.sweep";
     /** 冥域魔都，查询指定域本服前百与本人名次。 */
     public static readonly HADES_RANK = "hades.rank";
+    /** 浮空岛，查询当前阶段、个人次数和本服累计伤害。 */
+    public static readonly FLOATING_INFO = "floating.info";
+    /** 浮空岛，消耗一次挑战机会并取得战报与即时奖励。 */
+    public static readonly FLOATING_CHALLENGE = "floating.challenge";
+    /** 浮空岛，以当前活动日、已购次数和报价购买一次挑战机会。 */
+    public static readonly FLOATING_BUY_COUNT = "floating.buyCount";
+    /** 浮空岛，查询指定场次的本服前五十名和本人名次。 */
+    public static readonly FLOATING_RANK = "floating.rank";
     /** 月神庇护所，查询轮次、锁队、地图及本轮收益。 */
     public static readonly SHELTER_STATE = "shelter.state";
     /** 月神庇护所，查询本服前五十名和本人名次。 */
@@ -709,6 +717,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.HERO_COMMENT_LIST
     | typeof Protocol.RUINS_STATE | typeof Protocol.RUINS_RANK
     | typeof Protocol.HADES_INFO | typeof Protocol.HADES_RANK
+    | typeof Protocol.FLOATING_INFO | typeof Protocol.FLOATING_RANK
     | typeof Protocol.TALENT_SHOP_STATUS | typeof Protocol.SHELTER_STATE | typeof Protocol.SHELTER_RANK
     | typeof Protocol.VIDEO_HALL | typeof Protocol.VIDEO_PERSONAL | typeof Protocol.VIDEO_REPLAY | typeof Protocol.HERO_SHARE_DETAIL;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
@@ -743,6 +752,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.RUINS_CHALLENGE | typeof Protocol.RUINS_BUY_COUNT
     | typeof Protocol.RUINS_CLAIM_STAR_REWARD | typeof Protocol.RUINS_SWEEP
     | typeof Protocol.HADES_CHALLENGE | typeof Protocol.HADES_SWEEP
+    | typeof Protocol.FLOATING_CHALLENGE | typeof Protocol.FLOATING_BUY_COUNT
     | typeof Protocol.SHELTER_LOCK_TEAM | typeof Protocol.SHELTER_CHALLENGE
     | typeof Protocol.SHELTER_FLIP_GRID | typeof Protocol.SHELTER_COLLECT_GRID
     | typeof Protocol.SHELTER_NEXT_FLOOR | typeof Protocol.SHELTER_USE_ITEM
@@ -1978,6 +1988,10 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.HADES_CHALLENGE, module: "冥域魔都", description: "消耗门票挑战下一层" },
     { name: Protocol.HADES_SWEEP, module: "冥域魔都", description: "扫荡指定域已通关的全部层" },
     { name: Protocol.HADES_RANK, module: "冥域魔都", description: "查询指定域本服前百与本人名次" },
+    { name: Protocol.FLOATING_INFO, module: "浮空岛", description: "查询阶段、次数与伤害" },
+    { name: Protocol.FLOATING_CHALLENGE, module: "浮空岛", description: "挑战当前场次并领取即时奖励" },
+    { name: Protocol.FLOATING_BUY_COUNT, module: "浮空岛", description: "按当前报价购买一次挑战机会" },
+    { name: Protocol.FLOATING_RANK, module: "浮空岛", description: "查询本服前五十与本人名次" },
     { name: Protocol.SHELTER_STATE, module: "月神庇护所", description: "查询轮次、锁队、地图及本轮收益" },
     { name: Protocol.SHELTER_RANK, module: "月神庇护所", description: "查询本服前五十名和本人名次" },
     { name: Protocol.SHELTER_LOCK_TEAM, module: "月神庇护所", description: "锁定本轮出战队伍" },

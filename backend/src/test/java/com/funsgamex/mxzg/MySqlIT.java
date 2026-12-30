@@ -9,6 +9,10 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
 import com.funsgamex.mxzg.arena.ArenaSeasonConcurrencyTest;
+import com.funsgamex.mxzg.floating.FloatingIslandsService;
+import com.funsgamex.mxzg.floating.FloatingIslandsSettlementConcurrencyTest;
+import com.funsgamex.mxzg.protocol.GameProtocol.FloatingIslandsBuyCountRequest;
+import com.funsgamex.mxzg.protocol.GameProtocol.FloatingIslandsChallengeRequest;
 import com.funsgamex.mxzg.comment.HeroCommentService;
 import com.funsgamex.mxzg.hades.HadesService;
 import com.funsgamex.mxzg.protocol.GameProtocol.HadesChallengeRequest;
@@ -362,8 +366,9 @@ class MySqlIT {
                 Map.entry("server.port", "0"),
                 // 仅此测试类创建并核验的独立实例开启 GM；不继承外部业务配置。
                 Map.entry("mxzg.gm.enabled", "true"),
-                // 共享用例会改开服锚点和时钟，竞技场结算只能由受控专测显式推进。
+                // 共享用例会改开服锚点和时钟，竞技场及浮空岛结算只由受控专测推进。
                 Map.entry("mxzg.arena-maintenance.enabled", "false"),
+                Map.entry("mxzg.floating-maintenance.enabled", "false"),
                 Map.entry("spring.datasource.url", url),
                 Map.entry("spring.datasource.username", user),
                 Map.entry("spring.datasource.password", password),
@@ -517,7 +522,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V137，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V138，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -529,7 +534,19 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("137", appliedMigrations().getLast());
+        assertEquals("138", appliedMigrations().getLast());
+        assertEquals(4, number("""
+                SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN
+                ('game_floating_session','game_floating_role','game_floating_request','game_floating_prize')
+                """));
+        assertEquals(5, number("""
+                SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE()
+                AND TABLE_NAME='game_floating_role' AND INDEX_NAME='ix_floating_rank'
+                """));
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()
+                AND TABLE_NAME='game_floating_request' AND COLUMN_NAME='report_bytes' AND DATA_TYPE='mediumblob'
+                """));
         assertEquals(0, number("SELECT COUNT(*) FROM game_hades_role WHERE role_id=?", LEGACY_GOLD_ROLE));
         assertEquals(8, number("""
                 SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE()
@@ -3057,6 +3074,83 @@ class MySqlIT {
         mysql.restart();
         boot();
         ArenaSeasonConcurrencyTest.resume(app, saved);
+    }
+
+    /** 常驻浮空商店在活动关闭日仍可用浮空战令兑换，批购、重复和缺币均走真实库存。 */
+    @Test @Order(72)
+    void floatingShopPurchases() {
+        BlackMarketServiceTest.verifyFloatingShop(app);
+    }
+
+    /** 真实双实例在截止秒竞争场次锁与邮件待办，再重启数据库验证两类邮件的独立幂等。 */
+    @Test @Order(73)
+    void floatingSettlementAcrossRestart() throws Exception {
+        var p = player();
+        jdbc.update("UPDATE game_role SET role_level=85,diamonds=1500 WHERE id=?", p.id());
+        String hero = UUID.randomUUID().toString();
+        jdbc.update("INSERT INTO game_hero(id,role_id,template_id,hero_level,star,stage) VALUES (?,?,10104004,1,4,0)",
+                hero, p.id());
+        var formations = app.getBean(com.funsgamex.mxzg.lineup.MainFormationCommandService.class);
+        formations.save(p.token(), new com.funsgamex.mxzg.lineup.MainFormationCommandService.Save(
+                UUID.randomUUID().toString(), snapshots.snapshot(p.token()).mainFormation().version(), 1,
+                List.of(new Lineup.Slot(2, hero))));
+        var service = app.getBean(FloatingIslandsService.class);
+        var clock = app.getBean(GameClock.class);
+        var day = "2026-12-29";
+        var first = FloatingIslandsBuyCountRequest.newBuilder().setRequestId(UUID.randomUUID().toString())
+                .setExpectedSessionDay(day).setExpectedBoughtCount(0).setExpectedPrice(100).build();
+        var attack = FloatingIslandsChallengeRequest.newBuilder().setRequestId(UUID.randomUUID().toString())
+                .setExpectedSessionDay(day).build();
+        byte[] bought;
+        byte[] report;
+        long revision;
+        try {
+            clock.setEpochSeconds(java.time.Instant.parse("2026-12-29T06:00:00Z").getEpochSecond());
+            revision = service.info(p.token()).getAssetRevision();
+            bought = service.buyCount(p.token(), first).toByteArray();
+            for (int i = 1; i < 10; i++) {
+                service.buyCount(p.token(), first.toBuilder().setRequestId(UUID.randomUUID().toString())
+                        .setExpectedBoughtCount(i).setExpectedPrice(i < 5 ? 100 : 200).build());
+            }
+            var receipt = service.challenge(p.token(), attack);
+            report = receipt.toByteArray();
+            assertEquals(receipt.getBattleReport().getSerializedSize(), number(
+                    "SELECT OCTET_LENGTH(report_bytes) FROM game_floating_request WHERE role_id=? AND request_id=?",
+                    p.id(), attack.getRequestId()));
+            for (int i = 1; i < 13; i++) {
+                var result = service.challenge(p.token(), attack.toBuilder()
+                        .setRequestId(UUID.randomUUID().toString()).build());
+                assertEquals(12 - i, result.getState().getRemainingAttempts());
+            }
+            assertEquals("FLOATING_ATTEMPTS_EXHAUSTED", assertThrows(ResponseStatusException.class,
+                    () -> service.challenge(p.token(), attack.toBuilder().setRequestId(UUID.randomUUID().toString())
+                            .build())).getReason());
+            assertEquals(0, number("SELECT diamonds FROM game_role WHERE id=?", p.id()));
+            assertEquals(6500, number("SELECT quantity FROM game_inventory WHERE role_id=? AND item_id=902034", p.id()));
+            assertEquals(revision + 23, service.info(p.token()).getAssetRevision());
+            assertMysqlCheck("ck_floating_attempts", () -> jdbc.update(
+                    "UPDATE game_floating_role SET used_count=14 WHERE role_id=?", p.id()));
+            assertMysqlCheck("ck_floating_receipt", () -> jdbc.update(
+                    "UPDATE game_floating_request SET report_hash=NULL WHERE role_id=? AND action='CHALLENGE'", p.id()));
+        } finally {
+            clock.reset();
+        }
+        FloatingIslandsSettlementConcurrencyTest.Checkpoint saved;
+        mysql.guard();
+        try (var peer = openApplication(mysql.url(), mysql.user, mysql.password, mysql.database, false)) {
+            saved = FloatingIslandsSettlementConcurrencyTest.race(app, peer, true);
+        }
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        FloatingIslandsSettlementConcurrencyTest.resume(app, saved);
+        var resumed = app.getBean(FloatingIslandsService.class);
+        assertArrayEquals(bought, resumed.buyCount(p.token(), first).toByteArray());
+        assertArrayEquals(report, resumed.challenge(p.token(), attack).toByteArray());
+        assertEquals(revision + 23, resumed.info(p.token()).getAssetRevision());
+        assertEquals(23, number("SELECT COUNT(*) FROM game_floating_request WHERE role_id=?", p.id()));
+        System.out.println("[floating] MySQL restart: 10 buys, 13 fights, 1500 diamonds, 6500 tokens and 2 binary replays OK");
     }
 
     /** V137 从黑市购券，挑战扣费与战报同生共灭，两类回执在 MySQL 进程重启后仍只读重放。 */

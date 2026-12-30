@@ -288,6 +288,21 @@
       ]
     },
     {
+      "directory": "bundles/module/floating/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "浮空岛挑战与战果、排行、奖励档位、技能和逸闻",
+      "names": [
+        "FloatingIslandsInfoCell",
+        "FloatingIslandsInfoView",
+        "FloatingIslandsRankCell",
+        "FloatingIslandsRankView",
+        "FloatingIslandsResultView",
+        "FloatingIslandsView"
+      ]
+    },
+    {
       "directory": "bundles/module/ruins/prefabs",
       "phases": [
         "当前已实现"

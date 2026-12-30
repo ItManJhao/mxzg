@@ -19312,5 +19312,317 @@
   "hades.failure.IDEMPOTENCY_CONFLICT": {
     "zh-Hans": "本次请求与原操作不符，请重新打开",
     "ja": "操作内容が前回と異なります。画面を開き直してください"
+  },
+  "floating.title": {
+    "zh-Hans": "浮空岛",
+    "ja": "浮空島"
+  },
+  "floating.value": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "floating.loading": {
+    "zh-Hans": "读取中…",
+    "ja": "読み込み中…"
+  },
+  "floating.phase1": {
+    "zh-Hans": "距下场开放  [1]",
+    "ja": "次回開始まで  [1]"
+  },
+  "floating.phase2": {
+    "zh-Hans": "挑战剩余  [1]",
+    "ja": "挑戦終了まで  [1]"
+  },
+  "floating.phase3": {
+    "zh-Hans": "结算展示  [1]",
+    "ja": "結果表示終了まで  [1]"
+  },
+  "floating.boss": {
+    "zh-Hans": "[1]　Lv.[2]　[3]★",
+    "ja": "[1]　Lv.[2]　[3]★"
+  },
+  "floating.shop": {
+    "zh-Hans": "浮空商城",
+    "ja": "浮空島ショップ"
+  },
+  "floating.rank": {
+    "zh-Hans": "本服排行",
+    "ja": "ランキング"
+  },
+  "floating.rewards": {
+    "zh-Hans": "奖励预览",
+    "ja": "報酬一覧"
+  },
+  "floating.skills": {
+    "zh-Hans": "技能",
+    "ja": "スキル"
+  },
+  "floating.lore": {
+    "zh-Hans": "逸闻",
+    "ja": "物語"
+  },
+  "floating.rules": {
+    "zh-Hans": "规则",
+    "ja": "遊び方"
+  },
+  "floating.progress": {
+    "zh-Hans": "本服总伤  [1]　/　[2]",
+    "ja": "サーバー総ダメージ  [1]　/　[2]"
+  },
+  "floating.progressMax": {
+    "zh-Hans": "本服总伤  [1]　已达最高档",
+    "ja": "サーバー総ダメージ  [1]　最高達成"
+  },
+  "floating.unit": {
+    "zh-Hans": "[1] 亿",
+    "ja": "[1]億"
+  },
+  "floating.leaders": {
+    "zh-Hans": "本场前三",
+    "ja": "上位3名"
+  },
+  "floating.lastLeaders": {
+    "zh-Hans": "上场前三",
+    "ja": "前回の上位3名"
+  },
+  "floating.empty": {
+    "zh-Hans": "暂无上榜记录",
+    "ja": "ランキングはまだありません"
+  },
+  "floating.current": {
+    "zh-Hans": "我的累计",
+    "ja": "累計ダメージ"
+  },
+  "floating.best": {
+    "zh-Hans": "单次最高",
+    "ja": "最高ダメージ"
+  },
+  "floating.attempts": {
+    "zh-Hans": "剩余挑战  [1] 次",
+    "ja": "残り挑戦回数  [1] 回"
+  },
+  "floating.challenge": {
+    "zh-Hans": "挑战",
+    "ja": "挑戦"
+  },
+  "floating.closed": {
+    "zh-Hans": "未开放",
+    "ja": "開催前"
+  },
+  "floating.settled": {
+    "zh-Hans": "已结算",
+    "ja": "集計済み"
+  },
+  "floating.buyTitle": {
+    "zh-Hans": "购买挑战次数",
+    "ja": "挑戦回数の購入"
+  },
+  "floating.buyText": {
+    "zh-Hans": "第 [1] / [2] 次购买\n消耗 [3] 钻石，增加 1 次挑战？\n第 [4] 次起每次 [5] 钻石",
+    "ja": "購入 [1] / [2] 回目\nダイヤ [3] 個で挑戦回数を1回追加しますか？\n[4] 回目からは1回 [5] ダイヤ"
+  },
+  "floating.infoTitle": {
+    "zh-Hans": "浮空岛指南",
+    "ja": "浮空島ガイド"
+  },
+  "floating.damage": {
+    "zh-Hans": "总伤奖励",
+    "ja": "総ダメージ報酬"
+  },
+  "floating.ranking": {
+    "zh-Hans": "排名奖励",
+    "ja": "順位報酬"
+  },
+  "floating.targetReached": {
+    "zh-Hans": "已达标",
+    "ja": "達成"
+  },
+  "floating.targetBelow": {
+    "zh-Hans": "未达标",
+    "ja": "未達成"
+  },
+  "floating.rankPaid": {
+    "zh-Hans": "发放奖励",
+    "ja": "配布対象"
+  },
+  "floating.rankExample": {
+    "zh-Hans": "仅展示",
+    "ja": "参考のみ"
+  },
+  "floating.place": {
+    "zh-Hans": "第 [1] 名",
+    "ja": "[1]位"
+  },
+  "floating.placeRange": {
+    "zh-Hans": "第 [1]–[2] 名",
+    "ja": "[1]～[2]位"
+  },
+  "floating.placeLast": {
+    "zh-Hans": "[1] 名及以后",
+    "ja": "[1]位以下"
+  },
+  "floating.rankHelp": {
+    "zh-Hans": "按本服累计伤害排名，前 500 名通过邮件获奖。第 501 名起仅供展示，不影响总伤达标奖。",
+    "ja": "累計ダメージ上位500名にメールで配布。501位以下は参考表示で、総ダメージ報酬には影響しません。"
+  },
+  "floating.damageHelp": {
+    "zh-Hans": "本服总伤达标且个人造成正伤害，按最高达标档发邮件，无需击杀。",
+    "ja": "個人ダメージが0を超えると、サーバー最高達成報酬をメールで配布。討伐は不要です。"
+  },
+  "floating.positive": {
+    "zh-Hans": "个人伤害已达标",
+    "ja": "個人条件達成"
+  },
+  "floating.needPositive": {
+    "zh-Hans": "个人伤害须大于 0",
+    "ja": "個人ダメージが必要です"
+  },
+  "floating.rule1": {
+    "zh-Hans": "每周二、四、六 [1]:00 至 [2]:00 开放（北京时间）。每场免费 [3] 次，可额外购买 [4] 次。",
+    "ja": "火・木・土曜の[1]:00～[2]:00（サーバー時間）に開催。毎回[3]回無料、追加で[4]回購入できます。"
+  },
+  "floating.rule2": {
+    "zh-Hans": "每场最多 [1] 回合。按英雄伤害累计计分。无论胜负，每次挑战都可获得 [2] 枚浮空战令。",
+    "ja": "最大[1]ターン。英雄の与ダメージを合算します。勝敗を問わず、1回につき浮空戦令を[2]枚獲得。"
+  },
+  "floating.rule3": {
+    "zh-Hans": "按累计伤害排名，同伤先达到者优先。前 500 名可获排名奖励，结算后通过邮件发放。",
+    "ja": "累計ダメージで順位を決定。同点は先着順です。集計後、上位500名に順位報酬をメールで配布します。"
+  },
+  "floating.rule4": {
+    "zh-Hans": "个人伤害大于 0 且本服总伤达标，可通过邮件另领最高达标档奖励，无需击杀雷顿。",
+    "ja": "個人ダメージが0を超え、サーバーが目標を達成すると最高達成報酬もメールで配布。討伐は不要です。"
+  },
+  "floating.skill107010011": {
+    "zh-Hans": "随机攻击 3 名敌人，造成 110% 攻击伤害并附加燃烧。每回合造成 30% 攻击伤害，共 3 次。",
+    "ja": "ランダムな敵3体に攻撃力の110%のダメージ。さらに燃焼で毎ターン攻撃力の30%のダメージを計3回与えます。"
+  },
+  "floating.skill107010012": {
+    "zh-Hans": "开场永久提升自身攻击 10%、暴击率 5%、暴击伤害 30%、闪避率 5%。",
+    "ja": "開戦時から永続で自身の攻撃力が10%、会心率が5%、会心ダメージが30%、回避率が5%上昇します。"
+  },
+  "floating.skill107010013": {
+    "zh-Hans": "对全体敌人造成 51% 攻击伤害，并有 20% 概率使目标眩晕 2 回合。",
+    "ja": "敵全体に攻撃力の51%のダメージを与え、20%の確率で2ターン気絶させます。"
+  },
+  "floating.skill107010014": {
+    "zh-Hans": "永久免疫控制效果。",
+    "ja": "常に行動阻害効果を無効化します。"
+  },
+  "floating.rankTitle": {
+    "zh-Hans": "本服伤害排行",
+    "ja": "サーバー順位"
+  },
+  "floating.rankTop": {
+    "zh-Hans": "[1]　前 50 名",
+    "ja": "[1]　上位50名"
+  },
+  "floating.rankDamage": {
+    "zh-Hans": "累计  [1]",
+    "ja": "累計  [1]"
+  },
+  "floating.rankBest": {
+    "zh-Hans": "最高  [1]",
+    "ja": "最高  [1]"
+  },
+  "floating.unranked": {
+    "zh-Hans": "未上榜",
+    "ja": "ランク外"
+  },
+  "floating.result": {
+    "zh-Hans": "挑战结算",
+    "ja": "挑戦結果"
+  },
+  "floating.damageNow": {
+    "zh-Hans": "本次伤害",
+    "ja": "今回のダメージ"
+  },
+  "floating.sideLoot": {
+    "zh-Hans": "本次获得",
+    "ja": "獲得報酬"
+  },
+  "floating.notice": {
+    "zh-Hans": "[1]:00 结算后，排名奖与总伤达标奖另行通过邮件发放。",
+    "ja": "[1]:00の集計後、順位報酬と総ダメージ報酬は別途メールで配布されます。"
+  },
+  "floating.replay": {
+    "zh-Hans": "回放",
+    "ja": "リプレイ"
+  },
+  "floating.back": {
+    "zh-Hans": "返回",
+    "ja": "戻る"
+  },
+  "floating.tokens": {
+    "zh-Hans": "浮空战令  [1]",
+    "ja": "浮空戦令  [1]"
+  },
+  "floating.rankSum": {
+    "zh-Hans": "本服总伤  [1]",
+    "ja": "サーバー総ダメージ  [1]"
+  },
+  "floating.podium": {
+    "zh-Hans": "[1]　[2]",
+    "ja": "[1]　[2]"
+  },
+  "floating.failure": {
+    "zh-Hans": "暂时无法操作，请稍后重试",
+    "ja": "しばらくしてから再度お試しください"
+  },
+  "floating.failure.FLOATING_ROLE_LEVEL": {
+    "zh-Hans": "角色等级达到 85 级后开放",
+    "ja": "プレイヤーLv.85で解放"
+  },
+  "floating.failure.FLOATING_WORLD_LEVEL": {
+    "zh-Hans": "世界等级达到 1 级后开放",
+    "ja": "世界Lv.1で解放"
+  },
+  "floating.failure.FLOATING_NOT_OPEN": {
+    "zh-Hans": "当前不在挑战时间内",
+    "ja": "現在は挑戦期間外です"
+  },
+  "floating.failure.FLOATING_SESSION_CHANGED": {
+    "zh-Hans": "场次已变更，请重新确认",
+    "ja": "開催回が変わりました。再度ご確認ください"
+  },
+  "floating.failure.FLOATING_EMPTY_TEAM": {
+    "zh-Hans": "请先配置上阵阵容",
+    "ja": "出撃チームを編成してください"
+  },
+  "floating.failure.FLOATING_ATTEMPTS_EXHAUSTED": {
+    "zh-Hans": "挑战次数不足",
+    "ja": "挑戦回数が不足しています"
+  },
+  "floating.failure.FLOATING_BUY_LIMIT": {
+    "zh-Hans": "本场购买次数已达上限",
+    "ja": "今回の購入上限に達しました"
+  },
+  "floating.failure.FLOATING_PRICE_CHANGED": {
+    "zh-Hans": "购买次数或价格已变更，请重新确认",
+    "ja": "購入回数か価格が変わりました。再度ご確認ください"
+  },
+  "floating.failure.NOT_ENOUGH_DIAMONDS": {
+    "zh-Hans": "钻石不足",
+    "ja": "ダイヤが不足しています"
+  },
+  "floating.failure.FLOATING_INVALID": {
+    "zh-Hans": "操作已失效，请重新打开浮空岛",
+    "ja": "浮空島を開き直してください"
+  },
+  "floating.failure.IDEMPOTENCY_CONFLICT": {
+    "zh-Hans": "请求与原操作不一致，请重新确认",
+    "ja": "前回の操作と異なります。再度ご確認ください"
+  },
+  "floating.failure.FLOATING_REPORT_TOO_LARGE": {
+    "zh-Hans": "战报过大，本次挑战未扣次数",
+    "ja": "戦闘記録が大きすぎるため、回数は消費されませんでした"
+  },
+  "floating.failure.FLOATING_DAMAGE_OVERFLOW": {
+    "zh-Hans": "累计伤害超限，挑战未结算",
+    "ja": "累計ダメージの上限を超えたため、挑戦は無効になりました"
+  },
+  "floating.damageMail": {
+    "zh-Hans": "本服累计伤害达到 [1]，你在本场造成了伤害。请领取本服达成的最高档奖励。",
+    "ja": "サーバーの累計ダメージが [1] に到達しました。今回ダメージを与えた方に、達成した最高ランクの報酬をお届けします。"
   }
 }

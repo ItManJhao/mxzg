@@ -1,4 +1,4 @@
-/** 远古战场入口。三张固定玩法卡共用主城的解锁、红点与导航，卡内产物只打开说明。 */
+/** 远古战场入口。四张固定玩法卡共用主城的解锁、红点与导航，卡内产物只打开说明。 */
 import { _decorator, Button, Node, Sprite } from "cc";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { GlobalRedDot } from "../../../kernel/framework/ui/GlobalRedDot";
@@ -10,17 +10,20 @@ import { RuinsSurface } from "./RuinsSurface";
 
 const { ccclass, property } = _decorator;
 
-/** gamerewardshow.game_type=3 已开放的 1、2、5，跳过未开放的占位条目。 */
+/** gamerewardshow.game_type=3 已开放的 1、2、5、4，跳过未开放的占位条目。 */
 const products = [
     [20005000, 901401, 900202],
     [901812, 900002, 901814],
     [901904, 950004, 901817, 906201],
+    [902034, 900002, 900001],
 ];
 
 interface AncientBattlefieldArgs {
     backToHome(): void;
     openHades(): void;
     hadesGate(): string;
+    openFloating(): void;
+    floatingGate(): string;
 }
 
 @UIRegistry.view({
@@ -45,27 +48,33 @@ export class AncientBattlefieldView extends RuinsSurface<AncientBattlefieldArgs>
         this.onClick(this.cards[0], () => this.controller.openShelter());
         this.onClick(this.cards[1], () => this.controller.openRuins());
         this.onClick(this.cards[2], this.args!.openHades);
-        this.ownListener(GlobalRedDot.instance.watch(GameRedDotKey.HADES, () => this.render()));
+        this.onClick(this.cards[3], this.args!.openFloating);
+        for (const key of [GameRedDotKey.HADES, GameRedDotKey.FLOATING]) {
+            this.ownListener(GlobalRedDot.instance.watch(key, () => this.render()));
+        }
         this.prizes.forEach(slot => this.onClick(slot.node, () => slot.inspect(this)));
     }
 
     private render(): void {
         const { level, shelterDot, hasDot } = this.controller;
-        const hadesGate = this.args!.hadesGate();
-        const reminders = [shelterDot, hasDot, GlobalRedDot.instance.isVisible(GameRedDotKey.HADES)];
+        const hades = this.args!.hadesGate();
+        const floating = this.args!.floatingGate();
+        const errors = [level < 50 && "ruins.locked", level < 70 && "ruins.locked",
+            hades && "hades.failure." + hades, floating && "floating.failure." + floating];
+        const reminders = [shelterDot, hasDot, GlobalRedDot.instance.isVisible(GameRedDotKey.HADES),
+            GlobalRedDot.instance.isVisible(GameRedDotKey.FLOATING)];
         let slot = 0;
         this.gates.forEach((gate, index) => {
-            const required = index === 0 ? 50 : 70;
-            const locked = index === 2 ? !!hadesGate : level < required;
-            if (index === 2 && hadesGate) {
-                gate.setKey("hades.failure." + hadesGate);
+            const locked = !!errors[index];
+            if (index < 2 && locked) {
+                gate.setKey("ruins.locked", index === 0 ? 50 : 70);
             } else {
-                gate.setKey(locked ? "ruins.locked" : "ruins.enter", required);
+                gate.setKey(errors[index] || "ruins.enter");
             }
             this.dots[index].active = !locked && reminders[index];
             this.frames[index * 2].grayscale = locked;
             this.frames[index * 2 + 1].grayscale = locked;
-            this.marks[index === 2 ? 3 : index].grayscale = locked;
+            this.marks[index >= 2 ? index + 1 : index].grayscale = locked;
             for (const itemId of products[index]) {
                 this.prizes[slot++].show({ itemId, quantity: 0 }, locked);
             }

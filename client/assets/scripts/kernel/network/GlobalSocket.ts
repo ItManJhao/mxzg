@@ -64,6 +64,8 @@ export interface SocketOptions {
   clock?: GlobalClock;
   /** 可选开发观察口：仅交付当前连接、已关联的服务端帧，观察异常不影响业务。 */
   onReceive?: (frame: Readonly<GameFrame>) => void;
+  /** 单连接每秒允许提交的帧数，省略时仅限制并发数。 */
+  requestsPerSecond?: number;
   timeoutMs?: number;
   heartbeatMs?: number;
   retryDelay?: (attempt: number) => number;
@@ -100,6 +102,9 @@ export class GlobalSocket {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private heartbeatTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly pending = new Map<string, Pending>();
+  private readonly waiting: Array<Omit<Pending, "timer"> & { id: string; bytes: ArrayBuffer }> = [];
+  private readonly releaseAt: number[] = [];
+  private sendTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly instanceId = this.identifier();
   /** 当前游戏会话的目标地址。登录或恢复确定，断线重连沿用，退出恢复为目录地址。 */
   private gameUrl: string;
@@ -373,7 +378,7 @@ export class GlobalSocket {
 
   /** 当前请求表的可用席位，仅供同帧调度参考。发送仍须通过连接状态和容量检查。 */
   public get availableRequestSlots(): number {
-    return 16 - this.pending.size;
+    return 16 - this.pending.size - this.waiting.length;
   }
 
   /** 有界请求表保存一次网络往返；超时结束连接，所有未决读取由模块决定是否重新查询。 */
@@ -382,13 +387,49 @@ export class GlobalSocket {
     if (this.availableRequestSlots <= 0) return Promise.reject(new SocketFailure("BUSY", "请求较多，请稍后重试"));
     const id = this.identifier();
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => this.drop(new SocketFailure("TIMEOUT"), this.maintain), this.options.timeoutMs || 15000);
-      this.pending.set(id, { name, resolve, reject, timer });
       try {
-        this.socket!.send(this.options.codec.encodeGameFrame({ version: 1, kind: "request", name, id, body,
-          ...(this.connectionId ? { connectionId: this.connectionId } : {}) }));
-      } catch { this.drop(new SocketFailure("DISCONNECTED"), this.maintain); }
+        const bytes = this.options.codec.encodeGameFrame({ version: 1, kind: "request", name, id, body,
+          ...(this.connectionId ? { connectionId: this.connectionId } : {}) });
+        this.waiting.push({ id, name, bytes, resolve, reject });
+        this.flushRequests();
+      } catch {
+        const error = new SocketFailure("DISCONNECTED");
+        reject(error);
+        this.drop(error, this.maintain);
+      }
     });
+  }
+
+  /** 首屏多路预读按提交顺序出队。回包满一秒再释放额度，避免网络积压后集中到达服务端。 */
+  private flushRequests(): void {
+    if (this.sendTimer !== null || !this.waiting.length) {
+      return;
+    }
+    const now = globalThis.performance?.now() ?? Date.now();
+    while (this.releaseAt[0] <= now) {
+      this.releaseAt.shift();
+    }
+    const limit = this.options.requestsPerSecond || Infinity;
+    while (this.socket && this.waiting.length) {
+      if (this.pending.size + this.releaseAt.length >= limit) {
+        if (this.releaseAt.length) {
+          this.sendTimer = setTimeout(() => {
+            this.sendTimer = null;
+            this.flushRequests();
+          }, Math.ceil(this.releaseAt[0] - now));
+        }
+        return;
+      }
+      const { id, bytes, ...request } = this.waiting.shift()!;
+      const timer = setTimeout(() => this.drop(new SocketFailure("TIMEOUT"), this.maintain), this.options.timeoutMs || 15000);
+      this.pending.set(id, { ...request, timer });
+      try {
+        this.socket.send(bytes);
+      } catch {
+        this.drop(new SocketFailure("DISCONNECTED"), this.maintain);
+        return;
+      }
+    }
   }
 
   /** 校验连接标识，按服务器推送或请求回包分派。非法协议立即结束当前连接。 */
@@ -502,6 +543,9 @@ export class GlobalSocket {
       return;
     }
     this.pending.delete(frame.id);
+    if (this.options.requestsPerSecond) {
+      this.releaseAt.push((globalThis.performance?.now() ?? Date.now()) + 1000);
+    }
     clearTimeout(pending.timer);
     if (failure) {
       pending.reject(failure);
@@ -511,6 +555,7 @@ export class GlobalSocket {
     } else {
       pending.resolve(frame);
     }
+    this.flushRequests();
   }
 
   /** 优先使用通用连接提示，其余拒绝码交给应用处理。 */
@@ -560,6 +605,14 @@ export class GlobalSocket {
     const rejectOpen = this.rejectOpen; this.rejectOpen = null; rejectOpen?.(error);
     for (const pending of this.pending.values()) { clearTimeout(pending.timer); pending.reject(error); }
     this.pending.clear();
+    if (this.sendTimer !== null) {
+      clearTimeout(this.sendTimer);
+      this.sendTimer = null;
+    }
+    this.releaseAt.length = 0;
+    for (const request of this.waiting.splice(0)) {
+      request.reject(error);
+    }
     if (retry && this.token && !this.suspended) {
       const token = this.token;
       const attempt = this.retries++;

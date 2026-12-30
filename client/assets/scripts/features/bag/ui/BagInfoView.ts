@@ -22,6 +22,7 @@ import { BagTabKind } from "../data/BagTabKind";
 import { BagModel } from "../BagModel";
 import { BagItemCatalog } from "../utils/BagItemCatalog";
 import { HadesEvent } from "../../hades/utils/HadesEvent";
+import { FloatingIslandsEvent } from "../../floating/utils/FloatingIslandsEvent";
 import { GoddessFashionEvent } from "../../goddess/utils/GoddessFashionEvent";
 import { TimeTempleEvent } from "../../timetemple/utils/TimeTempleEvent";
 import { DragonEvent } from "../../dragon/utils/DragonEvent";
@@ -430,6 +431,12 @@ export class BagInfoView extends BaseView<BagInfoArgs> {
             } else {
                 GlobalEvent.instance.emit(GoddessFashionEvent.SMELT, undefined);
             }
+            return;
+        }
+        const floating = row && ItemDetailUtils.floatingSource(row);
+        if (floating) {
+            this.closeInfo();
+            GlobalEvent.instance.emit(floating === 76 ? FloatingIslandsEvent.Open : FloatingIslandsEvent.Shop, undefined);
             return;
         }
         const productId = row && ItemDetailUtils.hadesProduct(row);

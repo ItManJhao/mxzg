@@ -3187,9 +3187,16 @@ var mxzg = $root.mxzg = (() => {
       Frame.prototype.hadesSweepReceipt = null;
       Frame.prototype.hadesRankRequest = null;
       Frame.prototype.hadesRankState = null;
+      Frame.prototype.floatingIslandsState = null;
+      Frame.prototype.floatingIslandsChallengeRequest = null;
+      Frame.prototype.floatingIslandsChallengeReceipt = null;
+      Frame.prototype.floatingIslandsBuyCountRequest = null;
+      Frame.prototype.floatingIslandsBuyCountReceipt = null;
+      Frame.prototype.floatingIslandsRankRequest = null;
+      Frame.prototype.floatingIslandsRankState = null;
       let $oneOfFields;
       Object.defineProperty(Frame.prototype, "payload", {
-        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState", "heroCommentListRequest", "heroCommentListState", "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt", "heroCommentPostRequest", "heroCommentPostReceipt", "heroCommentVoteRequest", "heroCommentVoteReceipt", "heroAwakenSelectRequest", "heroAwakenSelectReceipt", "dragonState", "dragonShopBuyRequest", "dragonLevelUpRequest", "dragonRoomUpgradeRequest", "dragonIdentifyStartRequest", "dragonIdentifySpeedRequest", "dragonIdentifyFinishRequest", "dragonRelicEquipRequest", "dragonRelicSwapRequest", "dragonRelicUpgradeRequest", "dragonRelicDismantleRequest", "dragonReceipt", "timeTempleOverview", "timeTemplePreviewRequest", "timeTemplePreview", "timeTempleRequest", "timeTempleReceipt", "heroFashionState", "heroFashionActivateRequest", "heroFashionEquipRequest", "heroFashionUpgradeRequest", "heroFashionDecomposeRequest", "heroFashionReceipt", "magicCubeState", "magicCubePlaceRequest", "magicCubeRemoveRequest", "magicCubeUnlockRequest", "magicCubeClearCooldownRequest", "magicCubeReceipt", "goddessFashionState", "goddessFashionSmeltRequest", "goddessFashionActivateRequest", "goddessFashionClaimTaskRequest", "goddessFashionEquipRequest", "goddessFashionReceipt", "hadesState", "hadesChallengeRequest", "hadesChallengeReceipt", "hadesSweepRequest", "hadesSweepReceipt", "hadesRankRequest", "hadesRankState"]),
+        get: $util.oneOfGetter($oneOfFields = ["authenticate", "accepted", "snapshot", "inventory", "heartbeat", "kicked", "empty", "login", "servers", "gmGrant", "gmResult", "gmStatus", "formationSave", "formationSaved", "battlePreview", "battlePreviewed", "chapterChallenge", "chapterBattleId", "chapterReceipt", "chapterReplay", "idleEncounter", "chapterIdleClaim", "chapterIdleClaimStatusRequest", "chapterIdleClaimReceipt", "chapterIdleClaimStatus", "rewardNotice", "chapterMilestoneClaim", "chapterMilestoneReceipt", "chapterMilestoneStatus", "heroFirstSummonRequest", "heroFirstSummonReceipt", "heroFirstSummonStatus", "chapterFirstRewardRequest", "chapterFirstRewardReceipt", "chapterFirstRewardStatus", "heroFragmentCombineRequest", "heroFragmentCombineStatusRequest", "heroFragmentCombineReceipt", "heroFragmentCombineStatus", "heroLevelUpgradeRequest", "heroLevelUpgradeStatusRequest", "heroLevelUpgradeReceipt", "heroLevelUpgradeStatus", "roleName", "heroSummonRequest", "heroSummonReceipt", "heroEquipmentChangeRequest", "heroEquipmentChangeReceipt", "marketState", "marketBuyRequest", "marketRefreshRequest", "marketReceipt", "dailyDungeonState", "dailyDungeonChallengeRequest", "dailyDungeonReceipt", "gmSetRoleLevel", "gmSetChapter", "gmSetTime", "gmTime", "roleImageChange", "roleRename", "roleTitles", "roleImages", "roleDecorations", "roleDecorationId", "rolePeerageDisplay", "heroStageAdvanceRequest", "heroStageAdvanceReceipt", "heroStageAdvanceStatus", "heroStageAdvanceStatusRequest", "heroLockSetRequest", "heroLockSetReceipt", "heroStarUpgradeRequest", "heroStarUpgradeReceipt", "heroJewelChangeRequest", "heroJewelChangeReceipt", "heroGodEquipmentChangeRequest", "heroGodEquipmentChangeReceipt", "heroGodEquipmentDrawRequest", "heroGodEquipmentDrawReceipt", "heroArtifactChangeRequest", "heroArtifactChangeReceipt", "godEquipmentShopBuyRequest", "godEquipmentShopBuyReceipt", "guildListRequest", "guildChangeRequest", "guildState", "vipClaimRequest", "vipClaimReceipt", "towerState", "towerFormationSave", "towerRequest", "towerSettlement", "arenaState", "arenaChallengeRequest", "arenaReplayRequest", "arenaReplay", "arenaSettlement", "arenaTicketBuyRequest", "arenaTicketPurchase", "chapterQuickBattleState", "chapterQuickBattleClaim", "chapterQuickBattleReceipt", "formationPowerRequest", "formationPower", "guildShopBuyRequest", "guildShopState", "guildDonationRequest", "guildDonationState", "guildRankingState", "questClaimRequest", "questSnapshot", "questClaimReceipt", "questChanged", "rankingListRequest", "rankingLikeRequest", "rankingOverview", "rankingDetail", "rankingLikeReceipt", "mailCommand", "mailboxState", "mailboxReceipt", "friendSearchRequest", "friendChangeRequest", "friendState", "friendSearchResult", "friendChangeResult", "arenaRanking", "arenaSeason", "arenaChestRequest", "arenaChestReceipt", "arenaLikeRequest", "arenaLikeReceipt", "arenaDefense", "arenaDefenseSave", "arenaDefenseSaved", "arenaShopState", "arenaShopBuy", "arenaShopReceipt", "chatHistoryRequest", "chatSendRequest", "chatReadRequest", "chatHistory", "chatSendResult", "chatOverview", "blackMarketListRequest", "blackMarketBuyRequest", "blackMarketState", "blackMarketReceipt", "smithPreviewRequest", "smithForgeRequest", "smithForgeAllRequest", "smithPreview", "smithReceipt", "dreamlandState", "dreamlandCommand", "dreamlandSettlement", "dreamlandAssistance", "dreamlandRanking", "dreamlandFormationPowerRequest", "dreamlandFormationPower", "trialState", "trialCommand", "trialSettlement", "trialAssistance", "trialShopState", "trialShopBuy", "trialShopReceipt", "rainbowState", "rainbowChallengeRequest", "rainbowChallengeResponse", "rainbowHistoryRequest", "rainbowHistory", "rainbowReplayRequest", "rainbowLineupSaved", "guildTechnologyState", "guildTechnologyCommand", "guildTechnologyReceipt", "guildDungeonState", "guildDungeonFormationSaved", "guildDungeonChallenge", "guildDungeonReceipt", "guildDungeonLast", "guildDungeonDamageRanking", "guildDungeonPurchase", "guildDungeonPurchaseReceipt", "guildWorldBossState", "guildWorldBossFormationSaved", "guildWorldBossBattleCommand", "guildWorldBossReceipt", "guildWorldBossLast", "guildWorldBossRankQuery", "guildWorldBossRanking", "guildWorldBossOpponents", "guildWorldBossHistory", "guildWorldBossReplayQuery", "guildWorldBossSchedule", "guildWarState", "guildWarFormationCommand", "guildWarOrderCommand", "guildWarWriteReceipt", "guildWarHistoryQuery", "guildWarBattleResults", "guildWarReplayQuery", "guildWarReplay", "guildWarChestState", "guildWarChestCommand", "guildWarChestReceipt", "guildWarActiveRoad", "guildWarMemberQuery", "guildWarMemberDetail", "goddessState", "goddessTrainingCommand", "goddessTrainingReceipt", "tavernDispatchStart", "tavernDispatchClaim", "tavernDispatchState", "tavernDispatchReceipt", "tavernDispatchRefresh", "altarSacrificeRequest", "altarSacrificeReceipt", "altarRebornRequest", "altarRebornReceipt", "altarShopState", "altarShopBuyRequest", "altarShopRefreshRequest", "altarShopReceipt", "blessingState", "blessingRefreshRequest", "blessingDrawRequest", "blessingLuckyClaimRequest", "blessingPoolReceipt", "blessingShopState", "blessingShopBuyRequest", "blessingShopRefreshRequest", "blessingShopReceipt", "roleSetLanguage", "roleLanguageSet", "gmTemplateMailRequest", "gmTemplateMailReceipt", "commerceCatalog", "commerceOrderCreateRequest", "commerceOrderCreated", "commerceSandboxConfirmRequest", "commerceSandboxConfirmed", "commerceOrderSyncRequest", "commerceOrdersSynced", "commerceOrderFulfilled", "firstRechargeState", "firstRechargeClaimRequest", "firstRechargeClaimReceipt", "monthCardStatus", "monthCardClaimRequest", "monthCardClaimReceipt", "privilegeShopStatus", "privilegeShopBuyRequest", "privilegeShopClaimRequest", "privilegeShopReceipt", "fundStatus", "fundClaimRequest", "fundClaimReceipt", "bagChoiceUseRequest", "bagChoiceUseReceipt", "dailyPurchaseStatus", "dailyPurchaseClaimRequest", "dailyPurchaseReceipt", "dailyPurchaseChanged", "packsStatusRequest", "packsStatus", "packsClaimFreeRequest", "packsFreeReceipt", "packsChanged", "bagRandomBoxUseRequest", "bagRandomBoxUseReceipt", "triggerGiftStatus", "triggerGiftChanged", "heroPassStatus", "heroPassClaimRewardRequest", "heroPassClaimRewardReceipt", "heroPassClaimTaskRequest", "heroPassClaimTaskReceipt", "heroPassBuyLevelsRequest", "heroPassBuyLevelsReceipt", "heroPassChanged", "adventureDiaryStatus", "adventureDiaryClaimRequest", "adventureDiaryClaimReceipt", "adventureDiaryChanged", "smithSpiritCombineRequest", "smithSpiritCombineReceipt", "smithGodEquipmentUpgradeRequest", "smithGodEquipmentUpgradeReceipt", "guildHistoryState", "towerReportListRequest", "towerReportListState", "towerReportReplayRequest", "towerReportReplayState", "prophetState", "prophetDrawRequest", "prophetSwapBeginRequest", "prophetSwapResolveRequest", "prophetReceipt", "retentionStatusState", "retentionClaimRequest", "retentionClaimReceipt", "sevenDayTargetStatusState", "sevenDayTargetClaimRequest", "sevenDayTargetClaimReceipt", "heroAdviceStatusState", "onlineRewardStatusState", "onlineRewardClaimRequest", "onlineRewardClaimReceipt", "heroPrayerDrawRequest", "heroPrayerDrawReceipt", "heroPrayerStatusState", "secretShopState", "secretShopBuyRequest", "secretShopBuyReceipt", "growthGiftState", "growthGiftBuyRequest", "growthGiftBuyReceipt", "growthGiftDailyClaimRequest", "growthGiftDailyClaimReceipt", "heroPalaceState", "heroPalaceWorshipRequest", "heroPalaceClaimRequest", "heroPalaceReceipt", "astrolabeState", "astrolabeDrawElementRequest", "astrolabeActivateRequest", "astrolabeLightRequest", "astrolabeResetRequest", "astrolabeActionReceipt", "heroTalentLearnRequest", "heroTalentUpgradeRequest", "heroTalentForgetRequest", "heroTalentReceipt", "talentShopState", "talentShopRefreshRequest", "talentShopBuyRequest", "talentShopReceipt", "shelterState", "shelterRankState", "shelterLockTeamRequest", "shelterChallengeRequest", "shelterFlipGridRequest", "shelterCollectGridRequest", "shelterNextFloorRequest", "shelterUseItemRequest", "shelterClaimKillRewardRequest", "shelterShopBuyRequest", "shelterActionReceipt", "videoHallRequest", "videoHallState", "videoPersonalRequest", "videoPersonalState", "videoReplayRequest", "videoReplayState", "heroShareDetailRequest", "heroShareDetailState", "videoKeepRequest", "videoUnkeepRequest", "videoShareRequest", "heroShareRequest", "videoShareReceipt", "godEquipmentWashRequest", "godEquipmentWashReceipt", "godEquipmentWashSaveRequest", "godEquipmentWashSaveReceipt", "godEquipmentRecycleRequest", "godEquipmentRecycleReceipt", "godRelicStateRequest", "godRelicState", "godRelicChallengeRequest", "godRelicChallengeReceipt", "godRelicBuyCountRequest", "godRelicBuyCountReceipt", "godRelicClaimStarRewardRequest", "godRelicClaimStarRewardReceipt", "godRelicSweepRequest", "godRelicSweepReceipt", "godRelicRankRequest", "godRelicRankState", "heroCommentListRequest", "heroCommentListState", "heroCommentLikeHeroRequest", "heroCommentLikeHeroReceipt", "heroCommentPostRequest", "heroCommentPostReceipt", "heroCommentVoteRequest", "heroCommentVoteReceipt", "heroAwakenSelectRequest", "heroAwakenSelectReceipt", "dragonState", "dragonShopBuyRequest", "dragonLevelUpRequest", "dragonRoomUpgradeRequest", "dragonIdentifyStartRequest", "dragonIdentifySpeedRequest", "dragonIdentifyFinishRequest", "dragonRelicEquipRequest", "dragonRelicSwapRequest", "dragonRelicUpgradeRequest", "dragonRelicDismantleRequest", "dragonReceipt", "timeTempleOverview", "timeTemplePreviewRequest", "timeTemplePreview", "timeTempleRequest", "timeTempleReceipt", "heroFashionState", "heroFashionActivateRequest", "heroFashionEquipRequest", "heroFashionUpgradeRequest", "heroFashionDecomposeRequest", "heroFashionReceipt", "magicCubeState", "magicCubePlaceRequest", "magicCubeRemoveRequest", "magicCubeUnlockRequest", "magicCubeClearCooldownRequest", "magicCubeReceipt", "goddessFashionState", "goddessFashionSmeltRequest", "goddessFashionActivateRequest", "goddessFashionClaimTaskRequest", "goddessFashionEquipRequest", "goddessFashionReceipt", "hadesState", "hadesChallengeRequest", "hadesChallengeReceipt", "hadesSweepRequest", "hadesSweepReceipt", "hadesRankRequest", "hadesRankState", "floatingIslandsState", "floatingIslandsChallengeRequest", "floatingIslandsChallengeReceipt", "floatingIslandsBuyCountRequest", "floatingIslandsBuyCountReceipt", "floatingIslandsRankRequest", "floatingIslandsRankState"]),
         set: $util.oneOfSetter($oneOfFields)
       });
       Frame.create = function create(properties) {
@@ -5409,6 +5416,41 @@ var mxzg = $root.mxzg = (() => {
             /* id 444, wireType 2 =*/
             3554
           ).fork(), q + 1).ldelim();
+        if (message.floatingIslandsState != null && Object.hasOwnProperty.call(message, "floatingIslandsState"))
+          $root.mxzg.game.FloatingIslandsState.encode(message.floatingIslandsState, writer.uint32(
+            /* id 445, wireType 2 =*/
+            3562
+          ).fork(), q + 1).ldelim();
+        if (message.floatingIslandsChallengeRequest != null && Object.hasOwnProperty.call(message, "floatingIslandsChallengeRequest"))
+          $root.mxzg.game.FloatingIslandsChallengeRequest.encode(message.floatingIslandsChallengeRequest, writer.uint32(
+            /* id 446, wireType 2 =*/
+            3570
+          ).fork(), q + 1).ldelim();
+        if (message.floatingIslandsChallengeReceipt != null && Object.hasOwnProperty.call(message, "floatingIslandsChallengeReceipt"))
+          $root.mxzg.game.FloatingIslandsChallengeReceipt.encode(message.floatingIslandsChallengeReceipt, writer.uint32(
+            /* id 447, wireType 2 =*/
+            3578
+          ).fork(), q + 1).ldelim();
+        if (message.floatingIslandsBuyCountRequest != null && Object.hasOwnProperty.call(message, "floatingIslandsBuyCountRequest"))
+          $root.mxzg.game.FloatingIslandsBuyCountRequest.encode(message.floatingIslandsBuyCountRequest, writer.uint32(
+            /* id 448, wireType 2 =*/
+            3586
+          ).fork(), q + 1).ldelim();
+        if (message.floatingIslandsBuyCountReceipt != null && Object.hasOwnProperty.call(message, "floatingIslandsBuyCountReceipt"))
+          $root.mxzg.game.FloatingIslandsBuyCountReceipt.encode(message.floatingIslandsBuyCountReceipt, writer.uint32(
+            /* id 449, wireType 2 =*/
+            3594
+          ).fork(), q + 1).ldelim();
+        if (message.floatingIslandsRankRequest != null && Object.hasOwnProperty.call(message, "floatingIslandsRankRequest"))
+          $root.mxzg.game.FloatingIslandsRankRequest.encode(message.floatingIslandsRankRequest, writer.uint32(
+            /* id 450, wireType 2 =*/
+            3602
+          ).fork(), q + 1).ldelim();
+        if (message.floatingIslandsRankState != null && Object.hasOwnProperty.call(message, "floatingIslandsRankState"))
+          $root.mxzg.game.FloatingIslandsRankState.encode(message.floatingIslandsRankState, writer.uint32(
+            /* id 451, wireType 2 =*/
+            3610
+          ).fork(), q + 1).ldelim();
         return writer;
       };
       Frame.decode = function decode(reader, length, error, long) {
@@ -7200,6 +7242,34 @@ var mxzg = $root.mxzg = (() => {
             }
             case 444: {
               message.hadesRankState = $root.mxzg.game.HadesRankState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 445: {
+              message.floatingIslandsState = $root.mxzg.game.FloatingIslandsState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 446: {
+              message.floatingIslandsChallengeRequest = $root.mxzg.game.FloatingIslandsChallengeRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 447: {
+              message.floatingIslandsChallengeReceipt = $root.mxzg.game.FloatingIslandsChallengeReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 448: {
+              message.floatingIslandsBuyCountRequest = $root.mxzg.game.FloatingIslandsBuyCountRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 449: {
+              message.floatingIslandsBuyCountReceipt = $root.mxzg.game.FloatingIslandsBuyCountReceipt.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 450: {
+              message.floatingIslandsRankRequest = $root.mxzg.game.FloatingIslandsRankRequest.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 451: {
+              message.floatingIslandsRankState = $root.mxzg.game.FloatingIslandsRankState.decode(reader, reader.uint32(), void 0, long + 1);
               break;
             }
             default:
@@ -11599,6 +11669,76 @@ var mxzg = $root.mxzg = (() => {
               return "hadesRankState." + error;
           }
         }
+        if (message.floatingIslandsState != null && Object.hasOwnProperty.call(message, "floatingIslandsState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.FloatingIslandsState.verify(message.floatingIslandsState, long + 1);
+            if (error)
+              return "floatingIslandsState." + error;
+          }
+        }
+        if (message.floatingIslandsChallengeRequest != null && Object.hasOwnProperty.call(message, "floatingIslandsChallengeRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.FloatingIslandsChallengeRequest.verify(message.floatingIslandsChallengeRequest, long + 1);
+            if (error)
+              return "floatingIslandsChallengeRequest." + error;
+          }
+        }
+        if (message.floatingIslandsChallengeReceipt != null && Object.hasOwnProperty.call(message, "floatingIslandsChallengeReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.FloatingIslandsChallengeReceipt.verify(message.floatingIslandsChallengeReceipt, long + 1);
+            if (error)
+              return "floatingIslandsChallengeReceipt." + error;
+          }
+        }
+        if (message.floatingIslandsBuyCountRequest != null && Object.hasOwnProperty.call(message, "floatingIslandsBuyCountRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.FloatingIslandsBuyCountRequest.verify(message.floatingIslandsBuyCountRequest, long + 1);
+            if (error)
+              return "floatingIslandsBuyCountRequest." + error;
+          }
+        }
+        if (message.floatingIslandsBuyCountReceipt != null && Object.hasOwnProperty.call(message, "floatingIslandsBuyCountReceipt")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.FloatingIslandsBuyCountReceipt.verify(message.floatingIslandsBuyCountReceipt, long + 1);
+            if (error)
+              return "floatingIslandsBuyCountReceipt." + error;
+          }
+        }
+        if (message.floatingIslandsRankRequest != null && Object.hasOwnProperty.call(message, "floatingIslandsRankRequest")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.FloatingIslandsRankRequest.verify(message.floatingIslandsRankRequest, long + 1);
+            if (error)
+              return "floatingIslandsRankRequest." + error;
+          }
+        }
+        if (message.floatingIslandsRankState != null && Object.hasOwnProperty.call(message, "floatingIslandsRankState")) {
+          if (properties.payload === 1)
+            return "payload: multiple values";
+          properties.payload = 1;
+          {
+            let error = $root.mxzg.game.FloatingIslandsRankState.verify(message.floatingIslandsRankState, long + 1);
+            if (error)
+              return "floatingIslandsRankState." + error;
+          }
+        }
         return null;
       };
       Frame.fromObject = function fromObject(object, long) {
@@ -13802,6 +13942,41 @@ var mxzg = $root.mxzg = (() => {
           if (!$util.isObject(object.hadesRankState))
             throw TypeError(".mxzg.game.Frame.hadesRankState: object expected");
           message.hadesRankState = $root.mxzg.game.HadesRankState.fromObject(object.hadesRankState, long + 1);
+        }
+        if (object.floatingIslandsState != null) {
+          if (!$util.isObject(object.floatingIslandsState))
+            throw TypeError(".mxzg.game.Frame.floatingIslandsState: object expected");
+          message.floatingIslandsState = $root.mxzg.game.FloatingIslandsState.fromObject(object.floatingIslandsState, long + 1);
+        }
+        if (object.floatingIslandsChallengeRequest != null) {
+          if (!$util.isObject(object.floatingIslandsChallengeRequest))
+            throw TypeError(".mxzg.game.Frame.floatingIslandsChallengeRequest: object expected");
+          message.floatingIslandsChallengeRequest = $root.mxzg.game.FloatingIslandsChallengeRequest.fromObject(object.floatingIslandsChallengeRequest, long + 1);
+        }
+        if (object.floatingIslandsChallengeReceipt != null) {
+          if (!$util.isObject(object.floatingIslandsChallengeReceipt))
+            throw TypeError(".mxzg.game.Frame.floatingIslandsChallengeReceipt: object expected");
+          message.floatingIslandsChallengeReceipt = $root.mxzg.game.FloatingIslandsChallengeReceipt.fromObject(object.floatingIslandsChallengeReceipt, long + 1);
+        }
+        if (object.floatingIslandsBuyCountRequest != null) {
+          if (!$util.isObject(object.floatingIslandsBuyCountRequest))
+            throw TypeError(".mxzg.game.Frame.floatingIslandsBuyCountRequest: object expected");
+          message.floatingIslandsBuyCountRequest = $root.mxzg.game.FloatingIslandsBuyCountRequest.fromObject(object.floatingIslandsBuyCountRequest, long + 1);
+        }
+        if (object.floatingIslandsBuyCountReceipt != null) {
+          if (!$util.isObject(object.floatingIslandsBuyCountReceipt))
+            throw TypeError(".mxzg.game.Frame.floatingIslandsBuyCountReceipt: object expected");
+          message.floatingIslandsBuyCountReceipt = $root.mxzg.game.FloatingIslandsBuyCountReceipt.fromObject(object.floatingIslandsBuyCountReceipt, long + 1);
+        }
+        if (object.floatingIslandsRankRequest != null) {
+          if (!$util.isObject(object.floatingIslandsRankRequest))
+            throw TypeError(".mxzg.game.Frame.floatingIslandsRankRequest: object expected");
+          message.floatingIslandsRankRequest = $root.mxzg.game.FloatingIslandsRankRequest.fromObject(object.floatingIslandsRankRequest, long + 1);
+        }
+        if (object.floatingIslandsRankState != null) {
+          if (!$util.isObject(object.floatingIslandsRankState))
+            throw TypeError(".mxzg.game.Frame.floatingIslandsRankState: object expected");
+          message.floatingIslandsRankState = $root.mxzg.game.FloatingIslandsRankState.fromObject(object.floatingIslandsRankState, long + 1);
         }
         return message;
       };
@@ -16010,6 +16185,41 @@ var mxzg = $root.mxzg = (() => {
           object.hadesRankState = $root.mxzg.game.HadesRankState.toObject(message.hadesRankState, options, q + 1);
           if (options.oneofs)
             object.payload = "hadesRankState";
+        }
+        if (message.floatingIslandsState != null && Object.hasOwnProperty.call(message, "floatingIslandsState")) {
+          object.floatingIslandsState = $root.mxzg.game.FloatingIslandsState.toObject(message.floatingIslandsState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "floatingIslandsState";
+        }
+        if (message.floatingIslandsChallengeRequest != null && Object.hasOwnProperty.call(message, "floatingIslandsChallengeRequest")) {
+          object.floatingIslandsChallengeRequest = $root.mxzg.game.FloatingIslandsChallengeRequest.toObject(message.floatingIslandsChallengeRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "floatingIslandsChallengeRequest";
+        }
+        if (message.floatingIslandsChallengeReceipt != null && Object.hasOwnProperty.call(message, "floatingIslandsChallengeReceipt")) {
+          object.floatingIslandsChallengeReceipt = $root.mxzg.game.FloatingIslandsChallengeReceipt.toObject(message.floatingIslandsChallengeReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "floatingIslandsChallengeReceipt";
+        }
+        if (message.floatingIslandsBuyCountRequest != null && Object.hasOwnProperty.call(message, "floatingIslandsBuyCountRequest")) {
+          object.floatingIslandsBuyCountRequest = $root.mxzg.game.FloatingIslandsBuyCountRequest.toObject(message.floatingIslandsBuyCountRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "floatingIslandsBuyCountRequest";
+        }
+        if (message.floatingIslandsBuyCountReceipt != null && Object.hasOwnProperty.call(message, "floatingIslandsBuyCountReceipt")) {
+          object.floatingIslandsBuyCountReceipt = $root.mxzg.game.FloatingIslandsBuyCountReceipt.toObject(message.floatingIslandsBuyCountReceipt, options, q + 1);
+          if (options.oneofs)
+            object.payload = "floatingIslandsBuyCountReceipt";
+        }
+        if (message.floatingIslandsRankRequest != null && Object.hasOwnProperty.call(message, "floatingIslandsRankRequest")) {
+          object.floatingIslandsRankRequest = $root.mxzg.game.FloatingIslandsRankRequest.toObject(message.floatingIslandsRankRequest, options, q + 1);
+          if (options.oneofs)
+            object.payload = "floatingIslandsRankRequest";
+        }
+        if (message.floatingIslandsRankState != null && Object.hasOwnProperty.call(message, "floatingIslandsRankState")) {
+          object.floatingIslandsRankState = $root.mxzg.game.FloatingIslandsRankState.toObject(message.floatingIslandsRankState, options, q + 1);
+          if (options.oneofs)
+            object.payload = "floatingIslandsRankState";
         }
         return object;
       };
@@ -158744,6 +158954,1939 @@ var mxzg = $root.mxzg = (() => {
         return typeUrlPrefix + "/mxzg.game.HadesRankState";
       };
       return HadesRankState;
+    })();
+    game.FloatingIslandsState = (function() {
+      function FloatingIslandsState(properties) {
+        this.topThree = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      FloatingIslandsState.prototype.roleId = "";
+      FloatingIslandsState.prototype.sessionDay = "";
+      FloatingIslandsState.prototype.stage = 0;
+      FloatingIslandsState.prototype.stageEndAtSeconds = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      FloatingIslandsState.prototype.serverTotalDamage = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      FloatingIslandsState.prototype.ownTotalDamage = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      FloatingIslandsState.prototype.ownBestDamage = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      FloatingIslandsState.prototype.remainingAttempts = 0;
+      FloatingIslandsState.prototype.boughtCount = 0;
+      FloatingIslandsState.prototype.maxBuyCount = 0;
+      FloatingIslandsState.prototype.nextBuyPrice = 0;
+      FloatingIslandsState.prototype.topThree = $util.emptyArray;
+      FloatingIslandsState.prototype.requiredRoleLevel = 0;
+      FloatingIslandsState.prototype.requiredWorldLevel = 0;
+      FloatingIslandsState.prototype.assetRevision = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      FloatingIslandsState.create = function create(properties) {
+        return new FloatingIslandsState(properties);
+      };
+      FloatingIslandsState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.sessionDay);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.stage);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.stageEndAtSeconds);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).int64(message.serverTotalDamage);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).int64(message.ownTotalDamage);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int64(message.ownBestDamage);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).uint32(message.remainingAttempts);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).uint32(message.boughtCount);
+        writer.uint32(
+          /* id 10, wireType 0 =*/
+          80
+        ).uint32(message.maxBuyCount);
+        writer.uint32(
+          /* id 11, wireType 0 =*/
+          88
+        ).uint32(message.nextBuyPrice);
+        if (message.topThree != null && message.topThree.length)
+          for (let i = 0; i < message.topThree.length; ++i)
+            $root.mxzg.game.FloatingIslandsRankEntry.encode(message.topThree[i], writer.uint32(
+              /* id 12, wireType 2 =*/
+              98
+            ).fork(), q + 1).ldelim();
+        writer.uint32(
+          /* id 13, wireType 0 =*/
+          104
+        ).uint32(message.requiredRoleLevel);
+        writer.uint32(
+          /* id 14, wireType 0 =*/
+          112
+        ).uint32(message.requiredWorldLevel);
+        writer.uint32(
+          /* id 15, wireType 0 =*/
+          120
+        ).int64(message.assetRevision);
+        return writer;
+      };
+      FloatingIslandsState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.FloatingIslandsState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.sessionDay = reader.string();
+              break;
+            }
+            case 3: {
+              message.stage = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.stageEndAtSeconds = reader.int64();
+              break;
+            }
+            case 5: {
+              message.serverTotalDamage = reader.int64();
+              break;
+            }
+            case 6: {
+              message.ownTotalDamage = reader.int64();
+              break;
+            }
+            case 7: {
+              message.ownBestDamage = reader.int64();
+              break;
+            }
+            case 8: {
+              message.remainingAttempts = reader.uint32();
+              break;
+            }
+            case 9: {
+              message.boughtCount = reader.uint32();
+              break;
+            }
+            case 10: {
+              message.maxBuyCount = reader.uint32();
+              break;
+            }
+            case 11: {
+              message.nextBuyPrice = reader.uint32();
+              break;
+            }
+            case 12: {
+              if (!(message.topThree && message.topThree.length))
+                message.topThree = [];
+              message.topThree.push($root.mxzg.game.FloatingIslandsRankEntry.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 13: {
+              message.requiredRoleLevel = reader.uint32();
+              break;
+            }
+            case 14: {
+              message.requiredWorldLevel = reader.uint32();
+              break;
+            }
+            case 15: {
+              message.assetRevision = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sessionDay"))
+          throw $util.ProtocolError("missing required 'sessionDay'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "stage"))
+          throw $util.ProtocolError("missing required 'stage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "stageEndAtSeconds"))
+          throw $util.ProtocolError("missing required 'stageEndAtSeconds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "serverTotalDamage"))
+          throw $util.ProtocolError("missing required 'serverTotalDamage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "ownTotalDamage"))
+          throw $util.ProtocolError("missing required 'ownTotalDamage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "ownBestDamage"))
+          throw $util.ProtocolError("missing required 'ownBestDamage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "remainingAttempts"))
+          throw $util.ProtocolError("missing required 'remainingAttempts'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "boughtCount"))
+          throw $util.ProtocolError("missing required 'boughtCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "maxBuyCount"))
+          throw $util.ProtocolError("missing required 'maxBuyCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "nextBuyPrice"))
+          throw $util.ProtocolError("missing required 'nextBuyPrice'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requiredRoleLevel"))
+          throw $util.ProtocolError("missing required 'requiredRoleLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "requiredWorldLevel"))
+          throw $util.ProtocolError("missing required 'requiredWorldLevel'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "assetRevision"))
+          throw $util.ProtocolError("missing required 'assetRevision'", { instance: message });
+        return message;
+      };
+      FloatingIslandsState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.sessionDay))
+          return "sessionDay: string expected";
+        if (!$util.isInteger(message.stage))
+          return "stage: integer expected";
+        if (!$util.isInteger(message.stageEndAtSeconds) && !(message.stageEndAtSeconds && $util.isInteger(message.stageEndAtSeconds.low) && $util.isInteger(message.stageEndAtSeconds.high)))
+          return "stageEndAtSeconds: integer|Long expected";
+        if (!$util.isInteger(message.serverTotalDamage) && !(message.serverTotalDamage && $util.isInteger(message.serverTotalDamage.low) && $util.isInteger(message.serverTotalDamage.high)))
+          return "serverTotalDamage: integer|Long expected";
+        if (!$util.isInteger(message.ownTotalDamage) && !(message.ownTotalDamage && $util.isInteger(message.ownTotalDamage.low) && $util.isInteger(message.ownTotalDamage.high)))
+          return "ownTotalDamage: integer|Long expected";
+        if (!$util.isInteger(message.ownBestDamage) && !(message.ownBestDamage && $util.isInteger(message.ownBestDamage.low) && $util.isInteger(message.ownBestDamage.high)))
+          return "ownBestDamage: integer|Long expected";
+        if (!$util.isInteger(message.remainingAttempts))
+          return "remainingAttempts: integer expected";
+        if (!$util.isInteger(message.boughtCount))
+          return "boughtCount: integer expected";
+        if (!$util.isInteger(message.maxBuyCount))
+          return "maxBuyCount: integer expected";
+        if (!$util.isInteger(message.nextBuyPrice))
+          return "nextBuyPrice: integer expected";
+        if (message.topThree != null && Object.hasOwnProperty.call(message, "topThree")) {
+          if (!Array.isArray(message.topThree))
+            return "topThree: array expected";
+          for (let i = 0; i < message.topThree.length; ++i) {
+            let error = $root.mxzg.game.FloatingIslandsRankEntry.verify(message.topThree[i], long + 1);
+            if (error)
+              return "topThree." + error;
+          }
+        }
+        if (!$util.isInteger(message.requiredRoleLevel))
+          return "requiredRoleLevel: integer expected";
+        if (!$util.isInteger(message.requiredWorldLevel))
+          return "requiredWorldLevel: integer expected";
+        if (!$util.isInteger(message.assetRevision) && !(message.assetRevision && $util.isInteger(message.assetRevision.low) && $util.isInteger(message.assetRevision.high)))
+          return "assetRevision: integer|Long expected";
+        return null;
+      };
+      FloatingIslandsState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.FloatingIslandsState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.FloatingIslandsState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.FloatingIslandsState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.sessionDay != null)
+          message.sessionDay = String(object.sessionDay);
+        if (object.stage != null)
+          message.stage = object.stage >>> 0;
+        if (object.stageEndAtSeconds != null) {
+          if ($util.Long)
+            message.stageEndAtSeconds = $util.Long.fromValue(object.stageEndAtSeconds, false);
+          else if (typeof object.stageEndAtSeconds === "string")
+            message.stageEndAtSeconds = parseInt(object.stageEndAtSeconds, 10);
+          else if (typeof object.stageEndAtSeconds === "number")
+            message.stageEndAtSeconds = object.stageEndAtSeconds;
+          else if (typeof object.stageEndAtSeconds === "object")
+            message.stageEndAtSeconds = new $util.LongBits(object.stageEndAtSeconds.low >>> 0, object.stageEndAtSeconds.high >>> 0).toNumber();
+        }
+        if (object.serverTotalDamage != null) {
+          if ($util.Long)
+            message.serverTotalDamage = $util.Long.fromValue(object.serverTotalDamage, false);
+          else if (typeof object.serverTotalDamage === "string")
+            message.serverTotalDamage = parseInt(object.serverTotalDamage, 10);
+          else if (typeof object.serverTotalDamage === "number")
+            message.serverTotalDamage = object.serverTotalDamage;
+          else if (typeof object.serverTotalDamage === "object")
+            message.serverTotalDamage = new $util.LongBits(object.serverTotalDamage.low >>> 0, object.serverTotalDamage.high >>> 0).toNumber();
+        }
+        if (object.ownTotalDamage != null) {
+          if ($util.Long)
+            message.ownTotalDamage = $util.Long.fromValue(object.ownTotalDamage, false);
+          else if (typeof object.ownTotalDamage === "string")
+            message.ownTotalDamage = parseInt(object.ownTotalDamage, 10);
+          else if (typeof object.ownTotalDamage === "number")
+            message.ownTotalDamage = object.ownTotalDamage;
+          else if (typeof object.ownTotalDamage === "object")
+            message.ownTotalDamage = new $util.LongBits(object.ownTotalDamage.low >>> 0, object.ownTotalDamage.high >>> 0).toNumber();
+        }
+        if (object.ownBestDamage != null) {
+          if ($util.Long)
+            message.ownBestDamage = $util.Long.fromValue(object.ownBestDamage, false);
+          else if (typeof object.ownBestDamage === "string")
+            message.ownBestDamage = parseInt(object.ownBestDamage, 10);
+          else if (typeof object.ownBestDamage === "number")
+            message.ownBestDamage = object.ownBestDamage;
+          else if (typeof object.ownBestDamage === "object")
+            message.ownBestDamage = new $util.LongBits(object.ownBestDamage.low >>> 0, object.ownBestDamage.high >>> 0).toNumber();
+        }
+        if (object.remainingAttempts != null)
+          message.remainingAttempts = object.remainingAttempts >>> 0;
+        if (object.boughtCount != null)
+          message.boughtCount = object.boughtCount >>> 0;
+        if (object.maxBuyCount != null)
+          message.maxBuyCount = object.maxBuyCount >>> 0;
+        if (object.nextBuyPrice != null)
+          message.nextBuyPrice = object.nextBuyPrice >>> 0;
+        if (object.topThree) {
+          if (!Array.isArray(object.topThree))
+            throw TypeError(".mxzg.game.FloatingIslandsState.topThree: array expected");
+          message.topThree = [];
+          for (let i = 0; i < object.topThree.length; ++i) {
+            if (!$util.isObject(object.topThree[i]))
+              throw TypeError(".mxzg.game.FloatingIslandsState.topThree: object expected");
+            message.topThree[i] = $root.mxzg.game.FloatingIslandsRankEntry.fromObject(object.topThree[i], long + 1);
+          }
+        }
+        if (object.requiredRoleLevel != null)
+          message.requiredRoleLevel = object.requiredRoleLevel >>> 0;
+        if (object.requiredWorldLevel != null)
+          message.requiredWorldLevel = object.requiredWorldLevel >>> 0;
+        if (object.assetRevision != null) {
+          if ($util.Long)
+            message.assetRevision = $util.Long.fromValue(object.assetRevision, false);
+          else if (typeof object.assetRevision === "string")
+            message.assetRevision = parseInt(object.assetRevision, 10);
+          else if (typeof object.assetRevision === "number")
+            message.assetRevision = object.assetRevision;
+          else if (typeof object.assetRevision === "object")
+            message.assetRevision = new $util.LongBits(object.assetRevision.low >>> 0, object.assetRevision.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      FloatingIslandsState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.topThree = [];
+        if (options.defaults) {
+          object.roleId = "";
+          object.sessionDay = "";
+          object.stage = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.stageEndAtSeconds = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.stageEndAtSeconds = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.serverTotalDamage = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.serverTotalDamage = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.ownTotalDamage = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.ownTotalDamage = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.ownBestDamage = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.ownBestDamage = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.remainingAttempts = 0;
+          object.boughtCount = 0;
+          object.maxBuyCount = 0;
+          object.nextBuyPrice = 0;
+          object.requiredRoleLevel = 0;
+          object.requiredWorldLevel = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.assetRevision = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.assetRevision = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.sessionDay != null && Object.hasOwnProperty.call(message, "sessionDay"))
+          object.sessionDay = message.sessionDay;
+        if (message.stage != null && Object.hasOwnProperty.call(message, "stage"))
+          object.stage = message.stage;
+        if (message.stageEndAtSeconds != null && Object.hasOwnProperty.call(message, "stageEndAtSeconds"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.stageEndAtSeconds = typeof message.stageEndAtSeconds === "number" ? BigInt(message.stageEndAtSeconds) : $util.Long.fromBits(message.stageEndAtSeconds.low >>> 0, message.stageEndAtSeconds.high >>> 0, false).toBigInt();
+          else if (typeof message.stageEndAtSeconds === "number")
+            object.stageEndAtSeconds = options.longs === String ? String(message.stageEndAtSeconds) : message.stageEndAtSeconds;
+          else
+            object.stageEndAtSeconds = options.longs === String ? $util.Long.prototype.toString.call(message.stageEndAtSeconds) : options.longs === Number ? new $util.LongBits(message.stageEndAtSeconds.low >>> 0, message.stageEndAtSeconds.high >>> 0).toNumber() : message.stageEndAtSeconds;
+        if (message.serverTotalDamage != null && Object.hasOwnProperty.call(message, "serverTotalDamage"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.serverTotalDamage = typeof message.serverTotalDamage === "number" ? BigInt(message.serverTotalDamage) : $util.Long.fromBits(message.serverTotalDamage.low >>> 0, message.serverTotalDamage.high >>> 0, false).toBigInt();
+          else if (typeof message.serverTotalDamage === "number")
+            object.serverTotalDamage = options.longs === String ? String(message.serverTotalDamage) : message.serverTotalDamage;
+          else
+            object.serverTotalDamage = options.longs === String ? $util.Long.prototype.toString.call(message.serverTotalDamage) : options.longs === Number ? new $util.LongBits(message.serverTotalDamage.low >>> 0, message.serverTotalDamage.high >>> 0).toNumber() : message.serverTotalDamage;
+        if (message.ownTotalDamage != null && Object.hasOwnProperty.call(message, "ownTotalDamage"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.ownTotalDamage = typeof message.ownTotalDamage === "number" ? BigInt(message.ownTotalDamage) : $util.Long.fromBits(message.ownTotalDamage.low >>> 0, message.ownTotalDamage.high >>> 0, false).toBigInt();
+          else if (typeof message.ownTotalDamage === "number")
+            object.ownTotalDamage = options.longs === String ? String(message.ownTotalDamage) : message.ownTotalDamage;
+          else
+            object.ownTotalDamage = options.longs === String ? $util.Long.prototype.toString.call(message.ownTotalDamage) : options.longs === Number ? new $util.LongBits(message.ownTotalDamage.low >>> 0, message.ownTotalDamage.high >>> 0).toNumber() : message.ownTotalDamage;
+        if (message.ownBestDamage != null && Object.hasOwnProperty.call(message, "ownBestDamage"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.ownBestDamage = typeof message.ownBestDamage === "number" ? BigInt(message.ownBestDamage) : $util.Long.fromBits(message.ownBestDamage.low >>> 0, message.ownBestDamage.high >>> 0, false).toBigInt();
+          else if (typeof message.ownBestDamage === "number")
+            object.ownBestDamage = options.longs === String ? String(message.ownBestDamage) : message.ownBestDamage;
+          else
+            object.ownBestDamage = options.longs === String ? $util.Long.prototype.toString.call(message.ownBestDamage) : options.longs === Number ? new $util.LongBits(message.ownBestDamage.low >>> 0, message.ownBestDamage.high >>> 0).toNumber() : message.ownBestDamage;
+        if (message.remainingAttempts != null && Object.hasOwnProperty.call(message, "remainingAttempts"))
+          object.remainingAttempts = message.remainingAttempts;
+        if (message.boughtCount != null && Object.hasOwnProperty.call(message, "boughtCount"))
+          object.boughtCount = message.boughtCount;
+        if (message.maxBuyCount != null && Object.hasOwnProperty.call(message, "maxBuyCount"))
+          object.maxBuyCount = message.maxBuyCount;
+        if (message.nextBuyPrice != null && Object.hasOwnProperty.call(message, "nextBuyPrice"))
+          object.nextBuyPrice = message.nextBuyPrice;
+        if (message.topThree && message.topThree.length) {
+          object.topThree = [];
+          for (let j = 0; j < message.topThree.length; ++j)
+            object.topThree[j] = $root.mxzg.game.FloatingIslandsRankEntry.toObject(message.topThree[j], options, q + 1);
+        }
+        if (message.requiredRoleLevel != null && Object.hasOwnProperty.call(message, "requiredRoleLevel"))
+          object.requiredRoleLevel = message.requiredRoleLevel;
+        if (message.requiredWorldLevel != null && Object.hasOwnProperty.call(message, "requiredWorldLevel"))
+          object.requiredWorldLevel = message.requiredWorldLevel;
+        if (message.assetRevision != null && Object.hasOwnProperty.call(message, "assetRevision"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.assetRevision = typeof message.assetRevision === "number" ? BigInt(message.assetRevision) : $util.Long.fromBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0, false).toBigInt();
+          else if (typeof message.assetRevision === "number")
+            object.assetRevision = options.longs === String ? String(message.assetRevision) : message.assetRevision;
+          else
+            object.assetRevision = options.longs === String ? $util.Long.prototype.toString.call(message.assetRevision) : options.longs === Number ? new $util.LongBits(message.assetRevision.low >>> 0, message.assetRevision.high >>> 0).toNumber() : message.assetRevision;
+        return object;
+      };
+      FloatingIslandsState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      FloatingIslandsState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.FloatingIslandsState";
+      };
+      return FloatingIslandsState;
+    })();
+    game.FloatingIslandsChallengeRequest = (function() {
+      function FloatingIslandsChallengeRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      FloatingIslandsChallengeRequest.prototype.requestId = "";
+      FloatingIslandsChallengeRequest.prototype.expectedSessionDay = "";
+      FloatingIslandsChallengeRequest.create = function create(properties) {
+        return new FloatingIslandsChallengeRequest(properties);
+      };
+      FloatingIslandsChallengeRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.expectedSessionDay);
+        return writer;
+      };
+      FloatingIslandsChallengeRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.FloatingIslandsChallengeRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedSessionDay = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedSessionDay"))
+          throw $util.ProtocolError("missing required 'expectedSessionDay'", { instance: message });
+        return message;
+      };
+      FloatingIslandsChallengeRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.expectedSessionDay))
+          return "expectedSessionDay: string expected";
+        return null;
+      };
+      FloatingIslandsChallengeRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.FloatingIslandsChallengeRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.FloatingIslandsChallengeRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.FloatingIslandsChallengeRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedSessionDay != null)
+          message.expectedSessionDay = String(object.expectedSessionDay);
+        return message;
+      };
+      FloatingIslandsChallengeRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.expectedSessionDay = "";
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedSessionDay != null && Object.hasOwnProperty.call(message, "expectedSessionDay"))
+          object.expectedSessionDay = message.expectedSessionDay;
+        return object;
+      };
+      FloatingIslandsChallengeRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      FloatingIslandsChallengeRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.FloatingIslandsChallengeRequest";
+      };
+      return FloatingIslandsChallengeRequest;
+    })();
+    game.FloatingIslandsChallengeReceipt = (function() {
+      function FloatingIslandsChallengeReceipt(properties) {
+        this.rewards = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      FloatingIslandsChallengeReceipt.prototype.requestId = "";
+      FloatingIslandsChallengeReceipt.prototype.sessionDay = "";
+      FloatingIslandsChallengeReceipt.prototype.damage = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      FloatingIslandsChallengeReceipt.prototype.bestDamage = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      FloatingIslandsChallengeReceipt.prototype.state = null;
+      FloatingIslandsChallengeReceipt.prototype.rewards = $util.emptyArray;
+      FloatingIslandsChallengeReceipt.prototype.battleReport = null;
+      FloatingIslandsChallengeReceipt.create = function create(properties) {
+        return new FloatingIslandsChallengeReceipt(properties);
+      };
+      FloatingIslandsChallengeReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.sessionDay);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.damage);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).int64(message.bestDamage);
+        $root.mxzg.game.FloatingIslandsState.encode(message.state, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        if (message.rewards != null && message.rewards.length)
+          for (let i = 0; i < message.rewards.length; ++i)
+            $root.mxzg.game.SmithItemAmount.encode(message.rewards[i], writer.uint32(
+              /* id 6, wireType 2 =*/
+              50
+            ).fork(), q + 1).ldelim();
+        $root.mxzg.game.BattleReplay.encode(message.battleReport, writer.uint32(
+          /* id 7, wireType 2 =*/
+          58
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      FloatingIslandsChallengeReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.FloatingIslandsChallengeReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.sessionDay = reader.string();
+              break;
+            }
+            case 3: {
+              message.damage = reader.int64();
+              break;
+            }
+            case 4: {
+              message.bestDamage = reader.int64();
+              break;
+            }
+            case 5: {
+              message.state = $root.mxzg.game.FloatingIslandsState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            case 6: {
+              if (!(message.rewards && message.rewards.length))
+                message.rewards = [];
+              message.rewards.push($root.mxzg.game.SmithItemAmount.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 7: {
+              message.battleReport = $root.mxzg.game.BattleReplay.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sessionDay"))
+          throw $util.ProtocolError("missing required 'sessionDay'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "damage"))
+          throw $util.ProtocolError("missing required 'damage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "bestDamage"))
+          throw $util.ProtocolError("missing required 'bestDamage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "battleReport"))
+          throw $util.ProtocolError("missing required 'battleReport'", { instance: message });
+        return message;
+      };
+      FloatingIslandsChallengeReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.sessionDay))
+          return "sessionDay: string expected";
+        if (!$util.isInteger(message.damage) && !(message.damage && $util.isInteger(message.damage.low) && $util.isInteger(message.damage.high)))
+          return "damage: integer|Long expected";
+        if (!$util.isInteger(message.bestDamage) && !(message.bestDamage && $util.isInteger(message.bestDamage.low) && $util.isInteger(message.bestDamage.high)))
+          return "bestDamage: integer|Long expected";
+        {
+          let error = $root.mxzg.game.FloatingIslandsState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        if (message.rewards != null && Object.hasOwnProperty.call(message, "rewards")) {
+          if (!Array.isArray(message.rewards))
+            return "rewards: array expected";
+          for (let i = 0; i < message.rewards.length; ++i) {
+            let error = $root.mxzg.game.SmithItemAmount.verify(message.rewards[i], long + 1);
+            if (error)
+              return "rewards." + error;
+          }
+        }
+        {
+          let error = $root.mxzg.game.BattleReplay.verify(message.battleReport, long + 1);
+          if (error)
+            return "battleReport." + error;
+        }
+        return null;
+      };
+      FloatingIslandsChallengeReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.FloatingIslandsChallengeReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.FloatingIslandsChallengeReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.FloatingIslandsChallengeReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.sessionDay != null)
+          message.sessionDay = String(object.sessionDay);
+        if (object.damage != null) {
+          if ($util.Long)
+            message.damage = $util.Long.fromValue(object.damage, false);
+          else if (typeof object.damage === "string")
+            message.damage = parseInt(object.damage, 10);
+          else if (typeof object.damage === "number")
+            message.damage = object.damage;
+          else if (typeof object.damage === "object")
+            message.damage = new $util.LongBits(object.damage.low >>> 0, object.damage.high >>> 0).toNumber();
+        }
+        if (object.bestDamage != null) {
+          if ($util.Long)
+            message.bestDamage = $util.Long.fromValue(object.bestDamage, false);
+          else if (typeof object.bestDamage === "string")
+            message.bestDamage = parseInt(object.bestDamage, 10);
+          else if (typeof object.bestDamage === "number")
+            message.bestDamage = object.bestDamage;
+          else if (typeof object.bestDamage === "object")
+            message.bestDamage = new $util.LongBits(object.bestDamage.low >>> 0, object.bestDamage.high >>> 0).toNumber();
+        }
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.FloatingIslandsChallengeReceipt.state: object expected");
+          message.state = $root.mxzg.game.FloatingIslandsState.fromObject(object.state, long + 1);
+        }
+        if (object.rewards) {
+          if (!Array.isArray(object.rewards))
+            throw TypeError(".mxzg.game.FloatingIslandsChallengeReceipt.rewards: array expected");
+          message.rewards = [];
+          for (let i = 0; i < object.rewards.length; ++i) {
+            if (!$util.isObject(object.rewards[i]))
+              throw TypeError(".mxzg.game.FloatingIslandsChallengeReceipt.rewards: object expected");
+            message.rewards[i] = $root.mxzg.game.SmithItemAmount.fromObject(object.rewards[i], long + 1);
+          }
+        }
+        if (object.battleReport != null) {
+          if (!$util.isObject(object.battleReport))
+            throw TypeError(".mxzg.game.FloatingIslandsChallengeReceipt.battleReport: object expected");
+          message.battleReport = $root.mxzg.game.BattleReplay.fromObject(object.battleReport, long + 1);
+        }
+        return message;
+      };
+      FloatingIslandsChallengeReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.rewards = [];
+        if (options.defaults) {
+          object.requestId = "";
+          object.sessionDay = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.damage = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.damage = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.bestDamage = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.bestDamage = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.state = null;
+          object.battleReport = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.sessionDay != null && Object.hasOwnProperty.call(message, "sessionDay"))
+          object.sessionDay = message.sessionDay;
+        if (message.damage != null && Object.hasOwnProperty.call(message, "damage"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.damage = typeof message.damage === "number" ? BigInt(message.damage) : $util.Long.fromBits(message.damage.low >>> 0, message.damage.high >>> 0, false).toBigInt();
+          else if (typeof message.damage === "number")
+            object.damage = options.longs === String ? String(message.damage) : message.damage;
+          else
+            object.damage = options.longs === String ? $util.Long.prototype.toString.call(message.damage) : options.longs === Number ? new $util.LongBits(message.damage.low >>> 0, message.damage.high >>> 0).toNumber() : message.damage;
+        if (message.bestDamage != null && Object.hasOwnProperty.call(message, "bestDamage"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.bestDamage = typeof message.bestDamage === "number" ? BigInt(message.bestDamage) : $util.Long.fromBits(message.bestDamage.low >>> 0, message.bestDamage.high >>> 0, false).toBigInt();
+          else if (typeof message.bestDamage === "number")
+            object.bestDamage = options.longs === String ? String(message.bestDamage) : message.bestDamage;
+          else
+            object.bestDamage = options.longs === String ? $util.Long.prototype.toString.call(message.bestDamage) : options.longs === Number ? new $util.LongBits(message.bestDamage.low >>> 0, message.bestDamage.high >>> 0).toNumber() : message.bestDamage;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.FloatingIslandsState.toObject(message.state, options, q + 1);
+        if (message.rewards && message.rewards.length) {
+          object.rewards = [];
+          for (let j = 0; j < message.rewards.length; ++j)
+            object.rewards[j] = $root.mxzg.game.SmithItemAmount.toObject(message.rewards[j], options, q + 1);
+        }
+        if (message.battleReport != null && Object.hasOwnProperty.call(message, "battleReport"))
+          object.battleReport = $root.mxzg.game.BattleReplay.toObject(message.battleReport, options, q + 1);
+        return object;
+      };
+      FloatingIslandsChallengeReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      FloatingIslandsChallengeReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.FloatingIslandsChallengeReceipt";
+      };
+      return FloatingIslandsChallengeReceipt;
+    })();
+    game.FloatingIslandsBuyCountRequest = (function() {
+      function FloatingIslandsBuyCountRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      FloatingIslandsBuyCountRequest.prototype.requestId = "";
+      FloatingIslandsBuyCountRequest.prototype.expectedSessionDay = "";
+      FloatingIslandsBuyCountRequest.prototype.expectedBoughtCount = 0;
+      FloatingIslandsBuyCountRequest.prototype.expectedPrice = 0;
+      FloatingIslandsBuyCountRequest.create = function create(properties) {
+        return new FloatingIslandsBuyCountRequest(properties);
+      };
+      FloatingIslandsBuyCountRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.expectedSessionDay);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.expectedBoughtCount);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.expectedPrice);
+        return writer;
+      };
+      FloatingIslandsBuyCountRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.FloatingIslandsBuyCountRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.expectedSessionDay = reader.string();
+              break;
+            }
+            case 3: {
+              message.expectedBoughtCount = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.expectedPrice = reader.uint32();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedSessionDay"))
+          throw $util.ProtocolError("missing required 'expectedSessionDay'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedBoughtCount"))
+          throw $util.ProtocolError("missing required 'expectedBoughtCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "expectedPrice"))
+          throw $util.ProtocolError("missing required 'expectedPrice'", { instance: message });
+        return message;
+      };
+      FloatingIslandsBuyCountRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.expectedSessionDay))
+          return "expectedSessionDay: string expected";
+        if (!$util.isInteger(message.expectedBoughtCount))
+          return "expectedBoughtCount: integer expected";
+        if (!$util.isInteger(message.expectedPrice))
+          return "expectedPrice: integer expected";
+        return null;
+      };
+      FloatingIslandsBuyCountRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.FloatingIslandsBuyCountRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.FloatingIslandsBuyCountRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.FloatingIslandsBuyCountRequest();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.expectedSessionDay != null)
+          message.expectedSessionDay = String(object.expectedSessionDay);
+        if (object.expectedBoughtCount != null)
+          message.expectedBoughtCount = object.expectedBoughtCount >>> 0;
+        if (object.expectedPrice != null)
+          message.expectedPrice = object.expectedPrice >>> 0;
+        return message;
+      };
+      FloatingIslandsBuyCountRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.expectedSessionDay = "";
+          object.expectedBoughtCount = 0;
+          object.expectedPrice = 0;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.expectedSessionDay != null && Object.hasOwnProperty.call(message, "expectedSessionDay"))
+          object.expectedSessionDay = message.expectedSessionDay;
+        if (message.expectedBoughtCount != null && Object.hasOwnProperty.call(message, "expectedBoughtCount"))
+          object.expectedBoughtCount = message.expectedBoughtCount;
+        if (message.expectedPrice != null && Object.hasOwnProperty.call(message, "expectedPrice"))
+          object.expectedPrice = message.expectedPrice;
+        return object;
+      };
+      FloatingIslandsBuyCountRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      FloatingIslandsBuyCountRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.FloatingIslandsBuyCountRequest";
+      };
+      return FloatingIslandsBuyCountRequest;
+    })();
+    game.FloatingIslandsBuyCountReceipt = (function() {
+      function FloatingIslandsBuyCountReceipt(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      FloatingIslandsBuyCountReceipt.prototype.requestId = "";
+      FloatingIslandsBuyCountReceipt.prototype.sessionDay = "";
+      FloatingIslandsBuyCountReceipt.prototype.boughtCount = 0;
+      FloatingIslandsBuyCountReceipt.prototype.paidDiamonds = 0;
+      FloatingIslandsBuyCountReceipt.prototype.state = null;
+      FloatingIslandsBuyCountReceipt.create = function create(properties) {
+        return new FloatingIslandsBuyCountReceipt(properties);
+      };
+      FloatingIslandsBuyCountReceipt.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.requestId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.sessionDay);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).uint32(message.boughtCount);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.paidDiamonds);
+        $root.mxzg.game.FloatingIslandsState.encode(message.state, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      FloatingIslandsBuyCountReceipt.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.FloatingIslandsBuyCountReceipt();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.requestId = reader.string();
+              break;
+            }
+            case 2: {
+              message.sessionDay = reader.string();
+              break;
+            }
+            case 3: {
+              message.boughtCount = reader.uint32();
+              break;
+            }
+            case 4: {
+              message.paidDiamonds = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.state = $root.mxzg.game.FloatingIslandsState.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "requestId"))
+          throw $util.ProtocolError("missing required 'requestId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sessionDay"))
+          throw $util.ProtocolError("missing required 'sessionDay'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "boughtCount"))
+          throw $util.ProtocolError("missing required 'boughtCount'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "paidDiamonds"))
+          throw $util.ProtocolError("missing required 'paidDiamonds'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "state"))
+          throw $util.ProtocolError("missing required 'state'", { instance: message });
+        return message;
+      };
+      FloatingIslandsBuyCountReceipt.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.requestId))
+          return "requestId: string expected";
+        if (!$util.isString(message.sessionDay))
+          return "sessionDay: string expected";
+        if (!$util.isInteger(message.boughtCount))
+          return "boughtCount: integer expected";
+        if (!$util.isInteger(message.paidDiamonds))
+          return "paidDiamonds: integer expected";
+        {
+          let error = $root.mxzg.game.FloatingIslandsState.verify(message.state, long + 1);
+          if (error)
+            return "state." + error;
+        }
+        return null;
+      };
+      FloatingIslandsBuyCountReceipt.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.FloatingIslandsBuyCountReceipt)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.FloatingIslandsBuyCountReceipt: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.FloatingIslandsBuyCountReceipt();
+        if (object.requestId != null)
+          message.requestId = String(object.requestId);
+        if (object.sessionDay != null)
+          message.sessionDay = String(object.sessionDay);
+        if (object.boughtCount != null)
+          message.boughtCount = object.boughtCount >>> 0;
+        if (object.paidDiamonds != null)
+          message.paidDiamonds = object.paidDiamonds >>> 0;
+        if (object.state != null) {
+          if (!$util.isObject(object.state))
+            throw TypeError(".mxzg.game.FloatingIslandsBuyCountReceipt.state: object expected");
+          message.state = $root.mxzg.game.FloatingIslandsState.fromObject(object.state, long + 1);
+        }
+        return message;
+      };
+      FloatingIslandsBuyCountReceipt.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.requestId = "";
+          object.sessionDay = "";
+          object.boughtCount = 0;
+          object.paidDiamonds = 0;
+          object.state = null;
+        }
+        if (message.requestId != null && Object.hasOwnProperty.call(message, "requestId"))
+          object.requestId = message.requestId;
+        if (message.sessionDay != null && Object.hasOwnProperty.call(message, "sessionDay"))
+          object.sessionDay = message.sessionDay;
+        if (message.boughtCount != null && Object.hasOwnProperty.call(message, "boughtCount"))
+          object.boughtCount = message.boughtCount;
+        if (message.paidDiamonds != null && Object.hasOwnProperty.call(message, "paidDiamonds"))
+          object.paidDiamonds = message.paidDiamonds;
+        if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+          object.state = $root.mxzg.game.FloatingIslandsState.toObject(message.state, options, q + 1);
+        return object;
+      };
+      FloatingIslandsBuyCountReceipt.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      FloatingIslandsBuyCountReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.FloatingIslandsBuyCountReceipt";
+      };
+      return FloatingIslandsBuyCountReceipt;
+    })();
+    game.FloatingIslandsRankRequest = (function() {
+      function FloatingIslandsRankRequest(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      FloatingIslandsRankRequest.prototype.sessionDay = "";
+      FloatingIslandsRankRequest.create = function create(properties) {
+        return new FloatingIslandsRankRequest(properties);
+      };
+      FloatingIslandsRankRequest.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        if (message.sessionDay != null && Object.hasOwnProperty.call(message, "sessionDay"))
+          writer.uint32(
+            /* id 1, wireType 2 =*/
+            10
+          ).string(message.sessionDay);
+        return writer;
+      };
+      FloatingIslandsRankRequest.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.FloatingIslandsRankRequest();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.sessionDay = reader.string();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        return message;
+      };
+      FloatingIslandsRankRequest.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (message.sessionDay != null && Object.hasOwnProperty.call(message, "sessionDay")) {
+          if (!$util.isString(message.sessionDay))
+            return "sessionDay: string expected";
+        }
+        return null;
+      };
+      FloatingIslandsRankRequest.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.FloatingIslandsRankRequest)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.FloatingIslandsRankRequest: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.FloatingIslandsRankRequest();
+        if (object.sessionDay != null)
+          message.sessionDay = String(object.sessionDay);
+        return message;
+      };
+      FloatingIslandsRankRequest.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults)
+          object.sessionDay = "";
+        if (message.sessionDay != null && Object.hasOwnProperty.call(message, "sessionDay"))
+          object.sessionDay = message.sessionDay;
+        return object;
+      };
+      FloatingIslandsRankRequest.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      FloatingIslandsRankRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.FloatingIslandsRankRequest";
+      };
+      return FloatingIslandsRankRequest;
+    })();
+    game.FloatingIslandsRankEntry = (function() {
+      function FloatingIslandsRankEntry(properties) {
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      FloatingIslandsRankEntry.prototype.rank = 0;
+      FloatingIslandsRankEntry.prototype.roleId = "";
+      FloatingIslandsRankEntry.prototype.name = "";
+      FloatingIslandsRankEntry.prototype.level = 0;
+      FloatingIslandsRankEntry.prototype.headId = 0;
+      FloatingIslandsRankEntry.prototype.borderId = 0;
+      FloatingIslandsRankEntry.prototype.totalDamage = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      FloatingIslandsRankEntry.prototype.bestDamage = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      FloatingIslandsRankEntry.prototype.lastDamageAt = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      FloatingIslandsRankEntry.create = function create(properties) {
+        return new FloatingIslandsRankEntry(properties);
+      };
+      FloatingIslandsRankEntry.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 0 =*/
+          8
+        ).uint32(message.rank);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 3, wireType 2 =*/
+          26
+        ).string(message.name);
+        writer.uint32(
+          /* id 4, wireType 0 =*/
+          32
+        ).uint32(message.level);
+        writer.uint32(
+          /* id 5, wireType 0 =*/
+          40
+        ).uint32(message.headId);
+        writer.uint32(
+          /* id 6, wireType 0 =*/
+          48
+        ).uint32(message.borderId);
+        writer.uint32(
+          /* id 7, wireType 0 =*/
+          56
+        ).int64(message.totalDamage);
+        writer.uint32(
+          /* id 8, wireType 0 =*/
+          64
+        ).int64(message.bestDamage);
+        writer.uint32(
+          /* id 9, wireType 0 =*/
+          72
+        ).int64(message.lastDamageAt);
+        return writer;
+      };
+      FloatingIslandsRankEntry.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.FloatingIslandsRankEntry();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.rank = reader.uint32();
+              break;
+            }
+            case 2: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 3: {
+              message.name = reader.string();
+              break;
+            }
+            case 4: {
+              message.level = reader.uint32();
+              break;
+            }
+            case 5: {
+              message.headId = reader.uint32();
+              break;
+            }
+            case 6: {
+              message.borderId = reader.uint32();
+              break;
+            }
+            case 7: {
+              message.totalDamage = reader.int64();
+              break;
+            }
+            case 8: {
+              message.bestDamage = reader.int64();
+              break;
+            }
+            case 9: {
+              message.lastDamageAt = reader.int64();
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "rank"))
+          throw $util.ProtocolError("missing required 'rank'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "name"))
+          throw $util.ProtocolError("missing required 'name'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "level"))
+          throw $util.ProtocolError("missing required 'level'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "headId"))
+          throw $util.ProtocolError("missing required 'headId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "borderId"))
+          throw $util.ProtocolError("missing required 'borderId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "totalDamage"))
+          throw $util.ProtocolError("missing required 'totalDamage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "bestDamage"))
+          throw $util.ProtocolError("missing required 'bestDamage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "lastDamageAt"))
+          throw $util.ProtocolError("missing required 'lastDamageAt'", { instance: message });
+        return message;
+      };
+      FloatingIslandsRankEntry.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isInteger(message.rank))
+          return "rank: integer expected";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.name))
+          return "name: string expected";
+        if (!$util.isInteger(message.level))
+          return "level: integer expected";
+        if (!$util.isInteger(message.headId))
+          return "headId: integer expected";
+        if (!$util.isInteger(message.borderId))
+          return "borderId: integer expected";
+        if (!$util.isInteger(message.totalDamage) && !(message.totalDamage && $util.isInteger(message.totalDamage.low) && $util.isInteger(message.totalDamage.high)))
+          return "totalDamage: integer|Long expected";
+        if (!$util.isInteger(message.bestDamage) && !(message.bestDamage && $util.isInteger(message.bestDamage.low) && $util.isInteger(message.bestDamage.high)))
+          return "bestDamage: integer|Long expected";
+        if (!$util.isInteger(message.lastDamageAt) && !(message.lastDamageAt && $util.isInteger(message.lastDamageAt.low) && $util.isInteger(message.lastDamageAt.high)))
+          return "lastDamageAt: integer|Long expected";
+        return null;
+      };
+      FloatingIslandsRankEntry.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.FloatingIslandsRankEntry)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.FloatingIslandsRankEntry: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.FloatingIslandsRankEntry();
+        if (object.rank != null)
+          message.rank = object.rank >>> 0;
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.name != null)
+          message.name = String(object.name);
+        if (object.level != null)
+          message.level = object.level >>> 0;
+        if (object.headId != null)
+          message.headId = object.headId >>> 0;
+        if (object.borderId != null)
+          message.borderId = object.borderId >>> 0;
+        if (object.totalDamage != null) {
+          if ($util.Long)
+            message.totalDamage = $util.Long.fromValue(object.totalDamage, false);
+          else if (typeof object.totalDamage === "string")
+            message.totalDamage = parseInt(object.totalDamage, 10);
+          else if (typeof object.totalDamage === "number")
+            message.totalDamage = object.totalDamage;
+          else if (typeof object.totalDamage === "object")
+            message.totalDamage = new $util.LongBits(object.totalDamage.low >>> 0, object.totalDamage.high >>> 0).toNumber();
+        }
+        if (object.bestDamage != null) {
+          if ($util.Long)
+            message.bestDamage = $util.Long.fromValue(object.bestDamage, false);
+          else if (typeof object.bestDamage === "string")
+            message.bestDamage = parseInt(object.bestDamage, 10);
+          else if (typeof object.bestDamage === "number")
+            message.bestDamage = object.bestDamage;
+          else if (typeof object.bestDamage === "object")
+            message.bestDamage = new $util.LongBits(object.bestDamage.low >>> 0, object.bestDamage.high >>> 0).toNumber();
+        }
+        if (object.lastDamageAt != null) {
+          if ($util.Long)
+            message.lastDamageAt = $util.Long.fromValue(object.lastDamageAt, false);
+          else if (typeof object.lastDamageAt === "string")
+            message.lastDamageAt = parseInt(object.lastDamageAt, 10);
+          else if (typeof object.lastDamageAt === "number")
+            message.lastDamageAt = object.lastDamageAt;
+          else if (typeof object.lastDamageAt === "object")
+            message.lastDamageAt = new $util.LongBits(object.lastDamageAt.low >>> 0, object.lastDamageAt.high >>> 0).toNumber();
+        }
+        return message;
+      };
+      FloatingIslandsRankEntry.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.defaults) {
+          object.rank = 0;
+          object.roleId = "";
+          object.name = "";
+          object.level = 0;
+          object.headId = 0;
+          object.borderId = 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.totalDamage = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.totalDamage = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.bestDamage = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.bestDamage = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.lastDamageAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.lastDamageAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+        }
+        if (message.rank != null && Object.hasOwnProperty.call(message, "rank"))
+          object.rank = message.rank;
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.name != null && Object.hasOwnProperty.call(message, "name"))
+          object.name = message.name;
+        if (message.level != null && Object.hasOwnProperty.call(message, "level"))
+          object.level = message.level;
+        if (message.headId != null && Object.hasOwnProperty.call(message, "headId"))
+          object.headId = message.headId;
+        if (message.borderId != null && Object.hasOwnProperty.call(message, "borderId"))
+          object.borderId = message.borderId;
+        if (message.totalDamage != null && Object.hasOwnProperty.call(message, "totalDamage"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.totalDamage = typeof message.totalDamage === "number" ? BigInt(message.totalDamage) : $util.Long.fromBits(message.totalDamage.low >>> 0, message.totalDamage.high >>> 0, false).toBigInt();
+          else if (typeof message.totalDamage === "number")
+            object.totalDamage = options.longs === String ? String(message.totalDamage) : message.totalDamage;
+          else
+            object.totalDamage = options.longs === String ? $util.Long.prototype.toString.call(message.totalDamage) : options.longs === Number ? new $util.LongBits(message.totalDamage.low >>> 0, message.totalDamage.high >>> 0).toNumber() : message.totalDamage;
+        if (message.bestDamage != null && Object.hasOwnProperty.call(message, "bestDamage"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.bestDamage = typeof message.bestDamage === "number" ? BigInt(message.bestDamage) : $util.Long.fromBits(message.bestDamage.low >>> 0, message.bestDamage.high >>> 0, false).toBigInt();
+          else if (typeof message.bestDamage === "number")
+            object.bestDamage = options.longs === String ? String(message.bestDamage) : message.bestDamage;
+          else
+            object.bestDamage = options.longs === String ? $util.Long.prototype.toString.call(message.bestDamage) : options.longs === Number ? new $util.LongBits(message.bestDamage.low >>> 0, message.bestDamage.high >>> 0).toNumber() : message.bestDamage;
+        if (message.lastDamageAt != null && Object.hasOwnProperty.call(message, "lastDamageAt"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.lastDamageAt = typeof message.lastDamageAt === "number" ? BigInt(message.lastDamageAt) : $util.Long.fromBits(message.lastDamageAt.low >>> 0, message.lastDamageAt.high >>> 0, false).toBigInt();
+          else if (typeof message.lastDamageAt === "number")
+            object.lastDamageAt = options.longs === String ? String(message.lastDamageAt) : message.lastDamageAt;
+          else
+            object.lastDamageAt = options.longs === String ? $util.Long.prototype.toString.call(message.lastDamageAt) : options.longs === Number ? new $util.LongBits(message.lastDamageAt.low >>> 0, message.lastDamageAt.high >>> 0).toNumber() : message.lastDamageAt;
+        return object;
+      };
+      FloatingIslandsRankEntry.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      FloatingIslandsRankEntry.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.FloatingIslandsRankEntry";
+      };
+      return FloatingIslandsRankEntry;
+    })();
+    game.FloatingIslandsRankState = (function() {
+      function FloatingIslandsRankState(properties) {
+        this.entries = [];
+        if (properties) {
+          for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+            if (properties[keys[i]] != null && keys[i] !== "__proto__")
+              this[keys[i]] = properties[keys[i]];
+        }
+      }
+      FloatingIslandsRankState.prototype.roleId = "";
+      FloatingIslandsRankState.prototype.sessionDay = "";
+      FloatingIslandsRankState.prototype.serverTotalDamage = $util.Long ? $util.Long.fromBits(0, 0, false) : 0;
+      FloatingIslandsRankState.prototype.entries = $util.emptyArray;
+      FloatingIslandsRankState.prototype.own = null;
+      FloatingIslandsRankState.create = function create(properties) {
+        return new FloatingIslandsRankState(properties);
+      };
+      FloatingIslandsRankState.encode = function encode(message, writer, q) {
+        if (!writer)
+          writer = $Writer.create();
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        writer.uint32(
+          /* id 1, wireType 2 =*/
+          10
+        ).string(message.roleId);
+        writer.uint32(
+          /* id 2, wireType 2 =*/
+          18
+        ).string(message.sessionDay);
+        writer.uint32(
+          /* id 3, wireType 0 =*/
+          24
+        ).int64(message.serverTotalDamage);
+        if (message.entries != null && message.entries.length)
+          for (let i = 0; i < message.entries.length; ++i)
+            $root.mxzg.game.FloatingIslandsRankEntry.encode(message.entries[i], writer.uint32(
+              /* id 4, wireType 2 =*/
+              34
+            ).fork(), q + 1).ldelim();
+        $root.mxzg.game.FloatingIslandsRankEntry.encode(message.own, writer.uint32(
+          /* id 5, wireType 2 =*/
+          42
+        ).fork(), q + 1).ldelim();
+        return writer;
+      };
+      FloatingIslandsRankState.decode = function decode(reader, length, error, long) {
+        if (!(reader instanceof $Reader))
+          reader = $Reader.create(reader);
+        if (long === void 0)
+          long = 0;
+        if (long > $Reader.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let end, message;
+        if (length === void 0)
+          end = reader.len;
+        else {
+          end = reader.pos + length;
+          if (end > reader.len)
+            throw RangeError("index out of range");
+          length = reader.len;
+          reader.len = end;
+        }
+        message = new $root.mxzg.game.FloatingIslandsRankState();
+        while (reader.pos < end) {
+          let tag = reader.uint32();
+          if (tag === error)
+            break;
+          switch (tag >>> 3) {
+            case 1: {
+              message.roleId = reader.string();
+              break;
+            }
+            case 2: {
+              message.sessionDay = reader.string();
+              break;
+            }
+            case 3: {
+              message.serverTotalDamage = reader.int64();
+              break;
+            }
+            case 4: {
+              if (!(message.entries && message.entries.length))
+                message.entries = [];
+              message.entries.push($root.mxzg.game.FloatingIslandsRankEntry.decode(reader, reader.uint32(), void 0, long + 1));
+              break;
+            }
+            case 5: {
+              message.own = $root.mxzg.game.FloatingIslandsRankEntry.decode(reader, reader.uint32(), void 0, long + 1);
+              break;
+            }
+            default:
+              reader.skipType(tag & 7, long);
+              break;
+          }
+        }
+        if (length !== void 0) {
+          if (reader.pos !== end)
+            throw RangeError("index out of range");
+          reader.len = length;
+        }
+        if (!Object.hasOwnProperty.call(message, "roleId"))
+          throw $util.ProtocolError("missing required 'roleId'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "sessionDay"))
+          throw $util.ProtocolError("missing required 'sessionDay'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "serverTotalDamage"))
+          throw $util.ProtocolError("missing required 'serverTotalDamage'", { instance: message });
+        if (!Object.hasOwnProperty.call(message, "own"))
+          throw $util.ProtocolError("missing required 'own'", { instance: message });
+        return message;
+      };
+      FloatingIslandsRankState.verify = function verify(message, long) {
+        if (typeof message !== "object" || message === null)
+          return "object expected";
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          return "maximum nesting depth exceeded";
+        if (!$util.isString(message.roleId))
+          return "roleId: string expected";
+        if (!$util.isString(message.sessionDay))
+          return "sessionDay: string expected";
+        if (!$util.isInteger(message.serverTotalDamage) && !(message.serverTotalDamage && $util.isInteger(message.serverTotalDamage.low) && $util.isInteger(message.serverTotalDamage.high)))
+          return "serverTotalDamage: integer|Long expected";
+        if (message.entries != null && Object.hasOwnProperty.call(message, "entries")) {
+          if (!Array.isArray(message.entries))
+            return "entries: array expected";
+          for (let i = 0; i < message.entries.length; ++i) {
+            let error = $root.mxzg.game.FloatingIslandsRankEntry.verify(message.entries[i], long + 1);
+            if (error)
+              return "entries." + error;
+          }
+        }
+        {
+          let error = $root.mxzg.game.FloatingIslandsRankEntry.verify(message.own, long + 1);
+          if (error)
+            return "own." + error;
+        }
+        return null;
+      };
+      FloatingIslandsRankState.fromObject = function fromObject(object, long) {
+        if (object instanceof $root.mxzg.game.FloatingIslandsRankState)
+          return object;
+        if (!$util.isObject(object))
+          throw TypeError(".mxzg.game.FloatingIslandsRankState: object expected");
+        if (long === void 0)
+          long = 0;
+        if (long > $util.recursionLimit)
+          throw Error("maximum nesting depth exceeded");
+        let message = new $root.mxzg.game.FloatingIslandsRankState();
+        if (object.roleId != null)
+          message.roleId = String(object.roleId);
+        if (object.sessionDay != null)
+          message.sessionDay = String(object.sessionDay);
+        if (object.serverTotalDamage != null) {
+          if ($util.Long)
+            message.serverTotalDamage = $util.Long.fromValue(object.serverTotalDamage, false);
+          else if (typeof object.serverTotalDamage === "string")
+            message.serverTotalDamage = parseInt(object.serverTotalDamage, 10);
+          else if (typeof object.serverTotalDamage === "number")
+            message.serverTotalDamage = object.serverTotalDamage;
+          else if (typeof object.serverTotalDamage === "object")
+            message.serverTotalDamage = new $util.LongBits(object.serverTotalDamage.low >>> 0, object.serverTotalDamage.high >>> 0).toNumber();
+        }
+        if (object.entries) {
+          if (!Array.isArray(object.entries))
+            throw TypeError(".mxzg.game.FloatingIslandsRankState.entries: array expected");
+          message.entries = [];
+          for (let i = 0; i < object.entries.length; ++i) {
+            if (!$util.isObject(object.entries[i]))
+              throw TypeError(".mxzg.game.FloatingIslandsRankState.entries: object expected");
+            message.entries[i] = $root.mxzg.game.FloatingIslandsRankEntry.fromObject(object.entries[i], long + 1);
+          }
+        }
+        if (object.own != null) {
+          if (!$util.isObject(object.own))
+            throw TypeError(".mxzg.game.FloatingIslandsRankState.own: object expected");
+          message.own = $root.mxzg.game.FloatingIslandsRankEntry.fromObject(object.own, long + 1);
+        }
+        return message;
+      };
+      FloatingIslandsRankState.toObject = function toObject(message, options, q) {
+        if (!options)
+          options = {};
+        if (q === void 0)
+          q = 0;
+        if (q > $util.recursionLimit)
+          throw Error("max depth exceeded");
+        let object = {};
+        if (options.arrays || options.defaults)
+          object.entries = [];
+        if (options.defaults) {
+          object.roleId = "";
+          object.sessionDay = "";
+          if ($util.Long) {
+            let long = new $util.Long(0, 0, false);
+            object.serverTotalDamage = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+          } else
+            object.serverTotalDamage = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+          object.own = null;
+        }
+        if (message.roleId != null && Object.hasOwnProperty.call(message, "roleId"))
+          object.roleId = message.roleId;
+        if (message.sessionDay != null && Object.hasOwnProperty.call(message, "sessionDay"))
+          object.sessionDay = message.sessionDay;
+        if (message.serverTotalDamage != null && Object.hasOwnProperty.call(message, "serverTotalDamage"))
+          if (typeof BigInt !== "undefined" && options.longs === BigInt)
+            object.serverTotalDamage = typeof message.serverTotalDamage === "number" ? BigInt(message.serverTotalDamage) : $util.Long.fromBits(message.serverTotalDamage.low >>> 0, message.serverTotalDamage.high >>> 0, false).toBigInt();
+          else if (typeof message.serverTotalDamage === "number")
+            object.serverTotalDamage = options.longs === String ? String(message.serverTotalDamage) : message.serverTotalDamage;
+          else
+            object.serverTotalDamage = options.longs === String ? $util.Long.prototype.toString.call(message.serverTotalDamage) : options.longs === Number ? new $util.LongBits(message.serverTotalDamage.low >>> 0, message.serverTotalDamage.high >>> 0).toNumber() : message.serverTotalDamage;
+        if (message.entries && message.entries.length) {
+          object.entries = [];
+          for (let j = 0; j < message.entries.length; ++j)
+            object.entries[j] = $root.mxzg.game.FloatingIslandsRankEntry.toObject(message.entries[j], options, q + 1);
+        }
+        if (message.own != null && Object.hasOwnProperty.call(message, "own"))
+          object.own = $root.mxzg.game.FloatingIslandsRankEntry.toObject(message.own, options, q + 1);
+        return object;
+      };
+      FloatingIslandsRankState.prototype.toJSON = function toJSON() {
+        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      };
+      FloatingIslandsRankState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        if (typeUrlPrefix === void 0) {
+          typeUrlPrefix = "type.googleapis.com";
+        }
+        return typeUrlPrefix + "/mxzg.game.FloatingIslandsRankState";
+      };
+      return FloatingIslandsRankState;
     })();
     return game;
   })();

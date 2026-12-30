@@ -31,6 +31,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -55,6 +56,8 @@ class BlackMarketServiceTest {
     private static final int HERO_PROOF = 901802;
     private static final int PROPHECY = 100300;
     private static final int PROPHECY_DUST = 900603;
+    private static final int FLOATING = 102200;
+    private static final int FLOATING_TOKEN = 902034;
     /** 玩家从竞技场和黑市访问同一本购买记录。 */
     private static final int ARENA = 100500;
 
@@ -289,6 +292,88 @@ class BlackMarketServiceTest {
         jdbc.update("UPDATE game_server SET opened_at_seconds=? WHERE id='local-1'", clock.epochSeconds());
         verifyEntireShelf(player, HERO, HERO_PROOF, 18);
         verifyEntireShelf(player, PROPHECY, PROPHECY_DUST, 90);
+    }
+
+    /** 周一没有挑战，80 级仍可兑换全部浮空商品。 */
+    @Test
+    void floatingShopRemainsOpenOutsideChallengeDays(@Autowired ApplicationContext app) {
+        try {
+            clock.setEpochSeconds(Instant.parse("2026-12-28T06:00:00Z").getEpochSecond());
+            verifyFloatingShop(app);
+        } finally {
+            clock.reset();
+        }
+    }
+
+    /** H2 与 MySqlIT 共跑同一套报价、实际库存、限购和幂等断言。 */
+    static void verifyFloatingShop(ApplicationContext app) {
+        var market = app.getBean(BlackMarketService.class);
+        var inventory = app.getBean(InventoryService.class);
+        var jdbc = app.getBean(JdbcTemplate.class);
+        var roles = app.getBean(RoleRepository.class);
+        var player = app.getBean(DevelopmentLoginService.class).login("flt_" + id().substring(0, 12), "local-1");
+        String role = player.role().id();
+        String token = "Bearer " + player.session().accessToken();
+        jdbc.update("UPDATE game_role SET role_level=79 WHERE id=?", role);
+        assertTrue(market.list(token, STALL).tabs().stream().noneMatch(tab -> tab.shopType() == FLOATING));
+        assertFailure("BLACK_MARKET_LOCKED", () -> market.list(token, FLOATING));
+        assertFailure("BLACK_MARKET_LOCKED", () -> market.buy(token, id(), FLOATING, 1, 1, 1));
+        jdbc.update("UPDATE game_role SET role_level=80 WHERE id=?", role);
+        var shelf = market.list(token, FLOATING);
+        assertTrue(shelf.tabs().stream().anyMatch(tab -> tab.shopType() == FLOATING && tab.available()));
+        assertEquals(1, shelf.shelfVersion());
+        assertEquals(0, shelf.nextRefreshAt());
+        assertEquals(FLOATING_TOKEN, shelf.currencyItemId());
+        assertEquals(List.of(20405007, 20505014, 20305014, 20105020, 20205022, 20005000, 902001, 901401),
+                shelf.offers().stream().map(MarketService.Offer::itemId).toList());
+        assertEquals(List.of(50L, 50L, 50L, 50L, 50L, 50L, 100L, 1000L),
+                shelf.offers().stream().map(MarketService.Offer::quantity).toList());
+        assertEquals(List.of(50000L, 50000L, 37500L, 37500L, 37500L, 7500L, 7500L, 5000L),
+                shelf.offers().stream().map(MarketService.Offer::costQuantity).toList());
+        assertTrue(shelf.offers().stream().allMatch(row -> row.purchasable() && row.costItemId() == FLOATING_TOKEN
+                && row.purchaseLimit() == 0 && row.purchased() == 0));
+        long revision = roles.revision(role);
+        assertFailure("BLACK_MARKET_SHELF_CHANGED", () -> market.buy(token, id(), FLOATING, 2, 1, 1));
+        assertFailure("BLACK_MARKET_INSUFFICIENT", () -> market.buy(token, id(), FLOATING, 1, 1, 1));
+        assertEquals(revision, roles.revision(role));
+        long budget = shelf.offers().stream().mapToLong(MarketService.Offer::costQuantity).sum() * 2;
+        new TransactionTemplate(app.getBean(PlatformTransactionManager.class)).executeWithoutResult(
+                status -> inventory.credit(role, FLOATING_TOKEN, budget));
+        long remaining = budget;
+        for (var row : shelf.offers()) {
+            long previous = inventory.find(role, row.itemId()).map(InventoryService.Item::quantity).orElse(0L);
+            String request = id();
+            revision = roles.revision(role);
+            var receipt = market.buy(token, request, FLOATING, 1, row.productId(), 2);
+            assertEquals(revision + 1, receipt.assetRevision());
+            assertEquals(shelf, receipt.state());
+            assertEquals(receipt, market.buy(token, request, FLOATING, 1, row.productId(), 2));
+            assertFailure("IDEMPOTENCY_CONFLICT", () -> market.buy(token, request, FLOATING, 1, row.productId(), 1));
+            assertEquals(receipt.assetRevision(), roles.revision(role));
+            remaining -= row.costQuantity() * 2;
+            assertEquals(remaining, inventory.find(role, FLOATING_TOKEN).map(InventoryService.Item::quantity).orElse(0L));
+            assertEquals(previous + row.quantity() * 2, inventory.find(role, row.itemId()).orElseThrow().quantity());
+        }
+        assertEquals(0, remaining);
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_black_market_purchase WHERE role_id=?", Integer.class, role));
+        assertEquals(8, jdbc.queryForObject("SELECT COUNT(*) FROM game_black_market_request WHERE role_id=?", Integer.class, role));
+    }
+
+    /** 浮空战令已扣但背包放不下奖励时，拒绝整笔交易并回滚扣费及版本。 */
+    @Test
+    void floatingRewardFailureRollsBackTokensAndReceipt() {
+        var player = player(80, 0);
+        credit(player, FLOATING_TOKEN, 5000);
+        credit(player, 901401, Long.MAX_VALUE);
+        long before = roles.revision(player.id());
+        events.clear();
+        assertThrows(ArithmeticException.class, () -> market.buy(player.token(), id(), FLOATING, 1, 8, 1));
+        assertEquals(5000, quantity(player, FLOATING_TOKEN));
+        assertEquals(before, roles.revision(player.id()));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_black_market_request WHERE role_id=?",
+                Integer.class, player.id()));
+        assertEquals(0, events.stream(AssetSyncService.Changed.class).count());
+        assertEquals(0, events.stream(RewardFeedbackService.Committed.class).count());
     }
 
     /** 每份货架仅准备刚好可各买一份的余额，确保每件商品按真实报价发放。 */

@@ -17,6 +17,7 @@ import { DAILY_DUNGEON_REPLAY_ROSTERS } from "../../../game/config/DailyGoldRepl
 import { DREAMLAND_REPLAY_ROSTERS } from "../../../game/config/DreamlandReplayRoster.generated";
 import { GUILD_DUNGEON_REPLAY_ROSTERS } from "../../../game/config/GuildDungeonReplayRoster.generated";
 import { GUILD_WORLD_BOSS_REPLAY_ROSTERS } from "../../../game/config/GuildWorldBossReplayRoster.generated";
+import { FLOATING_ISLANDS_RULES } from "../../../game/config/FloatingIslandsRules.generated";
 import { HADES_RULES } from "../../../game/config/HadesRules.generated";
 import { RUINS_REPLAY_GUARDS } from "../data/RuinsReplayRoster.generated";
 import { SHELTER_REPLAY_GUARDS } from "../../../game/config/ShelterReplayRoster.generated";
@@ -770,6 +771,17 @@ export class BattleReplayUtils {
 
     /** 按战报场景定位同源守军，世界首领使用每日轮换配置，圣殿按实际进化档定位。 */
     private static configuredRoster(scenario: string): readonly (readonly [number, number, number, number])[] | undefined {
+        if (scenario.startsWith("floating:")) {
+            // 旧场次按冻结的上海自然日核验。UTC 仅用来拒绝诸如 2 月 30 日的无效日期。
+            const day = scenario.slice("floating:".length);
+            if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(day) || day.startsWith("0000")) {
+                return undefined;
+            }
+            const date = new Date(day + "T00:00:00Z");
+            const row = FLOATING_ISLANDS_RULES.boss;
+            return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day
+                ? [[row.position, row.templateId, row.level, row.star]] : undefined;
+        }
         if (scenario.startsWith("hades:")) {
             const row = HADES_RULES.floors.find(entry => scenario === `hades:${entry.domain}:${entry.floor}`);
             return row && [[row.position, row.templateId, row.level, row.star]];
@@ -827,6 +839,10 @@ export class BattleReplayUtils {
     /** 按同源配置核对冻结的守军；我方沿用出战阵容的通用身份校验。 */
     private static validateConfiguredRoster(scenario: string, roster: readonly BattleReplayUnitData[],
         expected: readonly (readonly [number, number, number, number])[]): void {
+        if (scenario.startsWith("floating:") && roster.some(unit => unit.initialHp !== unit.maxHp
+            || (unit.faction === 2 && unit.maxHp !== FLOATING_ISLANDS_RULES.boss.maxHp))) {
+            throw new Error("浮空岛战报初始生命无效");
+        }
         // 冥域每层均为独立战斗。守军入场上限已含永久被动，直接按冻结值核对。
         if (scenario.startsWith("hades:") && roster.some(unit => unit.initialHp !== unit.maxHp)) {
             throw new Error("冥域战报初始生命未满");

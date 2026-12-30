@@ -4,6 +4,7 @@
  */
 import type { DailyDungeonKind, DreamlandStateData, RainbowSettlement, TrialBattle } from "../../game/protocol/Protocol";
 import type { DailyDungeonBattleData } from "../dungeon/data/DungeonModelData";
+import type { FloatingIslandsChallengeReceipt } from "../floating/data/FloatingIslandsData";
 import type { GuildDungeonPlaybackData } from "../guild/data/GuildModelData";
 import type { HadesChallengeReceipt } from "../hades/data/HadesData";
 import type { RuinsChallengeReceipt } from "../ruins/data/RuinsData";
@@ -24,6 +25,7 @@ interface Payloads {
     shelter: ShelterActionReceipt;
     ruins: RuinsChallengeReceipt;
     hades: HadesChallengeReceipt;
+    floating: FloatingIslandsChallengeReceipt;
     arena: SettledBattleData;
     tower: SettledBattleData;
     "guild-dungeon": GuildDungeonPlaybackData;
@@ -85,6 +87,14 @@ export class BattleSessionManager {
         this.sessions.set(channel, session);
         this.syncTimer();
         return session;
+    }
+
+    /** 挑战回执和战报场次必须一致。只用冻结战报，不读当前阵容或当日时间。 */
+    public startFloating(receipt: FloatingIslandsChallengeReceipt, title: string): BattleSession<"floating"> {
+        if (receipt.battleReport.scenario !== "floating:" + receipt.sessionDay) {
+            throw new Error("浮空岛战报与挑战日期不符");
+        }
+        return this.start("floating", BattleReplayUtils.encodeVerified(receipt.battleReport), title, receipt);
     }
 
     /** 冥域两域共用一个独立通道，回执与战报必须指向同层、同一结果。 */

@@ -101,6 +101,40 @@ function checkInventoryIdentity(){
  model.reset();assert.equal(model.snapshot.timedItems.length,0);
 }
 
+/** 登录和失败帧也占用单连接额度。排队不扩容，换号时旧连接的待发帧必须一起撤销。 */
+async function checkLoginBurst(): Promise<void> {
+ const server = new Server();
+ server.gmFailure = "UNKNOWN_MESSAGE";
+ const socket = new GlobalSocket("ws://127.0.0.1:18080/api/v1/game/socket", {
+  ...MAIN_SOCKET_OPTIONS, create: server.create, validateSnapshot: () => {}, heartbeatMs: 100000, requestsPerSecond: 32,
+ });
+ const send = () => socket.request("a".repeat(43), "gm.status");
+ const batch = (n: number) => Promise.all(Array.from({ length: n },
+  () => assert.rejects(send(), { code: "UNKNOWN_MESSAGE" })));
+ const fill = async () => {
+  await socket.login("player", "local-1");
+  await batch(16);
+  await batch(15);
+ };
+ try {
+  await fill();
+  const queued = batch(4);
+  assert.equal(server.requests.length, 32);
+  assert.equal(socket.availableRequestSlots, 12);
+  await queued;
+  assert.equal(server.requests.length, 36);
+  await fill();
+  const cancelled = Promise.all(Array.from({ length: 16 }, () => assert.rejects(send(), { code: "SESSION_CHANGED" })));
+  await assert.rejects(send(), { code: "BUSY" });
+  await socket.login("other", "local-1");
+  await cancelled;
+  assert.equal(server.requests.length, 69);
+  assert.equal(socket.availableRequestSlots, 16);
+ } finally {
+  socket.disconnect();
+ }
+}
+
 /** 验证当前连接的心跳校时，旧连接的迟到心跳在后台和新鉴权后都不能校时。 */
 async function checkServerClockHeartbeat(): Promise<void> {
  const server = new Server();
@@ -776,6 +810,7 @@ async function main(){
  await checkLanServerRouting();
  checkServerClockFrameTime();
  await checkServerClockHeartbeat();
+ await checkLoginBurst();
  await checkAuthenticatedReceipts();
  await checkLogoutDuringNotification();
  await checkTavernSnapshotTransport();

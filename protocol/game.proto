@@ -452,6 +452,13 @@ message Frame {
     HadesSweepReceipt hades_sweep_receipt = 442;
     HadesRankRequest hades_rank_request = 443;
     HadesRankState hades_rank_state = 444;
+    FloatingIslandsState floating_islands_state = 445;
+    FloatingIslandsChallengeRequest floating_islands_challenge_request = 446;
+    FloatingIslandsChallengeReceipt floating_islands_challenge_receipt = 447;
+    FloatingIslandsBuyCountRequest floating_islands_buy_count_request = 448;
+    FloatingIslandsBuyCountReceipt floating_islands_buy_count_receipt = 449;
+    FloatingIslandsRankRequest floating_islands_rank_request = 450;
+    FloatingIslandsRankState floating_islands_rank_state = 451;
   }
 }
 
@@ -5726,4 +5733,80 @@ message HadesRankState {
   required uint32 domain = 2;
   repeated HadesRankEntry entries = 3;
   required HadesRankEntry own = 4;
+}
+
+// 浮空岛使用上海活动日 YYYY-MM-DD。阶段 1 为关闭，2 为挑战，3 为结算展示，阶段末为 Unix 秒。
+message FloatingIslandsState {
+  required string role_id = 1;
+  required string session_day = 2;
+  required uint32 stage = 3;
+  required int64 stage_end_at_seconds = 4;
+  required int64 server_total_damage = 5;
+  required int64 own_total_damage = 6;
+  required int64 own_best_damage = 7;
+  required uint32 remaining_attempts = 8;
+  required uint32 bought_count = 9;
+  required uint32 max_buy_count = 10;
+  required uint32 next_buy_price = 11;
+  repeated FloatingIslandsRankEntry top_three = 12;
+  required uint32 required_role_level = 13;
+  required uint32 required_world_level = 14;
+  required int64 asset_revision = 15;
+}
+
+message FloatingIslandsChallengeRequest {
+  required string request_id = 1;
+  required string expected_session_day = 2;
+}
+
+// 挑战回执随附本场冻结战报和即时奖励，角色与资产版本取自 state。
+message FloatingIslandsChallengeReceipt {
+  required string request_id = 1;
+  required string session_day = 2;
+  required int64 damage = 3;
+  required int64 best_damage = 4;
+  required FloatingIslandsState state = 5;
+  repeated SmithItemAmount rewards = 6;
+  required BattleReplay battle_report = 7;
+}
+
+// 首次购买须显式发送 0。已购次数与本次钻石报价均须匹配，防止跨档扣费。
+message FloatingIslandsBuyCountRequest {
+  required string request_id = 1;
+  required string expected_session_day = 2;
+  required uint32 expected_bought_count = 3;
+  required uint32 expected_price = 4;
+}
+
+message FloatingIslandsBuyCountReceipt {
+  required string request_id = 1;
+  required string session_day = 2;
+  required uint32 bought_count = 3;
+  required uint32 paid_diamonds = 4;
+  required FloatingIslandsState state = 5;
+}
+
+message FloatingIslandsRankRequest {
+  optional string session_day = 1;
+}
+
+// 同伤时按达成时间和角色 ID 排序。未参战者 own.rank 为 0，榜外参战者仍返回实际名次。
+message FloatingIslandsRankEntry {
+  required uint32 rank = 1;
+  required string role_id = 2;
+  required string name = 3;
+  required uint32 level = 4;
+  required uint32 head_id = 5;
+  required uint32 border_id = 6;
+  required int64 total_damage = 7;
+  required int64 best_damage = 8;
+  required int64 last_damage_at = 9;
+}
+
+message FloatingIslandsRankState {
+  required string role_id = 1;
+  required string session_day = 2;
+  required int64 server_total_damage = 3;
+  repeated FloatingIslandsRankEntry entries = 4;
+  required FloatingIslandsRankEntry own = 5;
 }

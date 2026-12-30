@@ -31,11 +31,14 @@ final class BattleTalentEffects {
         return count == 0 && triggered(art) ? new BattleEffectPlan(true, List.copyOf(roots)) : null;
     }
 
-    /** 不计面板的三项永久自身加成。只在开场安装，接受原表已核对的正向属性和生命比例。 */
+    /** 不计面板的永久自身加成。只在开场安装，接受原表已核对的正向属性和生命比例。 */
     static boolean permanentSelf(Art art) {
         var health = node(163, e -> valid(e) && BattleEffectShape.spec(e, 999, 0, 0));
         return BattleEffectPattern.self(stat(202, 999, 0), stat(204, 999, 0), health).matches(art)
-                || BattleEffectPattern.self(stat(201, 999, 0), stat(207, 999, 0), stat(222, 999, 0)).matches(art);
+                || BattleEffectPattern.self(stat(201, 999, 0), stat(207, 999, 0), stat(222, 999, 0)).matches(art)
+                || BattleEffectPattern.self(stat(201, 999, 0), stat(207, 999, 0), stat(222, 999, 0),
+                        stat(227, 999, 0)).matches(art)
+                || BattleEffectPattern.self(stat(212, 999, 0)).matches(art);
     }
 
     /** 旧表 163 的第一项为生命上限比例，其余面板项为属性号、增量。 */
