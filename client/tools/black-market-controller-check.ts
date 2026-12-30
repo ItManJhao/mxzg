@@ -20,6 +20,7 @@ import { BlackMarketController } from "../assets/scripts/features/blackmarket/Bl
 import { BlackMarketModel } from "../assets/scripts/features/blackmarket/BlackMarketModel";
 import {
     BLACK_MARKET_STALL,
+    BLACK_MARKET_TIME_TOWER,
     type BlackMarketOffer,
     type BlackMarketPurchaseData,
     type BlackMarketState,
@@ -541,6 +542,99 @@ async function checkHeroShelf(): Promise<void> {
         nextShelf().reply(closed);
         assert.equal(price.disabled, true, "重开不沿用关窗前的查询");
         fixture.checkEmpty();
+        page.runClose();
+        const rules = JSON.parse(readFileSync("backend/src/main/resources/gameplay/black-market-rules.json", "utf8"));
+        const shopType = BLACK_MARKET_TIME_TOWER;
+        assert.equal(shopType, 102300);
+        const catalog = rules.tabs.find(row => row.shopType === shopType);
+        assert.deepEqual([catalog.minimumLevel, catalog.currencyItemId, catalog.refreshMode], [80, 902035, 2]);
+        const monday = Date.parse("2026-12-21T00:00:00+08:00");
+        const state = { ...shelf(50, shopType), currencyItemId: catalog.currencyItemId,
+            nextRefreshAt: monday / 1000, tabs: rules.tabs.map(row => ({ ...row, available: true })),
+            offers: catalog.products.map(row => ({ ...row, productId: row.id, purchased: 0, purchasable: true })) };
+        const towerList = () => fixture.next(Protocol.BLACK_MARKET_LIST, { shopType });
+        BagModel.instance.replaceAll([{ itemId: 902035, quantity: 90000, instanceId: "1" }]);
+        for (const [locale, day] of [["zh-Hans", "周一"], ["ja", "月曜"]]) {
+            await installUiLocale(locale);
+            // 各语言独立复现同一周，清除上个用例已升至 51 版的报价。
+            market.resetSession();
+            GlobalClock.instance.synchronize(monday - 30_000);
+            page.runOpen({ shopType });
+            towerList().reply(state);
+            assert.equal(count, 7);
+            assert.equal(state.tabs[focused].shopType, shopType);
+            assert.equal(icon, GameAssetPathUtils.item(902035));
+            assert(reset.active && notice.string.includes(day) && notice.string.includes("00:00:"), notice.string);
+            for (index = 0; index < 7; index++) {
+                const offer = state.offers[index];
+                assert.deepEqual([offer.costItemId, offer.purchaseLimit], [902035, 0]);
+                page["render"]();
+                assert.equal(limit.string, GlobalI18n.instance.t("blackmarket.unlimited"));
+                clickPrice();
+                assert.equal(child, MarketBuyView);
+                assert.equal(args.read().maximum, Math.floor(90000 / offer.costQuantity));
+                const quantity = index % 2 + 1;
+                args.buy(quantity);
+                const order = fixture.next(Protocol.BLACK_MARKET_BUY);
+                const { requestId } = order.body as BlackMarketPurchaseData;
+                assert.deepEqual(order.body, { requestId, shopType, productId: offer.productId, count: quantity, shelfVersion: 50 });
+                order.reply({ requestId, roleId: "role", assetRevision: ++revision, state });
+            }
+            index = 0;
+            clickPrice();
+            const oldQuote = args;
+            GlobalClock.instance.synchronize(monday);
+            tick!();
+            tick!();
+            assert.equal(oldQuote.read(), null, "周一已过期，旧订单必须重新确认");
+            const busy = () => towerList().reject(new SocketFailure("BUSY", "BUSY"));
+            let elapsed = 0;
+            for (const delay of [2, 4, 8, 8]) {
+                busy();
+                assert(market.busy && notice.string.includes("00:00:00"), "过期时等待新报价");
+                tick!();
+                GlobalClock.instance.synchronize(monday + (elapsed + delay - 1) * 1000);
+                tick!();
+                fixture.checkEmpty();
+                elapsed += delay;
+                GlobalClock.instance.synchronize(monday + elapsed * 1000);
+                tick!();
+                tick!();
+                assert.equal(oldQuote.read(), null, "重试中旧报价仍不可买");
+            }
+            towerList().reply({ ...state, shelfVersion: 51, nextRefreshAt: monday / 1000 + 604800 });
+            assert.equal(oldQuote.read(), null);
+            GlobalClock.instance.synchronize(monday + 60_000);
+            tick!();
+            fixture.checkEmpty();
+            assert(notice.string.includes(day) && /16[78]:/.test(notice.string));
+            market.selectShop(BLACK_MARKET_STALL);
+            const stall = fixture.next(Protocol.BLACK_MARKET_LIST, { shopType: BLACK_MARKET_STALL });
+            focused = -1;
+            market.selectShop(shopType);
+            stall.reply(shelf(60));
+            towerList().reply({ ...state, shelfVersion: 51, nextRefreshAt: monday / 1000 + 604800 });
+            assert.equal(state.tabs[focused].shopType, shopType, "同页快速切回也应定位时空塔页签");
+            market.reloadVisible();
+            busy();
+            market.selectShop(BLACK_MARKET_STALL);
+            fixture.next(Protocol.BLACK_MARKET_LIST, { shopType: BLACK_MARKET_STALL }).reply(shelf(60));
+            GlobalClock.instance.synchronize(monday + 120_000);
+            tick!();
+            fixture.checkEmpty();
+            page.runClose();
+            market.resetSession();
+            page.runOpen({ shopType });
+            busy();
+            tick!();
+            fixture.checkEmpty();
+            GlobalClock.instance.synchronize(monday + 122_000);
+            tick!();
+            towerList().reply({ ...state, shelfVersion: 51, nextRefreshAt: monday / 1000 + 604800 });
+            assert.equal(count, 7, "首次进页遇繁忙且无旧快照也能恢复货架");
+            fixture.checkEmpty();
+            page.runClose();
+        }
     } finally {
         page.runDispose();
         destructComponent(cell);
@@ -552,7 +646,7 @@ async function checkHeroShelf(): Promise<void> {
         GlobalUI.instance.openChild = original.child;
         GlobalUI.instance.toast = original.toast;
     }
-    console.log("PASS 101000 双语货架、开放态、跨日补查、连续购买与资产快照");
+    console.log("PASS 101000 / 102300 双语货架与周一报价、开放态、跨日补查、连续购买与资产快照");
 }
 
 void checkShelfPresentation().then(checkMarketAmounts).then(checkHeroShelf)

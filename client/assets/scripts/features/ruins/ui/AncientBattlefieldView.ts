@@ -1,4 +1,4 @@
-/** 远古战场入口。四张固定玩法卡共用主城的解锁、红点与导航，卡内产物只打开说明。 */
+/** 远古战场入口。五张固定玩法卡共用主城的解锁、红点与导航，卡内产物只打开说明。 */
 import { _decorator, Button, Node, Sprite } from "cc";
 import { GameRedDotKey } from "../../common/utils/GameRedDotKey";
 import { GlobalRedDot } from "../../../kernel/framework/ui/GlobalRedDot";
@@ -10,12 +10,13 @@ import { RuinsSurface } from "./RuinsSurface";
 
 const { ccclass, property } = _decorator;
 
-/** gamerewardshow.game_type=3 已开放的 1、2、5、4，跳过未开放的占位条目。 */
+/** gamerewardshow.game_type=3 按入口 1、2、5、4、3 排列。时空魔塔第二格按实际关卡奖励展示铸魂神石。 */
 const products = [
     [20005000, 901401, 900202],
     [901812, 900002, 901814],
     [901904, 950004, 901817, 906201],
     [902034, 900002, 900001],
+    [902035, 901811, 1011003, 1021003],
 ];
 
 interface AncientBattlefieldArgs {
@@ -24,6 +25,8 @@ interface AncientBattlefieldArgs {
     hadesGate(): string;
     openFloating(): void;
     floatingGate(): string;
+    openTimeTower(): void;
+    timeTowerGate(): string;
 }
 
 @UIRegistry.view({
@@ -49,7 +52,8 @@ export class AncientBattlefieldView extends RuinsSurface<AncientBattlefieldArgs>
         this.onClick(this.cards[1], () => this.controller.openRuins());
         this.onClick(this.cards[2], this.args!.openHades);
         this.onClick(this.cards[3], this.args!.openFloating);
-        for (const key of [GameRedDotKey.HADES, GameRedDotKey.FLOATING]) {
+        this.onClick(this.cards[4], this.args!.openTimeTower);
+        for (const key of [GameRedDotKey.HADES, GameRedDotKey.FLOATING, GameRedDotKey.TIME_TOWER]) {
             this.ownListener(GlobalRedDot.instance.watch(key, () => this.render()));
         }
         this.prizes.forEach(slot => this.onClick(slot.node, () => slot.inspect(this)));
@@ -59,11 +63,14 @@ export class AncientBattlefieldView extends RuinsSurface<AncientBattlefieldArgs>
         const { level, shelterDot, hasDot } = this.controller;
         const hades = this.args!.hadesGate();
         const floating = this.args!.floatingGate();
+        const timeTower = this.args!.timeTowerGate();
         const errors = [level < 50 && "ruins.locked", level < 70 && "ruins.locked",
-            hades && "hades.failure." + hades, floating && "floating.failure." + floating];
+            hades && "hades.failure." + hades, floating && "floating.failure." + floating,
+            timeTower && "timetower.failure." + timeTower];
         const reminders = [shelterDot, hasDot, GlobalRedDot.instance.isVisible(GameRedDotKey.HADES),
-            GlobalRedDot.instance.isVisible(GameRedDotKey.FLOATING)];
+            GlobalRedDot.instance.isVisible(GameRedDotKey.FLOATING), GlobalRedDot.instance.isVisible(GameRedDotKey.TIME_TOWER)];
         let slot = 0;
+        let frame = 0;
         this.gates.forEach((gate, index) => {
             const locked = !!errors[index];
             if (index < 2 && locked) {
@@ -72,8 +79,10 @@ export class AncientBattlefieldView extends RuinsSurface<AncientBattlefieldArgs>
                 gate.setKey(errors[index] || "ruins.enter");
             }
             this.dots[index].active = !locked && reminders[index];
-            this.frames[index * 2].grayscale = locked;
-            this.frames[index * 2 + 1].grayscale = locked;
+            // 每张卡的底板、标题栏与进入按钮一起切换锁态。
+            for (let i = 0; i < 3; i++) {
+                this.frames[frame++].grayscale = locked;
+            }
             this.marks[index >= 2 ? index + 1 : index].grayscale = locked;
             for (const itemId of products[index]) {
                 this.prizes[slot++].show({ itemId, quantity: 0 }, locked);

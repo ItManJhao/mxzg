@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -58,6 +59,8 @@ class BlackMarketServiceTest {
     private static final int PROPHECY_DUST = 900603;
     private static final int FLOATING = 102200;
     private static final int FLOATING_TOKEN = 902034;
+    private static final int TIME_TOWER = 102300;
+    private static final int TIME_TOWER_COIN = 902035;
     /** 玩家从竞技场和黑市访问同一本购买记录。 */
     private static final int ARENA = 100500;
 
@@ -357,6 +360,84 @@ class BlackMarketServiceTest {
         assertEquals(0, remaining);
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_black_market_purchase WHERE role_id=?", Integer.class, role));
         assertEquals(8, jdbc.queryForObject("SELECT COUNT(*) FROM game_black_market_request WHERE role_id=?", Integer.class, role));
+    }
+
+    /** 通天塔货架与魔塔挑战分开开放，重复成交不多发奖窗。 */
+    @Test
+    void timeTowerShopHasWeeklyQuotesAndUnlimitedOffers(@Autowired ConfigurableApplicationContext app) {
+        events.clear();
+        verifyTimeTowerShop(app);
+        var notices = events.stream(RewardFeedbackService.Committed.class)
+                .map(RewardFeedbackService.Committed::notice).toList();
+        assertEquals(7, notices.size());
+        assertTrue(notices.stream().allMatch(notice -> notice.mode() == RewardFeedbackService.Mode.POPUP));
+        assertEquals(List.of(new RewardFeedbackService.Item(20305023, 100)), notices.getLast().items());
+    }
+
+    /** 两库共同验证周日停战时仍可兑换，跨周旧报价失效，已成交原单不受周切影响。 */
+    public static void verifyTimeTowerShop(ConfigurableApplicationContext app) {
+        var clock = app.getBean(GameClock.class);
+        long monday = Instant.parse("2027-01-03T16:00:00Z").getEpochSecond();
+        try {
+            clock.setEpochSeconds(monday - 900);
+            var market = app.getBean(BlackMarketService.class);
+            var inventory = app.getBean(InventoryService.class);
+            var jdbc = app.getBean(JdbcTemplate.class);
+            var roles = app.getBean(RoleRepository.class);
+            var player = app.getBean(DevelopmentLoginService.class).login("tt_" + id().substring(0, 12), "local-1");
+            String role = player.role().id();
+            String token = "Bearer " + player.session().accessToken();
+            jdbc.update("UPDATE game_role SET role_level=79 WHERE id=?", role);
+            assertTrue(market.list(token, STALL).tabs().stream().noneMatch(tab -> tab.shopType() == TIME_TOWER));
+            assertFailure("BLACK_MARKET_LOCKED", () -> market.list(token, TIME_TOWER));
+            assertFailure("BLACK_MARKET_LOCKED", () -> market.buy(token, id(), TIME_TOWER, monday, 1, 1));
+            jdbc.update("UPDATE game_role SET role_level=80 WHERE id=?", role);
+            var shelf = market.list(token, TIME_TOWER);
+            assertTrue(shelf.tabs().stream().anyMatch(tab -> tab.shopType() == TIME_TOWER && tab.available()));
+            assertEquals(monday, shelf.shelfVersion());
+            assertEquals(monday, shelf.nextRefreshAt());
+            assertEquals(TIME_TOWER_COIN, shelf.currencyItemId());
+            assertEquals(List.of(1001009, 1002009, 1003009, 1004009, 20105021, 20205014, 20305023),
+                    shelf.offers().stream().map(MarketService.Offer::itemId).toList());
+            assertEquals(List.of(1L, 1L, 1L, 1L, 50L, 50L, 50L),
+                    shelf.offers().stream().map(MarketService.Offer::quantity).toList());
+            assertEquals(List.of(3000L, 3000L, 3000L, 3000L, 8000L, 8000L, 8000L),
+                    shelf.offers().stream().map(MarketService.Offer::costQuantity).toList());
+            assertTrue(shelf.offers().stream().allMatch(row -> row.purchasable() && row.costItemId() == TIME_TOWER_COIN
+                    && row.purchaseLimit() == 0 && row.purchased() == 0));
+            long before = roles.revision(role);
+            assertFailure("BLACK_MARKET_PRODUCT_MISSING", () -> market.buy(token, id(), TIME_TOWER, monday, 8, 1));
+            assertFailure("BLACK_MARKET_INSUFFICIENT", () -> market.buy(token, id(), TIME_TOWER, monday, 1, 1));
+            assertEquals(before, roles.revision(role));
+
+            long budget = 72_000;
+            new TransactionTemplate(app.getBean(PlatformTransactionManager.class)).executeWithoutResult(
+                    status -> inventory.credit(role, TIME_TOWER_COIN, budget));
+            long remaining = budget;
+            String first = id();
+            long revision = roles.revision(role);
+            for (var row : shelf.offers()) {
+                long previous = inventory.find(role, row.itemId()).map(InventoryService.Item::quantity).orElse(0L);
+                String request = row.productId() == 1 ? first : id();
+                var receipt = market.buy(token, request, TIME_TOWER, monday, row.productId(), 2);
+                assertEquals(++revision, receipt.assetRevision());
+                assertEquals(shelf, receipt.state());
+                assertEquals(receipt, market.buy(token, request, TIME_TOWER, monday, row.productId(), 2));
+                assertFailure("IDEMPOTENCY_CONFLICT", () -> market.buy(token, request, TIME_TOWER, monday, row.productId(), 1));
+                remaining -= row.costQuantity() * 2;
+                assertEquals(remaining, inventory.find(role, TIME_TOWER_COIN).map(InventoryService.Item::quantity).orElse(0L));
+                assertEquals(previous + row.quantity() * 2, inventory.find(role, row.itemId()).orElseThrow().quantity());
+            }
+            clock.setEpochSeconds(monday);
+            assertEquals(monday + 7 * 86400, market.list(token, TIME_TOWER).shelfVersion());
+            assertFailure("BLACK_MARKET_SHELF_CHANGED", () -> market.buy(token, id(), TIME_TOWER, monday, 1, 1));
+            assertEquals(shelf, market.buy(token, first, TIME_TOWER, monday, 1, 2).state());
+            assertEquals(revision, roles.revision(role));
+            assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM game_black_market_purchase WHERE role_id=?", Integer.class, role));
+            assertEquals(7, jdbc.queryForObject("SELECT COUNT(*) FROM game_black_market_request WHERE role_id=?", Integer.class, role));
+        } finally {
+            clock.reset();
+        }
     }
 
     /** 浮空战令已扣但背包放不下奖励时，拒绝整笔交易并回滚扣费及版本。 */

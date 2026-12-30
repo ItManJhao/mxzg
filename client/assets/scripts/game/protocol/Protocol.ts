@@ -215,6 +215,11 @@ export class Protocol {
     public static readonly FLOATING_BUY_COUNT = "floating.buyCount";
     /** 浮空岛，查询指定场次的本服前五十名和本人名次。 */
     public static readonly FLOATING_RANK = "floating.rank";
+
+    /** 时空魔塔常驻进度、周榜与逐层挑战。 */
+    public static readonly TIME_TOWER_INFO = "timeTower.info";
+    public static readonly TIME_TOWER_CHALLENGE = "timeTower.challenge";
+    public static readonly TIME_TOWER_RANK = "timeTower.rank";
     /** 月神庇护所，查询轮次、锁队、地图及本轮收益。 */
     public static readonly SHELTER_STATE = "shelter.state";
     /** 月神庇护所，查询本服前五十名和本人名次。 */
@@ -718,6 +723,7 @@ export type ReadProtocol = typeof Protocol.SESSION_HEARTBEAT | typeof Protocol.G
     | typeof Protocol.RUINS_STATE | typeof Protocol.RUINS_RANK
     | typeof Protocol.HADES_INFO | typeof Protocol.HADES_RANK
     | typeof Protocol.FLOATING_INFO | typeof Protocol.FLOATING_RANK
+    | typeof Protocol.TIME_TOWER_INFO | typeof Protocol.TIME_TOWER_RANK
     | typeof Protocol.TALENT_SHOP_STATUS | typeof Protocol.SHELTER_STATE | typeof Protocol.SHELTER_RANK
     | typeof Protocol.VIDEO_HALL | typeof Protocol.VIDEO_PERSONAL | typeof Protocol.VIDEO_REPLAY | typeof Protocol.HERO_SHARE_DETAIL;
 /** 具有角色归属回执的操作；查询与原命令经同一条认证连接。 */
@@ -753,6 +759,7 @@ export type RoleOperationProtocol = typeof Protocol.HERO_SUMMON | typeof Protoco
     | typeof Protocol.RUINS_CLAIM_STAR_REWARD | typeof Protocol.RUINS_SWEEP
     | typeof Protocol.HADES_CHALLENGE | typeof Protocol.HADES_SWEEP
     | typeof Protocol.FLOATING_CHALLENGE | typeof Protocol.FLOATING_BUY_COUNT
+    | typeof Protocol.TIME_TOWER_CHALLENGE
     | typeof Protocol.SHELTER_LOCK_TEAM | typeof Protocol.SHELTER_CHALLENGE
     | typeof Protocol.SHELTER_FLIP_GRID | typeof Protocol.SHELTER_COLLECT_GRID
     | typeof Protocol.SHELTER_NEXT_FLOOR | typeof Protocol.SHELTER_USE_ITEM
@@ -1992,6 +1999,9 @@ export const ProtocolDefinitions: readonly ProtocolDefinition[] = Object.freeze(
     { name: Protocol.FLOATING_CHALLENGE, module: "浮空岛", description: "挑战当前场次并领取即时奖励" },
     { name: Protocol.FLOATING_BUY_COUNT, module: "浮空岛", description: "按当前报价购买一次挑战机会" },
     { name: Protocol.FLOATING_RANK, module: "浮空岛", description: "查询本服前五十与本人名次" },
+    { name: Protocol.TIME_TOWER_INFO, module: "时空魔塔", description: "查询赛季、层数、挑战心和评分" },
+    { name: Protocol.TIME_TOWER_CHALLENGE, module: "时空魔塔", description: "挑战下一层并结算本关与跳关奖励" },
+    { name: Protocol.TIME_TOWER_RANK, module: "时空魔塔", description: "查询本服前五十与本人名次" },
     { name: Protocol.SHELTER_STATE, module: "月神庇护所", description: "查询轮次、锁队、地图及本轮收益" },
     { name: Protocol.SHELTER_RANK, module: "月神庇护所", description: "查询本服前五十名和本人名次" },
     { name: Protocol.SHELTER_LOCK_TEAM, module: "月神庇护所", description: "锁定本轮出战队伍" },

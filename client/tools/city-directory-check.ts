@@ -16,6 +16,7 @@ import { CityDirectoryView } from "../assets/scripts/features/home/ui/CityDirect
 import { BlackMarketModel } from "../assets/scripts/features/blackmarket/BlackMarketModel";
 import { BlackMarketController } from "../assets/scripts/features/blackmarket/BlackMarketController";
 import { FloatingIslandsController } from "../assets/scripts/features/floating/FloatingIslandsController";
+import { TimeTowerController } from "../assets/scripts/features/timetower/TimeTowerController";
 import { HadesController } from "../assets/scripts/features/hades/HadesController";
 import { HeroGodEquipmentController } from "../assets/scripts/features/hero/HeroGodEquipmentController";
 import { RuinsController } from "../assets/scripts/features/ruins/RuinsController";
@@ -281,8 +282,10 @@ async function checkDirectory(): Promise<void> {
         HadesController.instance.configure({} as any, account, {} as any);
         FloatingIslandsController.instance.configure({} as any, account);
         FloatingIslandsController.instance.initialize();
+        TimeTowerController.instance.configure({} as any, account);
+        TimeTowerController.instance.initialize();
         const ruins = RuinsController.instance;
-        for (const level of [50, 69, 70, 84, 85, 139, 140]) {
+        for (const level of [50, 69, 70, 84, 85, 94, 95, 139, 140]) {
             setLevel(level);
             ruins.openShelter();
             opened.get("shelter").backToHall();
@@ -299,6 +302,12 @@ async function checkDirectory(): Promise<void> {
                 opened.get("floating").backToHome();
             }
             assert.deepEqual(history.splice(0), level >= 85 ? ["floating", "ancient-battlefield"] : []);
+            assert.equal(parent.timeTowerGate(), level < 95 ? "TIME_TOWER_ROLE_LEVEL" : "");
+            parent.openTimeTower();
+            if (level >= 95) {
+                opened.get("timetower").backToHome();
+            }
+            assert.deepEqual(history.splice(0), level >= 95 ? ["timetower", "ancient-battlefield"] : []);
             assert.equal(!!parent.hadesGate(), level < 140);
             parent.openHades();
             if (level >= 140) {
@@ -306,30 +315,35 @@ async function checkDirectory(): Promise<void> {
             }
             assert.deepEqual(history.splice(0), level >= 140 ? ["hades", "ancient-battlefield"] : []);
         }
-        setLevel(85);
+        setLevel(95);
         HeroRosterModel.instance.replace({ status: "ready", heroes: [], godEquipment: { worldLevel: 0 } } as any);
         const parent = opened.get("ancient-battlefield");
+        assert.equal(parent.timeTowerGate(), "TIME_TOWER_WORLD_LEVEL");
+        parent.openTimeTower();
+        assert.equal(history.length, 0);
+        assert.equal(toast.at(-1), GlobalI18n.instance.t("timetower.failure.TIME_TOWER_WORLD_LEVEL"));
         assert.equal(parent.floatingGate(), "FLOATING_WORLD_LEVEL");
         parent.openFloating();
         assert.equal(history.length, 0);
         assert.equal(toast.at(-1), GlobalI18n.instance.t("floating.failure.FLOATING_WORLD_LEVEL"));
         HeroRosterModel.instance.replace({ status: "ready", heroes: [], godEquipment: { worldLevel: 1 } } as any);
-        const shelf = { shopType: 102200 };
-        setLevel(79);
-        assert(!flow.open("main_black_market", shelf));
-        assert.match(toast.at(-1)!, /80/);
-        setLevel(80);
-        assert(flow.open("main_black_market", shelf));
-        assert.deepEqual(history.splice(0), ["black-market"]);
-        assert.equal(opened.get("black-market").shopType, 102200);
-        current = "black-market";
-        BlackMarketModel.instance.replace({ shopType: 100800, shelfVersion: 1, currencyItemId: 900002,
-            nextRefreshAt: 0, offers: [], tabs: [{ ...shelf, name: "floating", minimumLevel: 80, available: true }] });
-        BlackMarketController.instance.setVisible(true, 100800);
-        assert(flow.open("main_black_market", shelf));
-        assert.equal(BlackMarketController.instance.selectedShopType, 102200);
-        assert.equal(history.length, 0);
-        current = "remake-home";
+        for (const shopType of [102200, 102300]) {
+            setLevel(79);
+            assert(!flow.open("main_black_market", { shopType }));
+            assert.match(toast.at(-1)!, /80/);
+            setLevel(80);
+            assert(flow.open("main_black_market", { shopType }));
+            assert.deepEqual(history.splice(0), ["black-market"]);
+            assert.equal(opened.get("black-market").shopType, shopType);
+            current = "black-market";
+            BlackMarketModel.instance.replace({ shopType: 100800, shelfVersion: 1, currencyItemId: 900002,
+                nextRefreshAt: 0, offers: [], tabs: [{ shopType, name: "shop", minimumLevel: 80, available: true }] });
+            BlackMarketController.instance.setVisible(true, 100800);
+            assert(flow.open("main_black_market", { shopType }));
+            assert.equal(BlackMarketController.instance.selectedShopType, shopType);
+            assert.equal(history.length, 0);
+            current = "remake-home";
+        }
         for (const level of [4, 5, 19, 20]) {
             setLevel(level);
             assert.equal(flow.openConfiguredDestination("main_smith_shop_gem"), level === 20);
@@ -367,6 +381,7 @@ async function checkDirectory(): Promise<void> {
         binding.dispose();
         BlackMarketController.instance.resetSession();
         FloatingIslandsController.instance.dispose();
+        TimeTowerController.instance.dispose();
         flow.dispose();
         directory?.runDispose();
         owner.node.destroy();
@@ -396,7 +411,7 @@ async function main(): Promise<void> {
     console.log("city-directory-check passed: 17 routes, native panel, grid bounds, locks, red dots, close order and zh-Hans / ja");
 }
 
-/** 核对四张卡的等级边界、锁态红点过滤与各自的原始跳转。 */
+/** 核对五张卡的等级边界、锁态红点过滤与各自的原始跳转。 */
 function checkAncientCards(): void {
     const view = new AncientBattlefieldView() as any;
     const touches: Array<() => void> = [];
@@ -410,40 +425,51 @@ function checkAncientCards(): void {
         controller, args: { hadesGate: () => controller.level < 140 ? "HADES_LOCKED" : "",
             openHades: () => route.push("hades"),
             floatingGate: () => controller.level < 85 ? "FLOATING_ROLE_LEVEL" : "",
-            openFloating: () => route.push("floating"), backToHome: () => route.push("home") },
-        cards: [0, 1, 2, 3], frames: states(8), marks: states(5), dots: states(4),
-        gates: [0, 1, 2, 3].map(() => ({ setKey() {} })),
-        prizes: Array.from({ length: 16 }, () => ({ show() {} })),
+            openFloating: () => route.push("floating"),
+            timeTowerGate: () => controller.level < 95 ? "TIME_TOWER_ROLE_LEVEL" : "",
+            openTimeTower: () => route.push("timetower"), backToHome: () => route.push("home") },
+        cards: [0, 1, 2, 3, 4], frames: states(15), marks: states(6), dots: states(5),
+        gates: states(5).map(() => ({ setKey(key) { this.key = key; } })),
+        prizes: states(17).map(() => ({ show(item, locked) { this.value = [item.itemId, locked]; } })),
         onClick: (index, fn) => { if (index != null) { touches[index] = fn; } },
-        showPage: (back, render) => { touches[4] = back; render(); },
+        showPage: (back, render) => { touches[5] = back; render(); },
         ownListener: stop => listeners.push(stop),
     });
     dots.set(GameRedDotKey.HADES, true);
     dots.set(GameRedDotKey.FLOATING, true);
+    dots.set(GameRedDotKey.TIME_TOWER, true);
     try {
         view.onOpen();
-        for (const level of [50, 69, 70, 84, 85, 139, 140]) {
+        for (const level of [50, 69, 70, 84, 85, 94, 95, 139, 140]) {
             controller.level = level;
             view.render();
-            const open = [true, level >= 70, level >= 140, level >= 85];
+            const open = [true, level >= 70, level >= 140, level >= 85, level >= 95];
             assert.deepEqual(view.dots.map(dot => dot.active), open);
-            assert.deepEqual(view.frames.map(frame => frame.grayscale), open.flatMap(on => [!on, !on]));
+            assert.deepEqual(view.frames.map(frame => frame.grayscale), open.flatMap(on => [!on, !on, !on]));
+            assert.equal(view.gates[4].key, level >= 95 ? "ruins.enter" : "timetower.failure.TIME_TOWER_ROLE_LEVEL");
+            assert.equal(view.marks[5].grayscale, level < 95);
+            assert.deepEqual(view.prizes.slice(13).map(slot => slot.value),
+                [902035, 901811, 1011003, 1021003].map(id => [id, level < 95]));
         }
         dots.set(GameRedDotKey.HADES, false);
         assert(dots.isVisible(GameRedDotKey.ANCIENT));
         assert(CityDirectoryUtils.hasReminder(140));
         dots.set(GameRedDotKey.FLOATING, false);
         assert.equal(view.dots[3].active, false);
+        assert(dots.isVisible(GameRedDotKey.ANCIENT) && CityDirectoryUtils.hasReminder(95));
+        dots.set(GameRedDotKey.TIME_TOWER, false);
+        assert.equal(view.dots[4].active, false);
         assert(!dots.isVisible(GameRedDotKey.ANCIENT));
         assert(!CityDirectoryUtils.hasReminder(140));
         dots.set(GameRedDotKey.FLOATING, true);
         assert(view.dots[3].active && CityDirectoryUtils.hasReminder(85));
         touches.forEach(fn => fn());
-        assert.deepEqual(route, ["shelter", "ruins", "hades", "floating", "home"]);
+        assert.deepEqual(route, ["shelter", "ruins", "hades", "floating", "timetower", "home"]);
     } finally {
         listeners.forEach(stop => stop());
         dots.set(GameRedDotKey.FLOATING, false);
         dots.set(GameRedDotKey.HADES, false);
+        dots.set(GameRedDotKey.TIME_TOWER, false);
     }
 }
 

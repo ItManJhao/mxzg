@@ -21,6 +21,7 @@ import { FLOATING_ISLANDS_RULES } from "../../../game/config/FloatingIslandsRule
 import { HADES_RULES } from "../../../game/config/HadesRules.generated";
 import { RUINS_REPLAY_GUARDS } from "../data/RuinsReplayRoster.generated";
 import { SHELTER_REPLAY_GUARDS } from "../../../game/config/ShelterReplayRoster.generated";
+import { timeTowerGuards } from "../../../game/config/TimeTowerRules.generated";
 import { TOWER_REPLAY_ROSTERS } from "../../../game/config/TowerReplayRoster.generated";
 import { mxzg } from "../../../game/protocol/GameProtocol.generated";
 import type { GuildWarGoddess } from "../../../game/protocol/Protocol";
@@ -771,6 +772,11 @@ export class BattleReplayUtils {
 
     /** 按战报场景定位同源守军，世界首领使用每日轮换配置，圣殿按实际进化档定位。 */
     private static configuredRoster(scenario: string): readonly (readonly [number, number, number, number])[] | undefined {
+        const timeTower = /^timetower:([1-9][0-9]{0,2}|1000)$/.exec(scenario);
+        if (timeTower) {
+            const guards = timeTowerGuards(Number(timeTower[1]));
+            return guards.length === 6 ? guards : undefined;
+        }
         if (scenario.startsWith("floating:")) {
             // 旧场次按冻结的上海自然日核验。UTC 仅用来拒绝诸如 2 月 30 日的无效日期。
             const day = scenario.slice("floating:".length);
@@ -842,6 +848,10 @@ export class BattleReplayUtils {
         if (scenario.startsWith("floating:") && roster.some(unit => unit.initialHp !== unit.maxHp
             || (unit.faction === 2 && unit.maxHp !== FLOATING_ISLANDS_RULES.boss.maxHp))) {
             throw new Error("浮空岛战报初始生命无效");
+        }
+        // 时空魔塔逐关独立出战，自动跳过的关卡不生成续战战报。
+        if (scenario.startsWith("timetower:") && roster.some(unit => unit.initialHp !== unit.maxHp)) {
+            throw new Error("时空魔塔战报初始生命未满");
         }
         // 冥域每层均为独立战斗。守军入场上限已含永久被动，直接按冻结值核对。
         if (scenario.startsWith("hades:") && roster.some(unit => unit.initialHp !== unit.maxHp)) {

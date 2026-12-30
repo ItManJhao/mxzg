@@ -9,6 +9,8 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.AppenderBase;
 import com.funsgamex.mxzg.arena.ArenaSeasonConcurrencyTest;
+import com.funsgamex.mxzg.timetower.TimeTowerServiceTest;
+import com.funsgamex.mxzg.timetower.TimeTowerSettlementConcurrencyTest;
 import com.funsgamex.mxzg.floating.FloatingIslandsService;
 import com.funsgamex.mxzg.floating.FloatingIslandsSettlementConcurrencyTest;
 import com.funsgamex.mxzg.protocol.GameProtocol.FloatingIslandsBuyCountRequest;
@@ -369,6 +371,7 @@ class MySqlIT {
                 // 共享用例会改开服锚点和时钟，竞技场及浮空岛结算只由受控专测推进。
                 Map.entry("mxzg.arena-maintenance.enabled", "false"),
                 Map.entry("mxzg.floating-maintenance.enabled", "false"),
+                Map.entry("mxzg.time-tower-maintenance.enabled", "false"),
                 Map.entry("spring.datasource.url", url),
                 Map.entry("spring.datasource.username", user),
                 Map.entry("spring.datasource.password", password),
@@ -425,7 +428,7 @@ class MySqlIT {
             }
         }
         assertTrue(BACKGROUND_FAILURES.isEmpty(), () -> "非预期后台错误 " + BACKGROUND_FAILURES);
-        System.out.println("[MYSQL-IT] V138 scheduler errors=0, arena auto-maintenance=false");
+        System.out.println("[MYSQL-IT] V139 scheduler errors=0, arena/floating/time-tower auto-maintenance=false");
     }
 
     /** 关闭本批上下文和持有的原生进程句柄；不删除库或猜测其他进程的归属。 */
@@ -522,7 +525,7 @@ class MySqlIT {
         assertEquals(code, assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
     }
 
-    /** 从 V3 存量结构升级至 V138，真实 MySQL 列类型、索引和约束须可查询。 */
+    /** 从 V3 存量结构升级至 V139，真实 MySQL 列类型、索引和约束须可查询。 */
     @Test @Order(1) void emptySchemaMigratesWithRealMysqlTypesAndConstraints() {
         assertEquals(500,number("SELECT gold FROM game_role WHERE login_account='it_v3_migration'"));
         assertEquals(2,number("SELECT hero_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
@@ -534,7 +537,24 @@ class MySqlIT {
         assertEquals(0,number("SELECT evolve_type FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(0,number("SELECT evolve_level FROM game_hero WHERE id='00000000-0000-4000-8000-000000000002'"));
         assertEquals(1, number("SELECT @@GLOBAL.innodb_flush_log_at_trx_commit"));
-        assertEquals("138", appliedMigrations().getLast());
+        assertEquals("139", appliedMigrations().getLast());
+        assertEquals(4, number("""
+                SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN
+                ('game_time_tower_season','game_time_tower_role','game_time_tower_request','game_time_tower_prize')
+                """));
+        assertEquals(1, number("""
+                SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()
+                AND TABLE_NAME='game_time_tower_request' AND COLUMN_NAME='report_bytes' AND DATA_TYPE='mediumblob'
+                """));
+        assertEquals("server_id:A,current_layer:D,reached_at:A,best_power:D,role_id:A", jdbc.queryForObject("""
+                SELECT GROUP_CONCAT(CONCAT(COLUMN_NAME,':',COLLATION) ORDER BY SEQ_IN_INDEX)
+                FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE()
+                AND TABLE_NAME='game_time_tower_role' AND INDEX_NAME='ix_time_tower_rank'
+                """, String.class));
+        assertEquals(0, number("""
+                SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE()
+                AND TABLE_NAME='game_time_tower_prize' AND REFERENCED_TABLE_NAME='game_role'
+                """));
         assertEquals(4, number("""
                 SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN
                 ('game_floating_session','game_floating_role','game_floating_request','game_floating_prize')
@@ -3074,6 +3094,32 @@ class MySqlIT {
         mysql.restart();
         boot();
         ArenaSeasonConcurrencyTest.resume(app, saved);
+    }
+
+    /** 时空魔塔的真实挑战回执、资产、排名与周常货架分别走完整业务入口。 */
+    @Test @Order(74)
+    void timeTowerChallenge() throws Exception {
+        TimeTowerServiceTest.verifyTimeTower(app);
+    }
+
+    @Test @Order(75)
+    void timeTowerShopPurchases() throws Exception {
+        BlackMarketServiceTest.verifyTimeTowerShop(app);
+    }
+
+    /** 两个应用竞争同一周榜和信件。关闭应用后重启真实 MySQL，验证未投与已投记录分别恢复。 */
+    @Test @Order(76)
+    void timeTowerSettlementAcrossRestart() throws Exception {
+        TimeTowerSettlementConcurrencyTest.Checkpoint saved;
+        mysql.guard();
+        try (var peer = openApplication(mysql.url(), mysql.user, mysql.password, mysql.database, false)) {
+            saved = TimeTowerSettlementConcurrencyTest.race(app, peer, true);
+        }
+        app.close();
+        app = null;
+        mysql.restart();
+        boot();
+        TimeTowerSettlementConcurrencyTest.resume(app, saved);
     }
 
     /** 常驻浮空商店在活动关闭日仍可用浮空战令兑换，批购、重复和缺币均走真实库存。 */

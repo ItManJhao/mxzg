@@ -25,6 +25,9 @@ final class BlackMarketRules {
     /** 浮空战令兑换常驻开放，不随每周挑战排期关闭。 */
     static final int FLOATING = 102200;
     private static final int FLOATING_TOKEN = 902034;
+    /** 通天塔货架只按表中 80 级开放，周一刷新与 95 级时空魔塔挑战互相独立。 */
+    static final int TIME_TOWER = 102300;
+    private static final int TIME_TOWER_COIN = 902035;
     private static final int FRAGMENTS = 906201;
     /** 道具摊位唯一用于真实扣费的钱包货币。 */
     private static final int DIAMONDS = 900002;
@@ -41,7 +44,7 @@ final class BlackMarketRules {
         /** 角色达到页签等级后，英雄货架还取决于本服 020 日礼包周期。 */
         boolean available(boolean dailyPacksOpen) {
             return shopType == STALL || shopType == ARENA || shopType == PROPHECY || shopType == FASHION
-                    || shopType == FLOATING || (shopType == HERO && dailyPacksOpen);
+                    || shopType == FLOATING || shopType == TIME_TOWER || (shopType == HERO && dailyPacksOpen);
         }
     }
 
@@ -72,7 +75,8 @@ final class BlackMarketRules {
             }
             validateProducts(catalog);
         }
-        if (config.minimumLevel() <= 0 || !catalogIds.containsAll(List.of(STALL, HERO, ARENA, PROPHECY, FASHION, FLOATING))) {
+        if (config.minimumLevel() <= 0
+                || !catalogIds.containsAll(List.of(STALL, HERO, ARENA, PROPHECY, FASHION, FLOATING, TIME_TOWER))) {
             throw new IllegalStateException("黑市入口或基础摊位配置不合法");
         }
         var stall = catalog(STALL).products();
@@ -97,6 +101,13 @@ final class BlackMarketRules {
                 || floating.currencyItemId() != FLOATING_TOKEN || floating.products().size() != 8) {
             throw new IllegalStateException("浮空货架等级、刷新、币种或商品数不合法");
         }
+        var tower = catalog(TIME_TOWER);
+        if (tower.minimumLevel() != 80 || tower.refreshMode() != 2 || !tower.showRefreshTime()
+                || tower.currencyItemId() != TIME_TOWER_COIN || !tower.products().equals(List.of(
+                        towerOffer(1, 1001009), towerOffer(2, 1002009), towerOffer(3, 1003009), towerOffer(4, 1004009),
+                        towerOffer(5, 20105021), towerOffer(6, 20205014), towerOffer(7, 20305023)))) {
+            throw new IllegalStateException("黑市通天塔货架门槛、周刷新或报价不合法");
+        }
         var prophecy = catalog(PROPHECY);
         if (prophecy.minimumLevel() != 1 || prophecy.refreshMode() != 0 || prophecy.showRefreshTime()
                 || prophecy.currencyItemId() != PROPHECY_DUST || prophecy.products().size() != 90) {
@@ -108,6 +119,11 @@ final class BlackMarketRules {
                 || catalog(ARENA).refreshMode() != 2 || catalog(ARENA).currencyItemId() != 900901) {
             throw new IllegalStateException("黑市货架的期次与币种不合法");
         }
+    }
+
+    /** 日服覆盖表只保留前四件单品和三款 50 份礼包，全部不限购。 */
+    private static Product towerOffer(int id, int itemId) {
+        return new Product(id, 1, 0, itemId, id <= 4 ? 1 : 50, TIME_TOWER_COIN, id <= 4 ? 3000 : 8000, 0, 100);
     }
 
     /** 原表体验券每款每日一件，不与道具摊的碎片增量混算。 */

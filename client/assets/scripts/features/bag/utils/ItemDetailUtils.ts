@@ -100,7 +100,8 @@ export class ItemDetailUtils {
                 showUse: context.inventory && row.use_type! > 0,
                 showDecompose: context.inventory && !context.timed && row.mode !== 17 && row.decomposition === 1,
                 useLabel: ItemDetailUtils.word(config, 5327),
-                detailLabel: !showDetail && floating ? GlobalI18n.instance.t(floating === 76 ? "floating.title" : "floating.shop")
+                detailLabel: !showDetail && ItemDetailUtils.hasSource(row.source, 77) ? GlobalI18n.instance.t("timetower.title")
+                    : !showDetail && floating ? GlobalI18n.instance.t(floating === 76 ? "floating.title" : "floating.shop")
                     : ItemDetailUtils.fromItemStall(row) ? GlobalI18n.instance.t("bag.source.blackMarketItems")
                     : row.idx === 902037 ? GlobalI18n.instance.t("goddess.fashion.smelt")
                     : ItemDetailUtils.word(config, showDetail ? 47610 : 47243),

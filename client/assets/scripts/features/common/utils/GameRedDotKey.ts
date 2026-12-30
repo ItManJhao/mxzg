@@ -75,6 +75,7 @@ export class GameRedDotKey {
     /** 1024200 一并汇总到远古战场。 */
     public static readonly HADES = "ancient.hades";
     public static readonly FLOATING = "ancient.floating";
+    public static readonly TIME_TOWER = "ancient.timetower";
     public static readonly ANCIENT = "ancient";
     /** 日常副本大厅汇总所有已接通的副本类型。 */
     public static readonly DAILY_DUNGEON = "dungeon.daily";

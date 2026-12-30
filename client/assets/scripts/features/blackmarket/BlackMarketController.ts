@@ -2,6 +2,7 @@
  * 黑市协议入口。管理当前页签和待确认的购买，按原请求号恢复断线操作。
  * 货架由本模块的 Model 持有，资产与通用发奖由应用统一同步。
  */
+import { GlobalClock } from "../../kernel/core/GlobalClock";
 import { RequestIdUtils } from "../../kernel/core/RequestIdUtils";
 import { BaseController } from "../../kernel/framework/BaseController";
 import { SerialRequestGate } from "../../kernel/framework/SerialRequestGate";
@@ -16,6 +17,7 @@ import { BagModel } from "../bag/BagModel";
 import { BlackMarketModel } from "./BlackMarketModel";
 import {
     BLACK_MARKET_STALL,
+    BLACK_MARKET_TIME_TOWER,
     type BlackMarketOffer,
     type BlackMarketPurchaseData,
     type BlackMarketReceipt,
@@ -40,6 +42,9 @@ export class BlackMarketController extends BaseController {
     private visibleShopType: number | null = null;
     /** 串行查询与购买，连接中断时只保留未确认订单。 */
     private readonly request = new SerialRequestGate<BlackMarketOperation>();
+    /** 通天塔货架读请求繁忙时，按服务端秒钟退避，切换货架即撤销。 */
+    private retryAt = 0;
+    private retryDelay = 2;
 
     /** 注入统一发包和钱包查询。背包货币读取现有 BagModel。 */
     public configure(operations: Pick<AccountOperations, "deliver">, account: AccountModel): void {
@@ -54,7 +59,7 @@ export class BlackMarketController extends BaseController {
 
     /** 查询、购买及结果未知期间禁止下新订单。 */
     public get busy(): boolean {
-        return this.request.busy;
+        return this.request.busy || this.retryAt > 0;
     }
 
     /** 进入指定页签并读取服务器货架；关闭只停止可见货架更新。 */
@@ -62,6 +67,7 @@ export class BlackMarketController extends BaseController {
         if (visible) {
             this.showShop(shopType);
         } else {
+            this.clearRetry();
             this.visibleShopType = null;
         }
     }
@@ -78,6 +84,7 @@ export class BlackMarketController extends BaseController {
 
     /** 重入同一货架时作废上次的只读查询，避免跨日沿用旧开放态。购买仍须等原单确认。 */
     private showShop(shopType: number): void {
+        this.clearRetry();
         this.visibleShopType = shopType;
         const pending = this.request.pending;
         if (pending?.name === Protocol.BLACK_MARKET_LIST && pending.body.shopType === shopType) {
@@ -89,6 +96,18 @@ export class BlackMarketController extends BaseController {
         this.reloadVisible();
     }
 
+    /** 由可见页面的秒钟唤醒，避免同一份周报价在繁忙后永久停留。仅补读，不重放购买。 */
+    public retryBusyShelf(now: number): void {
+        if (this.retryAt && now >= this.retryAt && !this.request.busy) {
+            this.reloadVisible();
+        }
+    }
+
+    private clearRetry(): void {
+        this.retryAt = 0;
+        this.retryDelay = 2;
+    }
+
     /** 进页、到期或恢复连接时读取真实货架；有未知结算时先恢复原请求。 */
     public reloadVisible(): void {
         if (!this.operations || this.request.inFlight) {
@@ -97,6 +116,7 @@ export class BlackMarketController extends BaseController {
         if (this.request.pending) {
             this.send();
         } else if (this.visibleShopType !== null) {
+            this.retryAt = 0;
             this.start({ name: Protocol.BLACK_MARKET_LIST, body: { shopType: this.visibleShopType } });
         }
     }
@@ -160,6 +180,7 @@ export class BlackMarketController extends BaseController {
 
     /** 角色切换由应用协调，清空选择、未完成操作和货架。 */
     protected onResetSession(): void {
+        this.clearRetry();
         this.visibleShopType = null;
         this.request.reset();
         BlackMarketModel.instance.reset();
@@ -208,6 +229,7 @@ export class BlackMarketController extends BaseController {
 
     /** 按最后一次点击的页签提交；重放的历史货架只用于结算，随后补查当前页。 */
     private acceptState(state: BlackMarketState): void {
+        this.clearRetry();
         const confirmCurrent = this.request.complete();
         const target = this.visibleShopType;
         if (!confirmCurrent && (target === null || target === state.shopType)) {
@@ -227,6 +249,13 @@ export class BlackMarketController extends BaseController {
         const interrupted = error instanceof SocketFailure && (error.interrupted
             || (operation.name === Protocol.BLACK_MARKET_BUY && error.code === "INVALID_MESSAGE"));
         this.request.fail(operation.name === Protocol.BLACK_MARKET_BUY, interrupted);
+        if (operation.name === Protocol.BLACK_MARKET_LIST && operation.body.shopType === BLACK_MARKET_TIME_TOWER
+                && this.visibleShopType === operation.body.shopType && error instanceof SocketFailure && error.code === "BUSY") {
+            this.retryAt = (GlobalClock.instance.nowSeconds() ?? 0) + this.retryDelay;
+            this.retryDelay = Math.min(this.retryDelay * 2, 8);
+            this.emit(BlackMarketEvent.Updated, undefined);
+            return;
+        }
         this.emit(BlackMarketEvent.Updated, undefined);
         if (this.visibleShopType === null) {
             return;

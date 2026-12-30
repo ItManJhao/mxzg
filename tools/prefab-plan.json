@@ -303,6 +303,21 @@
       ]
     },
     {
+      "directory": "bundles/module/timetower/prefabs",
+      "phases": [
+        "当前已实现"
+      ],
+      "reason": "时空魔塔挑战与跳关结算、本服周榜、奖励和规则",
+      "names": [
+        "TimeTowerInfoCell",
+        "TimeTowerInfoView",
+        "TimeTowerRankCell",
+        "TimeTowerRankView",
+        "TimeTowerResultView",
+        "TimeTowerView"
+      ]
+    },
+    {
       "directory": "bundles/module/ruins/prefabs",
       "phases": [
         "当前已实现"

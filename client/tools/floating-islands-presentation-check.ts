@@ -257,10 +257,11 @@ function checkEntrance(): void {
     const rows = JSON.parse(readFileSync("client/assets/bundles/module/ruins/prefabs/AncientBattlefieldView.prefab", "utf8"));
     const bindings = rows.find(row => row.cards);
     const node = ref => rows[rows[ref.__id__].node?.__id__ ?? ref.__id__];
-    assert.deepEqual(bindings.cards.map(ref => node(ref)._name), ["ShelterCard", "GodRelicCard", "HadesCard", "FloatingCard"]);
+    assert.deepEqual(bindings.cards.map(ref => node(ref)._name),
+        ["ShelterCard", "GodRelicCard", "HadesCard", "FloatingCard", "TimeTowerCard"]);
     const fourth = node(bindings.cards[3]);
     for (const field of ["gates", "dots", "marks"]) {
-        let child = node(bindings[field].at(-1));
+        let child = node(bindings[field].at(-2));
         while (child._parent && child !== fourth) {
             child = rows[child._parent.__id__];
         }
@@ -273,7 +274,8 @@ function checkEntrance(): void {
     const dots = GlobalRedDot.instance;
     const view = new AncientBattlefieldView() as any;
     Object.assign(view, {
-        controller: role, args: { floatingGate: () => controller.gateCode, hadesGate: () => "HADES_LOCKED" },
+        controller: role, args: { floatingGate: () => controller.gateCode, hadesGate: () => "HADES_LOCKED",
+            timeTowerGate: () => "TIME_TOWER_ROLE_LEVEL" },
         gates: bindings.gates.map(() => ({ setKey(key) { this.key = key; } })),
         prizes: bindings.prizes.map(() => ({ show(item, locked) { this.value = [item.itemId, locked]; } })),
         marks: bindings.marks.map(() => ({})), dots: bindings.dots.map(() => ({})), frames: bindings.frames.map(() => ({})),
@@ -287,7 +289,7 @@ function checkEntrance(): void {
             assert.equal(view.gates[3].key, gate ? "floating.failure." + gate : "ruins.enter");
             assert.equal(view.dots[3].active, !gate);
             assert.equal(view.marks[4].grayscale, !!gate);
-            assert.deepEqual(view.prizes.slice(10).map(row => row.value), [902034, 900002, 900001].map(id => [id, !!gate]));
+            assert.deepEqual(view.prizes.slice(10, 13).map(row => row.value), [902034, 900002, 900001].map(id => [id, !!gate]));
         }
     } finally {
         dots.set(GameRedDotKey.FLOATING, false);

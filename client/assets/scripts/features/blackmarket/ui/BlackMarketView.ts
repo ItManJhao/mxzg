@@ -4,6 +4,7 @@
  */
 import { _decorator, Button, Label, Node, Sprite } from "cc";
 import { GameAssetPathUtils } from "../../../game/config/GameAssetPathUtils";
+import { GlobalTimeUtils } from "../../../kernel/core/GlobalTimeUtils";
 import { GlobalClock } from "../../../kernel/core/GlobalClock";
 import { GlobalI18n } from "../../../kernel/config/GlobalI18n";
 import { GlobalRes } from "../../../kernel/framework/assets/GlobalRes";
@@ -23,6 +24,7 @@ import { BlackMarketModel } from "../BlackMarketModel";
 import {
     BLACK_MARKET_NAME_KEYS,
     BLACK_MARKET_STALL,
+    BLACK_MARKET_TIME_TOWER,
     BLACK_MARKET_FASHION,
     BLACK_MARKET_PROPHET,
     type BlackMarketState,
@@ -184,6 +186,9 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         const prophet = selected === BLACK_MARKET_PROPHET;
         const shopChanged = this.renderedShop !== selected;
         if (shopChanged) {
+            if (selected === BLACK_MARKET_TIME_TOWER) {
+                this.revealShop = selected;
+            }
             this.renderedShop = selected;
             this.element = 0;
             this.heroShopDay = null;
@@ -263,13 +268,14 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
         }
     }
 
-    /** 英雄页仅用服务器时钟识别上海跨日，等在途操作结束后补查开放态，不推算礼包周期。 */
+    /** 活动货架用服务器刷新时间倒计时，英雄货架仅在上海跨日后补查开放态。 */
     private tick(): void {
         const now = GlobalClock.instance.nowSeconds();
         const controller = BlackMarketController.instance;
         if (now === null) {
             return;
         }
+        controller.retryBusyShelf(now);
         if (controller.selectedShopType === HERO_SHOP) {
             const today = Math.floor((now + 8 * 3_600) / 86_400);
             this.heroShopDay ??= today;
@@ -280,7 +286,14 @@ export class BlackMarketView extends BaseView<BlackMarketOpenArgs> {
             return;
         }
         const state = BlackMarketShelfUtils.current();
-        if (!state?.nextRefreshAt || now < state.nextRefreshAt || controller.busy) {
+        if (!state?.nextRefreshAt) {
+            return;
+        }
+        if (state.shopType === BLACK_MARKET_TIME_TOWER) {
+            const left = GlobalTimeUtils.formatHoursMinutesSeconds(state.nextRefreshAt - now);
+            this._shelfNotice!.string = GlobalI18n.instance.t("blackmarket.timeTowerReset", left);
+        }
+        if (now < state.nextRefreshAt || controller.busy) {
             return;
         }
         const resetKey = `${state.shopType}:${state.nextRefreshAt}`;

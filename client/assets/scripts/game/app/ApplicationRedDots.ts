@@ -43,8 +43,10 @@ import { ShelterController } from "../../features/shelter/ShelterController";
 import { RuinsController } from "../../features/ruins/RuinsController";
 import { HadesController } from "../../features/hades/HadesController";
 import { FloatingIslandsController } from "../../features/floating/FloatingIslandsController";
+import { TimeTowerController } from "../../features/timetower/TimeTowerController";
 import { HadesEvent } from "../../features/hades/utils/HadesEvent";
 import { FloatingIslandsEvent } from "../../features/floating/utils/FloatingIslandsEvent";
+import { TimeTowerEvent } from "../../features/timetower/utils/TimeTowerEvent";
 import { DragonController } from "../../features/dragon/DragonController";
 import { HeroAstrolabeEvent } from "../../features/astrolabe/utils/HeroAstrolabeEvent";
 import { HeroPalaceController } from "../../features/heropalace/HeroPalaceController";
@@ -91,6 +93,7 @@ export class ApplicationRedDots {
     private readonly unbindGoddessFashion: () => void;
     private readonly unbindHades: () => void;
     private readonly unbindFloatingIslands: () => void;
+    private readonly unbindTimeTower: () => void;
     /** 祈福状态变化后重算许愿所建筑提示。 */
     private readonly unbindBlessing: () => void;
     /** 首充和月卡状态独立于资产整包，应用退出时解除订阅。 */
@@ -109,6 +112,7 @@ export class ApplicationRedDots {
         this.unbindHeroPalace = GlobalEvent.instance.on(HeroPalaceEvent.Updated, this, this.refreshHeroPalace);
         this.unbindHades = GlobalEvent.instance.on(HadesEvent.Updated, this, this.refreshHades);
         this.unbindFloatingIslands = GlobalEvent.instance.on(FloatingIslandsEvent.Updated, this, this.refreshFloatingIslands);
+        this.unbindTimeTower = GlobalEvent.instance.on(TimeTowerEvent.Updated, this, this.refreshTimeTower);
         this.unbindGoddessFashion = GlobalEvent.instance.on(GoddessFashionEvent.UPDATED, this, this.refreshGoddessFashion);
         this.unbindAstrolabe = GlobalEvent.instance.on(HeroAstrolabeEvent.Updated, this, this.refreshAstrolabe);
         this.unbindBlessing = GlobalEvent.instance.on(BlessingPoolEvent.Updated, this, this.refreshBlessing);
@@ -139,6 +143,7 @@ export class ApplicationRedDots {
         this.ready = ready;
         this.refreshHades();
         this.refreshFloatingIslands();
+        this.refreshTimeTower();
         this.refreshGoddessFashion();
         this.refreshAstrolabe();
         this.refreshHeroPalace();
@@ -167,8 +172,10 @@ export class ApplicationRedDots {
                 RuinsController.instance.tick();
                 HadesController.instance.tick();
                 FloatingIslandsController.instance.tick();
+                TimeTowerController.instance.tick();
                 // 查询仍在途或正等待重试时，到点也须立即撤下入口提醒。
                 this.refreshFloatingIslands();
+                this.refreshTimeTower();
                 DragonController.instance.tick();
                 this.resumeReads?.();
             }, 1_000);
@@ -257,6 +264,7 @@ export class ApplicationRedDots {
         this.unbindAstrolabe();
         this.unbindHades();
         this.unbindFloatingIslands();
+        this.unbindTimeTower();
         this.unbindGoddessFashion();
         this.unbindBlessing();
         this.unbindCommerce.forEach(stop => stop());
@@ -367,6 +375,11 @@ export class ApplicationRedDots {
     /** 1017500 仅在已解锁且有本场可挑战次数时汇入远古战场。 */
     private refreshFloatingIslands(): void {
         GlobalRedDot.instance.set(GameRedDotKey.FLOATING, this.ready && FloatingIslandsController.instance.reminder);
+    }
+
+    /** 第五卡和塔内挑战共用资格判断，父入口自动汇总子路径。 */
+    private refreshTimeTower(): void {
+        GlobalRedDot.instance.set(GameRedDotKey.TIME_TOWER, this.ready && TimeTowerController.instance.reminder);
     }
 
     /** 契约底栏由 VIP 任务与幻化的实际待办共同驱动。 */

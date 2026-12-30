@@ -36,7 +36,8 @@ for (const bundle of bundleEntries().filter(item => item.assetPath.startsWith('b
     } else if (images.length < 2) {
         assert.deepEqual(packs, [], bundle.name + ' 不打空图集或单图集');
     } else {
-        const name = bundle.name[0].toUpperCase() + bundle.name.slice(1) + 'UiAtlas.pac';
+        const moduleName = bundle.name === 'timetower' ? 'TimeTower' : bundle.name[0].toUpperCase() + bundle.name.slice(1);
+        const name = moduleName + 'UiAtlas.pac';
         assert.deepEqual(packs, [path.join(ui, name)], bundle.name + ' 静态 UI 需使用独立图集');
     }
     for (const file of packs) {

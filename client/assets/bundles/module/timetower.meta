@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "7c85d379-5117-5358-b11e-e0424529f5bd",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "timetower",
+    "priority": 2,
+    "bundleConfigID": "remote-assets"
+  }
+}

@@ -5,6 +5,7 @@
 import type { DailyDungeonKind, DreamlandStateData, RainbowSettlement, TrialBattle } from "../../game/protocol/Protocol";
 import type { DailyDungeonBattleData } from "../dungeon/data/DungeonModelData";
 import type { FloatingIslandsChallengeReceipt } from "../floating/data/FloatingIslandsData";
+import type { TimeTowerChallengeReceipt } from "../timetower/data/TimeTowerData";
 import type { GuildDungeonPlaybackData } from "../guild/data/GuildModelData";
 import type { HadesChallengeReceipt } from "../hades/data/HadesData";
 import type { RuinsChallengeReceipt } from "../ruins/data/RuinsData";
@@ -26,6 +27,7 @@ interface Payloads {
     ruins: RuinsChallengeReceipt;
     hades: HadesChallengeReceipt;
     floating: FloatingIslandsChallengeReceipt;
+    timetower: TimeTowerChallengeReceipt;
     arena: SettledBattleData;
     tower: SettledBattleData;
     "guild-dungeon": GuildDungeonPlaybackData;
@@ -95,6 +97,15 @@ export class BattleSessionManager {
             throw new Error("浮空岛战报与挑战日期不符");
         }
         return this.start("floating", BattleReplayUtils.encodeVerified(receipt.battleReport), title, receipt);
+    }
+
+    /** 时空魔塔仅播放实战关的冻结战报，跳过的楼层保留在结算明细。 */
+    public startTimeTower(receipt: TimeTowerChallengeReceipt, title: string): BattleSession<"timetower"> {
+        const { mission, won, battleReport } = receipt;
+        if (battleReport.scenario !== "timetower:" + mission || won !== (battleReport.outcome === "ATTACKER_WIN")) {
+            throw new Error("时空魔塔战报与挑战层或胜负不符");
+        }
+        return this.start("timetower", BattleReplayUtils.encodeVerified(battleReport), title, receipt);
     }
 
     /** 冥域两域共用一个独立通道，回执与战报必须指向同层、同一结果。 */

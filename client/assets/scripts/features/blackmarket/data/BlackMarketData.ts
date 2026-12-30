@@ -7,6 +7,8 @@ export const BLACK_MARKET_STALL = 100800;
 export const BLACK_MARKET_FASHION = 101500;
 /** 本服浮空商店常驻，不受浮空岛活动日限制。 */
 export const BLACK_MARKET_FLOATING = 102200;
+/** 通天塔商店 80 级独立开放，按周刷新报价。 */
+export const BLACK_MARKET_TIME_TOWER = 102300;
 /** 黑市第三签与树内弹窗共用的先知货架。 */
 export const BLACK_MARKET_PROPHET = 100300;
 
@@ -17,7 +19,7 @@ export const BLACK_MARKET_NAME_KEYS: Partial<Record<number, string>> = {
     100300: "41222",
     102100: "41359",
     100500: "41223",
-    102300: "75609",
+    [BLACK_MARKET_TIME_TOWER]: "75609",
     101500: "41224",
     [BLACK_MARKET_FLOATING]: "41360",
     102500: "76570",

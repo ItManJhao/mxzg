@@ -19624,5 +19624,321 @@
   "floating.damageMail": {
     "zh-Hans": "本服累计伤害达到 [1]，你在本场造成了伤害。请领取本服达成的最高档奖励。",
     "ja": "サーバーの累計ダメージが [1] に到達しました。今回ダメージを与えた方に、達成した最高ランクの報酬をお届けします。"
+  },
+  "timetower.title": {
+    "zh-Hans": "时空魔塔",
+    "ja": "夢の通天塔"
+  },
+  "timetower.value": {
+    "zh-Hans": "[1]",
+    "ja": "[1]"
+  },
+  "timetower.loading": {
+    "zh-Hans": "同步中…",
+    "ja": "同期中…"
+  },
+  "timetower.battle": {
+    "zh-Hans": "时空魔塔 · 第 [1] 关",
+    "ja": "夢の通天塔 · ステージ[1]"
+  },
+  "timetower.rules": {
+    "zh-Hans": "规则",
+    "ja": "ルール"
+  },
+  "timetower.phase2": {
+    "zh-Hans": "挑战剩余  [1]",
+    "ja": "挑戦終了まで  [1]"
+  },
+  "timetower.phase3": {
+    "zh-Hans": "结算展示剩余  [1]",
+    "ja": "集計終了まで  [1]"
+  },
+  "timetower.progress": {
+    "zh-Hans": "已通关  [1] / [2]",
+    "ja": "クリア  [1] / [2]"
+  },
+  "timetower.week": {
+    "zh-Hans": "本周通关 [1] 关",
+    "ja": "今週 [1] ステージクリア"
+  },
+  "timetower.normal": {
+    "zh-Hans": "第 [1] 关 · 普通",
+    "ja": "ステージ[1] · 通常"
+  },
+  "timetower.boss": {
+    "zh-Hans": "第 [1] 关 · 首领",
+    "ja": "ステージ[1] · ボス"
+  },
+  "timetower.hero": {
+    "zh-Hans": "[1]  [2]★",
+    "ja": "[1]  [2]★"
+  },
+  "timetower.marks": {
+    "zh-Hans": "第 [1] 层 · 评价 [2]",
+    "ja": "第[1]階 · 評価 [2]"
+  },
+  "timetower.guards": {
+    "zh-Hans": "守军阵容",
+    "ja": "敵の編成"
+  },
+  "timetower.star": {
+    "zh-Hans": "[1]★",
+    "ja": "[1]★"
+  },
+  "timetower.level": {
+    "zh-Hans": "Lv.[1]",
+    "ja": "Lv.[1]"
+  },
+  "timetower.drops": {
+    "zh-Hans": "本关奖励",
+    "ja": "クリア報酬"
+  },
+  "timetower.quantity": {
+    "zh-Hans": "×[1]",
+    "ja": "×[1]"
+  },
+  "timetower.jewels": {
+    "zh-Hans": "主队宝石 [1] 星 · 本关要求 [2] 星",
+    "ja": "メイン部隊の宝石 [1]★ · 必要数 [2]★"
+  },
+  "timetower.missing": {
+    "zh-Hans": "主队宝石仅 [1] 星，请镶嵌至 [2] 星",
+    "ja": "宝石は現在[1]★。メイン部隊に計[2]★必要です"
+  },
+  "timetower.full": {
+    "zh-Hans": "已通关全部 1,000 关",
+    "ja": "全1,000ステージクリア"
+  },
+  "timetower.rank": {
+    "zh-Hans": "本服排行",
+    "ja": "サーバー順位"
+  },
+  "timetower.ranking": {
+    "zh-Hans": "周榜奖励",
+    "ja": "週間報酬"
+  },
+  "timetower.shop": {
+    "zh-Hans": "通天塔商店",
+    "ja": "通天塔ショップ"
+  },
+  "timetower.tokens": {
+    "zh-Hans": "通天塔币  [1]",
+    "ja": "通天塔コイン  [1]"
+  },
+  "timetower.hearts": {
+    "zh-Hans": "[1]/[2]",
+    "ja": "[1]/[2]"
+  },
+  "timetower.challenge": {
+    "zh-Hans": "挑战",
+    "ja": "挑戦開始"
+  },
+  "timetower.completed": {
+    "zh-Hans": "全部通关",
+    "ja": "全ステージクリア"
+  },
+  "timetower.closed": {
+    "zh-Hans": "结算展示中",
+    "ja": "集計中"
+  },
+  "timetower.noHearts": {
+    "zh-Hans": "今日挑战心已用尽",
+    "ja": "本日のハートなし"
+  },
+  "timetower.needJewels": {
+    "zh-Hans": "宝石星数不足",
+    "ja": "宝石の星数不足"
+  },
+  "timetower.result": {
+    "zh-Hans": "挑战结果",
+    "ja": "挑戦結果"
+  },
+  "timetower.win": {
+    "zh-Hans": "第 [1] 关 · 胜利",
+    "ja": "ステージ[1] · 勝利"
+  },
+  "timetower.loss": {
+    "zh-Hans": "第 [1] 关 · 失败",
+    "ja": "ステージ[1] · 敗北"
+  },
+  "timetower.score": {
+    "zh-Hans": "评价 [2] · 第 [1] 档",
+    "ja": "評価 [2] · ランク[1]"
+  },
+  "timetower.bossWin": {
+    "zh-Hans": "首领已击败",
+    "ja": "ボス撃破"
+  },
+  "timetower.heartLost": {
+    "zh-Hans": "消耗 1 颗挑战心",
+    "ja": "ハートを1個消費"
+  },
+  "timetower.afterLoss": {
+    "zh-Hans": "剩余挑战心 [1] / [2]，每日零点恢复",
+    "ja": "残りハート [1] / [2]。毎日0時に回復"
+  },
+  "timetower.afterWin": {
+    "zh-Hans": "已通关 [1] 关，剩余挑战心 [2] 颗",
+    "ja": "ステージ[1]クリア。ハート残り[2]個"
+  },
+  "timetower.jump": {
+    "zh-Hans": "连跳 [1] 关至第 [2] 关 · 合计奖励",
+    "ja": "[1]ステージスキップして[2]までクリア · 合計"
+  },
+  "timetower.replay": {
+    "zh-Hans": "回放",
+    "ja": "リプレイ"
+  },
+  "timetower.back": {
+    "zh-Hans": "返回",
+    "ja": "戻る"
+  },
+  "timetower.rankTitle": {
+    "zh-Hans": "本服周榜",
+    "ja": "サーバー週間順位"
+  },
+  "timetower.rankTop": {
+    "zh-Hans": "[1] 起 · 本服前 50 名",
+    "ja": "[1]〜 サーバー上位50名"
+  },
+  "timetower.rankSum": {
+    "zh-Hans": "我的进度 · 已通关 [1] 关",
+    "ja": "自分の記録 · ステージ[1]"
+  },
+  "timetower.rankLayer": {
+    "zh-Hans": "通关 [1]",
+    "ja": "ステージ[1]"
+  },
+  "timetower.rankPower": {
+    "zh-Hans": "战力 [1]",
+    "ja": "戦力 [1]"
+  },
+  "timetower.empty": {
+    "zh-Hans": "暂无上榜玩家",
+    "ja": "まだ順位はありません"
+  },
+  "timetower.unranked": {
+    "zh-Hans": "未上榜",
+    "ja": "圏外"
+  },
+  "timetower.infoTitle": {
+    "zh-Hans": "奖励与规则",
+    "ja": "報酬とルール"
+  },
+  "timetower.place": {
+    "zh-Hans": "第 [1] 名",
+    "ja": "[1]位"
+  },
+  "timetower.placeRange": {
+    "zh-Hans": "第 [1]–[2] 名",
+    "ja": "[1]〜[2]位"
+  },
+  "timetower.placeLast": {
+    "zh-Hans": "第 [1] 名起",
+    "ja": "[1]位以降"
+  },
+  "timetower.active": {
+    "zh-Hans": "活跃参与奖",
+    "ja": "参加報酬"
+  },
+  "timetower.ranked": {
+    "zh-Hans": "本服排名奖",
+    "ja": "順位報酬"
+  },
+  "timetower.mail": {
+    "zh-Hans": "邮件领取「梦境通天塔奖励」",
+    "ja": "メール「夢の通天塔報酬」で受取"
+  },
+  "timetower.rankHelp": {
+    "zh-Hans": "周日 23:30 结算本服前 1,000 名。第 1,001 名起，须本周通关且近 14 天登录。三星宝石来自周榜。",
+    "ja": "日曜23:30にサーバー上位1,000名を集計。1,001位以降は今週クリアし、直近14日以内のログインが必要です。★3宝石は週間報酬です。"
+  },
+  "timetower.ruleHelp": {
+    "zh-Hans": "通天塔币可在黑市的通天塔商店兑换商品。",
+    "ja": "通天塔コインは闇市の通天塔ショップで使えます。"
+  },
+  "timetower.rule1": {
+    "zh-Hans": "每周一 00:00 至周日 23:30 可挑战。结算期间可查看排名和商店。所有时间均为服务器时间。",
+    "ja": "毎週月曜0:00から日曜23:30まで挑戦できます。集計中も順位とショップは確認できます。時刻はサーバー時間です。"
+  },
+  "timetower.rule2": {
+    "zh-Hans": "闯关进度永久保留，每周只重置本周通关数。每天零点恢复至 3 颗挑战心。胜利不扣心，失败消耗 1 颗。",
+    "ja": "進行度は引き継がれ、週間クリア数のみ毎週リセットされます。毎日0時にハートが3個に回復し、敗北時のみ1個消費します。"
+  },
+  "timetower.rule3": {
+    "zh-Hans": "普通关在 1–3 回合内取胜可获 SSS 评价，连跳后续普通关。每 7 关遇到首领，必须亲自挑战。",
+    "ja": "通常戦を1～3ターンで勝利するとSSS評価になり、次のボスの手前までスキップします。7の倍数のステージはボス戦です。"
+  },
+  "timetower.rule4": {
+    "zh-Hans": "从第 722 关起，主队镶嵌的宝石合计须达到 25 星。更换阵容后，以新主队的星数为准。",
+    "ja": "ステージ722からはメイン部隊に装着した宝石が合計25★以上必要です。編成変更後は新しい部隊で判定します。"
+  },
+  "timetower.rule5": {
+    "zh-Hans": "周日 23:30 结算本服第 1–1,000 名。第 1,001 名起须本周有通关记录且近 14 天登录，方可获得活跃参与奖。",
+    "ja": "日曜23:30にサーバー上位1,000名を集計。1,001位以降の参加報酬には今週のクリアと直近14日以内のログインが必要です。"
+  },
+  "timetower.rule6": {
+    "zh-Hans": "请在邮件「梦境通天塔奖励」中领取通天塔币与对应宝石。三星宝石来自周榜排名奖励。",
+    "ja": "メール「夢の通天塔報酬」から通天塔コインと宝石を受け取れます。★3宝石は週間順位報酬です。"
+  },
+  "timetower.failure.TIME_TOWER_ROLE_LEVEL": {
+    "zh-Hans": "角色等级达到 95 级后开放",
+    "ja": "プレイヤーLv.95で解放"
+  },
+  "timetower.failure.TIME_TOWER_WORLD_LEVEL": {
+    "zh-Hans": "世界等级达到 1 后开放",
+    "ja": "世界Lv.1で解放"
+  },
+  "timetower.failure.TIME_TOWER_FINISHED": {
+    "zh-Hans": "已通关全部关卡",
+    "ja": "全ステージクリア済みです"
+  },
+  "timetower.failure.TIME_TOWER_HEARTS_EXHAUSTED": {
+    "zh-Hans": "挑战心已用尽，每日零点恢复",
+    "ja": "ハートは毎日0時に回復します"
+  },
+  "timetower.failure.TIME_TOWER_JEWEL_STAR": {
+    "zh-Hans": "请将主队宝石补至 25 星",
+    "ja": "メイン部隊に計25★の宝石が必要です"
+  },
+  "timetower.failure.TIME_TOWER_NOT_OPEN": {
+    "zh-Hans": "当前无法挑战，请稍后再试",
+    "ja": "現在は挑戦できません"
+  },
+  "timetower.failure.TIME_TOWER_EMPTY_TEAM": {
+    "zh-Hans": "请先设置主队阵容",
+    "ja": "メイン部隊を編成してください"
+  },
+  "timetower.failure.TIME_TOWER_DAY_CHANGED": {
+    "zh-Hans": "日期已变更，请重新确认",
+    "ja": "日付が変わりました。再度ご確認ください"
+  },
+  "timetower.failure.TIME_TOWER_SEASON_CHANGED": {
+    "zh-Hans": "新一周已开始，请重新确认",
+    "ja": "新しい週が始まりました。再度ご確認ください"
+  },
+  "timetower.failure.TIME_TOWER_MISSION_CHANGED": {
+    "zh-Hans": "关卡已变化，请重新确认",
+    "ja": "ステージが変わりました。再度ご確認ください"
+  },
+  "timetower.failure.TIME_TOWER_REPORT_TOO_LARGE": {
+    "zh-Hans": "战报过大，本次挑战未结算",
+    "ja": "戦闘記録の容量超過のため未精算です"
+  },
+  "timetower.failure.TIME_TOWER_SESSION_CHANGED": {
+    "zh-Hans": "角色已切换，请重新进入",
+    "ja": "キャラクターが変わりました。入り直してください"
+  },
+  "timetower.failure.TIME_TOWER_INVALID": {
+    "zh-Hans": "挑战信息已失效，请重新进入",
+    "ja": "挑戦情報が無効です。入り直してください"
+  },
+  "timetower.failure.IDEMPOTENCY_CONFLICT": {
+    "zh-Hans": "挑战记录不一致，请重新进入",
+    "ja": "挑戦記録が一致しません。入り直してください"
+  },
+  "blackmarket.timeTowerReset": {
+    "zh-Hans": "每周一 0 点刷新 · [1]",
+    "ja": "毎週月曜 0 時に更新 · [1]"
   }
 }

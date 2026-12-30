@@ -459,6 +459,11 @@ message Frame {
     FloatingIslandsBuyCountReceipt floating_islands_buy_count_receipt = 449;
     FloatingIslandsRankRequest floating_islands_rank_request = 450;
     FloatingIslandsRankState floating_islands_rank_state = 451;
+    TimeTowerState time_tower_state = 452;
+    TimeTowerChallengeRequest time_tower_challenge_request = 453;
+    TimeTowerChallengeReceipt time_tower_challenge_receipt = 454;
+    TimeTowerRankRequest time_tower_rank_request = 455;
+    TimeTowerRankState time_tower_rank_state = 456;
   }
 }
 
@@ -5809,4 +5814,70 @@ message FloatingIslandsRankState {
   required int64 server_total_damage = 3;
   repeated FloatingIslandsRankEntry entries = 4;
   required FloatingIslandsRankEntry own = 5;
+}
+
+// 时空魔塔按上海周一日期 YYYY-MM-DD 划分赛季。2 挑战、3 展示，时间均为 Unix 秒。
+message TimeTowerState {
+  required string role_id = 1;
+  required string season_week = 2;
+  required uint32 stage = 3;
+  required int64 stage_end_at_seconds = 4;
+  required int64 next_start_at_seconds = 5;
+  required uint32 current_layer = 6;
+  required uint32 max_layer = 7;
+  required uint32 remaining_hearts = 8;
+  required uint32 max_hearts = 9;
+  required uint32 week_pass = 10;
+  repeated uint32 marks = 11;
+  required uint32 required_role_level = 12;
+  required uint32 required_world_level = 13;
+  required uint32 team_jewel_stars = 14;
+  required uint32 next_required_jewel_stars = 15;
+  required int64 asset_revision = 16;
+}
+
+message TimeTowerChallengeRequest {
+  required string request_id = 1;
+  required string expected_season_week = 2;
+  required uint32 expected_mission = 3;
+}
+
+// 本关与自动跳关奖励分列，战报只属于实际挑战关。角色与资产版本取自 state。
+message TimeTowerChallengeReceipt {
+  required string request_id = 1;
+  required string season_week = 2;
+  required uint32 mission = 3;
+  required bool won = 4;
+  required uint32 mark = 5;
+  required uint32 jumped_to_mission = 6;
+  required uint32 jumped_count = 7;
+  required TimeTowerState state = 8;
+  repeated SmithItemAmount rewards = 9;
+  repeated SmithItemAmount jump_rewards = 10;
+  required BattleReplay battle_report = 11;
+}
+
+message TimeTowerRankRequest {
+  required string season_week = 1;
+}
+
+// 按永久进度排行，power 与 reached_at 记录最近一次突破该层的主队战力和时间。
+message TimeTowerRankEntry {
+  required uint32 rank = 1;
+  required string role_id = 2;
+  required string name = 3;
+  required uint32 level = 4;
+  required uint32 head_id = 5;
+  required uint32 border_id = 6;
+  required uint32 current_layer = 7;
+  required int64 power = 8;
+  required int64 reached_at = 9;
+}
+
+// entries 展示本服前五十，own 独立给出本人真实名次，尚未通关为 0。
+message TimeTowerRankState {
+  required string role_id = 1;
+  required string season_week = 2;
+  repeated TimeTowerRankEntry entries = 3;
+  required TimeTowerRankEntry own = 4;
 }

@@ -59,6 +59,7 @@ import { ShelterController } from "../../features/shelter/ShelterController";
 import { RuinsController } from "../../features/ruins/RuinsController";
 import { HadesController } from "../../features/hades/HadesController";
 import { FloatingIslandsController } from "../../features/floating/FloatingIslandsController";
+import { TimeTowerController } from "../../features/timetower/TimeTowerController";
 import { DragonController } from "../../features/dragon/DragonController";
 import { MagicCubeController } from "../../features/magiccube/MagicCubeController";
 import { TimeTempleController } from "../../features/timetemple/TimeTempleController";
@@ -137,6 +138,7 @@ export class FeatureSessions {
             start(RuinsController.instance, operations, model),
             start(HadesController.instance, operations, model, rewards),
             start(FloatingIslandsController.instance, operations, model),
+            start(TimeTowerController.instance, operations, model),
             start(DragonController.instance, operations, model),
             start(TimeTempleController.instance, operations, model),
             start(MagicCubeController.instance, operations, model),

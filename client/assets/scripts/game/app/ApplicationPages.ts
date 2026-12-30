@@ -97,9 +97,11 @@ import "../../features/ruins/ui/AncientBattlefieldView";
 import "../../features/ruins/ui/RuinsView";
 import "../../features/hades/ui/HadesView";
 import "../../features/floating/ui/FloatingIslandsView";
-import { BLACK_MARKET_FLOATING } from "../../features/blackmarket/data/BlackMarketData";
+import "../../features/timetower/ui/TimeTowerView";
+import { BLACK_MARKET_FLOATING, BLACK_MARKET_TIME_TOWER } from "../../features/blackmarket/data/BlackMarketData";
 import { HadesEvent } from "../../features/hades/utils/HadesEvent";
 import { FloatingIslandsEvent } from "../../features/floating/utils/FloatingIslandsEvent";
+import { TimeTowerEvent } from "../../features/timetower/utils/TimeTowerEvent";
 import { HadesController } from "../../features/hades/HadesController";
 import "../../features/dungeon/ui/GoldDungeonView";
 import "../../features/arena/ui/ArenaView";
@@ -456,6 +458,10 @@ export class ApplicationPages {
             GlobalEvent.instance.on(FloatingIslandsEvent.Open, this, () => this.features.open("floating")),
             GlobalEvent.instance.on(FloatingIslandsEvent.Shop, this,
                 () => this.features.open("main_black_market", { shopType: BLACK_MARKET_FLOATING })),
+            GlobalEvent.instance.on(TimeTowerEvent.Formation, this, confirmFormation),
+            GlobalEvent.instance.on(TimeTowerEvent.Open, this, () => this.features.open("timetower")),
+            GlobalEvent.instance.on(TimeTowerEvent.Shop, this,
+                () => this.features.open("main_black_market", { shopType: BLACK_MARKET_TIME_TOWER })),
             GlobalEvent.instance.on(HadesEvent.Guide, this, target => {
                 // 请求期间玩家可能已切去其他页，失败引导不抢回焦点。
                 if (!authorized() || this.navigation.current !== "hades") {

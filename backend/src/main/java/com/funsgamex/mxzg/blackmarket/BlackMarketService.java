@@ -99,7 +99,7 @@ public class BlackMarketService {
         this.clock = clock;
         this.events = events;
         for (int shopType : List.of(BlackMarketRules.STALL, BlackMarketRules.HERO,
-                BlackMarketRules.PROPHECY, BlackMarketRules.FASHION, BlackMarketRules.FLOATING)) {
+                BlackMarketRules.PROPHECY, BlackMarketRules.FASHION, BlackMarketRules.FLOATING, BlackMarketRules.TIME_TOWER)) {
             grants.requireSupported(rules.catalog(shopType).products().stream()
                     .map(BlackMarketRules.Product::itemId).distinct().toList());
         }
@@ -191,7 +191,8 @@ public class BlackMarketService {
         long cost = Math.multiplyExact(product.costQuantity(), command.count());
         boolean paid = switch (shopType) {
             case BlackMarketRules.STALL -> roles.debitDiamonds(roleId, cost);
-            case BlackMarketRules.HERO, BlackMarketRules.PROPHECY, BlackMarketRules.FASHION, BlackMarketRules.FLOATING ->
+            case BlackMarketRules.HERO, BlackMarketRules.PROPHECY, BlackMarketRules.FASHION,
+                    BlackMarketRules.FLOATING, BlackMarketRules.TIME_TOWER ->
                     inventory.debit(roleId, product.costItemId(), cost);
             default -> throw new IllegalStateException("黑市货架未配置扣费方式：" + shopType);
         };
